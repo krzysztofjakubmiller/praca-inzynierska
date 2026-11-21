@@ -580,10 +580,15 @@ const keyText = computed(() => {
   gap: 0.5rem;
 }
 
+/* Na wąskim telefonie „Bardzo trudne” nie mieści się w połowie karty, więc napis może zejść
+   do drugiej linii zamiast wychodzić poza przycisk. */
 .practice-task__rate {
   justify-content: flex-start;
   min-width: 0;
   padding-inline: 0.875rem;
   font-size: 1rem;
+  line-height: 1.2;
+  text-align: start;
+  white-space: normal;
 }
 </style>
