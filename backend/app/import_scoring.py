@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
@@ -47,6 +48,7 @@ class SectionsFile(BaseModel):
     source: str
     year: int
     month: int = Field(ge=1, le=12)
+    formula: Literal[2015, 2023] = 2023
     tasks: list[dict] = Field(min_length=1)
 
 
@@ -88,6 +90,7 @@ def import_scoring(session: Session, data) -> tuple[list[int], list[str]]:
                 Task.source_kind_id == kinds[file.source],
                 Task.year == file.year,
                 Task.month == file.month,
+                Task.formula == file.formula,
                 Task.number == key.number,
                 Task.subnumber.is_not_distinct_from(key.subnumber),
             )

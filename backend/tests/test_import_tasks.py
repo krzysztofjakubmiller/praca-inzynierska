@@ -242,6 +242,13 @@ def test_task_already_in_database_is_rejected(session):
     assert problems[0].startswith("zadanie 1 (maj 2024, nr 3): już jest w bazie")
 
 
+def test_same_number_in_the_other_formula_is_a_different_task(session):
+    import_tasks(session, task_file())
+    import_tasks(session, task_file(formula=2015))
+
+    assert sorted(session.scalars(select(Task.formula))) == [2015, 2023]
+
+
 def test_task_repeated_in_file_is_rejected(session):
     problems = rejected(session, task_file(task(), task()))
 

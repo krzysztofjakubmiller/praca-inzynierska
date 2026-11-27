@@ -84,6 +84,8 @@ class TaskFile(BaseModel):
     topic: str
     read_method: Literal["recznie", "gemini", "inne-ai"]
     read_model: str | None = None
+    # Jeden plik to zadania z jednego arkusza, więc formuła jest wspólna.
+    formula: Literal[2015, 2023] = 2023
     # Zadania sprawdza osobno TaskIn, żeby błąd w jednym nie ukrywał błędów w pozostałych.
     tasks: list[dict] = Field(min_length=1)
 
@@ -343,6 +345,7 @@ def import_tasks(session: Session, data) -> list[int]:
                 Task.source_kind_id == kind.id,
                 Task.year == task.year,
                 Task.month == task.month,
+                Task.formula == file.formula,
                 Task.number == task.number,
                 Task.subnumber.is_not_distinct_from(task.subnumber),
             )
@@ -362,6 +365,7 @@ def import_tasks(session: Session, data) -> list[int]:
                 source_kind_id=kinds[task.source].id,
                 year=task.year,
                 month=task.month,
+                formula=file.formula,
                 number=task.number,
                 subnumber=task.subnumber,
                 max_points=task.max_points,

@@ -99,6 +99,11 @@ def test_closed_task_gets_no_sections(session):
     ]
 
 
+def test_sections_go_only_to_the_task_of_the_same_formula(session, open_task):
+    assert import_scoring(session, sections_file(entry(), formula=2015)) == ([], ["5"])
+    assert session.get(Task, open_task.id).scoring is None
+
+
 def test_task_missing_from_the_database_is_skipped_and_saves_nothing(session, open_task):
     before = session.scalar(select(func.count()).select_from(Task))
 

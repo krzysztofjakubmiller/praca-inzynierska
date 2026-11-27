@@ -73,12 +73,14 @@ class Task(Base):
             "source_kind_id",
             "year",
             "month",
+            "formula",
             "number",
             "subnumber",
             name="task_source_unique",
             postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint("month between 1 and 12", name="task_month_valid"),
+        CheckConstraint("formula in (2015, 2023)", name="task_formula_valid"),
         CheckConstraint("max_points > 0", name="task_max_points_positive"),
         CheckConstraint(
             "answer_format in ('wielokrotny-wybor', 'prawda-falsz', 'dobieranie', 'otwarte')",
@@ -114,6 +116,9 @@ class Task(Base):
 
     year: Mapped[int] = mapped_column(SmallInteger)
     month: Mapped[int] = mapped_column(SmallInteger)
+    # Rok formuły CKE. Od 2023 w jednym terminie bywają dwa arkusze matury, formuły 2015
+    # i 2023, z tymi samymi numerami zadań.
+    formula: Mapped[int] = mapped_column(SmallInteger, server_default="2023")
     number: Mapped[int] = mapped_column(SmallInteger)
     subnumber: Mapped[int | None] = mapped_column(SmallInteger)
 
