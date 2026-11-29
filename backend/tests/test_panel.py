@@ -69,7 +69,7 @@ def test_options_list_topics_and_sources_of_each_exam(client):
         "Sierpień",
         "Próbny",
     ]
-    assert exams["e8"]["topics"] == []
+    assert len(exams["e8"]["topics"]) == 16
 
 
 def test_options_count_tasks_of_each_topic(client):

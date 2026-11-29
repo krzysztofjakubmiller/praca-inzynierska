@@ -21,7 +21,7 @@ SOURCE_KINDS = {
     "e8": {"maj": "Maj", "czerwiec": "Czerwiec", "probny": "Próbny"},
 }
 
-# Kody takie same jak klucze stacji w frontend/src/maps/basic/graph.ts i extended/graph.ts.
+# Kody takie same jak klucze stacji w frontend/src/maps/*/graph.ts.
 TOPICS = {
     "matura-podstawowa": {
         "logarytmy": "Logarytmy",
@@ -64,6 +64,24 @@ TOPICS = {
         "geometria-analityczna": "Geometria analityczna",
         "planimetria": "Planimetria",
         "stereometria": "Stereometria",
+    },
+    "e8": {
+        "cyfry-podzielnosc": "Cyfry i podzielność",
+        "ulamki": "Ułamki",
+        "potegi": "Potęgi",
+        "pierwiastki": "Pierwiastki",
+        "os-i-uklad-wspolrzednych": "Oś i układ współrzędnych",
+        "wyrazenia-i-wzory": "Wyrażenia i wzory",
+        "rownania-i-zadania-tekstowe": "Równania i zadania tekstowe",
+        "procenty-i-ceny": "Procenty i ceny",
+        "proporcje": "Proporcje",
+        "dane-i-srednia": "Dane i średnia",
+        "liczenie-i-prawdopodobienstwo": "Liczenie i prawdopodobieństwo",
+        "katy-i-symetria": "Kąty i symetria",
+        "dlugosci-i-obwody": "Długości i obwody",
+        "pola": "Pola",
+        "bryly": "Bryły",
+        "czas-predkosc-skala": "Czas, prędkość, skala",
     },
 }
 
