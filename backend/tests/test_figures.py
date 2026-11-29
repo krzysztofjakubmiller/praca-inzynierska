@@ -1,5 +1,7 @@
+import re
+
 import pytest
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from app.figures import Figure, figure_problems, figures_json
 
@@ -54,6 +56,10 @@ def test_coordinate_plane_keeps_its_json():
             "wykres przez punkty (0, 0), (1, 1): kółko to_closed bez to",
         ),
         (
+            {"graphs": [{"kind": "wzor", "formula": "2x", "from": 1, "to": -1}]},
+            "wykres 2x od 1 do -1: początek nie jest przed końcem",
+        ),
+        (
             {"angles": [{"vertex": [0, 0], "from": [0, 0], "to": [1, 1]}]},
             "ramię kąta zaczyna się i kończy w wierzchołku",
         ),
@@ -61,6 +67,39 @@ def test_coordinate_plane_keeps_its_json():
 )
 def test_coordinate_plane_problems(changes, problem):
     assert problems(plane(**changes)) == [problem]
+
+
+def test_formula_graph_stores_points_counted_from_the_formula():
+    data = plane(
+        x_name="t",
+        graphs=[{"kind": "wzor", "formula": "\\frac{12x-84}{x-8}", "from": 0, "to": 7}],
+        circles=[{"center": [1, -1], "radius": 0.5}],
+        segments=[{"from": [-5, 3], "to": [3, 3], "dashed": True}],
+    )
+
+    saved = figures_json({"content": FIGURE.validate_python(data)})["content"]
+    points = saved["graphs"][0]["points"]
+
+    assert len(points) == 201
+    assert points[0] == [0, 10.5]
+    assert points[-1] == [7, 0]
+    assert {key: value for key, value in saved.items() if key != "graphs"} == {
+        key: value for key, value in data.items() if key != "graphs"
+    }
+    assert problems(data) == []
+
+
+@pytest.mark.parametrize(
+    "formula, error",
+    [
+        ("\\frac{1}{x}", "wzór \\frac{1}{x} nie ma wartości dla x=0"),
+        ("x+t", "wzór x+t może zawierać tylko zmienną x"),
+        ("y=2x", "nie da się odczytać wzoru y=2x"),
+    ],
+)
+def test_formula_graph_rejects_formula_it_cannot_draw(formula, error):
+    with pytest.raises(ValidationError, match=re.escape(error)):
+        FIGURE.validate_python(plane(graphs=[{"kind": "wzor", "formula": formula, "from": -1, "to": 1}]))
 
 
 def test_plane_figure_refers_only_to_its_points():

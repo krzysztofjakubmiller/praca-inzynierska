@@ -1,7 +1,11 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sympy import Symbol
 
+from app.equivalence import Unreadable, read_expression
+
+X = Symbol("x")
 
 # Bez float liczba całkowita z JSON-a wracałaby do bazy jako 3.0.
 Number = int | float
@@ -57,6 +61,46 @@ class QuadraticGraph(Strict):
     to_closed: bool | None = None
 
 
+FORMULA_STEPS = 200
+
+
+# Punkty łamanej, którą frontend rysuje wykres ze wzoru. Liczone tutaj, bo frontend nie ma
+# SymPy; wzór czyta ta sama funkcja co odpowiedzi uczniów.
+def formula_points(formula: str, start: Number, end: Number) -> list[Point]:
+    try:
+        expr = read_expression(formula)
+    except Unreadable:
+        raise ValueError(f"nie da się odczytać wzoru {formula}") from None
+    if expr.free_symbols - {X}:
+        raise ValueError(f"wzór {formula} może zawierać tylko zmienną x")
+    points = []
+    for step in range(FORMULA_STEPS + 1):
+        x = start + (end - start) * step / FORMULA_STEPS
+        y = expr.subs(X, x).evalf()
+        if not (y.is_real and y.is_finite):
+            raise ValueError(f"wzór {formula} nie ma wartości dla x={x:g}, a ma być ciągły od from do to")
+        points.append((round(x, 3), round(float(y), 3)))
+    return points
+
+
+# Wykres zadany wzorem z treści zadania, np. "\\frac{12x-84}{x-8}" (LaTeX bez $ i bez "y=").
+# Zawsze fragment od from do to, na którym funkcja jest ciągła.
+class FormulaGraph(Strict):
+    kind: Literal["wzor"]
+    formula: str
+    from_: Number = Field(alias="from")
+    to: Number
+    from_closed: bool | None = None
+    to_closed: bool | None = None
+    # Wypełniane przy każdym sprawdzeniu rysunku, więc nie rozjeżdżają się ze wzorem.
+    points: list[Point] = []
+
+    @model_validator(mode="after")
+    def count_points(self):
+        self.points = formula_points(self.formula, self.from_, self.to)
+        return self
+
+
 class Angle(Strict):
     # Łuk kąta o wierzchołku vertex między półprostymi w stronę punktów from i to.
     vertex: Point
@@ -65,15 +109,34 @@ class Angle(Strict):
     radius: Number = 1
 
 
+class PlaneCircle(Strict):
+    center: Point
+    radius: Number = Field(gt=0)
+
+
+class PlaneSegment(Strict):
+    # Przerywany odcinek to np. asymptota.
+    from_: Point = Field(alias="from")
+    to: Point
+    dashed: bool = False
+
+
 class CoordinatePlane(Strict):
     type: Literal["uklad-wspolrzednych"]
     x: tuple[int, int]
     y: tuple[int, int]
     grid: bool = True
+    # Nazwy osi, np. t i m przy masie zależnej od czasu.
+    x_name: str = "x"
+    y_name: str = "y"
     # Bez list podpisów: przy kratce podpisane są wszystkie liczby, bez kratki żadna.
     x_labels: list[int] | None = None
     y_labels: list[int] | None = None
-    graphs: list[Annotated[LinearGraph | QuadraticGraph, Field(discriminator="kind")]] = []
+    graphs: list[
+        Annotated[LinearGraph | QuadraticGraph | FormulaGraph, Field(discriminator="kind")]
+    ] = []
+    circles: list[PlaneCircle] = []
+    segments: list[PlaneSegment] = []
     points: list[Point] = []
     angles: list[Angle] = []
     texts: list[Text] = []
@@ -282,6 +345,12 @@ def coordinate_plane_problems(figure: CoordinatePlane) -> list[str]:
             f"podpis {label} poza osią {axis}" for label in labels if not low <= label <= high
         ]
     for graph in figure.graphs:
+        if isinstance(graph, FormulaGraph):
+            if graph.from_ >= graph.to:
+                problems.append(
+                    f"wykres {graph.formula} od {graph.from_} do {graph.to}: początek nie jest przed końcem"
+                )
+            continue
         xs = [point[0] for point in graph.through]
         through = ", ".join(f"({x}, {y})" for x, y in graph.through)
         if len(set(xs)) < len(xs):

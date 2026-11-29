@@ -104,7 +104,47 @@ describe('TaskFigure', () => {
       )
 
     expect(width(true)).toBe(28 + 4 * 32 + 19 + 28)
-    expect(width(false)).toBe(28 + 256 + 19 + 28)
+    expect(width(false)).toBe(28 + 400 + 19 + 28)
+  })
+
+  it('draws a formula graph through its counted points, with circles, segments and axis names', () => {
+    const wrapper = draw({
+      type: 'uklad-wspolrzednych',
+      x: [0, 4],
+      y: [0, 4],
+      x_name: 't',
+      y_name: 'm',
+      graphs: [
+        {
+          kind: 'wzor',
+          formula: '2^{-x}',
+          points: [
+            [0, 1],
+            [1, 0.5],
+            [2, 0.25],
+          ],
+          from: 0,
+          to: 2,
+          to_closed: true,
+        },
+      ],
+      circles: [{ center: [2, 2], radius: 1 }],
+      segments: [{ from: [0, 3], to: [4, 3], dashed: true }],
+    })
+
+    expect(wrapper.find('.coordinate-plane__graph').attributes('d')).toBe(
+      'M28.0 124.0 L60.0 140.0 L92.0 148.0',
+    )
+    expect(wrapper.find('.coordinate-plane__end').attributes()).toMatchObject({
+      cx: '92',
+      cy: '148',
+    })
+    expect(wrapper.find('circle.coordinate-plane__line').attributes('r')).toBe('32')
+    expect(wrapper.findAll('.coordinate-plane__line--dashed')).toHaveLength(1)
+    expect(wrapper.findAll('.coordinate-plane__variable').map((name) => name.text())).toEqual([
+      't',
+      'm',
+    ])
   })
 
   it('marks the ends of graph pieces with full or empty circles', () => {

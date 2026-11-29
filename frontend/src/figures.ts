@@ -22,10 +22,7 @@ export interface FigureText {
   at: Point
 }
 
-/** Wykres przechodzący przez podane punkty: prosta przez 2, parabola przez 3. */
-export interface Graph {
-  kind: 'liniowa' | 'kwadratowa'
-  through: Point[]
+interface GraphEnds {
   from?: number | null
   to?: number | null
   /** Kółko na końcu fragmentu: true pełne, false puste, brak pola to brak kółka. */
@@ -33,14 +30,33 @@ export interface Graph {
   to_closed?: boolean | null
 }
 
+/** Wykres przechodzący przez podane punkty: prosta przez 2, parabola przez 3. */
+interface ThroughGraph extends GraphEnds {
+  kind: 'liniowa' | 'kwadratowa'
+  through: Point[]
+}
+
+/** Wykres ze wzoru; łamaną policzył backend przy zapisie zadania. */
+interface FormulaGraph extends GraphEnds {
+  kind: 'wzor'
+  formula: string
+  points: Point[]
+}
+
+export type Graph = ThroughGraph | FormulaGraph
+
 export interface CoordinatePlaneFigure {
   type: 'uklad-wspolrzednych'
   x: Point
   y: Point
   grid?: boolean
+  x_name?: string
+  y_name?: string
   x_labels?: number[] | null
   y_labels?: number[] | null
   graphs?: Graph[]
+  circles?: { center: Point; radius: number }[]
+  segments?: { from: Point; to: Point; dashed?: boolean }[]
   points?: Point[]
   angles?: { vertex: Point; from: Point; to: Point; radius?: number }[]
   texts?: FigureText[]

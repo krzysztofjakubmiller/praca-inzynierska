@@ -16,7 +16,7 @@ const props = defineProps<{ figure: CoordinatePlaneFigure; span?: PlaneSpan }>()
 const UNIT = 32
 // Układ bez kratki ma zwykle zakres kilku jednostek, więc przy UNIT wyszedłby za mały.
 // Powiększa się go tak, żeby dłuższy bok miał co najmniej tyle jednostek SVG.
-const MIN_SIDE = 256
+const MIN_SIDE = 400
 const PAD = 28
 // Osie wystają poza kratkę o tyle jednostek SVG, żeby zmieściły się groty i litery x, y.
 const OVERHANG = 19
@@ -69,31 +69,44 @@ function number(value: number): string {
   return value < 0 ? `−${-value}` : String(value)
 }
 
-function graphPath(graph: Graph): string {
+// Łamana wykresu w układzie zadania. Wykres ze wzoru ma ją gotową z backendu.
+function graphPoints(graph: Graph): Point[] {
+  if (graph.kind === 'wzor') return graph.points
   // Wykres liczony trochę poza kratką; obcina go clipPath.
   const from = Math.max(graph.from ?? -Infinity, x0.value - 1)
   const to = Math.min(graph.to ?? Infinity, x1.value + 1)
   const f = throughPoints(graph.through)
   const steps = graph.kind === 'liniowa' ? 1 : 200
-  const points = []
+  const points: Point[] = []
   for (let step = 0; step <= steps; step++) {
     const x = from + ((to - from) * step) / steps
-    points.push(`${sx(x).toFixed(1)} ${sy(f(x)).toFixed(1)}`)
+    points.push([x, f(x)])
   }
+  return points
+}
+
+function graphPath(graph: Graph): string {
+  const points = graphPoints(graph).map(([x, y]) => `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`)
   return `M${points.join(' L')}`
+}
+
+// Wykres ze wzoru zaczyna się i kończy na skrajnych punktach swojej łamanej.
+function endPoint(graph: Graph, x: number): Point {
+  if (graph.kind === 'wzor')
+    return x === graph.from ? graph.points[0]! : graph.points[graph.points.length - 1]!
+  return [x, throughPoints(graph.through)(x)]
 }
 
 // Kółka na końcach fragmentów wykresów, w miejscu, gdzie fragment się kończy.
 const graphEnds = computed(() =>
-  (props.figure.graphs ?? []).flatMap((graph) => {
-    const f = throughPoints(graph.through)
-    return [
+  (props.figure.graphs ?? []).flatMap((graph) =>
+    [
       { x: graph.from, closed: graph.from_closed },
       { x: graph.to, closed: graph.to_closed },
     ]
       .filter((end) => end.x != null && end.closed != null)
-      .map((end) => ({ point: screen([end.x!, f(end.x!)]), closed: end.closed! }))
-  }),
+      .map((end) => ({ point: screen(endPoint(graph, end.x!)), closed: end.closed! })),
+  ),
 )
 
 // Łuk zawsze po krótszej stronie, od ramienia from do ramienia to.
@@ -171,8 +184,12 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
     >
       {{ number(y) }}
     </text>
-    <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20" class="coordinate-plane__variable">x</text>
-    <text :x="sx(0) + 12" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">y</text>
+    <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20" class="coordinate-plane__variable">
+      {{ figure.x_name ?? 'x' }}
+    </text>
+    <text :x="sx(0) + 12" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">
+      {{ figure.y_name ?? 'y' }}
+    </text>
 
     <g :clip-path="`url(#${clipId})`">
       <path
@@ -182,6 +199,21 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
         class="coordinate-plane__graph"
       />
     </g>
+    <circle
+      v-for="(circle, index) in figure.circles"
+      :key="`c${index}`"
+      :cx="sx(circle.center[0])"
+      :cy="sy(circle.center[1])"
+      :r="circle.radius * unit"
+      class="coordinate-plane__line"
+    />
+    <path
+      v-for="(segment, index) in figure.segments"
+      :key="`s${index}`"
+      :d="`M${screen(segment.from).join(' ')} L${screen(segment.to).join(' ')}`"
+      class="coordinate-plane__line"
+      :class="{ 'coordinate-plane__line--dashed': segment.dashed }"
+    />
     <path
       v-for="(angle, index) in figure.angles"
       :key="index"
@@ -261,6 +293,17 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
+}
+
+.coordinate-plane__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.coordinate-plane__line--dashed {
+  stroke-width: 1.3;
+  stroke-dasharray: 5 4;
 }
 
 .coordinate-plane__end {
