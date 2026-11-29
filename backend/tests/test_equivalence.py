@@ -64,6 +64,14 @@ from app.equivalence import equivalent, expected_problem, read_latex
         ("2x - y + 1 = 0", "$y=2x+1$", "rownanie"),
         ("4x - 2y = -2", "$y=2x+1$", "rownanie"),
         ("x(3x - 2)", "$3x^2-2x$", "wyrazenie"),
+        ("|-3|", "$3$", "liczba"),
+        ("\\left|-3\\right|", "$3$", "liczba"),
+        ("\\frac{1}{2}|m^2-m-2|", "$P(m)=\\frac{1}{2}|m^{2}-m-2|$", "wyrazenie"),
+        ("|(m-2)(m+1)|/2", "$P(m)=\\frac{1}{2}|m^{2}-m-2|$", "wyrazenie"),
+        ("\\vert 2-x\\vert", "$|x-2|$", "wyrazenie"),
+        ("2|x|+|x-1|", "$|2x|+|1-x|$", "wyrazenie"),
+        ("||x|-1|", "$|1-|x||$", "wyrazenie"),
+        ("|x-1|<3", "$(-2, 4)$", "przedzial"),
     ],
 )
 def test_equivalent_answers(student, expected, kind):
@@ -86,6 +94,8 @@ def test_equivalent_answers(student, expected, kind):
         ("(-1; 2)", "$(2, -1)$", "punkt"),
         ("y = 2x - 1", "$y=2x+1$", "rownanie"),
         ("3x^2 + 2x", "$3x^2-2x$", "wyrazenie"),
+        ("x-2", "$|x-2|$", "wyrazenie"),
+        ("|x|-1", "$|x-1|$", "wyrazenie"),
     ],
 )
 def test_different_answers(student, expected, kind):
@@ -110,6 +120,7 @@ def test_different_answers(student, expected, kind):
         ("1" * 300, "$2$", "liczba"),
         ("(1, 2, 3)", "$(1, 2)$", "przedzial"),
         ("2x + 1", "$y=2x+1$", "rownanie"),
+        ("|x-1", "$|x-1|$", "wyrazenie"),
     ],
 )
 def test_unreadable_answer_is_not_wrong(student, expected, kind):
@@ -151,6 +162,7 @@ def test_expected_problem_names_the_result():
         ("2\\cdot5\\cdot5{,}1", "liczba", "2 \\cdot 5 \\cdot 5{,}1"),
         ("1,5x+0,5", "wyrazenie", "1{,}5 x + 0{,}5"),
         ("9^9^9^9", "liczba", None),
+        ("2|x-1|", "wyrazenie", "2 \\left|{x - 1}\\right|"),
     ],
 )
 def test_preview_shows_what_was_read(student, kind, shown):

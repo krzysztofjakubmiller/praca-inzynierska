@@ -1,6 +1,7 @@
 import re
 
 from sympy import (
+    Abs,
     EmptySet,
     Expr,
     FiniteSet,
@@ -44,8 +45,8 @@ TRANSFORMATIONS = standard_transformations + (implicit_multiplication_applicatio
 TYPED_TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application,)
 # Każda litera to zwykła zmienna. Bez tego E, I, N, S, O znaczyłyby w SymPy coś innego.
 NAMES = {letter: Symbol(letter) for letter in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"}
-NAMES |= {"sqrt": sqrt, "root": root, "pi": pi, "oo": oo}
-FUNCTIONS = {"sqrt", "root", "pi", "oo"}
+NAMES |= {"sqrt": sqrt, "root": root, "pi": pi, "oo": oo, "abs": Abs}
+FUNCTIONS = {"sqrt", "root", "pi", "oo", "abs"}
 
 # parse_expr w środku używa eval, więc przepuszcza tylko cyfry, litery, działania i nawiasy.
 # Bez podkreślników i cudzysłowów nie da się dojść do niczego w Pythonie.
@@ -60,6 +61,9 @@ REPLACEMENTS = [
     ("°", ""),
     ("\\left", ""),
     ("\\right", ""),
+    ("\\lvert", "|"),
+    ("\\rvert", "|"),
+    ("\\vert", "|"),
     ("\\dfrac", "\\frac"),
     ("\\tfrac", "\\frac"),
     ("{,}", "."),
@@ -152,10 +156,31 @@ def latex_to_plain(text: str) -> str:
     return "".join(plain)
 
 
+def absolute_values(text: str) -> str:
+    # Ta sama kreska otwiera i zamyka |...|. Otwiera na początku, po działaniu albo nawiasie,
+    # a poza wartością bezwzględną wszędzie, więc 2|x| to 2 razy |x|. Inaczej zamyka.
+    plain = []
+    depth = 0
+    for char in text:
+        if char != "|":
+            plain.append(char)
+            continue
+        before = "".join(plain).rstrip()
+        if depth == 0 or not before or before[-1] in "+-*/(":
+            plain.append("abs(")
+            depth += 1
+        else:
+            plain.append(")")
+            depth -= 1
+    if depth:
+        raise Unreadable
+    return "".join(plain)
+
+
 def split_letters(match: re.Match) -> str:
     # Znane nazwy zostają w całości, reszta to pojedyncze zmienne: "xsqrt" z "x√2" to x razy
     # sqrt, a nie x, s, q, r, t.
-    return " ".join(re.findall(r"sqrt|root|pi|oo|[A-Za-z]", match.group()))
+    return " ".join(re.findall(r"sqrt|root|abs|pi|oo|[A-Za-z]", match.group()))
 
 
 def parse_unevaluated(text: str, names: dict, transformations=TRANSFORMATIONS):
@@ -191,6 +216,7 @@ def plain_text(text: str) -> str:
     text = latex_to_plain(text).replace("^", "**").replace(",", ".")
     # Odstęp między cyframi to separator tysięcy: "10 000" to dziesięć tysięcy, a nie 10 razy 0.
     text = re.sub(r"(?<=\d)\s+(?=\d)", "", text)
+    text = absolute_values(text)
     if not text.strip() or len(text) > MAX_LENGTH or not SAFE_TEXT.fullmatch(text):
         raise Unreadable
     if METHOD_DOT.search(text):
