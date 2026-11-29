@@ -121,13 +121,20 @@ export function solidToPlane(figure: SolidFigure): PlaneFigure {
   }
 
   // Środki liczone po pozostałych punktach, bo mogą korzystać z punktów na podstawie walca.
-  for (const [name, point] of Object.entries(figure.points ?? {})) {
-    if (!point.midpoint) continue
-    const parts = point.midpoint.map((part) => points[part]!)
-    points[name] = [
-      parts.reduce((sum, part) => sum + part[0], 0) / parts.length,
-      parts.reduce((sum, part) => sum + part[1], 0) / parts.length,
-    ]
+  // Środek może też zależeć od innego środka (M to środek C i m1), a baza zwraca klucze
+  // w swojej kolejności, więc liczy się je w kolejnych przejściach, dopóki któryś przybywa.
+  let waiting = Object.entries(figure.points ?? {}).filter(([, point]) => point.midpoint)
+  while (waiting.length) {
+    const ready = waiting.filter(([, point]) => point.midpoint!.every((part) => points[part]))
+    if (!ready.length) break
+    for (const [name, point] of ready) {
+      const parts = point.midpoint!.map((part) => points[part]!)
+      points[name] = [
+        parts.reduce((sum, part) => sum + part[0], 0) / parts.length,
+        parts.reduce((sum, part) => sum + part[1], 0) / parts.length,
+      ]
+    }
+    waiting = waiting.filter((entry) => !ready.includes(entry))
   }
 
   return {
