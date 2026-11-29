@@ -95,6 +95,8 @@ NAME_PREFIX = re.compile(
 FUNCTION_PREFIX = re.compile(r"^\s*[A-Za-z]\([^()=]*\)\s*=\s*")
 # Jednostka po odstępie na końcu liczby, np. "51 kg", "750 zł", "10 000 m^2".
 UNIT = re.compile(r"\s+[^\W\d_]+(?:\s*\^?[23²³])?\.?\s*$")
+# Procent jak jednostka: przy pytaniu "o ile procent" wynik 25% i 25 to ta sama odpowiedź.
+PERCENT = re.compile(r"\s*\\?%\s*$")
 TEXT = re.compile(r"\\(?:text|mathrm)\{([^}]*)\}")
 # Kilka wartości po słowach albo po przecinku z odstępem. Przecinek bez odstępu to część dziesiętna.
 WORD_SEPARATOR = re.compile(r"\s+(?:lub|i|oraz)\s+|,\s+")
@@ -234,7 +236,7 @@ def read_expression(text: str) -> Expr:
 
 
 def number_text(text: str) -> str:
-    text = NAME_PREFIX.sub("", text, count=1)
+    text = PERCENT.sub("", NAME_PREFIX.sub("", text, count=1))
     unit = UNIT.search(text)
     # "2 pi" to liczba, a nie 2 z jednostką "pi".
     if unit and unit.group().strip(" .") not in FUNCTIONS:
