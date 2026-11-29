@@ -19,6 +19,7 @@ const TASK: PracticeTask = {
   topic_name: 'Logarytmy',
   source: 'Maj',
   year: 2024,
+  formula: 2023,
   number: 5,
   subnumber: null,
   max_points: 1,
@@ -119,6 +120,10 @@ describe('taskSource', () => {
     expect(taskSource({ ...TASK, source: 'Próbny', number: 9, subnumber: 1 })).toBe(
       'Próbny 2024, zad. 9.1',
     )
+  })
+
+  it('marks only tasks from the 2015 formula', () => {
+    expect(taskSource({ ...TASK, formula: 2015 })).toBe('Maj 2024, formuła 2015, zad. 5')
   })
 })
 

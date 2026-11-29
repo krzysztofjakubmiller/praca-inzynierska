@@ -18,6 +18,7 @@ const TASK: Task = {
   topic_name: 'Logarytmy',
   source: 'Maj',
   year: 2024,
+  formula: 2023,
   number: 5,
   subnumber: null,
   max_points: 1,

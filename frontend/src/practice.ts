@@ -24,6 +24,8 @@ export interface PracticeTask {
   topic_name: string
   source: string
   year: number
+  /** Rok formuły CKE: 2015 albo 2023. */
+  formula: number
   number: number
   subnumber: number | null
   max_points: number
@@ -314,8 +316,9 @@ export function isShortContent(content: string): boolean {
   return visible.length <= SHORT_CONTENT
 }
 
-/** Np. „Maj 2024, zad. 9.1”. */
+/** Np. „Maj 2024, zad. 9.1”. Arkusz starej formuły ma ten sam termin co nowej, więc dostaje dopisek. */
 export function taskSource(task: PracticeTask): string {
   const number = task.subnumber ? `${task.number}.${task.subnumber}` : `${task.number}`
-  return `${task.source} ${task.year}, zad. ${number}`
+  const formula = task.formula === 2015 ? ', formuła 2015' : ''
+  return `${task.source} ${task.year}${formula}, zad. ${number}`
 }

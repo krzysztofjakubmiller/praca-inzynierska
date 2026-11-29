@@ -135,6 +135,7 @@ def task_for_student(session: Session, task: Task) -> dict:
         "topic_name": topic.name,
         "source": session.get(SourceKind, task.source_kind_id).name,
         "year": task.year,
+        "formula": task.formula,
         "number": task.number,
         "subnumber": task.subnumber,
         "max_points": task.max_points,

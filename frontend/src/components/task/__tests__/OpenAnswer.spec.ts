@@ -12,6 +12,7 @@ const TASK: Task = {
   topic_name: 'Liczby rzeczywiste',
   source: 'Maj',
   year: 2026,
+  formula: 2023,
   number: 12,
   subnumber: 1,
   max_points: 2,

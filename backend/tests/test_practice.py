@@ -83,6 +83,7 @@ def test_student_gets_the_task_without_the_answer(client, account, task):
     assert "answer" not in shown
     assert shown["topic_name"] == "Logarytmy"
     assert shown["source"] == "Maj"
+    assert shown["formula"] == 2023
     assert shown["choices"] == {"A": "$1$", "B": "$2$", "C": "$3$", "D": "$4$"}
 
 
