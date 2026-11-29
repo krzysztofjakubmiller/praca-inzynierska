@@ -1,6 +1,6 @@
 import { ref, watch, type InjectionKey, type Ref } from 'vue'
 import type { Exam } from '@/config/exams'
-import { BASIC_MAP, EXTENDED_MAP } from '@/maps'
+import { TOPIC_MAPS } from '@/maps'
 import { listGroups } from '@/maps/order'
 import { effectiveness, topicState, type TopicState } from '@/maps/progress'
 import type { Difficulty, LineColor, MapProgress, TopicMap } from '@/maps/types'
@@ -188,7 +188,7 @@ export function plural(count: number, one: string, few: string, many: string): s
 async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | null> {
   const [loaded, progress] = await Promise.all([loadStats(examId), loadProgress(examId)])
   if (!progress || loaded.recent_score === null) return null
-  const map = examId === 'matura-rozszerzona' ? EXTENDED_MAP : BASIC_MAP
+  const map = TOPIC_MAPS.find((item) => item.examId === examId)!
   const taskCounts = Object.fromEntries(
     Object.entries(progress.topics).map(([id, topic]) => [id, topic?.total ?? 0]),
   )

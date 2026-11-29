@@ -1,6 +1,8 @@
 import { BASIC_GRAPH, type BasicStationId } from './basic/graph'
 import { BASIC_LAYOUT } from './basic/layout'
 import { BASIC_SKETCHES } from './basic/sketches'
+import { E8_GRAPH, type E8StationId } from './e8/graph'
+import { E8_LAYOUT } from './e8/layout'
 import { EXTENDED_GRAPH, type ExtendedStationId } from './extended/graph'
 import { EXTENDED_LAYOUT } from './extended/layout'
 import { EXTENDED_SKETCHES } from './extended/sketches'
@@ -20,4 +22,10 @@ export const EXTENDED_MAP: TopicMap<ExtendedStationId> = {
   sketches: EXTENDED_SKETCHES,
 }
 
-export const TOPIC_MAPS: readonly TopicMap[] = [BASIC_MAP, EXTENDED_MAP]
+export const E8_MAP: TopicMap<E8StationId> = {
+  examId: 'e8',
+  graph: E8_GRAPH,
+  layout: E8_LAYOUT,
+}
+
+export const TOPIC_MAPS: readonly TopicMap[] = [BASIC_MAP, EXTENDED_MAP, E8_MAP]

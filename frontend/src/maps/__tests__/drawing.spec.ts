@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 
-import { BASIC_MAP, EXTENDED_MAP, TOPIC_MAPS } from '@/maps'
+import { BASIC_MAP, E8_MAP, EXTENDED_MAP, TOPIC_MAPS } from '@/maps'
 import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
+import { E8_DEMO_PROGRESS } from '@/maps/e8/demoProgress'
 import { EXTENDED_DEMO_PROGRESS } from '@/maps/extended/demoProgress'
 import { drawMap, type MapDrawing } from '@/maps/drawing'
 import { measureLabel as measure } from './textWidth'
@@ -65,15 +66,17 @@ describe.each(TOPIC_MAPS)('drawing the map of $examId', (map) => {
   })
 })
 
-describe('drawing the demo student', () => {
-  const progress = BASIC_DEMO_PROGRESS
-
+describe.each([
+  ['basic', BASIC_MAP, BASIC_DEMO_PROGRESS],
+  ['extended', EXTENDED_MAP, EXTENDED_DEMO_PROGRESS],
+  ['e8', E8_MAP, E8_DEMO_PROGRESS],
+] as const)('drawing the demo student on the %s map', (_, map, progress) => {
   it.each([
     [358, 680],
     [857, 267],
     [1100, 760],
   ])('fits passengers next to the names at %i × %i', (width, height) => {
-    const drawing = drawMap(BASIC_MAP, { width, height, progress, measure })
+    const drawing = drawMap(map, { width, height, progress, measure })
     expect(overlapping(drawing)).toEqual([])
     const waiting = drawing.stations.filter((station) => station.passengers > 0)
     expect(waiting.length).toBeGreaterThan(0)
@@ -84,7 +87,7 @@ describe('drawing the demo student', () => {
   })
 
   it('rings the last station and tells the student to continue there', () => {
-    const drawing = drawMap(BASIC_MAP, { width: 358, height: 680, progress, measure })
+    const drawing = drawMap(map, { width: 358, height: 680, progress, measure })
     const ringed = drawing.stations.filter((station) => station.ring)
     expect(ringed.map((station) => station.id)).toEqual([progress.lastStation])
     expect(ringed[0]!.ring).toBeGreaterThan(ringed[0]!.radius * 1.36 + drawing.strokeWidth)

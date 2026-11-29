@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { BASIC_MAP } from '@/maps'
+import { BASIC_MAP, E8_MAP } from '@/maps'
 import { dueTotal, nextStep } from '@/maps/nextStep'
 import type { MapProgress } from '@/maps/types'
 
@@ -51,10 +51,14 @@ describe('nextStep', () => {
     })
   })
 
-  it('suggests the first topic of the list when the student has not started any', () => {
+  it('suggests the start of the map when the student has not started any topic', () => {
     expect(nextStep(BASIC_MAP, progress([]), done, today)).toEqual({
       kind: 'continue',
       stationId: 'logarytmy',
+    })
+    expect(nextStep(E8_MAP, progress([]), done, today)).toEqual({
+      kind: 'continue',
+      stationId: 'ulamki',
     })
   })
 })

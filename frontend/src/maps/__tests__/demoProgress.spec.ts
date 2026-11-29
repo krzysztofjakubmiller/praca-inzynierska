@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest'
 
 import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
+import { E8_DEMO_PROGRESS } from '@/maps/e8/demoProgress'
 import { EXTENDED_DEMO_PROGRESS } from '@/maps/extended/demoProgress'
 import type { MapProgress } from '@/maps/types'
 
 describe.each([
   ['basic', BASIC_DEMO_PROGRESS],
   ['extended', EXTENDED_DEMO_PROGRESS],
+  ['e8', E8_DEMO_PROGRESS],
 ] as [string, MapProgress<string>][])('the %s demo student', (_, progress) => {
   it('keeps every count within its whole', () => {
     const problems = Object.entries(progress.topics)

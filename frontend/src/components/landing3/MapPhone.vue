@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { EXAMS, type Exam } from '@/config/exams'
-import { BASIC_MAP, EXTENDED_MAP } from '@/maps'
+import { BASIC_MAP, E8_MAP, EXTENDED_MAP } from '@/maps'
 import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
+import { E8_DEMO_PROGRESS } from '@/maps/e8/demoProgress'
 import { EXTENDED_DEMO_PROGRESS } from '@/maps/extended/demoProgress'
 import { DIFFICULTY_NAMES, progressShare } from '@/maps/progress'
 import type { MapProgress, TopicMap } from '@/maps/types'
@@ -12,9 +13,8 @@ import KeyRow from './KeyRow.vue'
 
 // Mapa tematów z aplikacji w ramce telefonu. Przyciski nad telefonem przełączają mapy,
 // a telefon ma wysokość całej mapy, więc nic się w nim nie przewija.
-// Egzamin ósmoklasisty nie ma jeszcze własnej mapy i pokazuje mapę matury podstawowej.
 const MAPS: Record<Exam['id'], { map: TopicMap; progress: MapProgress<string> }> = {
-  e8: { map: BASIC_MAP, progress: BASIC_DEMO_PROGRESS },
+  e8: { map: E8_MAP, progress: E8_DEMO_PROGRESS },
   'matura-podstawowa': { map: BASIC_MAP, progress: BASIC_DEMO_PROGRESS },
   'matura-rozszerzona': { map: EXTENDED_MAP, progress: EXTENDED_DEMO_PROGRESS },
 }
@@ -33,7 +33,10 @@ const station = computed(() => {
   if (!selected.value) return undefined
   const { name, difficulty } = shown.value.map.graph.stations[selected.value]!
   const share = progressShare(shown.value.progress.topics[selected.value])
-  return { name, facts: `temat ${DIFFICULTY_NAMES[difficulty]}, zrobione ${Math.round(share * 100)}%` }
+  return {
+    name,
+    facts: `temat ${DIFFICULTY_NAMES[difficulty]}, zrobione ${Math.round(share * 100)}%`,
+  }
 })
 
 watch(exam, () => (selected.value = undefined))
