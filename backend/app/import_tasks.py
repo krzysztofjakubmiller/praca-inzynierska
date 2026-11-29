@@ -23,7 +23,9 @@ class Result(BaseModel):
     # Opis pola dla ucznia, tylko przy kilku wynikach bez punktów za części, np. "Objętość".
     label: str | None = None
     expected: str
-    kind: Literal["liczba", "wartosci", "przedzial", "punkt", "punkty", "rownanie", "wyrazenie"]
+    kind: Literal[
+        "liczba", "wartosci", "przedzial", "punkt", "punkty", "serie", "rownanie", "wyrazenie"
+    ]
     points: int | None = Field(default=None, ge=1)
 
 

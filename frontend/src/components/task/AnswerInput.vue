@@ -24,6 +24,7 @@ const PLACEHOLDERS: Record<ResultKind, string> = {
   przedzial: '\\text{np. }(a;\\ b)\\cup\\langle c;\\ \\infty)',
   punkt: '\\text{np. }(a;\\ b)',
   punkty: '\\text{punkty po średniku: }(a;\\ b);\\ (c;\\ d)',
+  serie: '\\text{serie po średniku: }a+k\\pi;\\ b+2k\\pi',
   rownanie: '\\text{np. }y=ax+b',
   wyrazenie: '\\text{np. }a(x+b)',
 }

@@ -2,6 +2,8 @@ import pytest
 
 from app.equivalence import equivalent, expected_problem, read_latex
 
+SERIES = "$\\frac{\\pi}{6}+2k\\pi$, $\\frac{5\\pi}{6}+2k\\pi$, gdzie $k\\in\\mathbb{Z}$"
+
 
 @pytest.mark.parametrize(
     "student, expected, kind",
@@ -65,6 +67,18 @@ from app.equivalence import equivalent, expected_problem, read_latex
         ("C_1=(4; 3) lub C_2=(-4; -5)", "$(4, 3)$, $(-4, -5)$", "punkty"),
         ("\\left(\\sqrt{8};1\\right),(0;0)", "$(0, 0)$, $(2\\sqrt{2}, 1)$", "punkty"),
         ("(sqrt(8); 1)", "$(2\\sqrt{2}, 1)$", "punkty"),
+        ("x=\\frac{\\pi}{6}+2k\\pi; x=\\frac{5\\pi}{6}+2k\\pi", SERIES, "serie"),
+        ("5pi/6 + 2 pi n, pi/6 + 2 pi n, n \\in \\mathbb{Z}", SERIES, "serie"),
+        ("x=\\frac{13\\pi}{6}+2k\\pi lub x=-\\frac{7\\pi}{6}-2k\\pi", SERIES, "serie"),
+        ("k\\pi", "$\\pi + 2k\\pi$, $2k\\pi$, gdzie $k \\in \\mathbb{Z}$", "serie"),
+        ("-\\frac{\\pi}{6}+k\\pi", "$x=\\frac{5\\pi}{6}+k\\pi$, gdzie $k\\in C$", "serie"),
+        (
+            "\\frac{\\pi k}{2}; \\frac{\\pi}{12}+\\frac{\\pi k}{2}; -\\frac{\\pi}{12}+\\frac{\\pi k}{2}",
+            "$\\frac{\\pi k}{2}$, $-\\frac{\\pi}{12}+\\frac{\\pi k}{2}$ oraz "
+            "$\\frac{\\pi}{12}+\\frac{\\pi k}{2}$, gdzie $k\\in\\mathbb{Z}$",
+            "serie",
+        ),
+        ("\\frac{k\\pi}{5}", "$\\frac{2k\\pi}{5}$, $\\frac{\\pi}{5}+\\frac{2k\\pi}{5}$", "serie"),
         ("y = 2x + 1", "$y=2x+1$", "rownanie"),
         ("2x - y + 1 = 0", "$y=2x+1$", "rownanie"),
         ("4x - 2y = -2", "$y=2x+1$", "rownanie"),
@@ -104,6 +118,10 @@ def test_equivalent_answers(student, expected, kind):
         ("(4; 3)", "$(4, 3)$, $(-4, -5)$", "punkty"),
         ("(3; 4); (-4; -5)", "$(4, 3)$, $(-4, -5)$", "punkty"),
         ("(4; 3); (-4; -5); (1; 0)", "$(4, 3)$, $(-4, -5)$", "punkty"),
+        ("\\frac{\\pi}{6}+2k\\pi", SERIES, "serie"),
+        ("\\frac{\\pi}{6}+k\\pi; \\frac{5\\pi}{6}+k\\pi", SERIES, "serie"),
+        ("\\frac{\\pi}{6}+2k\\pi; \\frac{5\\pi}{6}+2k\\pi; \\pi+2k\\pi", SERIES, "serie"),
+        ("\\frac{\\pi}{3}+2k\\pi; \\frac{5\\pi}{6}+2k\\pi", SERIES, "serie"),
         ("y = 2x - 1", "$y=2x+1$", "rownanie"),
         ("3x^2 + 2x", "$3x^2-2x$", "wyrazenie"),
         ("0,25", "$25\\%$", "liczba"),
@@ -137,6 +155,10 @@ def test_different_answers(student, expected, kind):
         ("2(4; 3); (-4; -5)", "$(4, 3)$, $(-4, -5)$", "punkty"),
         ("(4; 3)); (-4; -5)", "$(4, 3)$, $(-4, -5)$", "punkty"),
         ("(4); (-4; -5)", "$(4, 3)$, $(-4, -5)$", "punkty"),
+        ("\\frac{\\pi}{6}", SERIES, "serie"),
+        ("\\frac{\\pi}{6}+k^2\\pi", SERIES, "serie"),
+        ("\\frac{\\pi}{6}+k\\pi n", SERIES, "serie"),
+        ("1+2k\\pi", SERIES, "serie"),
     ],
 )
 def test_unreadable_answer_is_not_wrong(student, expected, kind):
@@ -180,6 +202,7 @@ def test_expected_problem_names_the_result():
         ("9^9^9^9", "liczba", None),
         ("25\\%", "liczba", "25"),
         ("(4;3); (-4;-5,5)", "punkty", "(4; 3), (-4; -5{,}5)"),
+        ("x=\\frac{\\pi}{6}+2k\\pi; x=-k\\pi", "serie", "\\frac{\\pi}{6} + 2 k \\pi; - k \\pi"),
         ("2|x-1|", "wyrazenie", "2 \\left|{x - 1}\\right|"),
     ],
 )

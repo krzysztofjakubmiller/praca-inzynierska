@@ -1,4 +1,5 @@
 import re
+from math import gcd, lcm
 
 from sympy import (
     Abs,
@@ -11,6 +12,7 @@ from sympy import (
     Le,
     Lt,
     Pow,
+    Rational,
     S,
     Symbol,
     Union,
@@ -33,7 +35,7 @@ from sympy.parsing.sympy_parser import (
     standard_transformations,
 )
 
-KINDS = ("liczba", "wartosci", "przedzial", "punkt", "punkty", "rownanie", "wyrazenie")
+KINDS = ("liczba", "wartosci", "przedzial", "punkt", "punkty", "serie", "rownanie", "wyrazenie")
 
 MAX_LENGTH = 200
 # 9^(9^9) liczyłby się w nieskończoność, a na maturze wykładniki są małe.
@@ -398,6 +400,55 @@ def read_set(text: str):
     return Union(*(read_set_piece(piece) for piece in pieces))
 
 
+# Dopisek o parametrze na końcu, np. ", gdzie k \in \mathbb{Z}" albo "k ∈ C" ze starych arkuszy.
+PARAMETER = re.compile(
+    r"[,;]?\s*(?:gdzie\s*)?[A-Za-z]\s*(?:\\in|∈)\s*(?:\\mathbb\{[ZC]\}|ℤ|[ZC])\s*\.?\s*$"
+)
+
+
+def series_pieces(text: str) -> list[str]:
+    text = PARAMETER.sub("", text.replace("$", " "))
+    return [NAME_PREFIX.sub("", piece, count=1) for piece in values(text) if piece.strip()]
+
+
+def read_one_series(text: str) -> tuple[Rational, Rational]:
+    # Seria a + k·p jako para (a, p) w jednostkach pi. Na maturze początek i okres to zawsze
+    # wymierne wielokrotności pi, więc dalej liczy się dokładnie na ułamkach.
+    expr = read_expression(text)
+    if len(expr.free_symbols) != 1:
+        raise Unreadable
+    parameter = expr.free_symbols.pop()
+    step = simplify(expr.diff(parameter) / pi)
+    start = simplify(expr.subs(parameter, 0) / pi)
+    if not (step.is_rational and start.is_rational) or step == 0:
+        raise Unreadable
+    return start, abs(step)
+
+
+def read_series(text: str) -> list[tuple[Rational, Rational]]:
+    return [read_one_series(piece) for piece in series_pieces(text)]
+
+
+# π/97 + kπ/97 przy okresie 97π to tysiące reszt; prawdziwa odpowiedź ma ich najwyżej kilkanaście.
+MAX_RESIDUES = 1000
+
+
+def residues(series: list, period: Rational) -> set:
+    return {
+        (start + j * step) % period for start, step in series for j in range(int(period / step))
+    }
+
+
+def same_series(student: list, expected: list) -> bool:
+    # Dwie sumy serii to ten sam zbiór, gdy mają te same reszty z dzielenia przez wspólny okres:
+    # kπ to 2kπ razem z π + 2kπ, a -π/6 + kπ to 5π/6 + kπ.
+    steps = [step for _, step in student + expected]
+    period = Rational(lcm(*(step.p for step in steps)), gcd(*(step.q for step in steps)))
+    if sum(period / step for step in steps) > MAX_RESIDUES:
+        return False
+    return residues(student, period) == residues(expected, period)
+
+
 def read_equation(text: str) -> Expr:
     sides = text.replace("$", "").split("=")
     if len(sides) != 2:
@@ -460,6 +511,8 @@ def read(text: str, kind: str):
         return read_point(text)
     if kind == "punkty":
         return read_points(text)
+    if kind == "serie":
+        return read_series(text)
     if kind == "rownanie":
         return read_equation(text)
     return read_expression(FUNCTION_PREFIX.sub("", text.replace("$", ""), count=1))
@@ -476,6 +529,8 @@ def same(student, expected, kind: str) -> bool:
         return same_point(student, expected)
     if kind == "punkty":
         return same_elements(student, expected, same_point)
+    if kind == "serie":
+        return same_series(student, expected)
     # Równania są równoważne, gdy jedna różnica stron to stała wielokrotność drugiej.
     ratio = simplify(student / expected)
     return not ratio.free_symbols and ratio != 0 and ratio.is_finite is True
@@ -565,6 +620,8 @@ def read_latex(student: str, kind: str) -> str | None:
             return typed_latex(number_text(text))
         if kind == "wyrazenie":
             return typed_latex(FUNCTION_PREFIX.sub("", text, count=1))
+        if kind == "serie":
+            return "; ".join(typed_latex(piece) for piece in series_pieces(text))
     except Unreadable:
         return None
     if kind == "wartosci":
