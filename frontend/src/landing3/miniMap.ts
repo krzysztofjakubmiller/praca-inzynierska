@@ -1,4 +1,4 @@
-import { project, routeLine, type Orientation, type Point } from '@/maps/geometry'
+import { layoutPoints, project, routeLine, type Orientation, type Point } from '@/maps/geometry'
 import { stationPath } from '@/maps/shapes'
 import type { LineColor, TopicMap } from '@/maps/types'
 
@@ -40,7 +40,10 @@ const RADIUS = 8
 const EDGE = 18
 
 export function miniMap(map: TopicMap, orientation: Orientation): MiniMap {
-  const at = project(map.layout.points, orientation, { along: ALONG, across: ACROSS })
+  const at = project(layoutPoints(map.layout, orientation), orientation, {
+    along: ALONG,
+    across: ACROSS,
+  })
   const lines = map.graph.lines.map((line) => {
     const points = routeLine(line.stations.map((id) => at.get(id)!))
     return {

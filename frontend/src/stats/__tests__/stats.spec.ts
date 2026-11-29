@@ -31,6 +31,7 @@ const SMALL_MAP: TopicMap = {
       { id: 'pierwsza', name: 'Pierwsza', color: 1, stations: ['a', 'b'] },
       { id: 'druga', name: 'Druga', color: 2, stations: ['b', 'c'] },
     ],
+    start: 'a',
   },
   layout: { points: { a: { x: 0, y: 0 }, b: { x: 1, y: 0 }, c: { x: 2, y: 0 } } },
 }

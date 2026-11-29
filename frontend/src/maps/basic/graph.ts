@@ -185,4 +185,4 @@ const lines: Line<BasicStationId>[] = [
   },
 ]
 
-export const BASIC_GRAPH: MapGraph<BasicStationId> = { stations, lines }
+export const BASIC_GRAPH: MapGraph<BasicStationId> = { stations, lines, start: 'logarytmy' }

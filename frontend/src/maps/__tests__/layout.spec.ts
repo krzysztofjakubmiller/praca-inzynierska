@@ -36,13 +36,21 @@ function key(point: GridPoint): string {
   return `${point.x},${point.y}`
 }
 
-describe.each(TOPIC_MAPS)('map of $examId', (map) => {
+// Mapa pozioma może mieć własne punkty; sprawdzamy je tak samo jak pionowe.
+const layouts = TOPIC_MAPS.flatMap((map) => [
+  { name: `${map.examId} upright`, map, grid: map.layout.points },
+  ...(map.layout.landscapePoints
+    ? [{ name: `${map.examId} sideways`, map, grid: map.layout.landscapePoints }]
+    : []),
+])
+
+describe.each(layouts)('layout of $name', ({ map, grid }) => {
   const ids = Object.keys(map.graph.stations)
-  const points = Object.entries(map.layout.points)
-  const point = (id: string) => map.layout.points[id]!
+  const points = Object.entries(grid)
+  const point = (id: string) => grid[id]!
 
   it('gives every station a grid point and nothing else', () => {
-    expect(Object.keys(map.layout.points).sort()).toEqual([...ids].sort())
+    expect(Object.keys(grid).sort()).toEqual([...ids].sort())
   })
 
   it('places stations on whole grid points', () => {
@@ -82,6 +90,10 @@ describe.each(TOPIC_MAPS)('map of $examId', (map) => {
     }
     expect(problems).toEqual([])
   })
+})
+
+describe.each(TOPIC_MAPS)('lines of $examId', (map) => {
+  const ids = Object.keys(map.graph.stations)
 
   it('never runs two lines along the same segment', () => {
     const taken = new Map<string, string>()
@@ -130,5 +142,9 @@ describe.each(TOPIC_MAPS)('map of $examId', (map) => {
       .filter(([, station]) => ![0, 1, 2, 3].includes(station.difficulty))
       .map(([id]) => id)
     expect(problems).toEqual([])
+  })
+
+  it('starts at one of its stations', () => {
+    expect(ids).toContain(map.graph.start)
   })
 })

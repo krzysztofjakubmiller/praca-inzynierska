@@ -1,6 +1,15 @@
-import type { GridPoint } from './types'
+import type { GridPoint, MapLayout } from './types'
 
 export type Orientation = 'portrait' | 'landscape'
+
+export function layoutPoints(
+  layout: MapLayout<string>,
+  orientation: Orientation,
+): Readonly<Record<string, GridPoint>> {
+  return orientation === 'landscape' && layout.landscapePoints
+    ? layout.landscapePoints
+    : layout.points
+}
 
 export interface Point {
   x: number

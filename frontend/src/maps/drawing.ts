@@ -1,4 +1,5 @@
 import {
+  layoutPoints,
   project,
   projectPoint,
   routeLine,
@@ -107,8 +108,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
 
-function gridSize(map: TopicMap): { columns: number; rows: number } {
-  const points = Object.values(map.layout.points)
+function gridSize(map: TopicMap, orientation: Orientation): { columns: number; rows: number } {
+  const points = Object.values(layoutPoints(map.layout, orientation))
   return {
     columns: Math.max(...points.map((point) => point.x)) + 1,
     rows: Math.max(...points.map((point) => point.y)) + 1,
@@ -153,7 +154,8 @@ function compose({
     gap: BASE.passenger.gap * scale,
   }
 
-  const projected = project(map.layout.points, orientation, steps)
+  const points = layoutPoints(map.layout, orientation)
+  const projected = project(points, orientation, steps)
   const at = (id: string): Point => {
     const point = projected.get(id)!
     return { x: point.x + offset.x, y: point.y + offset.y }
@@ -199,7 +201,7 @@ function compose({
   const lastRow = Math.max(...ys)
   const prefer = (id: string, point: Point): MainSide => {
     if (orientation === 'portrait') return point.x < center.x - 1 ? 'left' : 'right'
-    if (alternate) return map.layout.points[id]!.y % 2 === 0 ? 'above' : 'below'
+    if (alternate) return points[id]!.y % 2 === 0 ? 'above' : 'below'
     return point.y > lastRow - 1 ? 'below' : 'above'
   }
 
@@ -236,11 +238,10 @@ function compose({
     },
   )
 
-  const maxX = gridSize(map).columns - 1
+  const maxX = gridSize(map, orientation).columns - 1
   // Mapa pionowa przestaje rosnąć powyżej szerokości dużego telefonu, więc na tablecie rysunki
   // rozsuwają się na boki w wolne miejsce, zamiast tłoczyć się przy liniach.
-  const spread =
-    orientation === 'portrait' ? Math.max(1, options.width / (PHONE_WIDTH * scale)) : 1
+  const spread = orientation === 'portrait' ? Math.max(1, options.width / (PHONE_WIDTH * scale)) : 1
   const sketches = (map.sketches ?? []).map((sketch) => {
     const point = projectPoint(sketch[orientation], orientation, steps, maxX)
     const width = sketch.width * SKETCH_SCALE * scale
@@ -376,7 +377,7 @@ function failures(drawing: MapDrawing): number {
 // Pion: szerokość jest twarda, a wysokość w miarę możliwości wypełnia ekran; jeśli mapa
 // się nie zmieści, przewija się w pionie.
 function drawPortrait(map: TopicMap, options: DrawOptions): MapDrawing {
-  const { columns, rows } = gridSize(map)
+  const { columns, rows } = gridSize(map, 'portrait')
   const scale = clamp(options.width / PHONE_WIDTH, 1, 1.35)
   const across = BASE.across * scale
   const bounds = { x: EDGE, y: -UNBOUNDED, width: options.width - 2 * EDGE, height: 2 * UNBOUNDED }
@@ -428,7 +429,7 @@ function arrangeLandscape(
   options: DrawOptions,
   sketchesInside: boolean,
 ): MapDrawing {
-  const { columns, rows } = gridSize(map)
+  const { columns, rows } = gridSize(map, 'landscape')
   const bounds = { x: -UNBOUNDED, y: -UNBOUNDED, width: 2 * UNBOUNDED, height: 2 * UNBOUNDED }
   const { along: alongLimits, across: acrossLimits } = LANDSCAPE_STEPS
   const alongFor = (margin: number) =>

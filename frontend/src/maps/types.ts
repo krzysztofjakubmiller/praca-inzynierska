@@ -27,6 +27,8 @@ export interface MapGraph<Id extends string> {
   stations: Readonly<Record<Id, Station>>
   /** Kolejność linii wyznacza też kolejność tematów w widoku listy. */
   lines: readonly Line<Id>[]
+  /** Temat proponowany uczniowi, który jeszcze żadnego nie zaczął. */
+  start: Id
 }
 
 /**
@@ -43,6 +45,11 @@ export type LabelSide =
 
 export interface MapLayout<Id extends string> {
   points: Readonly<Record<Id, GridPoint>>
+  /**
+   * Osobny układ mapy poziomej, gdy obrócony pionowy wygląda na szerokim ekranie gorzej.
+   * Punkty są w tej samej siatce co pionowe i też są obracane.
+   */
+  landscapePoints?: Readonly<Record<Id, GridPoint>>
   /** Ręczne miejsce etykiety dla stacji, przy której automat wybiera brzydko. */
   labels?: Partial<Record<Id, { portrait?: LabelSide; landscape?: LabelSide }>>
 }

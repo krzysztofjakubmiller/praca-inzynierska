@@ -1,4 +1,3 @@
-import { listOrder } from './order'
 import type { MapProgress, TopicMap } from './types'
 
 export interface DiagnosticSheets {
@@ -20,7 +19,8 @@ export function dueTotal(progress: MapProgress<string> | undefined): number {
 
 /**
  * Co uczeń powinien zrobić teraz: najpierw arkusz diagnostyczny (pierwszy albo ten, którego
- * termin minął), potem powtórki, a gdy ich nie ma, dalej ostatnio robiony temat.
+ * termin minął), potem powtórki, a gdy ich nie ma, dalej ostatnio robiony temat, a bez niego
+ * temat startowy mapy.
  */
 export function nextStep(
   map: TopicMap,
@@ -32,5 +32,5 @@ export function nextStep(
   if (sheets.next && sheets.next <= today) return { kind: 'diagnostic', first: false }
   const count = dueTotal(progress)
   if (count > 0) return { kind: 'reviews', count }
-  return { kind: 'continue', stationId: progress?.lastStation ?? listOrder(map)[0]! }
+  return { kind: 'continue', stationId: progress?.lastStation ?? map.graph.start }
 }

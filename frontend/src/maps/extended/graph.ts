@@ -144,4 +144,8 @@ const lines: Line<ExtendedStationId>[] = [
   },
 ]
 
-export const EXTENDED_GRAPH: MapGraph<ExtendedStationId> = { stations, lines }
+export const EXTENDED_GRAPH: MapGraph<ExtendedStationId> = {
+  stations,
+  lines,
+  start: 'trygonometria',
+}
