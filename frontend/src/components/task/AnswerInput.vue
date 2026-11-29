@@ -23,6 +23,7 @@ const PLACEHOLDERS: Record<ResultKind, string> = {
   wartosci: '\\text{wyniki po średniku: }a;\\ b',
   przedzial: '\\text{np. }(a;\\ b)\\cup\\langle c;\\ \\infty)',
   punkt: '\\text{np. }(a;\\ b)',
+  punkty: '\\text{punkty po średniku: }(a;\\ b);\\ (c;\\ d)',
   rownanie: '\\text{np. }y=ax+b',
   wyrazenie: '\\text{np. }a(x+b)',
 }

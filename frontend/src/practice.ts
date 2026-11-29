@@ -6,7 +6,8 @@ export type AnswerFormat = 'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' |
 export type PracticeMode = 'cwiczenie' | 'losowe' | 'powtorka'
 export type Rating = 'latwy' | 'sredni' | 'trudny' | 'bardzo-trudny'
 
-export type ResultKind = 'liczba' | 'wartosci' | 'przedzial' | 'punkt' | 'rownanie' | 'wyrazenie'
+export type ResultKind =
+  'liczba' | 'wartosci' | 'przedzial' | 'punkt' | 'punkty' | 'rownanie' | 'wyrazenie'
 
 /** Pole na wynik końcowy zadania otwartego; part i points tylko przy kilku częściach. */
 export interface ResultField {

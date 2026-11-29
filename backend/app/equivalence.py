@@ -33,7 +33,7 @@ from sympy.parsing.sympy_parser import (
     standard_transformations,
 )
 
-KINDS = ("liczba", "wartosci", "przedzial", "punkt", "rownanie", "wyrazenie")
+KINDS = ("liczba", "wartosci", "przedzial", "punkt", "punkty", "rownanie", "wyrazenie")
 
 MAX_LENGTH = 200
 # 9^(9^9) liczyłby się w nieskończoność, a na maturze wykładniki są małe.
@@ -287,6 +287,35 @@ def read_point(text: str) -> tuple:
     return tuple(read_number(coordinate) for coordinate in coordinates)
 
 
+# Między punktami wolno pisać tylko przecinek, średnik, słowo i nazwę punktu, np. "C_1=".
+BETWEEN_POINTS = re.compile(r"(?:[\s,;]|lub|oraz|i|[A-Za-z](?:_?\{?\w*\}?)?\s*=)*")
+
+
+def read_points(text: str) -> list[tuple]:
+    # Punkty to nawiasy najwyższego poziomu. Przecinek i średnik dzielą też współrzędne,
+    # więc tekstu nie da się po prostu rozciąć jak przy wartościach.
+    text = text.replace("$", " ").replace("\\left", "").replace("\\right", "")
+    points = []
+    between = []
+    depth = start = 0
+    for index, char in enumerate(text):
+        if char == "(":
+            if depth == 0:
+                start = index
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth < 0:
+                raise Unreadable
+            if depth == 0:
+                points.append(read_point(text[start : index + 1]))
+        elif depth == 0:
+            between.append(char)
+    if depth or not points or not BETWEEN_POINTS.fullmatch("".join(between)):
+        raise Unreadable
+    return points
+
+
 SET_REPLACEMENTS = [
     # Przed \le, bo inaczej \left zamieniłoby się w "<=ft".
     ("\\left", ""),
@@ -402,6 +431,17 @@ def same_number(first: Expr, second: Expr) -> bool:
     return simplify(first - second) == 0
 
 
+def same_point(first: tuple, second: tuple) -> bool:
+    return len(first) == len(second) and all(map(same_number, first, second))
+
+
+def same_elements(student, expected, equal) -> bool:
+    # Zbiory porównuje się przez sprawdzenie każdej pary, bo sqrt(8) i 2*sqrt(2) to ta sama liczba.
+    return all(any(equal(a, b) for b in expected) for a in student) and all(
+        any(equal(a, b) for a in student) for b in expected
+    )
+
+
 def read(text: str, kind: str):
     if kind not in KINDS:
         raise ValueError(f"nieznany rodzaj wyniku {kind}")
@@ -418,6 +458,8 @@ def read(text: str, kind: str):
         return read_set(text)
     if kind == "punkt":
         return read_point(text)
+    if kind == "punkty":
+        return read_points(text)
     if kind == "rownanie":
         return read_equation(text)
     return read_expression(FUNCTION_PREFIX.sub("", text.replace("$", ""), count=1))
@@ -427,14 +469,13 @@ def same(student, expected, kind: str) -> bool:
     if kind in ("liczba", "wyrazenie"):
         return same_number(student, expected)
     if kind == "wartosci":
-        # Zbiory porównuje się przez sprawdzenie każdej pary, bo sqrt(8) i 2*sqrt(2) to ta sama liczba.
-        return all(any(same_number(a, b) for b in expected) for a in student) and all(
-            any(same_number(a, b) for a in student) for b in expected
-        )
+        return same_elements(student, expected, same_number)
     if kind == "przedzial":
         return student == expected
     if kind == "punkt":
-        return len(student) == len(expected) and all(map(same_number, student, expected))
+        return same_point(student, expected)
+    if kind == "punkty":
+        return same_elements(student, expected, same_point)
     # Równania są równoważne, gdy jedna różnica stron to stała wielokrotność drugiej.
     ratio = simplify(student / expected)
     return not ratio.free_symbols and ratio != 0 and ratio.is_finite is True
@@ -495,6 +536,10 @@ def shown(value: Expr, decimal: bool) -> str:
     return latex(value)
 
 
+def shown_point(point: tuple, decimal: bool) -> str:
+    return "(" + "; ".join(shown(number, decimal) for number in point) + ")"
+
+
 def typed_latex(text: str) -> str:
     # Bez wyliczania: kto wpisał 3^2, widzi 3^2, a nie 9. Wywoływane dopiero po read, więc wpis
     # przeszedł już wszystkie sprawdzenia, a bez wyliczania potęgi nie liczą się wcale.
@@ -525,7 +570,9 @@ def read_latex(student: str, kind: str) -> str | None:
     if kind == "wartosci":
         return "; ".join(shown(number, decimal) for number in sorted(value, key=default_sort_key))
     if kind == "punkt":
-        return "(" + "; ".join(shown(number, decimal) for number in value) + ")"
+        return shown_point(value, decimal)
+    if kind == "punkty":
+        return ", ".join(shown_point(point, decimal) for point in value)
     if kind in ("liczba", "wyrazenie"):
         return shown(value, decimal)
     return latex(value)
