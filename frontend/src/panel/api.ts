@@ -23,6 +23,7 @@ export interface TaskSummary {
   topic: string
   source: string
   year: number
+  formula: number
   number: number
   subnumber: number | null
   content: string
@@ -68,6 +69,7 @@ export interface TaskUpdate extends CkeSections {
 export interface TaskDetails extends TaskUpdate {
   id: number
   exam: string
+  formula: number
   read_method: string
   read_model: string | null
   ai_content: string | null

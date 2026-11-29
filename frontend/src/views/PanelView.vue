@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import MathText from '@/components/task/MathText.vue'
 import { panelApi, type ExamOptions, type TaskSummary } from '@/panel/api'
-import { STATUS_LABELS, taskNumber, useProblems } from '@/panel/format'
+import { STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/format'
 import '@/assets/panel.css'
 
 const router = useRouter()
@@ -290,7 +290,7 @@ function startReview() {
           />
           <RouterLink class="task-list__row" :to="{ name: 'panel-task', params: { id: task.id } }">
             <span class="task-list__meta">
-              id {{ task.id }} · {{ task.source }} {{ task.year }}, nr {{ taskNumber(task) }} ·
+              id {{ task.id }} · {{ task.source }} {{ task.year }}{{ formulaNote(task) }}, nr {{ taskNumber(task) }} ·
               {{ task.topic }}
             </span>
             <span class="panel__status" :data-status="task.review_status">

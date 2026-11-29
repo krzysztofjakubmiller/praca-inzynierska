@@ -90,6 +90,7 @@ def test_imported_tasks_are_listed_for_review(client):
     assert [task["id"] for task in listed] == ids
     assert listed[0]["topic"] == "Logarytmy"
     assert listed[0]["source"] == "Maj"
+    assert listed[0]["formula"] == 2023
 
 
 def test_tasks_are_filtered_by_figure(client, session):

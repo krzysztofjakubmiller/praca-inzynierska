@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import MathText from '@/components/task/MathText.vue'
 import { panelApi, type ExamOptions, type TaskSummary } from '@/panel/api'
-import { STATUS_LABELS, taskNumber, useProblems } from '@/panel/format'
+import { STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/format'
 import '@/assets/panel.css'
 
 const { problems, run } = useProblems()
@@ -85,7 +85,7 @@ watch(
             :to="{ name: 'panel-template', params: { id: task.id } }"
           >
             <span class="templates__meta">
-              id {{ task.id }} · {{ task.source }} {{ task.year }}, nr {{ taskNumber(task) }} ·
+              id {{ task.id }} · {{ task.source }} {{ task.year }}{{ formulaNote(task) }}, nr {{ taskNumber(task) }} ·
               {{ task.topic }}
             </span>
             <span

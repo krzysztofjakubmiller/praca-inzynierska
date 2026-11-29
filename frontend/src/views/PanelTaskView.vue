@@ -16,7 +16,7 @@ import {
   type TaskUpdate,
   Rejected,
 } from '@/panel/api'
-import { ANSWER_FORMATS, STATUS_LABELS, taskNumber, useProblems } from '@/panel/format'
+import { ANSWER_FORMATS, STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/format'
 import '@/assets/panel.css'
 
 const route = useRoute()
@@ -167,7 +167,7 @@ function remove() {
     <header class="review__header">
       <template v-if="task && form">
         <!-- Opis z formularza, więc zmienia się na bieżąco przy poprawianiu źródła. -->
-        <h1>{{ sourceName }} {{ form.year }}, zadanie {{ taskNumber(form) }}</h1>
+        <h1>{{ sourceName }} {{ form.year }}{{ formulaNote(form) }}, zadanie {{ taskNumber(form) }}</h1>
         <p class="review__subtitle">
           {{ topicName }} · id {{ task.id }}
           <span class="panel__status" :data-status="task.review_status">
@@ -308,7 +308,7 @@ function remove() {
       >
         <h2 id="preview-title">Podgląd</h2>
         <p class="review__meta">
-          {{ sourceName }} {{ form.year }}, zadanie {{ taskNumber(form) }} ({{ form.max_points }}
+          {{ sourceName }} {{ form.year }}{{ formulaNote(form) }}, zadanie {{ taskNumber(form) }} ({{ form.max_points }}
           pkt)
         </p>
         <MathText :text="form.content" />

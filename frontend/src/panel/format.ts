@@ -13,6 +13,11 @@ export const ANSWER_FORMATS: Record<AnswerFormat, string> = {
   otwarte: 'otwarte',
 }
 
+// Arkusz starej formuły ma ten sam termin i numery co arkusz nowej, więc dostaje dopisek.
+export function formulaNote(task: { formula: number }): string {
+  return task.formula === 2015 ? ', formuła 2015' : ''
+}
+
 export function taskNumber(task: { number: number; subnumber: number | null }): string {
   return task.subnumber ? `${task.number}.${task.subnumber}` : String(task.number)
 }
