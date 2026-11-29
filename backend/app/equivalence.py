@@ -49,6 +49,9 @@ TYPED_TRANSFORMATIONS = standard_transformations + (implicit_multiplication_appl
 NAMES = {letter: Symbol(letter) for letter in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 NAMES |= {"sqrt": sqrt, "root": root, "pi": pi, "oo": oo, "abs": Abs}
 FUNCTIONS = {"sqrt", "root", "pi", "oo", "abs"}
+# Abs liczy się nawet przy evaluate=False: |-3| dałoby w podglądzie 3, a |m^2-m-2| zmieniłoby
+# kolejność na |2+m-m^2|.
+TYPED_NAMES = NAMES | {"abs": lambda value: Abs(value, evaluate=False)}
 
 # parse_expr w środku używa eval, więc przepuszcza tylko cyfry, litery, działania i nawiasy.
 # Bez podkreślników i cudzysłowów nie da się dojść do niczego w Pythonie.
@@ -598,7 +601,9 @@ def shown_point(point: tuple, decimal: bool) -> str:
 def typed_latex(text: str) -> str:
     # Bez wyliczania: kto wpisał 3^2, widzi 3^2, a nie 9. Wywoływane dopiero po read, więc wpis
     # przeszedł już wszystkie sprawdzenia, a bez wyliczania potęgi nie liczą się wcale.
-    shown = latex(parse_unevaluated(plain_text(text), NAMES, TYPED_TRANSFORMATIONS), order="none")
+    shown = latex(
+        parse_unevaluated(plain_text(text), TYPED_NAMES, TYPED_TRANSFORMATIONS), order="none"
+    )
     # Bez wyliczania 1/3 to 1 razy 1/3 i SymPy drukuje "1 \cdot \frac{1}{3}".
     shown = re.sub(r"(?<![\d.])1 \\cdot (?=\\frac\{1\})", "", shown)
     return re.sub(r"(?<=\d)\.(?=\d)", "{,}", shown)

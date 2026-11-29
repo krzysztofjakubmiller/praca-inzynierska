@@ -204,6 +204,8 @@ def test_expected_problem_names_the_result():
         ("(4;3); (-4;-5,5)", "punkty", "(4; 3), (-4; -5{,}5)"),
         ("x=\\frac{\\pi}{6}+2k\\pi; x=-k\\pi", "serie", "\\frac{\\pi}{6} + 2 k \\pi; - k \\pi"),
         ("2|x-1|", "wyrazenie", "2 \\left|{x - 1}\\right|"),
+        ("|-3|", "liczba", "\\left|{-3}\\right|"),
+        ("\\frac12|m^2-m-2|", "wyrazenie", "\\frac{1}{2} \\left|{m^{2} - m - 2}\\right|"),
     ],
 )
 def test_preview_shows_what_was_read(student, kind, shown):
