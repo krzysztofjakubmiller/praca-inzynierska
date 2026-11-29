@@ -109,3 +109,113 @@ export function insideLasso(stroke: Stroke, lasso: Point[]): boolean {
   const count = stroke.points.filter((point) => inside(point.x, point.y, lasso)).length
   return count > 0 && count * 2 >= stroke.points.length
 }
+
+const GREEK: Record<string, string> = {
+  alpha: 'α',
+  beta: 'β',
+  gamma: 'γ',
+  delta: 'δ',
+  pi: 'π',
+  varphi: 'φ',
+  phi: 'φ',
+}
+const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
+
+/** Napis z rysunku ($60^\circ$, $2\sqrt{3}$, $K_1$) jako zwykły tekst: 60°, 2√3, K₁. */
+export function plainMath(tex: string): string {
+  return tex
+    .replace(/\$/g, '')
+    .replace(/\^\{?\\circ\}?/g, '°')
+    .replace(/\\sqrt\{([^}]*)\}/g, '√$1')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+    .replace(/_\{?(\d)\}?/g, (_, digit: string) => SUBSCRIPTS[Number(digit)]!)
+    .replace(/\\([a-zA-Z]+)/g, (_, name: string) => GREEK[name] ?? name)
+    .replace(/[{}]/g, '')
+}
+
+const SVG = 'http://www.w3.org/2000/svg'
+const STYLES = [
+  'fill',
+  'fill-opacity',
+  'stroke',
+  'stroke-width',
+  'stroke-opacity',
+  'stroke-dasharray',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'opacity',
+  'font-family',
+  'font-size',
+  'font-style',
+  'font-weight',
+  'text-anchor',
+  'dominant-baseline',
+  'display',
+  'visibility',
+]
+// Obraz idzie na białym tle, więc kolory motywu zamieniają się na kolory jasnej kartki.
+const PAPER: Record<string, string> = {
+  '--ink': '#000',
+  '--ink-soft': '#555',
+  '--surface': '#fff',
+  '--ground': '#fff',
+  '--hairline': 'rgb(0 0 0 / 0.12)',
+}
+
+/**
+ * Rysunek z zadania jako obraz. Obraz SVG nie widzi stylów strony, więc kopia dostaje
+ * wyliczone style wprost w atrybucie style. Napisy KaTeX z foreignObject zamieniają się
+ * na zwykły tekst, bo obraz SVG nie wczyta stylów ani czcionek KaTeX.
+ */
+export async function figureImage(
+  svg: SVGSVGElement,
+  width: number,
+  height: number,
+): Promise<HTMLImageElement> {
+  const probe = document.createElement('span')
+  svg.parentElement!.append(probe)
+  const paper = new Map(
+    Object.entries(PAPER).map(([name, color]) => {
+      probe.style.color = `var(${name})`
+      return [getComputedStyle(probe).color, color]
+    }),
+  )
+  probe.remove()
+  const onPaper = (color: string) => paper.get(color) ?? color
+
+  const copy = svg.cloneNode(true) as SVGSVGElement
+  const copies = copy.querySelectorAll('*')
+  svg.querySelectorAll('*').forEach((original, index) => {
+    const style = getComputedStyle(original)
+    const element = copies[index]!
+    if (original.tagName !== 'foreignObject') {
+      element.setAttribute(
+        'style',
+        STYLES.map((name) => `${name}:${onPaper(style.getPropertyValue(name))}`).join(';'),
+      )
+      return
+    }
+    const text = document.createElementNS(SVG, 'text')
+    const x = Number(original.getAttribute('x')) + Number(original.getAttribute('width')) / 2
+    const y = Number(original.getAttribute('y')) + Number(original.getAttribute('height')) / 2
+    text.setAttribute('x', String(x))
+    text.setAttribute('y', String(y))
+    text.setAttribute(
+      'style',
+      `fill:${onPaper(style.color)};font:16px 'Times New Roman',serif;` +
+        'text-anchor:middle;dominant-baseline:central',
+    )
+    text.textContent = plainMath(original.getAttribute('data-tex') ?? '')
+    element.replaceWith(text)
+  })
+  copy.setAttribute('xmlns', SVG)
+  copy.setAttribute('width', String(width))
+  copy.setAttribute('height', String(height))
+
+  const image = new Image()
+  image.src =
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(new XMLSerializer().serializeToString(copy))
+  await image.decode()
+  return image
+}

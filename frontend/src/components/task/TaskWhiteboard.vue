@@ -6,6 +6,7 @@ import { theme } from '@/theme'
 import {
   drawStroke,
   drawStrokes,
+  figureImage,
   insideLasso,
   lineWidth,
   touches,
@@ -62,6 +63,7 @@ const FIGURE_WIDTH = 420
 
 const sheet = useTemplateRef<HTMLDialogElement>('sheet')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
+const figure = useTemplateRef<HTMLElement>('figure')
 const tool = ref<Mode>('pen')
 // area ściera kawałek kreski pod palcem, stroke usuwa całą kreskę, której dotknie.
 const eraserMode = ref<'area' | 'stroke'>('area')
@@ -115,6 +117,10 @@ let pinch: {
 } | null = null
 let revision = 0
 let observer: ResizeObserver | undefined
+// Rysunki SVG z zadania i ich miejsce na tablicy. Po zamknięciu tablicy rysunek nie ma
+// rozmiaru, więc mierzy się go przy każdej kresce, gdy tablica jest otwarta.
+let figureParts: { svg: SVGSVGElement; x: number; y: number; width: number; height: number }[] =
+  []
 
 function themeColor(name: string, fallback: string): string {
   return canvas.value ? getComputedStyle(canvas.value).getPropertyValue(name).trim() : fallback
@@ -183,6 +189,25 @@ function repaint() {
   paint(context)
 }
 
+// Kwadraciki w legendzie diagramu kołowego są osobnymi SVG z aria-hidden; bez podpisów obok
+// nic by nie mówiły, więc zostają pominięte.
+function measureFigure() {
+  if (!figure.value || !canvas.value) return
+  const area = canvas.value.getBoundingClientRect()
+  figureParts = [...figure.value.querySelectorAll<SVGSVGElement>('svg:not([aria-hidden])')].map(
+    (svg) => {
+      const box = svg.getBoundingClientRect()
+      return {
+        svg,
+        x: (box.left - area.left) / zoom.value + offsetX.value,
+        y: (box.top - area.top) / zoom.value + offset.value,
+        width: box.width / zoom.value,
+        height: box.height / zoom.value,
+      }
+    },
+  )
+}
+
 function onScreen(event: PointerEvent) {
   const box = canvas.value!.getBoundingClientRect()
   return { x: event.clientX - box.left, y: event.clientY - box.top }
@@ -226,6 +251,7 @@ function start(event: PointerEvent) {
     return
   }
   if (fingers.size > 2 || pinch) return
+  measureFigure()
   const point = pointOf(event)
   if (tool.value === 'select') return startSelect(point)
   if (tool.value === 'eraser' && eraserMode.value === 'stroke') {
@@ -456,17 +482,36 @@ const MARGIN = 16
 const GAP = 40
 const LONGEST = 1500
 
-// Kreski w nowych miejscach: bez marginesów i pustych pasów.
-function packed(): { strokes: Stroke[]; width: number; height: number } {
-  const spans = strokes.map((stroke) => ({
+interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+function boxOf(stroke: Stroke): Box {
+  return {
+    left: Math.min(...stroke.points.map((point) => point.x - point.width)),
+    right: Math.max(...stroke.points.map((point) => point.x + point.width)),
     top: Math.min(...stroke.points.map((point) => point.y - point.width)),
     bottom: Math.max(...stroke.points.map((point) => point.y + point.width)),
-  }))
-  const left = Math.min(...strokes.flatMap((stroke) => stroke.points.map((p) => p.x - p.width)))
-  const right = Math.max(...strokes.flatMap((stroke) => stroke.points.map((p) => p.x + p.width)))
-  // Kreski od najwyższej: następna, która zaczyna się dalej niż GAP pod dotychczasowym
+  }
+}
+
+// Kreski w nowych miejscach: bez marginesów i pustych pasów. Rysunek z zadania, jeśli idzie
+// do obrazu, przesuwa się razem ze swoim pasem, żeby kreski dalej na nim leżały.
+function packed(figureBox: Box | null): {
+  strokes: Stroke[]
+  width: number
+  height: number
+  figureShift: { x: number; y: number }
+} {
+  const spans = [...strokes.map(boxOf), ...(figureBox ? [figureBox] : [])]
+  const left = Math.min(...spans.map((span) => span.left))
+  const right = Math.max(...spans.map((span) => span.right))
+  // Od najwyżej położonej kreski: następna, która zaczyna się dalej niż GAP pod dotychczasowym
   // zapisem, otwiera nowy pas, a cały pas przesuwa się w górę.
-  const order = strokes.map((_, index) => index).sort((a, b) => spans[a]!.top - spans[b]!.top)
+  const order = spans.map((_, index) => index).sort((a, b) => spans[a]!.top - spans[b]!.top)
   const shifts: number[] = []
   let shift = 0
   let bandBottom = -Infinity
@@ -488,16 +533,44 @@ function packed(): { strokes: Stroke[]; width: number; height: number } {
     })),
   }))
   const height = Math.max(...spans.map((span, index) => span.bottom - shifts[index]!)) + MARGIN
-  return { strokes: moved, width: right - left + 2 * MARGIN, height }
+  return {
+    strokes: moved,
+    width: right - left + 2 * MARGIN,
+    height,
+    figureShift: { x: MARGIN - left, y: -(shifts[strokes.length] ?? 0) },
+  }
+}
+
+// Rysunek trafia do obrazu, gdy uczeń coś na nim napisał; bez tego Dyżurny widziałby kreski
+// i podpisy oderwane od figury.
+function writtenFigure(): Box | null {
+  if (!figureParts.length) return null
+  const box = {
+    left: Math.min(...figureParts.map((part) => part.x)),
+    right: Math.max(...figureParts.map((part) => part.x + part.width)),
+    top: Math.min(...figureParts.map((part) => part.y)),
+    bottom: Math.max(...figureParts.map((part) => part.y + part.height)),
+  }
+  const onFigure = strokes.some((stroke) =>
+    stroke.points.some(
+      (point) =>
+        point.x >= box.left &&
+        point.x <= box.right &&
+        point.y >= box.top &&
+        point.y <= box.bottom,
+    ),
+  )
+  return onFigure ? box : null
 }
 
 /**
  * Obraz tablicy jako PNG: kreski w kolorze tekstu są czarne, kolorowe zostają, tło białe,
  * niezależnie od motywu. Obraz obejmuje cały zapis, a nie widoczny wycinek tablicy.
  */
-function image(): Promise<Blob | null> {
-  if (!strokes.length) return Promise.resolve(null)
-  const board = packed()
+async function image(): Promise<Blob | null> {
+  if (!strokes.length) return null
+  const figureBox = writtenFigure()
+  const board = packed(figureBox)
   const scale = Math.min(2, LONGEST / Math.max(board.width, board.height))
   const width = Math.ceil(board.width * scale)
   const height = Math.ceil(board.height * scale)
@@ -511,11 +584,26 @@ function image(): Promise<Blob | null> {
   result.width = width
   result.height = height
   const resultContext = result.getContext('2d')
-  if (!inkContext || !resultContext) return Promise.resolve(null)
+  if (!inkContext || !resultContext) return null
   inkContext.scale(scale, scale)
   drawStrokes(inkContext, board.strokes, '#000')
   resultContext.fillStyle = '#fff'
   resultContext.fillRect(0, 0, width, height)
+  if (figureBox) {
+    resultContext.save()
+    resultContext.scale(scale, scale)
+    for (const part of figureParts) {
+      const picture = await figureImage(part.svg, part.width, part.height)
+      resultContext.drawImage(
+        picture,
+        part.x + board.figureShift.x,
+        part.y + board.figureShift.y,
+        part.width,
+        part.height,
+      )
+    }
+    resultContext.restore()
+  }
   resultContext.drawImage(ink, 0, 0)
   return new Promise((resolve) => result.toBlob(resolve, 'image/png'))
 }
@@ -745,6 +833,7 @@ watch(theme, () => nextTick(redraw))
       >
         <div
           v-if="$slots.figure && figureWidth"
+          ref="figure"
           class="whiteboard__figure"
           :style="{
             width: `${figureWidth}px`,
