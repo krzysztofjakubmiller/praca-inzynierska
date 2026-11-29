@@ -8,6 +8,8 @@ from app.equivalence import equivalent, expected_problem, read_latex
     [
         ("11/24", "$\\frac{11}{24}$", "liczba"),
         ("22/48", "$\\frac{11}{24}$", "liczba"),
+        ("11\\div 24", "$\\frac{11}{24}$", "liczba"),
+        ("11÷24", "$\\frac{11}{24}$", "liczba"),
         ("1,2", "$p=1{,}2$", "liczba"),
         ("6/5", "$p=1{,}2$", "liczba"),
         ("0.5", "$\\frac{1}{2}$", "liczba"),
@@ -145,6 +147,9 @@ def test_expected_problem_names_the_result():
         ("21*(1/3)", "liczba", "21 \\cdot \\frac{1}{3}"),
         ("2(3+1)", "liczba", "2 \\left(3 + 1\\right)"),
         ("x√2", "wyrazenie", "x \\sqrt{2}"),
+        ("2\\div 5", "liczba", "\\frac{2}{5}"),
+        ("2\\cdot5\\cdot5{,}1", "liczba", "2 \\cdot 5 \\cdot 5{,}1"),
+        ("1,5x+0,5", "wyrazenie", "1{,}5 x + 0{,}5"),
         ("9^9^9^9", "liczba", None),
     ],
 )

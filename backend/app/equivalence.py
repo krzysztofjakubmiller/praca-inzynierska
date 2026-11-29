@@ -40,6 +40,8 @@ MAX_EXPONENT = 100
 
 # rationalize: 1.2 staje się 6/5, więc porównanie jest dokładne, bez błędów zaokrągleń.
 TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application, rationalize)
+# Do podglądu bez rationalize, żeby 5,1 zostało 5,1, a nie \frac{51}{10}.
+TYPED_TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application,)
 # Każda litera to zwykła zmienna. Bez tego E, I, N, S, O znaczyłyby w SymPy coś innego.
 NAMES = {letter: Symbol(letter) for letter in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 NAMES |= {"sqrt": sqrt, "root": root, "pi": pi, "oo": oo}
@@ -63,6 +65,7 @@ REPLACEMENTS = [
     ("{,}", "."),
     ("\\cdot", "*"),
     ("\\times", "*"),
+    ("\\div", "/"),
     ("\\pi", "pi"),
     ("\\infty", "oo"),
     ("\\,", " "),
@@ -72,6 +75,7 @@ REPLACEMENTS = [
     ("−", "-"),
     ("·", "*"),
     ("×", "*"),
+    ("÷", "/"),
     (":", "/"),
     ("π", "pi"),
     ("∞", "oo"),
@@ -154,9 +158,9 @@ def split_letters(match: re.Match) -> str:
     return " ".join(re.findall(r"sqrt|root|pi|oo|[A-Za-z]", match.group()))
 
 
-def parse_unevaluated(text: str, names: dict):
+def parse_unevaluated(text: str, names: dict, transformations=TRANSFORMATIONS):
     try:
-        return parse_expr(text, local_dict=names, transformations=TRANSFORMATIONS, evaluate=False)
+        return parse_expr(text, local_dict=names, transformations=transformations, evaluate=False)
     # Tekst może być dowolny, a parse_expr przy złym zapisie rzuca wyjątki różnych typów.
     except Exception as error:
         raise Unreadable from error
@@ -466,9 +470,10 @@ def shown(value: Expr, decimal: bool) -> str:
 def typed_latex(text: str) -> str:
     # Bez wyliczania: kto wpisał 3^2, widzi 3^2, a nie 9. Wywoływane dopiero po read, więc wpis
     # przeszedł już wszystkie sprawdzenia, a bez wyliczania potęgi nie liczą się wcale.
-    shown = latex(parse_unevaluated(plain_text(text), NAMES), order="none")
+    shown = latex(parse_unevaluated(plain_text(text), NAMES, TYPED_TRANSFORMATIONS), order="none")
     # Bez wyliczania 1/3 to 1 razy 1/3 i SymPy drukuje "1 \cdot \frac{1}{3}".
-    return re.sub(r"(?<![\d.])1 \\cdot (?=\\frac\{1\})", "", shown)
+    shown = re.sub(r"(?<![\d.])1 \\cdot (?=\\frac\{1\})", "", shown)
+    return re.sub(r"(?<=\d)\.(?=\d)", "{,}", shown)
 
 
 # Podgląd pod polem odpowiedzi: uczeń widzi, co aplikacja odczytała, zanim wyśle. None, gdy
@@ -483,9 +488,9 @@ def read_latex(student: str, kind: str) -> str | None:
         if kind == "rownanie":
             # Strony tak, jak je wpisał uczeń, a nie przeniesione na jedną stronę.
             return " = ".join(typed_latex(side) for side in text.split("="))
-        if kind == "liczba" and not decimal:
+        if kind == "liczba":
             return typed_latex(number_text(text))
-        if kind == "wyrazenie" and not decimal:
+        if kind == "wyrazenie":
             return typed_latex(FUNCTION_PREFIX.sub("", text, count=1))
     except Unreadable:
         return None
