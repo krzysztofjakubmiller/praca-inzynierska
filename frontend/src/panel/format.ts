@@ -10,6 +10,7 @@ export const ANSWER_FORMATS: Record<AnswerFormat, string> = {
   'wielokrotny-wybor': 'wielokrotny wybór',
   'prawda-falsz': 'prawda/fałsz',
   dobieranie: 'dobieranie',
+  'dwa-wybory': 'dwa wybory (A/B, C/D)',
   otwarte: 'otwarte',
 }
 

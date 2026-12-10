@@ -1,3 +1,4 @@
+from functools import cache
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -64,9 +65,11 @@ class QuadraticGraph(Strict):
 FORMULA_STEPS = 200
 
 
-# Punkty łamanej, którą frontend rysuje wykres ze wzoru. Liczone tutaj, bo frontend nie ma
-# SymPy; wzór czyta ta sama funkcja co odpowiedzi uczniów.
-def formula_points(formula: str, start: Number, end: Number) -> list[Point]:
+# Punkty łamanej, którą frontend rysuje wykres ze wzoru; frontend nie ma SymPy. Wzór czyta ta
+# sama funkcja co odpowiedzi uczniów. Cache, bo te same wykresy liczą się przy każdym wysłaniu
+# zadania do przeglądarki.
+@cache
+def formula_points(formula: str, start: Number, end: Number) -> tuple[Point, ...]:
     try:
         expr = read_expression(formula)
     except Unreadable:
@@ -80,11 +83,12 @@ def formula_points(formula: str, start: Number, end: Number) -> list[Point]:
         if not (y.is_real and y.is_finite):
             raise ValueError(f"wzór {formula} nie ma wartości dla x={x:g}, a ma być ciągły od from do to")
         points.append((round(x, 3), round(float(y), 3)))
-    return points
+    return tuple(points)
 
 
 # Wykres zadany wzorem z treści zadania, np. "\\frac{12x-84}{x-8}" (LaTeX bez $ i bez "y=").
-# Zawsze fragment od from do to, na którym funkcja jest ciągła.
+# Zawsze fragment od from do to, na którym funkcja jest ciągła. W bazie zostaje sam wzór,
+# punkty dopisuje figures_with_points.
 class FormulaGraph(Strict):
     kind: Literal["wzor"]
     formula: str
@@ -92,12 +96,11 @@ class FormulaGraph(Strict):
     to: Number
     from_closed: bool | None = None
     to_closed: bool | None = None
-    # Wypełniane przy każdym sprawdzeniu rysunku, więc nie rozjeżdżają się ze wzorem.
-    points: list[Point] = []
 
+    # Błąd we wzorze wychodzi przy zapisie zadania, a nie dopiero u ucznia.
     @model_validator(mode="after")
-    def count_points(self):
-        self.points = formula_points(self.formula, self.from_, self.to)
+    def check_formula(self):
+        formula_points(self.formula, self.from_, self.to)
         return self
 
 
@@ -521,3 +524,22 @@ def figures_json(figures: dict[str, Figure] | None) -> dict | None:
         place: figure.model_dump(mode="json", by_alias=True, exclude_unset=True)
         for place, figure in figures.items()
     }
+
+
+# Rysunki z bazy w postaci dla przeglądarki: wykres ze wzoru dostaje łamaną do narysowania.
+def figures_with_points(figures: dict | None) -> dict | None:
+    if not figures:
+        return figures
+    return {place: figure_with_points(figure) for place, figure in figures.items()}
+
+
+def figure_with_points(figure: dict) -> dict:
+    if figure["type"] != "uklad-wspolrzednych" or "graphs" not in figure:
+        return figure
+    graphs = [
+        graph | {"points": formula_points(graph["formula"], graph["from"], graph["to"])}
+        if graph["kind"] == "wzor"
+        else graph
+        for graph in figure["graphs"]
+    ]
+    return figure | {"graphs": graphs}

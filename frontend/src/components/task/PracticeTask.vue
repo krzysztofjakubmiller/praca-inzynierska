@@ -56,7 +56,14 @@ const range = computed(() => numberLineRange(figures.value))
 const span = computed(() => coordinatePlaneSpan(figures.value))
 
 const format = computed(() => props.task.answer_format)
-const picked = ref(format.value === 'prawda-falsz' ? ' '.repeat(choices.value.length) : '')
+// Przy P/F i dwóch wyborach picked ma znak na każde miejsce, a spacja to brak wyboru.
+const picked = ref(
+  format.value === 'prawda-falsz'
+    ? ' '.repeat(choices.value.length)
+    : format.value === 'dwa-wybory'
+      ? '  '
+      : '',
+)
 const checked = ref<Checked | null>(null)
 const rated = ref(false)
 const afterExam = ref(false)
@@ -84,7 +91,9 @@ const grading = computed(() =>
 )
 
 const complete = computed(() => {
-  if (format.value === 'prawda-falsz') return !picked.value.includes(' ')
+  if (format.value === 'prawda-falsz' || format.value === 'dwa-wybory') {
+    return !picked.value.includes(' ')
+  }
   if (format.value === 'dobieranie') return /\D/.test(picked.value) && /\d/.test(picked.value)
   return picked.value !== ''
 })
@@ -92,6 +101,13 @@ const correct = computed(() => checked.value?.points === checked.value?.max_poin
 
 function pickTrueFalse(index: number, mark: 'P' | 'F') {
   picked.value = picked.value.slice(0, index) + mark + picked.value.slice(index + 1)
+}
+
+// W dwóch wyborach pierwsza litera to A albo B, druga C albo D, jak w dwóch zdaniach z E8.
+function pickChoice(label: string) {
+  if (format.value !== 'dwa-wybory') picked.value = label
+  else if ('AB'.includes(label)) picked.value = label + picked.value[1]
+  else picked.value = picked.value[0] + label
 }
 
 // Para w dobieraniu to zawsze litera i cyfra; nowy wybór zastępuje poprzedni z tej samej kolumny.
@@ -169,14 +185,16 @@ function rate(rating: Rating) {
 // Po sprawdzeniu dobra odpowiedź jest zielona, a zła zaznaczona przez ucznia czerwona.
 function resultOf(label: string): 'correct' | 'wrong' | '' {
   if (!checked.value) return ''
-  if (checked.value.answer === label) return 'correct'
-  return picked.value === label ? 'wrong' : ''
+  if (checked.value.answer.includes(label)) return 'correct'
+  return picked.value.includes(label) ? 'wrong' : ''
 }
 
-// Klucz po sprawdzeniu w czytelnej postaci: „P, F” zamiast „PF”.
+// Klucz po sprawdzeniu w czytelnej postaci: „P, F” zamiast „PF”, „B, D” zamiast „BD”.
 const keyText = computed(() => {
   const answer = checked.value?.answer ?? ''
-  return format.value === 'prawda-falsz' ? answer.split('').join(', ') : answer
+  return format.value === 'prawda-falsz' || format.value === 'dwa-wybory'
+    ? answer.split('').join(', ')
+    : answer
 })
 </script>
 
@@ -212,16 +230,20 @@ const keyText = computed(() => {
         </template>
       </TaskWhiteboard>
 
-      <div v-if="format === 'wielokrotny-wybor'" class="practice-task__choices">
+      <div
+        v-if="format === 'wielokrotny-wybor' || format === 'dwa-wybory'"
+        class="practice-task__choices"
+        :class="{ 'practice-task__choices--pairs': format === 'dwa-wybory' }"
+      >
         <button
           v-for="choice in choices"
           :key="choice.label"
           type="button"
           class="practice-task__choice"
           :class="`practice-task__choice--${resultOf(choice.label)}`"
-          :aria-pressed="picked === choice.label"
+          :aria-pressed="picked.includes(choice.label)"
           :disabled="checked !== null"
-          @click="picked = choice.label"
+          @click="pickChoice(choice.label)"
         >
           <strong class="practice-task__label">{{ choice.label }}.</strong>
           <span class="practice-task__choice-body">
@@ -422,6 +444,11 @@ const keyText = computed(() => {
 .practice-task__choices {
   display: grid;
   gap: 0.6rem;
+}
+
+/* A i B w pierwszym wierszu, C i D w drugim: każdy wiersz to wybór do jednego zdania. */
+.practice-task__choices--pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* Odpowiedzi w tym samym kształcie co pole wyniku: tło strony, a wybrana z obwódką tuszem. */

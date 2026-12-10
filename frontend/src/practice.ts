@@ -2,7 +2,12 @@ import { API_URL, authorization } from '@/access'
 import type { Figures } from '@/figures'
 import type { MapProgress } from '@/maps/types'
 
-export type AnswerFormat = 'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' | 'otwarte'
+export type AnswerFormat =
+  | 'wielokrotny-wybor'
+  | 'prawda-falsz'
+  | 'dobieranie'
+  | 'dwa-wybory'
+  | 'otwarte'
 export type PracticeMode = 'cwiczenie' | 'losowe' | 'powtorka'
 export type Rating = 'latwy' | 'sredni' | 'trudny' | 'bardzo-trudny'
 

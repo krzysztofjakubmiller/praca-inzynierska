@@ -2,18 +2,19 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.access import require_panel_password
 from app.db import get_session
-from app.figures import figures_json
+from app.figures import Figure, figure_problems, figures_json, figures_with_points
 from app.import_scoring import import_scoring
 from app.import_tasks import (
     ImportRejected,
     TaskIn,
+    describe,
     dyscalculia_json,
     import_tasks,
     parse_json,
@@ -166,6 +167,26 @@ def list_tasks(
         }
         for task, exam_code, topic_name, source_name, template_status in session.execute(query)
     ]
+
+
+FIGURES = TypeAdapter(dict[str, Figure])
+
+
+# Podgląd rysunków przy każdej zmianie pola w panelu. Przeglądarka nie policzy wykresu ze wzoru,
+# więc rysunki idą przez backend, który dopisuje punkty i zwraca te same błędy co przy zapisie.
+@router.post("/figures")
+def preview_figures(figures: dict):
+    try:
+        parsed = FIGURES.validate_python(figures)
+    except ValidationError as error:
+        problems = [describe(problem, "rysunki") for problem in error.errors()]
+        return {"figures": None, "problems": problems}
+    problems = [
+        f"rysunek {place}: {problem}"
+        for place, figure in parsed.items()
+        for problem in figure_problems(figure)
+    ]
+    return {"figures": figures_with_points(figures_json(parsed)), "problems": problems}
 
 
 @router.get("/tasks/{task_id}")

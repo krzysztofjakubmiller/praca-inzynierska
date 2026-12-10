@@ -143,6 +143,13 @@ def test_true_false_needs_every_statement_right(client, account, session):
     assert solve(client, task.id, answer="PP").json()["points"] == 0
 
 
+def test_two_choices_need_both_right(client, account, session):
+    task = make_task(session, answer_format="dwa-wybory", answer="BD", review_status="sprawdzone")
+
+    assert solve(client, task.id, answer="BD").json()["points"] == 1
+    assert solve(client, task.id, answer="BC").json()["points"] == 0
+
+
 def test_closed_task_needs_an_answer(client, account, task):
     response = solve(client, task.id)
 

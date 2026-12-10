@@ -66,7 +66,7 @@ class TaskIn(BaseModel):
     max_points: int = Field(ge=1)
     content: str
     has_figure: bool = False
-    answer_format: Literal["wielokrotny-wybor", "prawda-falsz", "dobieranie", "otwarte"]
+    answer_format: Literal["wielokrotny-wybor", "prawda-falsz", "dobieranie", "dwa-wybory", "otwarte"]
     choices: dict[str, str] | None = None
     # Przy dobieraniu tekst w środku tabeli, np. "i przecinają się w punkcie $P$ o współrzędnych".
     connector: str | None = None
@@ -182,11 +182,19 @@ def task_problems(task: TaskIn) -> list[str]:
         if not letters or not digits:
             problems.append("przy dobieraniu potrzebne są warianty z literami i z cyframi")
 
+    # Zadanie z E8: w pierwszym zdaniu wybór A albo B, w drugim C albo D.
+    two_choices = task.answer_format == "dwa-wybory"
+    if two_choices and task.choices and set(task.choices) != set("ABCD"):
+        problems.append("przy dwóch wyborach warianty to A, B dla pierwszego zdania i C, D dla drugiego")
+
     # Etykiety mają jeden znak (A-F, 1-3), więc każdy znak odpowiedzi to jedna etykieta.
     if closed and task.choices and task.answer is not None:
         if task.answer_format == "prawda-falsz":
             if len(task.answer) != len(task.choices) or set(task.answer) - {"P", "F"}:
                 problems.append(f"odpowiedź {task.answer}: przy P/F po jednej literze P albo F na zdanie")
+        elif two_choices:
+            if len(task.answer) != 2 or task.answer[0] not in "AB" or task.answer[1] not in "CD":
+                problems.append(f"odpowiedź {task.answer}: przy dwóch wyborach A albo B, potem C albo D")
         elif set(task.answer) - set(task.choices):
             problems.append(f"odpowiedź {task.answer}: etykieta spoza wariantów")
     if task.scoring is not None:

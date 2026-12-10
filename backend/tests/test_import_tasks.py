@@ -88,10 +88,11 @@ def test_all_answer_formats_are_accepted(session):
             ),
             task(number=6, subnumber=1, answer_format="otwarte", choices=None, answer="$x=3$"),
             task(number=6, subnumber=2, answer_format="otwarte", choices=None, answer=None),
+            task(number=7, answer_format="dwa-wybory", answer="BD"),
         ),
     )
 
-    assert len(ids) == 5
+    assert len(ids) == 6
 
 
 def test_structure_problems_are_listed_together(session):
@@ -151,6 +152,11 @@ def test_single_backslash_from_json_is_caught(session, latex):
             "potrzebny jest connector",
         ),
         ({"connector": "i jest"}, "connector jest tylko przy dobieraniu"),
+        ({"answer_format": "dwa-wybory", "answer": "AB"}, "A albo B, potem C albo D"),
+        (
+            {"answer_format": "dwa-wybory", "choices": {"A": "a", "B": "b", "C": "c"}, "answer": "AC"},
+            "warianty to A, B dla pierwszego zdania i C, D dla drugiego",
+        ),
         (
             {"answer_format": "dobieranie", "connector": "i jest", "answer": "A"},
             "warianty z literami i z cyframi",

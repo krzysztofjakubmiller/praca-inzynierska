@@ -83,7 +83,8 @@ class Task(Base):
         CheckConstraint("formula in (2015, 2023)", name="task_formula_valid"),
         CheckConstraint("max_points > 0", name="task_max_points_positive"),
         CheckConstraint(
-            "answer_format in ('wielokrotny-wybor', 'prawda-falsz', 'dobieranie', 'otwarte')",
+            "answer_format in "
+            "('wielokrotny-wybor', 'prawda-falsz', 'dobieranie', 'dwa-wybory', 'otwarte')",
             name="task_answer_format_valid",
         ),
         CheckConstraint(

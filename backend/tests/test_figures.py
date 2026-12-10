@@ -3,7 +3,7 @@ import re
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from app.figures import Figure, figure_problems, figures_json
+from app.figures import Figure, figure_problems, figures_json, figures_with_points
 
 FIGURE = TypeAdapter(Figure)
 
@@ -69,7 +69,7 @@ def test_coordinate_plane_problems(changes, problem):
     assert problems(plane(**changes)) == [problem]
 
 
-def test_formula_graph_stores_points_counted_from_the_formula():
+def test_formula_graph_keeps_only_the_formula_and_gets_points_when_sent():
     data = plane(
         x_name="t",
         graphs=[{"kind": "wzor", "formula": "\\frac{12x-84}{x-8}", "from": 0, "to": 7}],
@@ -77,15 +77,13 @@ def test_formula_graph_stores_points_counted_from_the_formula():
         segments=[{"from": [-5, 3], "to": [3, 3], "dashed": True}],
     )
 
-    saved = figures_json({"content": FIGURE.validate_python(data)})["content"]
-    points = saved["graphs"][0]["points"]
+    saved = figures_json({"content": FIGURE.validate_python(data)})
+    points = figures_with_points(saved)["content"]["graphs"][0]["points"]
 
+    assert saved == {"content": data}
     assert len(points) == 201
-    assert points[0] == [0, 10.5]
-    assert points[-1] == [7, 0]
-    assert {key: value for key, value in saved.items() if key != "graphs"} == {
-        key: value for key, value in data.items() if key != "graphs"
-    }
+    assert points[0] == (0, 10.5)
+    assert points[-1] == (7, 0)
     assert problems(data) == []
 
 

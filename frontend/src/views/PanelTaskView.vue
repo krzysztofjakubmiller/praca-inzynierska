@@ -65,7 +65,25 @@ const parsedSections = computed((): { sections: CkeSections; error: string | nul
     return { sections: NO_SECTIONS, error: 'Sekcje CKE: niepoprawny JSON' }
   }
 })
-const allFigures = computed(() => Object.values(parsedFigures.value.figures ?? {}))
+// Podgląd rysunków liczy backend, bo wykresu ze wzoru przeglądarka nie narysuje bez punktów.
+const previewFigures = ref<Figures | null>(null)
+const figureProblems = ref<string[]>([])
+watch(parsedFigures, async ({ figures }) => {
+  if (!figures) {
+    previewFigures.value = null
+    figureProblems.value = []
+    return
+  }
+  const text = figuresText.value
+  const preview = await panelApi
+    .previewFigures(figures)
+    .catch((error: Rejected) => ({ figures: null, problems: error.problems }))
+  // Przy szybkim pisaniu odpowiedź na starszy tekst może przyjść po nowszej.
+  if (text !== figuresText.value) return
+  previewFigures.value = preview.figures
+  figureProblems.value = preview.problems
+})
+const allFigures = computed(() => Object.values(previewFigures.value ?? {}))
 const range = computed(() => numberLineRange(allFigures.value))
 const span = computed(() => coordinatePlaneSpan(allFigures.value))
 
@@ -313,9 +331,10 @@ function remove() {
         </p>
         <MathText :text="form.content" />
         <p v-if="parsedFigures.error" class="review__figure">{{ parsedFigures.error }}</p>
+        <p v-for="problem in figureProblems" :key="problem" class="review__figure">{{ problem }}</p>
         <TaskFigure
-          v-if="parsedFigures.figures?.content"
-          :figure="parsedFigures.figures.content"
+          v-if="previewFigures?.content"
+          :figure="previewFigures.content"
           :range="range"
           :span="span"
         />
@@ -325,8 +344,8 @@ function remove() {
           <li v-for="(choice, index) in choices" :key="index">
             <strong>{{ choice.label }}.</strong> <MathText :text="choice.text" />
             <TaskFigure
-              v-if="parsedFigures.figures?.[choice.label]"
-              :figure="parsedFigures.figures[choice.label]!"
+              v-if="previewFigures?.[choice.label]"
+              :figure="previewFigures[choice.label]!"
               :range="range"
               :span="span"
             />

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.access import require_panel_password
 from app.db import get_session
 from app.equivalence import Unreadable
+from app.figures import figures_with_points
 from app.models import TaskTemplate
 from app.panel import load_task
 from app.variants import Template, check_template, draw_values, render, shuffled
@@ -32,7 +33,8 @@ def preview(body: dict) -> list[dict]:
         variant = draw_values(template, seed)
         if variant and all(item["variant"] != variant for item in shown):
             shown.append({"variant": variant, **shuffled(render(template, variant), variant)})
-    return shown
+    # Uczeń dostaje wykresy ze wzoru z punktami, więc podgląd też.
+    return [item | {"figures": figures_with_points(item["figures"])} for item in shown]
 
 
 def template_details(row: TaskTemplate) -> dict:

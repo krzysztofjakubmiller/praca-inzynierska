@@ -36,7 +36,7 @@ interface ThroughGraph extends GraphEnds {
   through: Point[]
 }
 
-/** Wykres ze wzoru; łamaną policzył backend przy zapisie zadania. */
+/** Wykres ze wzoru; łamaną dopisuje backend przy wysyłaniu zadania do przeglądarki. */
 interface FormulaGraph extends GraphEnds {
   kind: 'wzor'
   formula: string

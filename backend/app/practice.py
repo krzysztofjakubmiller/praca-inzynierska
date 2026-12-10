@@ -18,6 +18,7 @@ from app.access import require_password
 from app.accounts import current_account
 from app.db import get_session
 from app.equivalence import KINDS, equivalent, read_latex
+from app.figures import figures_with_points
 from app.grading import (
     DYSCALCULIA_GENERAL_RULES,
     GENERAL_NOTES,
@@ -47,7 +48,7 @@ from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_car
 
 router = APIRouter(prefix="/api/practice", dependencies=[Depends(require_password)])
 
-CLOSED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dobieranie")
+CLOSED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dobieranie", "dwa-wybory")
 
 # Zadanie gotowe dla ucznia: sprawdzone w panelu, a otwarte także z zasadami oceniania, bez
 # których nie da się go ocenić. Ten sam warunek we wszystkich zapytaniach ucznia i w postępie.
@@ -143,7 +144,7 @@ def task_for_student(session: Session, task: Task) -> dict:
         "answer_format": task.answer_format,
         "choices": task.choices,
         "connector": task.connector,
-        "figures": task.figures,
+        "figures": figures_with_points(task.figures),
     }
     # Pola na wyniki końcowe, bez wyników z klucza; zasad oceniania uczeń nie widzi wcale.
     if task.answer_format == "otwarte":
@@ -314,6 +315,8 @@ def task_for_model(task: Task) -> str:
     key = answer_key(task)
     if task.answer_format == "prawda-falsz":
         key += " (P albo F dla kolejnych zdań)"
+    if task.answer_format == "dwa-wybory":
+        key += " (A albo B w pierwszym zdaniu, C albo D w drugim)"
     return text + f"\n\nPoprawna odpowiedź: {key}"
 
 

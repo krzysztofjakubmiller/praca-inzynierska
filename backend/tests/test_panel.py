@@ -353,3 +353,26 @@ def test_export_needs_tasks_from_one_topic(client):
 
     assert response.status_code == 422
     assert "z jednego tematu" in response.json()["detail"][0]
+
+
+def test_figure_preview_adds_formula_points(client):
+    graph = {"kind": "wzor", "formula": "2x", "from": 0, "to": 1}
+    plane = {"type": "uklad-wspolrzednych", "x": [-1, 2], "y": [-1, 3], "graphs": [graph]}
+    figures = {"content": plane}
+
+    preview = client.post("/api/panel/figures", json=figures).json()
+
+    [shown] = preview["figures"]["content"]["graphs"]
+    assert shown["points"][0] == [0, 0]
+    assert shown["points"][-1] == [1, 2]
+    assert preview["problems"] == []
+
+
+def test_figure_preview_returns_problems(client):
+    wrong_type = {"content": {"type": "os-liczbowa", "labels": "0"}}
+    empty_axis = {"content": {"type": "os-liczbowa", "labels": []}}
+
+    assert client.post("/api/panel/figures", json=wrong_type).json()["figures"] is None
+    preview = client.post("/api/panel/figures", json=empty_axis).json()
+    assert preview["figures"] == empty_axis
+    assert preview["problems"] == ["rysunek content: oś bez podpisów i końców przedziałów"]

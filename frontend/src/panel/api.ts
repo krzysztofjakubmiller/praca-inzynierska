@@ -4,7 +4,12 @@ import type { Rating, ResultKind } from '@/practice'
 import router from '@/router'
 
 export type ReviewStatus = 'do-sprawdzenia' | 'sprawdzone'
-export type AnswerFormat = 'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' | 'otwarte'
+export type AnswerFormat =
+  | 'wielokrotny-wybor'
+  | 'prawda-falsz'
+  | 'dobieranie'
+  | 'dwa-wybory'
+  | 'otwarte'
 
 export interface Option {
   code: string
@@ -178,6 +183,8 @@ export const panelApi = {
   // Plik w formacie importu; tu potrzebne są tylko kody do nazwy pliku.
   exportTasks: (ids: number[]) =>
     request<{ exam: string; topic: string }>('/export', json('POST', { ids })),
+  previewFigures: (figures: Figures) =>
+    request<{ figures: Figures | null; problems: string[] }>('/figures', json('POST', figures)),
   importText: (text: string) => request<{ ids: number[] }>('/import', json('POST', { text })),
   importScoring: (text: string) =>
     request<{ ids: number[]; skipped: string[] }>('/import-scoring', json('POST', { text })),

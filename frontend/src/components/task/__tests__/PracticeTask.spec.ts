@@ -186,6 +186,31 @@ describe('PracticeTask', () => {
     expect(sentBody(fetch, 0).answer).toBe('B1')
   })
 
+  it('takes one letter from A/B and one from C/D in two choices', async () => {
+    const fetch = serverAnswers({ id: 3, points: 0, max_points: 1, answer: 'BD' })
+    const task: Task = {
+      ...TASK,
+      answer_format: 'dwa-wybory',
+      choices: { A: 'zielonych', B: 'niebieskich', C: '$7x-2$', D: '$7x+2$' },
+    }
+    const wrapper = mount(PracticeTask, {
+      global: { stubs },
+      props: { task, mode: 'cwiczenie' },
+    })
+
+    await button(wrapper, 'D.').trigger('click')
+    expect(button(wrapper, 'Sprawdź').attributes('disabled')).toBeDefined()
+    await button(wrapper, 'A.').trigger('click')
+    await button(wrapper, 'B.').trigger('click')
+    await button(wrapper, 'C.').trigger('click')
+    await button(wrapper, 'Sprawdź').trigger('click')
+    await flushPromises()
+
+    expect(sentBody(fetch, 0).answer).toBe('BC')
+    expect(wrapper.find('.practice-task__choice--wrong').text()).toContain('C.')
+    expect(wrapper.text()).toContain('B, D')
+  })
+
   it('sends the final result of an open task once and shows the key when it is wrong', async () => {
     vi.useFakeTimers()
     const fetch = serverAnswers(
