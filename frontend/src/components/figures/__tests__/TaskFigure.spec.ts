@@ -350,6 +350,49 @@ describe('TaskFigure', () => {
     expect(wrapper.findAll('.plane-figure__line--dashed')).toHaveLength(1)
   })
 
+  it('draws letters under ticks and a dot between ticks on a number line without x', () => {
+    const wrapper = draw({
+      type: 'os-liczbowa',
+      marks: [
+        { at: -2, label: '$k$' },
+        { at: 1, label: '$n$' },
+      ],
+      points: [{ at: 6.4, label: '$\\sqrt{41}$' }],
+      x_name: '',
+    })
+
+    expect(wrapper.findAll('.number-line__dot')).toHaveLength(1)
+    expect(wrapper.findAll('.number-line__math .figure-label')).toHaveLength(3)
+    expect(wrapper.findAll('.number-line__label').map((label) => label.text())).toEqual([])
+    // Od -2 - 3 do ceil(6.4) + 3.
+    expect(wrapper.findAll('.number-line__tick')).toHaveLength(16)
+  })
+
+  it('draws only the grid of a coordinate plane without axes', () => {
+    const wrapper = draw({ type: 'uklad-wspolrzednych', x: [0, 3], y: [0, 2], axes: false })
+
+    expect(wrapper.findAll('.coordinate-plane__grid path')).toHaveLength(4 + 3)
+    expect(wrapper.find('.coordinate-plane__axis').exists()).toBe(false)
+    expect(wrapper.find('.coordinate-plane__number').exists()).toBe(false)
+  })
+
+  it('draws figures side by side with captions', () => {
+    const wrapper = draw({
+      type: 'obok',
+      figures: [
+        { type: 'os-liczbowa', labels: [0] },
+        { type: 'os-liczbowa', labels: [1] },
+      ],
+      captions: ['Rysunek 1.', 'Rysunek 2.'],
+    })
+
+    expect(wrapper.findAll('.number-line')).toHaveLength(2)
+    expect(wrapper.findAll('figcaption').map((caption) => caption.text())).toEqual([
+      'Rysunek 1.',
+      'Rysunek 2.',
+    ])
+  })
+
   it('marks a figure without a group as missing', () => {
     expect(draw({ type: 'nieznany' }).text()).toBe('Rysunek (jeszcze niedostępny)')
   })

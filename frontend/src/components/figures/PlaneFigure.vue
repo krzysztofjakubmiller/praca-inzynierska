@@ -282,10 +282,16 @@ const labels = computed(() => {
       ? [{ text: segment.label, at: placeBeside(at(segment.from), at(segment.to), segment.label) }]
       : [],
   )
-  const dimensions = (props.figure.dimensions ?? []).map((dimension) => ({
-    text: dimension.label,
-    at: placeBeside(screen(dimension.from), screen(dimension.to), dimension.label),
-  }))
+  const dimensions = (props.figure.dimensions ?? []).flatMap((dimension) =>
+    dimension.label
+      ? [
+          {
+            text: dimension.label,
+            at: placeBeside(screen(dimension.from), screen(dimension.to), dimension.label),
+          },
+        ]
+      : [],
+  )
   // Gdy przez punkt przechodzi kilka linii, przy samym punkcie nie ma miejsca na literę, więc
   // dopiero wtedy odsuwamy ją dalej.
   const names = (props.figure.names ?? []).map((name) => {
@@ -364,7 +370,10 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
       :key="`s${index}`"
       :d="linePath(at(segment.from), at(segment.to))"
       class="plane-figure__line"
-      :class="{ 'plane-figure__line--dashed': segment.dashed }"
+      :class="{
+        'plane-figure__line--dashed': segment.dashed,
+        'plane-figure__line--bold': segment.bold,
+      }"
       :marker-end="segment.arrow ? `url(#${arrowId})` : undefined"
     />
     <path
@@ -432,6 +441,11 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
 
 .plane-figure__line--dashed {
   stroke-dasharray: 7 5;
+}
+
+.plane-figure__line--bold {
+  stroke: var(--figure-color, currentColor);
+  stroke-width: 4;
 }
 
 .plane-figure__line--none {

@@ -149,47 +149,49 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       <path v-for="y in integers(y0, y1)" :key="`y${y}`" :d="`M${sx(x0)} ${sy(y)} H${sx(x1)}`" />
     </g>
 
-    <path :d="`M${sx(x0)} ${sy(0)} H${sx(x1) + OVERHANG}`" class="coordinate-plane__axis" />
-    <path :d="`M${sx(0)} ${sy(y0)} V${sy(y1) - OVERHANG}`" class="coordinate-plane__axis" />
-    <path :d="`M${sx(x1) + OVERHANG} ${sy(0)} l-10 -4 v8 z`" class="coordinate-plane__arrow" />
-    <path :d="`M${sx(0)} ${sy(y1) - OVERHANG} l-4 10 h8 z`" class="coordinate-plane__arrow" />
-    <path
-      v-for="x in xTicks"
-      :key="`tx${x}`"
-      :d="`M${sx(x)} ${sy(0) - 4} V${sy(0) + 4}`"
-      class="coordinate-plane__axis"
-    />
-    <path
-      v-for="y in yTicks"
-      :key="`ty${y}`"
-      :d="`M${sx(0) - 4} ${sy(y)} H${sx(0) + 4}`"
-      class="coordinate-plane__axis"
-    />
+    <template v-if="figure.axes ?? true">
+      <path :d="`M${sx(x0)} ${sy(0)} H${sx(x1) + OVERHANG}`" class="coordinate-plane__axis" />
+      <path :d="`M${sx(0)} ${sy(y0)} V${sy(y1) - OVERHANG}`" class="coordinate-plane__axis" />
+      <path :d="`M${sx(x1) + OVERHANG} ${sy(0)} l-10 -4 v8 z`" class="coordinate-plane__arrow" />
+      <path :d="`M${sx(0)} ${sy(y1) - OVERHANG} l-4 10 h8 z`" class="coordinate-plane__arrow" />
+      <path
+        v-for="x in xTicks"
+        :key="`tx${x}`"
+        :d="`M${sx(x)} ${sy(0) - 4} V${sy(0) + 4}`"
+        class="coordinate-plane__axis"
+      />
+      <path
+        v-for="y in yTicks"
+        :key="`ty${y}`"
+        :d="`M${sx(0) - 4} ${sy(y)} H${sx(0) + 4}`"
+        class="coordinate-plane__axis"
+      />
 
-    <text
-      v-for="x in xLabels"
-      :key="`lx${x}`"
-      :x="x === 0 ? sx(0) - 8 : sx(x) - 4"
-      :y="sy(0) + 18"
-      class="coordinate-plane__number"
-    >
-      {{ number(x) }}
-    </text>
-    <text
-      v-for="y in yLabels"
-      :key="`ly${y}`"
-      :x="sx(0) - 8"
-      :y="sy(y) + 5"
-      class="coordinate-plane__number coordinate-plane__number--y"
-    >
-      {{ number(y) }}
-    </text>
-    <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20" class="coordinate-plane__variable">
-      {{ figure.x_name ?? 'x' }}
-    </text>
-    <text :x="sx(0) + 12" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">
-      {{ figure.y_name ?? 'y' }}
-    </text>
+      <text
+        v-for="x in xLabels"
+        :key="`lx${x}`"
+        :x="x === 0 ? sx(0) - 8 : sx(x) - 4"
+        :y="sy(0) + 18"
+        class="coordinate-plane__number"
+      >
+        {{ number(x) }}
+      </text>
+      <text
+        v-for="y in yLabels"
+        :key="`ly${y}`"
+        :x="sx(0) - 8"
+        :y="sy(y) + 5"
+        class="coordinate-plane__number coordinate-plane__number--y"
+      >
+        {{ number(y) }}
+      </text>
+      <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20" class="coordinate-plane__variable">
+        {{ figure.x_name ?? 'x' }}
+      </text>
+      <text :x="sx(0) + 12" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">
+        {{ figure.y_name ?? 'y' }}
+      </text>
+    </template>
 
     <g :clip-path="`url(#${clipId})`">
       <path

@@ -25,10 +25,37 @@ defineProps<{ figure: Figure; range?: Range; span?: PlaneSpan; quiet?: boolean }
   <BarChart v-else-if="figure.type === 'diagram-slupkowy'" :figure="figure" />
   <PieChart v-else-if="figure.type === 'diagram-kolowy'" :figure="figure" />
   <TableFigure v-else-if="figure.type === 'tabela'" :figure="figure" />
+  <div v-else-if="figure.type === 'obok'" class="task-figure__side-by-side">
+    <figure v-for="(inner, index) in figure.figures" :key="index" class="task-figure__item">
+      <TaskFigure :figure="inner" :quiet="quiet" />
+      <figcaption v-if="figure.captions?.[index]">{{ figure.captions[index] }}</figcaption>
+    </figure>
+  </div>
   <p v-else class="task-figure__missing">Rysunek (jeszcze niedostępny)</p>
 </template>
 
 <style scoped>
+.task-figure__side-by-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.5rem 2.5rem;
+}
+
+/* Na wąskim ekranie rysunki schodzą jeden pod drugi. */
+.task-figure__item {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  margin: 0;
+}
+
+.task-figure__item figcaption {
+  margin-top: 0.5rem;
+  font-family: KaTeX_Main, 'Times New Roman', serif;
+  text-align: center;
+}
+
 .task-figure__missing {
   padding: 1.5rem;
   border: 2px dashed var(--hairline);

@@ -25,12 +25,28 @@ class Interval(Strict):
     to_closed: bool = False
 
 
+class NumberLinePoint(Strict):
+    # Kropka na osi, także między kreskami, np. w miejscu pierwiastka; podpis pod osią.
+    at: Number
+    label: str | None = None
+
+
+class NumberLineMark(Strict):
+    # Podpis pod kreską zamiast liczby, np. litera oznaczająca nieznaną liczbę całkowitą.
+    at: int
+    label: str
+
+
 class NumberLine(Strict):
-    # Zakres osi wynika z podpisów i końców przedziałów, dlatego nie ma go w formacie.
+    # Zakres osi wynika z podpisów, kropek i końców przedziałów, dlatego nie ma go w formacie.
     type: Literal["os-liczbowa"]
-    # Na razie tylko liczby całkowite, bo kreski są co 1; inna oś to rysunek "nieznany".
+    # Kreski są co 1, więc liczby podpisane pod nimi są całkowite.
     labels: list[int] = []
     intervals: list[Interval] = []
+    points: list[NumberLinePoint] = []
+    marks: list[NumberLineMark] = []
+    # Pusta nazwa to oś bez litery przy grocie.
+    x_name: str = "x"
 
 
 class Text(Strict):
@@ -129,6 +145,8 @@ class CoordinatePlane(Strict):
     x: tuple[int, int]
     y: tuple[int, int]
     grid: bool = True
+    # Bez osi zostaje sama kratka z napisami, np. temperatury zapisane na kartce w kratkę.
+    axes: bool = True
     # Nazwy osi, np. t i m przy masie zależnej od czasu.
     x_name: str = "x"
     y_name: str = "y"
@@ -152,6 +170,8 @@ class Segment(Strict):
     label: str | None = None
     # Grot na końcu "to", np. od napisu do wskazywanego miejsca.
     arrow: bool = False
+    # Pogrubiona krawędź, np. gdy zadanie mówi o sumie krawędzi zaznaczonych na rysunku.
+    bold: bool = False
 
 
 class Polygon(Strict):
@@ -165,10 +185,11 @@ class Polygon(Strict):
 
 
 class Dimension(Strict):
-    # Strzałka wymiaru z podpisem, np. długość boku działki.
+    # Strzałka wymiaru z podpisem, np. długość boku działki. Dłuższy, kilkuwierszowy opis
+    # odcinka (np. na osi czasu) idzie do texts, a strzałka zostaje bez podpisu.
     from_: Point = Field(alias="from")
     to: Point
-    label: str
+    label: str | None = None
 
 
 class PlaneAngle(Strict):
@@ -277,6 +298,7 @@ class PieSlice(Strict):
 class PieChart(Strict):
     # Wycinki od góry zgodnie z ruchem wskazówek zegara, w kolejności z listy.
     type: Literal["diagram-kolowy"]
+    title: str | None = None
     slices: list[PieSlice] = Field(min_length=2)
 
 
@@ -300,10 +322,27 @@ class UnknownFigure(Strict):
     type: Literal["nieznany"]
 
 
+# Kilka rysunków obok siebie pod jedną treścią, np. "Diagram 1." i "Diagram 2." albo dwa rysunki
+# tej samej bryły. Podpisy pod rysunkami w tej samej kolejności.
+class SideBySide(Strict):
+    type: Literal["obok"]
+    figures: list["Figure"] = Field(min_length=2)
+    captions: list[str] | None = None
+
+
 Figure = Annotated[
-    NumberLine | CoordinatePlane | PlaneFigure | Solid | BarChart | PieChart | Table | UnknownFigure,
+    NumberLine
+    | CoordinatePlane
+    | PlaneFigure
+    | Solid
+    | BarChart
+    | PieChart
+    | Table
+    | SideBySide
+    | UnknownFigure,
     Field(discriminator="type"),
 ]
+SideBySide.model_rebuild()
 
 
 def figure_problems(figure: Figure) -> list[str]:
@@ -319,12 +358,24 @@ def figure_problems(figure: Figure) -> list[str]:
         return bar_chart_problems(figure)
     if isinstance(figure, Table):
         return table_problems(figure)
+    if isinstance(figure, SideBySide):
+        return side_by_side_problems(figure)
     return []
+
+
+def side_by_side_problems(figure: SideBySide) -> list[str]:
+    problems = []
+    if figure.captions is not None and len(figure.captions) != len(figure.figures):
+        problems.append("liczba podpisów inna niż liczba rysunków")
+    for index, inner in enumerate(figure.figures, start=1):
+        problems += [f"rysunek {index}: {problem}" for problem in figure_problems(inner)]
+    return problems
 
 
 def number_line_problems(figure: NumberLine) -> list[str]:
     problems = []
-    numbers = list(figure.labels)
+    numbers = list(figure.labels) + [point.at for point in figure.points]
+    numbers += [mark.at for mark in figure.marks]
     for interval in figure.intervals:
         ends = [end for end in (interval.from_, interval.to) if end is not None]
         numbers += ends
@@ -333,7 +384,7 @@ def number_line_problems(figure: NumberLine) -> list[str]:
                 f"przedział od {ends[0]} do {ends[1]}: początek nie jest przed końcem"
             )
     if not numbers:
-        problems.append("oś bez podpisów i końców przedziałów")
+        problems.append("oś bez podpisów, kropek i końców przedziałów")
     return problems
 
 
@@ -341,7 +392,9 @@ def coordinate_plane_problems(figure: CoordinatePlane) -> list[str]:
     problems = []
     for axis, (low, high) in (("x", figure.x), ("y", figure.y)):
         # Osie układu leżą na zerze, więc zero musi być w zakresie.
-        if not low <= 0 <= high or low == high:
+        if low >= high:
+            problems.append(f"zakres {axis} od {low} do {high}: początek nie jest przed końcem")
+        elif figure.axes and not low <= 0 <= high:
             problems.append(f"zakres {axis} od {low} do {high} musi zawierać 0")
         labels = getattr(figure, f"{axis}_labels") or []
         problems += [
@@ -505,12 +558,19 @@ def figure_texts(figure: Figure) -> list[str]:
     texts = [text.text for text in getattr(figure, "texts", [])]
     if isinstance(figure, PlaneFigure):
         texts += [segment.label for segment in figure.segments if segment.label]
-        texts += [dimension.label for dimension in figure.dimensions]
+        texts += [dimension.label for dimension in figure.dimensions if dimension.label]
         texts += [angle.label for angle in figure.angles if angle.label]
     if isinstance(figure, Solid):
         texts += [edge.label for edge in figure.edge_labels]
         texts += [segment.label for segment in figure.segments if segment.label]
         texts += [angle.label for angle in figure.angles if angle.label]
+    if isinstance(figure, NumberLine):
+        texts += [point.label for point in figure.points if point.label]
+        texts += [mark.label for mark in figure.marks]
+    if isinstance(figure, SideBySide):
+        texts += figure.captions or []
+        for inner in figure.figures:
+            texts += figure_texts(inner)
     if isinstance(figure, Table):
         texts += [cell.text if isinstance(cell, TableCell) else cell for row in figure.rows for cell in row]
     return texts
@@ -534,6 +594,8 @@ def figures_with_points(figures: dict | None) -> dict | None:
 
 
 def figure_with_points(figure: dict) -> dict:
+    if figure["type"] == "obok":
+        return figure | {"figures": [figure_with_points(inner) for inner in figure["figures"]]}
     if figure["type"] != "uklad-wspolrzednych" or "graphs" not in figure:
         return figure
     graphs = [

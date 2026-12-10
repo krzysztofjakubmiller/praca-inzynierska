@@ -12,6 +12,12 @@ export interface NumberLineFigure {
   type: 'os-liczbowa'
   labels?: number[]
   intervals?: Interval[]
+  /** Kropki, także między kreskami, z podpisem pod osią. */
+  points?: { at: number; label?: string | null }[]
+  /** Podpisy pod kreskami zamiast liczb, np. litery. */
+  marks?: { at: number; label: string }[]
+  /** Litera przy grocie; pusta to oś bez litery. */
+  x_name?: string
 }
 
 export type Point = [number, number]
@@ -50,6 +56,7 @@ export interface CoordinatePlaneFigure {
   x: Point
   y: Point
   grid?: boolean
+  axes?: boolean
   x_name?: string
   y_name?: string
   x_labels?: number[] | null
@@ -78,8 +85,9 @@ export interface PlaneFigure {
     dashed?: boolean
     label?: string | null
     arrow?: boolean
+    bold?: boolean
   }[]
-  dimensions?: { from: Point; to: Point; label: string }[]
+  dimensions?: { from: Point; to: Point; label?: string | null }[]
   angles?: {
     vertex: string
     from: string
@@ -139,6 +147,7 @@ export interface BarChartFigure {
 
 export interface PieChartFigure {
   type: 'diagram-kolowy'
+  title?: string | null
   slices: { value: number; label?: string | null; legend?: string | null }[]
 }
 
@@ -155,6 +164,13 @@ export interface UnknownFigure {
   type: 'nieznany'
 }
 
+/** Kilka rysunków obok siebie, z podpisami pod nimi w tej samej kolejności. */
+export interface SideBySideFigure {
+  type: 'obok'
+  figures: Figure[]
+  captions?: string[] | null
+}
+
 export type Figure =
   | NumberLineFigure
   | CoordinatePlaneFigure
@@ -163,6 +179,7 @@ export type Figure =
   | BarChartFigure
   | PieChartFigure
   | TableFigure
+  | SideBySideFigure
   | UnknownFigure
 
 /** Klucz content to rysunek pod treścią, etykieta wariantu to rysunek w tym wariancie. */
@@ -174,7 +191,8 @@ const MARGIN = 3
 
 function numberLineValues(figure: NumberLineFigure): number[] {
   const ends = (figure.intervals ?? []).flatMap((interval) => [interval.from, interval.to])
-  return [...(figure.labels ?? []), ...ends].filter((value) => typeof value === 'number')
+  const dots = [...(figure.points ?? []), ...(figure.marks ?? [])].map((point) => point.at)
+  return [...(figure.labels ?? []), ...ends, ...dots].filter((value) => typeof value === 'number')
 }
 
 export interface Range {
@@ -188,7 +206,11 @@ export function numberLineRange(figures: Figure[]): Range {
   const values = figures.filter((figure) => figure.type === 'os-liczbowa').flatMap(numberLineValues)
   // Oś bez liczb odrzuca backend; zakres wokół zera tylko na czas poprawiania JSON-a w panelu.
   if (!values.length) return { min: -MARGIN, max: MARGIN }
-  return { min: Math.min(...values) - MARGIN, max: Math.max(...values) + MARGIN }
+  // Kropka może leżeć między kreskami, a kreski są na liczbach całkowitych.
+  return {
+    min: Math.floor(Math.min(...values)) - MARGIN,
+    max: Math.ceil(Math.max(...values)) + MARGIN,
+  }
 }
 
 /** Odcinek na ekranie; odcinek o równych końcach to pojedynczy punkt, np. inny napis. */

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { numberLineRange, type NumberLineFigure, type Range } from '@/figures'
+import FigureLabel from './FigureLabel.vue'
 
 // Bez range oś dostaje zakres tylko ze swoich liczb.
 const props = defineProps<{ figure: NumberLineFigure; range?: Range }>()
@@ -83,9 +84,33 @@ function label(value: number): string {
     >
       {{ label(value) }}
     </text>
-    <text :x="axisEnd - 8" :y="AXIS_Y + 27" class="number-line__label number-line__variable">
-      x
+    <text
+      v-if="figure.x_name ?? 'x'"
+      :x="axisEnd - 8"
+      :y="AXIS_Y + 27"
+      class="number-line__label number-line__variable"
+    >
+      {{ figure.x_name ?? 'x' }}
     </text>
+    <g class="number-line__math">
+      <FigureLabel
+        v-for="mark in figure.marks"
+        :key="`m${mark.at}`"
+        :at="[x(mark.at), AXIS_Y + 20]"
+        :text="mark.label"
+      />
+      <template v-for="point in figure.points" :key="`p${point.at}`">
+        <FigureLabel v-if="point.label" :at="[x(point.at), AXIS_Y + 22]" :text="point.label" />
+      </template>
+    </g>
+    <circle
+      v-for="point in figure.points"
+      :key="`k${point.at}`"
+      :cx="x(point.at)"
+      :cy="AXIS_Y"
+      r="4"
+      class="number-line__dot"
+    />
 
     <template v-for="(interval, index) in intervals" :key="index">
       <circle
@@ -141,6 +166,15 @@ function label(value: number): string {
 
 .number-line__variable {
   font-style: italic;
+}
+
+/* Litery i wzory pod osią tej samej wielkości co liczby. */
+.number-line__math :deep(.figure-label) {
+  font-size: 21px;
+}
+
+.number-line__dot {
+  fill: currentColor;
 }
 
 .number-line__end {

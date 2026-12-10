@@ -45,6 +45,7 @@ const slices = computed(() => {
 
 <template>
   <div class="pie-chart">
+    <p v-if="figure.title" class="pie-chart__title">{{ figure.title }}</p>
     <svg
       class="pie-chart__circle"
       :viewBox="`0 0 ${SIZE} ${SIZE}`"
@@ -89,6 +90,13 @@ const slices = computed(() => {
   align-items: center;
   gap: 1rem 1.5rem;
   color: var(--ink);
+}
+
+.pie-chart__title {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: KaTeX_Main, 'Times New Roman', serif;
+  text-align: center;
 }
 
 .pie-chart__circle {

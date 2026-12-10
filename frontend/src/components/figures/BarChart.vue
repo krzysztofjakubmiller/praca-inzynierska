@@ -7,6 +7,9 @@ const props = defineProps<{ figure: BarChartFigure }>()
 // Wszystkie diagramy mają jeden wygląd niezależnie od tego, jak były narysowane w arkuszu.
 const PLOT_HEIGHT = 200
 const SLOT = 44
+// Przybliżona szerokość litery podpisu kategorii: dłuższe podpisy (np. „klasa VII”) poszerzają
+// miejsce na słupek, żeby nie nachodziły na siebie.
+const LETTER = 7
 const BAR = 20
 const TOP = 16
 const TITLE = 22
@@ -38,14 +41,17 @@ const ticks = computed(() => {
 const titled = computed(() => props.figure.charts.some((chart) => chart.title))
 const left = computed(() => AXIS_NUMBERS + (props.figure.y_label ? AXIS_TITLE : 0))
 const top = computed(() => TOP + (titled.value ? TITLE : 0))
-const plotWidth = computed(() => props.figure.categories.length * SLOT)
+const slot = computed(() =>
+  Math.max(SLOT, ...props.figure.categories.map((category) => category.length * LETTER + 10)),
+)
+const plotWidth = computed(() => props.figure.categories.length * slot.value)
 const width = computed(() => left.value + plotWidth.value + 12)
 const height = computed(
   () => top.value + PLOT_HEIGHT + CATEGORY + (props.figure.x_label ? AXIS_TITLE : 0) + 6,
 )
 
 const y = (value: number) => top.value + PLOT_HEIGHT * (1 - value / yMax.value)
-const slotCenter = (index: number) => left.value + SLOT * (index + 0.5)
+const slotCenter = (index: number) => left.value + slot.value * (index + 0.5)
 const number = (value: number) => String(Math.round(value * 100) / 100).replace('.', ',')
 </script>
 

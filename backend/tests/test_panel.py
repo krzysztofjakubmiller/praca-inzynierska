@@ -375,4 +375,4 @@ def test_figure_preview_returns_problems(client):
     assert client.post("/api/panel/figures", json=wrong_type).json()["figures"] is None
     preview = client.post("/api/panel/figures", json=empty_axis).json()
     assert preview["figures"] == empty_axis
-    assert preview["problems"] == ["rysunek content: oś bez podpisów i końców przedziałów"]
+    assert preview["problems"] == ["rysunek content: oś bez podpisów, kropek i końców przedziałów"]

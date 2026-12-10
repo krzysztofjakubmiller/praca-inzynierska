@@ -38,6 +38,7 @@ def test_coordinate_plane_keeps_its_json():
     "changes, problem",
     [
         ({"x": [1, 5]}, "zakres x od 1 do 5 musi zawierać 0"),
+        ({"x": [5, 5], "axes": False}, "zakres x od 5 do 5: początek nie jest przed końcem"),
         ({"x_labels": [7]}, "podpis 7 poza osią x"),
         (
             {"graphs": [{"kind": "kwadratowa", "through": [[0, 0], [1, 1], [2, 2]]}]},
@@ -248,3 +249,32 @@ def test_table_rows_must_have_the_same_width():
     data["rows"].pop()
     assert figures_json({"content": FIGURE.validate_python(data)}) == {"content": data}
     assert problems(data) == []
+
+
+def test_grid_without_axes_does_not_need_zero():
+    assert problems(plane(x=[1, 14], y=[1, 8], axes=False)) == []
+
+
+def test_number_line_with_letters_and_dots():
+    data = {
+        "type": "os-liczbowa",
+        "points": [{"at": 6.403, "label": "$\\sqrt{41}$"}],
+        "marks": [{"at": -2, "label": "$k$"}, {"at": -1, "label": "$l$"}],
+        "x_name": "",
+    }
+
+    assert figures_json({"content": FIGURE.validate_python(data)}) == {"content": data}
+    assert problems(data) == []
+
+
+def test_side_by_side_checks_each_figure_and_adds_formula_points():
+    axis = {"type": "os-liczbowa", "labels": []}
+    graph = {"kind": "wzor", "formula": "x", "from": 0, "to": 1}
+    data = {"type": "obok", "figures": [axis, plane(graphs=[graph])], "captions": ["1."]}
+
+    assert problems(data) == [
+        "liczba podpisów inna niż liczba rysunków",
+        "rysunek 1: oś bez podpisów, kropek i końców przedziałów",
+    ]
+    sent = figures_with_points({"content": data})["content"]["figures"][1]
+    assert sent["graphs"][0]["points"][-1] == (1, 1)
