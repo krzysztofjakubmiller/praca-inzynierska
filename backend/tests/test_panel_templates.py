@@ -101,3 +101,34 @@ def test_task_list_shows_and_filters_template_status(client, session):
     assert (without_template.id, None) in listed("brak")
     assert all(status is None for _, status in listed("brak"))
     assert not listed("sprawdzone")
+
+
+def test_topic_preview_lists_templates_with_variants(client, session):
+    task = make_task(session, **POWERS)
+    make_task(session, number=6)
+    client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})
+
+    listed = client.get(
+        "/api/panel/templates/preview", params={"exam": "matura-podstawowa", "topic": "logarytmy"}
+    ).json()
+
+    assert [item["task_id"] for item in listed] == [task.id]
+    assert listed[0]["source"] == "Maj"
+    assert listed[0]["preview"][0]["variant"] is None
+    assert len(listed[0]["preview"]) > 1
+
+
+def test_topic_accept_takes_only_passing_templates(client, session):
+    good = make_task(session, **POWERS)
+    bad = make_task(session, number=6, **POWERS)
+    client.put(f"/api/panel/tasks/{good.id}/template", json={"body": powers_template()})
+    client.put(f"/api/panel/tasks/{bad.id}/template", json={"body": powers_template(answer="B")})
+
+    result = client.post(
+        "/api/panel/templates/accept", json={"exam": "matura-podstawowa", "topic": "logarytmy"}
+    ).json()
+
+    assert result == {"accepted": [good.id], "failed": [bad.id]}
+    assert session.get(TaskTemplate, good.id).review_status == "sprawdzone"
+    assert session.get(TaskTemplate, good.id).reviewed_at is not None
+    assert session.get(TaskTemplate, bad.id).review_status == "do-sprawdzenia"

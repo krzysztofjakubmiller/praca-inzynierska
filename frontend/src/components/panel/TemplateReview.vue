@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import MathText from '@/components/task/MathText.vue'
-import TaskFigure from '@/components/figures/TaskFigure.vue'
-import { coordinatePlaneSpan, numberLineRange } from '@/figures'
-import { panelApi, Rejected, type TemplateDetails, type TemplatePreview } from '@/panel/api'
+import TemplatePreviewList from '@/components/panel/TemplatePreviewList.vue'
+import { panelApi, Rejected, type TemplateDetails } from '@/panel/api'
 import { STATUS_LABELS, useProblems } from '@/panel/format'
 
 const props = defineProps<{ taskId: number; exam: string }>()
@@ -88,18 +86,6 @@ function remove() {
     notice.value = 'Szablon usunięty.'
   })
 }
-
-function title(item: TemplatePreview): string {
-  if (!item.variant) return 'Oryginał'
-  return Object.entries(item.variant)
-    .map(([name, value]) => `${name} = ${value}`)
-    .join(', ')
-}
-
-function figuresOf(item: TemplatePreview) {
-  const figures = Object.values(item.figures ?? {})
-  return { range: numberLineRange(figures), span: coordinatePlaneSpan(figures) }
-}
 </script>
 
 <template>
@@ -162,28 +148,7 @@ function figuresOf(item: TemplatePreview) {
       <pre>{{ JSON.stringify(details?.ai_body, null, 2) }}</pre>
     </details>
 
-    <ol v-if="details?.preview.length" class="template__preview">
-      <li v-for="item in details.preview" :key="title(item)">
-        <h3>{{ title(item) }}</h3>
-        <MathText :text="item.content" />
-        <TaskFigure
-          v-if="item.figures?.content"
-          :figure="item.figures.content"
-          v-bind="figuresOf(item)"
-        />
-        <ol v-if="item.choices" class="template__choices">
-          <li v-for="(choice, label) in item.choices" :key="label">
-            <strong>{{ label }}.</strong> <MathText :text="choice" />
-            <TaskFigure
-              v-if="item.figures?.[label]"
-              :figure="item.figures[label]!"
-              v-bind="figuresOf(item)"
-            />
-          </li>
-        </ol>
-        <p>Klucz: <MathText :text="item.answer" /></p>
-      </li>
-    </ol>
+    <TemplatePreviewList v-if="details?.preview.length" :items="details.preview" />
   </section>
 </template>
 
@@ -216,34 +181,5 @@ function figuresOf(item: TemplatePreview) {
 .template__delete:hover {
   background: var(--panel-danger);
   color: #fff;
-}
-
-.template__preview {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
-  list-style: none;
-  padding: 0;
-}
-
-.template__preview > li {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid var(--hairline);
-  border-radius: 0.75rem;
-}
-
-.template__preview h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.template__choices {
-  display: grid;
-  gap: 0.3rem;
-  list-style: none;
-  padding: 0;
 }
 </style>

@@ -52,7 +52,7 @@ describe('TemplateReview', () => {
     const wrapper = await shown(details())
 
     expect(wrapper.text()).toContain('losowania: 180/200 · warianty z różnymi danymi: 40')
-    const titles = wrapper.findAll('.template__preview h3').map((title) => title.text())
+    const titles = wrapper.findAll('.preview h3').map((title) => title.text())
     expect(titles).toEqual(['Oryginał', 'a = 3'])
     expect(button(wrapper, 'Zaakceptuj').attributes('disabled')).toBeUndefined()
   })

@@ -2,13 +2,14 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.access import require_panel_password
 from app.db import get_session
 from app.equivalence import Unreadable
 from app.figures import figures_with_points
-from app.models import TaskTemplate
+from app.models import Exam, SourceKind, Task, TaskTemplate, Topic
 from app.panel import load_task
 from app.variants import Template, check_template, draw_values, render, shuffled
 
@@ -20,6 +21,11 @@ PREVIEW_SEEDS = (1, 2, 3)
 
 class TemplateBody(BaseModel):
     body: dict
+
+
+class TopicChoice(BaseModel):
+    exam: str
+    topic: str
 
 
 def preview(body: dict) -> list[dict]:
@@ -96,3 +102,52 @@ def accept_template(task_id: int, session: Session = Depends(get_session)):
 def delete_template(task_id: int, session: Session = Depends(get_session)):
     session.delete(load_template(session, task_id))
     session.commit()
+
+
+def topic_templates(session: Session, exam: str, topic: str) -> list[tuple[Task, TaskTemplate]]:
+    return session.execute(
+        select(Task, TaskTemplate)
+        .join(TaskTemplate, TaskTemplate.task_id == Task.id)
+        .join(Topic, Topic.id == Task.topic_id)
+        .join(Exam, Exam.id == Task.exam_id)
+        .where(Exam.code == exam, Topic.code == topic)
+        .order_by(Task.year.desc(), Task.month.desc(), Task.number, Task.subnumber)
+    ).all()
+
+
+# Wszystkie szablony tematu na jednej stronie, żeby przejrzeć je naraz przed akceptacją.
+@router.get("/templates/preview")
+def topic_preview(exam: str, topic: str, session: Session = Depends(get_session)):
+    return [
+        {
+            "task_id": task.id,
+            "source": session.get(SourceKind, task.source_kind_id).name,
+            "year": task.year,
+            "formula": task.formula,
+            "number": task.number,
+            "subnumber": task.subnumber,
+            "review_status": row.review_status,
+            "check_result": row.check_result,
+            "preview": preview(row.body),
+        }
+        for task, row in topic_templates(session, exam, topic)
+    ]
+
+
+# Akceptacja całego tematu. Każdy szablon sprawdzany od nowa, bo zadanie mogło się zmienić;
+# te, które nie przeszły, zostają do poprawki na stronie zadania.
+@router.post("/templates/accept")
+def accept_topic(choice: TopicChoice, session: Session = Depends(get_session)):
+    accepted, failed = [], []
+    for task, row in topic_templates(session, choice.exam, choice.topic):
+        if row.review_status == "sprawdzone":
+            continue
+        row.check_result = check_template(task, row.body)
+        if row.check_result["passed"]:
+            row.review_status = "sprawdzone"
+            row.reviewed_at = datetime.now(UTC)
+            accepted.append(task.id)
+        else:
+            failed.append(task.id)
+    session.commit()
+    return {"accepted": accepted, "failed": failed}

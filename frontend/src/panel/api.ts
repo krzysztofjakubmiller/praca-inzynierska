@@ -110,6 +110,19 @@ export interface TemplateDetails {
   preview: TemplatePreview[]
 }
 
+/** Szablon na stronie całego tematu: źródło zadania, stan i podgląd wariantów. */
+export interface TopicTemplate {
+  task_id: number
+  source: string
+  year: number
+  formula: number
+  number: number
+  subnumber: number | null
+  review_status: ReviewStatus
+  check_result: TemplateCheck
+  preview: TemplatePreview[]
+}
+
 export interface TaskFilters {
   exam?: string
   topic?: string
@@ -195,6 +208,14 @@ export const panelApi = {
   acceptTemplate: (id: number) =>
     request<TemplateDetails>(`/tasks/${id}/template/accept`, { method: 'POST' }),
   removeTemplate: (id: number) => request<void>(`/tasks/${id}/template`, { method: 'DELETE' }),
+  topicTemplates: (exam: string, topic: string) =>
+    request<TopicTemplate[]>(`/templates/preview?${new URLSearchParams({ exam, topic })}`),
+  // Backend sprawdza każdy szablon od nowa i akceptuje tylko te, które przeszły.
+  acceptTopicTemplates: (exam: string, topic: string) =>
+    request<{ accepted: number[]; failed: number[] }>(
+      '/templates/accept',
+      json('POST', { exam, topic }),
+    ),
   aiGrades: () => request<AiGrade[]>('/ai/grades'),
   setTutorPoints: (id: number, points: number) =>
     request<void>(`/ai/grades/${id}/tutor-points`, json('PUT', { points })),

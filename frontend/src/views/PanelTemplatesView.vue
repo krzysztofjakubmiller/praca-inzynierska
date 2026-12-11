@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
+import TemplatePreviewList from '@/components/panel/TemplatePreviewList.vue'
 import MathText from '@/components/task/MathText.vue'
-import { panelApi, type ExamOptions, type TaskSummary } from '@/panel/api'
+import { panelApi, type ExamOptions, type TaskSummary, type TopicTemplate } from '@/panel/api'
 import { STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/format'
 import '@/assets/panel.css'
 
@@ -11,15 +12,24 @@ const { problems, run } = useProblems()
 const exams = ref<ExamOptions[]>([])
 const filters = ref({ exam: '', topic: '', template: '' })
 const tasks = ref<TaskSummary[]>([])
+// Podgląd wszystkich szablonów wybranego tematu; null, dopóki nikt go nie otworzy.
+const topicPreview = ref<TopicTemplate[] | null>(null)
+const notice = ref('')
+const busy = ref(false)
 
 const topics = computed(
   () => exams.value.find((exam) => exam.code === filters.value.exam)?.topics ?? [],
+)
+const waiting = computed(
+  () => tasks.value.filter((task) => task.template_status === 'do-sprawdzenia').length,
 )
 
 watch(
   filters,
   () =>
     run(async () => {
+      topicPreview.value = null
+      notice.value = ''
       ;[tasks.value, exams.value] = await Promise.all([
         panelApi.tasks(filters.value),
         panelApi.options(),
@@ -27,6 +37,36 @@ watch(
     }),
   { deep: true, immediate: true },
 )
+
+// Serwer losuje warianty dla każdego szablonu tematu, więc to trwa nawet pół minuty.
+const loading = ref(false)
+
+function loadTopicPreview() {
+  loading.value = true
+  return run(async () => {
+    topicPreview.value = await panelApi.topicTemplates(filters.value.exam, filters.value.topic)
+  }).finally(() => {
+    loading.value = false
+  })
+}
+
+// Backend sprawdza każdy szablon od nowa, więc przy dużym temacie to trwa kilkanaście sekund.
+function acceptTopic() {
+  if (!window.confirm('Zaakceptować wszystkie szablony tematu, które przejdą sprawdzanie?')) return
+  busy.value = true
+  return run(async () => {
+    const { accepted, failed } = await panelApi.acceptTopicTemplates(
+      filters.value.exam,
+      filters.value.topic,
+    )
+    const failedIds = failed.length ? ` (id ${failed.join(', ')})` : ''
+    notice.value = `Zaakceptowane: ${accepted.length}. Nie przeszły sprawdzania: ${failed.length}${failedIds}.`
+    tasks.value = await panelApi.tasks(filters.value)
+    if (topicPreview.value) await loadTopicPreview()
+  }).finally(() => {
+    busy.value = false
+  })
+}
 
 watch(
   () => filters.value.exam,
@@ -78,6 +118,37 @@ watch(
         </label>
       </div>
 
+      <div v-if="filters.exam && filters.topic" class="templates__actions">
+        <button type="button" class="button" :disabled="busy || !waiting" @click="acceptTopic">
+          {{ busy ? 'Sprawdzam…' : `Zaakceptuj wszystkie, które przeszły (${waiting} do sprawdzenia)` }}
+        </button>
+        <button
+          type="button"
+          class="button button--quiet"
+          :disabled="loading"
+          @click="loadTopicPreview"
+        >
+          {{ loading ? 'Wczytuję warianty…' : 'Pokaż warianty tematu' }}
+        </button>
+      </div>
+      <p v-if="notice" class="panel__notice">{{ notice }}</p>
+
+      <ol v-if="topicPreview" class="templates__topic">
+        <li v-for="item in topicPreview" :key="item.task_id">
+          <p class="templates__meta">
+            <RouterLink :to="{ name: 'panel-template', params: { id: item.task_id } }">
+              id {{ item.task_id }} · {{ item.source }} {{ item.year }}{{ formulaNote(item) }}, nr
+              {{ taskNumber(item) }}
+            </RouterLink>
+            <span class="panel__status" :data-status="item.review_status">
+              {{ STATUS_LABELS[item.review_status] }}
+            </span>
+            {{ item.check_result.passed ? 'przeszedł sprawdzanie' : 'nie przeszedł sprawdzania' }}
+          </p>
+          <TemplatePreviewList :items="item.preview" />
+        </li>
+      </ol>
+
       <ol v-if="tasks.length" class="templates">
         <li v-for="task in tasks" :key="task.id">
           <RouterLink
@@ -110,6 +181,26 @@ watch(
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1rem;
+}
+
+.templates__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.templates__topic {
+  display: grid;
+  gap: 2rem;
+  list-style: none;
+  padding: 0;
+}
+
+.templates__topic .templates__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .templates {
