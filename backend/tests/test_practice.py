@@ -210,6 +210,59 @@ def test_parts_score_their_own_points(client, account, session):
     assert solve(client, task.id, answers=["6,38", "6,5"]).json()["points"] == 2
 
 
+@pytest.mark.parametrize(
+    "answer, points",
+    [
+        ("28cm^2", 2),
+        ("28\\ \\text{cm}^2", 2),
+        ("0,0028 m^2", 2),
+        ("2800mm^2", 2),
+        ("28", 1),
+        ("28 m^2", 1),
+        ("28 cm", 1),
+        ("27 cm^2", 0),
+        ("27", 0),
+    ],
+)
+def test_missing_required_unit_costs_one_point(client, account, session, answer, points):
+    task = make_task(
+        session,
+        answer_format="otwarte",
+        choices=None,
+        answer="$28\\text{ cm}^2$",
+        max_points=2,
+        review_status="sprawdzone",
+        scoring={
+            "results": [{"expected": "$28\\text{ cm}^2$", "kind": "liczba", "unit_required": True}],
+            "rules": "Brak jednostki traktuje się jako błąd rachunkowy.",
+        },
+    )
+
+    assert solve(client, task.id, answers=[answer]).json()["points"] == points
+    shown = client.get(f"/api/practice/tasks/{task.id}", headers=COOKIE).json()
+    assert shown["results"] == [{"kind": "liczba"}]
+
+
+@pytest.mark.parametrize(
+    "answer, points", [("12", 2), ("12 km/h", 2), ("12 m/s", 2), ("12000 m/h", 2), ("13", 0)]
+)
+def test_other_unit_counts_when_unit_is_not_scored(client, account, session, answer, points):
+    task = make_task(
+        session,
+        answer_format="otwarte",
+        choices=None,
+        answer="$12\\,\\frac{\\text{km}}{\\text{h}}$",
+        max_points=2,
+        review_status="sprawdzone",
+        scoring={
+            "results": [{"expected": "$12\\,\\frac{\\text{km}}{\\text{h}}$", "kind": "liczba"}],
+            "rules": "Nie ocenia się stosowania jednostki.",
+        },
+    )
+
+    assert solve(client, task.id, answers=[answer]).json()["points"] == points
+
+
 def test_rating_is_saved_once(client, account, task, session):
     solution_id = solve(client, task.id, answer="C").json()["id"]
 

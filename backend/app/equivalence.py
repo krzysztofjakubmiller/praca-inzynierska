@@ -98,8 +98,36 @@ NAME_PREFIX = re.compile(
 )
 # Wzór funkcji przed wyrażeniem, np. "f(x)=". Samo "x=" zostaje, bo to nie jest wyrażenie.
 FUNCTION_PREFIX = re.compile(r"^\s*[A-Za-z]\([^()=]*\)\s*=\s*")
-# Jednostka po odstępie na końcu liczby, np. "51 kg", "750 zł", "10 000 m^2".
+# Słowo po odstępie na końcu liczby, np. "400 klientów". Znane jednostki są niżej.
 UNIT = re.compile(r"\s+[^\W\d_]+(?:\s*\^?[23²³])?\.?\s*$")
+# Wymiar to potęgi długości, masy, czasu i pieniędzy, np. km/h to (1, 0, -1, 0), a mnożnik
+# przelicza na metry, gramy, sekundy i złote. Dzięki temu 0,0028 m^2 to to samo co 28 cm^2.
+UNITS = {
+    "mm": ((1, 0, 0, 0), Rational(1, 1000)),
+    "cm": ((1, 0, 0, 0), Rational(1, 100)),
+    "dm": ((1, 0, 0, 0), Rational(1, 10)),
+    "m": ((1, 0, 0, 0), S.One),
+    "km": ((1, 0, 0, 0), S(1000)),
+    "ml": ((3, 0, 0, 0), Rational(1, 10**6)),
+    "l": ((3, 0, 0, 0), Rational(1, 1000)),
+    "mg": ((0, 1, 0, 0), Rational(1, 1000)),
+    "g": ((0, 1, 0, 0), S.One),
+    "dag": ((0, 1, 0, 0), S(10)),
+    "kg": ((0, 1, 0, 0), S(1000)),
+    "s": ((0, 0, 1, 0), S.One),
+    "min": ((0, 0, 1, 0), S(60)),
+    "h": ((0, 0, 1, 0), S(3600)),
+    "zł": ((0, 0, 0, 1), S.One),
+    "gr": ((0, 0, 0, 1), Rational(1, 100)),
+}
+# Jednostka na końcu liczby, także bez odstępu, bo edytor wzorów go usuwa: "12cm^2", "57km/h",
+# "57\frac{km}{h}". Słowo przyklejone do litery albo do \ to część nazwy, np. \infty.
+UNIT_AT_END = re.compile(
+    r"(?<![A-Za-ząćęłńóśźż\\])"
+    r"(?:\\frac\{\s*(?P<top>[a-zł]+)\s*\}\{\s*(?P<bottom>[a-z]+)\s*\}"
+    r"|(?P<name>[a-zł]+)\s*(?:\^\s*\{?\s*(?P<power>[23])\s*\}?|(?P<sup>[²³]))?"
+    r"(?:\s*/\s*(?P<per>[a-z]+))?)\s*\.?\s*$"
+)
 # Procent jak jednostka: przy pytaniu "o ile procent" wynik 25% i 25 to ta sama odpowiedź.
 PERCENT = re.compile(r"\s*\\?%\s*$")
 TEXT = re.compile(r"\\(?:text|mathrm)\{([^}]*)\}")
@@ -240,13 +268,40 @@ def read_expression(text: str) -> Expr:
     return expr
 
 
-def number_text(text: str) -> str:
+def known_unit(match: re.Match) -> tuple | None:
+    top = match["top"] or match["name"]
+    bottom = match["bottom"] or match["per"]
+    if top not in UNITS or (bottom and bottom not in UNITS):
+        return None
+    power = int(match["power"] or {"²": 2, "³": 3}.get(match["sup"], 1))
+    dimension, factor = UNITS[top]
+    dimension, factor = tuple(d * power for d in dimension), factor**power
+    if bottom:
+        dimension = tuple(d - e for d, e in zip(dimension, UNITS[bottom][0]))
+        factor /= UNITS[bottom][1]
+    shown = f"\\ \\text{{{top}/{bottom}}}" if bottom else f"\\ \\text{{{top}}}"
+    if power > 1:
+        shown += f"^{{{power}}}"
+    return dimension, factor, shown
+
+
+# Liczba bez nazwy, procentu i jednostki oraz sama jednostka (wymiar, mnożnik, zapis do
+# podglądu) albo None.
+def split_unit(text: str) -> tuple[str, tuple | None]:
     text = PERCENT.sub("", NAME_PREFIX.sub("", text, count=1))
-    unit = UNIT.search(text)
+    match = UNIT_AT_END.search(text)
+    unit = known_unit(match) if match else None
+    if unit:
+        return text[: match.start()], unit
+    word = UNIT.search(text)
     # "2 pi" to liczba, a nie 2 z jednostką "pi".
-    if unit and unit.group().strip(" .") not in FUNCTIONS:
-        text = text[: unit.start()]
-    return text
+    if word and word.group().strip(" .") not in FUNCTIONS:
+        text = text[: word.start()]
+    return text, None
+
+
+def number_text(text: str) -> str:
+    return split_unit(text)[0]
 
 
 def read_number(text: str) -> Expr:
@@ -485,6 +540,24 @@ def same_number(first: Expr, second: Expr) -> bool:
     return simplify(first - second) == 0
 
 
+def number_with_unit(text: str) -> tuple[Expr, tuple | None]:
+    number, unit = split_unit(TEXT.sub(r" \1 ", text).replace("$", ""))
+    return read_number(number), unit
+
+
+# Ta sama wielkość po przeliczeniu jednostek. Bez jednostki albo z jednostką innego rodzaju,
+# np. cm zamiast cm^2, to nie jest ten wynik.
+def same_with_unit(student: str, expected: str) -> bool:
+    try:
+        expected_number, expected_unit = number_with_unit(expected)
+        student_number, student_unit = number_with_unit(student)
+    except Unreadable:
+        return False
+    if expected_unit is None or student_unit is None or student_unit[0] != expected_unit[0]:
+        return False
+    return same_number(student_number * student_unit[1], expected_number * expected_unit[1])
+
+
 def same_point(first: tuple, second: tuple) -> bool:
     return len(first) == len(second) and all(map(same_number, first, second))
 
@@ -537,6 +610,13 @@ def same(student, expected, kind: str) -> bool:
     # Równania są równoważne, gdy jedna różnica stron to stała wielokrotność drugiej.
     ratio = simplify(student / expected)
     return not ratio.free_symbols and ratio != 0 and ratio.is_finite is True
+
+
+def expected_unit(expected: str) -> tuple | None:
+    try:
+        return number_with_unit(expected)[1]
+    except Unreadable:
+        return None
 
 
 def expected_problem(expected: str, kind: str) -> str | None:
@@ -622,7 +702,8 @@ def read_latex(student: str, kind: str) -> str | None:
             # Strony tak, jak je wpisał uczeń, a nie przeniesione na jedną stronę.
             return " = ".join(typed_latex(side) for side in text.split("="))
         if kind == "liczba":
-            return typed_latex(number_text(text))
+            number, unit = split_unit(text)
+            return typed_latex(number) + (unit[2] if unit else "")
         if kind == "wyrazenie":
             return typed_latex(FUNCTION_PREFIX.sub("", text, count=1))
         if kind == "serie":

@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
-from app.equivalence import expected_problem
+from app.equivalence import expected_problem, expected_unit
 from app.figures import Figure, figure_problems, figure_texts, figures_json
 from app.models import Exam, SourceKind, Task, Topic
 
@@ -27,6 +27,8 @@ class Result(BaseModel):
         "liczba", "wartosci", "przedzial", "punkt", "punkty", "serie", "rownanie", "wyrazenie"
     ]
     points: int | None = Field(default=None, ge=1)
+    # Gdy zasady mówią, że brak jednostki albo zła jednostka to błąd rachunkowy (kosztuje punkt).
+    unit_required: bool | None = None
 
 
 # Zasady oceniania zadania otwartego. Pusta lista wyników to dowód. Zasady i uwagi z PDF CKE
@@ -240,6 +242,8 @@ def scoring_problems(scoring: Scoring, answer_format: str, max_points: int) -> l
         problem = expected_problem(result.expected, result.kind)
         if problem:
             problems.append(f"{place}: {problem}")
+        if result.unit_required and (result.kind != "liczba" or not expected_unit(result.expected)):
+            problems.append(f"{place}: unit_required tylko przy liczbie z jednostką, np. 28 cm^2")
 
     # Części z własnymi punktami (np. dwa zdania w 12.1) albo jedna odpowiedź za komplet.
     with_part = [result for result in scoring.results if result.part is not None]

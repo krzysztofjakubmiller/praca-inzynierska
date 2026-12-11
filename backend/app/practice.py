@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.access import require_password
 from app.accounts import current_account
 from app.db import get_session
-from app.equivalence import KINDS, equivalent, read_latex
+from app.equivalence import KINDS, equivalent, read_latex, same_with_unit
 from app.figures import figures_with_points
 from app.grading import (
     DYSCALCULIA_GENERAL_RULES,
@@ -171,9 +171,10 @@ def task_for_student(session: Session, task: Task) -> dict:
         "figures": figures_with_points(task.figures),
     }
     # Pola na wyniki końcowe, bez wyników z klucza; zasad oceniania uczeń nie widzi wcale.
+    # Na egzaminie nikt nie przypomina o jednostce, więc unit_required też zostaje na serwerze.
     if task.answer_format == "otwarte":
         shown["results"] = [
-            {key: value for key, value in result.items() if key != "expected"}
+            {key: value for key, value in result.items() if key not in ("expected", "unit_required")}
             for result in task.scoring["results"]
         ]
     return shown
@@ -191,19 +192,35 @@ def scored_points(task: Task, body: SolutionIn) -> int:
         return 0
     if body.answers is None or len(body.answers) != len(results):
         raise HTTPException(status_code=422, detail=["Wpisz wszystkie wyniki."])
-    correct = [
-        equivalent(given, result["expected"], result["kind"])
-        for given, result in zip(body.answers, results)
-    ]
+    lost = [lost_points(given, result) for given, result in zip(body.answers, results)]
+    # Części z własnymi punktami liczą się osobno; inaczej komplet tylko za wszystkie wyniki.
+    if "part" in results[0]:
+        return sum(
+            max(result["points"] - points, 0)
+            for result, points in zip(results, lost)
+            if points is not None
+        )
+    if None in lost:
+        return 0
+    # Jak u CKE: jeden lub więcej błędów rachunkowych obniża ocenę o 1 punkt.
+    return task.max_points - (1 if any(lost) else 0)
+
+
+# Ile punktów kosztuje wynik: 0 za dobry, None za zły. Wynik w innej jednostce, np. 0,0028 m^2
+# zamiast 28 cm^2, egzaminator uznaje za dobry. Gdy zasady wymagają jednostki, dobra liczba bez
+# jednostki albo z niewłaściwą jednostką to dla CKE błąd rachunkowy, czyli 1 punkt.
+def lost_points(given: str, result: dict) -> int | None:
+    same = equivalent(given, result["expected"], result["kind"])
     # Podgląd pod polem nie pozwala wysłać nieczytelnego wpisu, więc tu to tylko zabezpieczenie.
-    if None in correct:
+    if same is None:
         raise HTTPException(
             status_code=422, detail=["Nie rozumiem zapisu wyniku. Wpisz go inaczej."]
         )
-    # Części z własnymi punktami liczą się osobno; inaczej komplet tylko za wszystkie wyniki.
-    if "part" in results[0]:
-        return sum(result["points"] for result, ok in zip(results, correct) if ok)
-    return task.max_points if all(correct) else 0
+    if result["kind"] == "liczba" and same_with_unit(given, result["expected"]):
+        return 0
+    if not same:
+        return None
+    return 1 if result.get("unit_required") else 0
 
 
 @router.get("/tasks/{task_id}", dependencies=[Depends(current_account)])

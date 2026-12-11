@@ -381,6 +381,31 @@ def test_labeled_results_are_accepted(session):
     assert import_tasks(session, task_file(data))
 
 
+@pytest.mark.parametrize(
+    "result",
+    [
+        {"expected": "$28$", "kind": "liczba", "unit_required": True},
+        {"expected": "$x=28\\text{ cm}$", "kind": "rownanie", "unit_required": True},
+    ],
+)
+def test_unit_required_only_with_unit(session, result):
+    data = open_task()
+    data["scoring"]["results"] = [result]
+
+    assert rejected(session, task_file(data)) == [
+        "zadanie 1 (maj 2024, nr 3): wynik 1: unit_required tylko przy liczbie z jednostką, np. 28 cm^2"
+    ]
+
+
+def test_unit_required_with_unit_is_accepted(session):
+    data = open_task()
+    data["scoring"]["results"] = [
+        {"expected": "$28\\text{ cm}^2$", "kind": "liczba", "unit_required": True}
+    ]
+
+    assert import_tasks(session, task_file(data))
+
+
 def test_proof_has_no_results(session):
     data = open_task()
     data["scoring"]["results"] = []
