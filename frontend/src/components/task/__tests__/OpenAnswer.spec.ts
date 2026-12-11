@@ -10,6 +10,8 @@ const TASK: Task = {
   exam: 'matura-podstawowa',
   topic: 'liczby-rzeczywiste',
   topic_name: 'Liczby rzeczywiste',
+  topic_number: 3,
+  number_in_topic: 1,
   source: 'Maj',
   year: 2026,
   formula: 2023,

@@ -16,6 +16,8 @@ const TASK: Task = {
   exam: 'matura-podstawowa',
   topic: 'logarytmy',
   topic_name: 'Logarytmy',
+  topic_number: 3,
+  number_in_topic: 1,
   source: 'Maj',
   year: 2024,
   formula: 2023,

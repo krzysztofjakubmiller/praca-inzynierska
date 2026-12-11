@@ -9,17 +9,19 @@ import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { listGroups } from '@/maps/order'
 import {
+  loadTask,
   nextInTopic,
   nextReview,
   randomTask,
   Rejected,
+  taskNumber,
   type PracticeMode,
   type PracticeTask as Task,
 } from '@/practice'
 
 // Jedna strona dla trzech trybów: ćwiczenie tematu, powtórki i losowe. Różnią się tylko tym,
 // skąd biorą kolejne zadanie i co mówią, gdy zadań zabraknie.
-const props = defineProps<{ exam: string; mode: PracticeMode; topic?: string }>()
+const props = defineProps<{ exam: string; mode: PracticeMode; topic?: string; taskId?: string }>()
 
 const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
@@ -45,6 +47,8 @@ const more = ref(false)
 // od liczby zrobionych.
 const position = computed(() => topicTotal.value - count.value + 1)
 const topics = ref<string[]>([])
+// Zadanie wybrane z listy tematu. Po nim ćwiczenie idzie dalej losowo.
+const chosen = ref(props.taskId ? Number(props.taskId) : null)
 
 // Każdy temat raz, na pierwszej linii, jak w widoku listy.
 const groups = computed(() =>
@@ -65,10 +69,13 @@ function toggleLine(ids: string[]) {
 
 async function fetchNext(): Promise<Task | null> {
   if (props.mode === 'cwiczenie') {
-    const next = await nextInTopic(props.exam, props.topic ?? '', recent.value)
+    const [shown, next] = await Promise.all([
+      chosen.value ? loadTask(chosen.value) : null,
+      nextInTopic(props.exam, props.topic ?? '', recent.value),
+    ])
     count.value = next.left
     topicTotal.value = next.total
-    return next.task
+    return shown ?? next.task
   }
   if (props.mode === 'powtorka') {
     const next = await nextReview(props.exam, more.value, recent.value)
@@ -100,6 +107,10 @@ async function loadNext() {
 
 function remember() {
   if (task.value) recent.value = [...recent.value, task.value.id].slice(-3)
+  if (chosen.value) {
+    chosen.value = null
+    router.replace({ name: 'practice-topic', params: { exam: props.exam, topic: props.topic } })
+  }
 }
 
 function done() {
@@ -133,11 +144,21 @@ watch(topics, loadNext)
         <StationMarker :shape="examInfo.solid" class="practice__marker" />
         <span class="practice__exam">{{ examInfo.name }}</span>
       </RouterLink>
+      <RouterLink
+        v-if="mode === 'cwiczenie'"
+        class="practice__list"
+        :to="{ name: 'topic-tasks', params: { exam, topic } }"
+      >
+        Lista zadań
+      </RouterLink>
     </header>
 
     <div class="practice__bar">
       <h1 class="practice__title">{{ title }}</h1>
-      <p v-if="task && mode === 'cwiczenie'" class="practice__count">
+      <p v-if="task && chosen && task.number_in_topic" class="practice__count">
+        <span>Zadanie</span> <strong>{{ taskNumber(task.topic_number, task.number_in_topic) }}</strong>
+      </p>
+      <p v-else-if="task && mode === 'cwiczenie'" class="practice__count">
         <span>Zadanie</span> <strong>{{ position }} z {{ topicTotal }}</strong>
       </p>
       <p v-else-if="task && mode === 'powtorka' && !more" class="practice__count">
@@ -262,6 +283,14 @@ watch(topics, loadNext)
 
 .practice__back:hover {
   background: var(--hairline);
+}
+
+.practice__list {
+  flex: none;
+  margin-left: auto;
+  padding: 0.5rem 0;
+  font-weight: 650;
+  text-underline-offset: 0.25em;
 }
 
 .practice__chevron {

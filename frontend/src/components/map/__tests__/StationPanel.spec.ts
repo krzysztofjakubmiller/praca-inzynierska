@@ -37,13 +37,19 @@ describe('StationPanel', () => {
     const links = open('wielomiany')
       .findAll('a')
       .map((link) => link.text())
-    expect(links).toEqual(['Kontynuuj', 'Powtórki · 11', 'Teoria'])
+    expect(links).toEqual(['Kontynuuj', 'Lista zadań', 'Teoria', 'Powtórki · 11'])
   })
 
-  it('links practice and reviews to the pages of this topic', () => {
-    const links = open('wielomiany').findAll('a')
-    expect(links[0]!.attributes('href')).toBe('/matura-podstawowa/cwicz/wielomiany')
-    expect(links[1]!.attributes('href')).toBe('/matura-podstawowa/powtorki')
+  it('links practice, the task list and reviews to the pages of this topic', () => {
+    const links = open('wielomiany')
+      .findAll('a')
+      .map((link) => link.attributes('href'))
+    expect(links).toEqual([
+      '/matura-podstawowa/cwicz/wielomiany',
+      '/matura-podstawowa/zadania/wielomiany',
+      '/wkrotce',
+      '/matura-podstawowa/powtorki',
+    ])
   })
 
   it('turns practice off when every task of the topic is done', () => {

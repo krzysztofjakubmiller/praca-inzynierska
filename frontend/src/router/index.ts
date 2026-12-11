@@ -311,6 +311,20 @@ const router = createRouter({
       meta: { title: 'Ćwiczenie' },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona)/cwicz/:topic/:taskId(\\d+)',
+      name: 'practice-task',
+      component: () => import('@/views/PracticeView.vue'),
+      props: (route) => ({ ...route.params, mode: 'cwiczenie' }),
+      meta: { title: 'Ćwiczenie' },
+    },
+    {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona)/zadania/:topic',
+      name: 'topic-tasks',
+      component: () => import('@/views/TopicTasksView.vue'),
+      props: true,
+      meta: { title: 'Lista zadań' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona)/powtorki',
       name: 'reviews',
       component: () => import('@/views/PracticeView.vue'),

@@ -20,6 +20,7 @@ import {
   rateSolution,
   Rejected,
   splitInstructions,
+  taskNumber,
   taskSource,
   type Checked,
   type Graded,
@@ -203,7 +204,11 @@ const keyText = computed(() => {
   <article class="practice-task" :style="{ '--figure-color': `var(--exam-${task.exam})` }">
     <div class="practice-task__card">
       <p class="practice-task__meta">
-        {{ task.topic_name }} · {{ taskSource(task) }} · {{ task.max_points }} pkt
+        {{ task.topic_name }} ·
+        <template v-if="task.number_in_topic">
+          {{ taskNumber(task.topic_number, task.number_in_topic) }} ·
+        </template>
+        {{ taskSource(task) }} · {{ task.max_points }} pkt
       </p>
 
       <div class="practice-task__content" :class="{ 'practice-task__content--short': short }">

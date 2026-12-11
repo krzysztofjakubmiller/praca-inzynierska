@@ -8,6 +8,7 @@ import {
   Rejected,
   isShortContent,
   splitInstructions,
+  taskNumber,
   taskSource,
   type PracticeTask,
 } from '@/practice'
@@ -17,6 +18,8 @@ const TASK: PracticeTask = {
   exam: 'matura-podstawowa',
   topic: 'logarytmy',
   topic_name: 'Logarytmy',
+  topic_number: 3,
+  number_in_topic: 1,
   source: 'Maj',
   year: 2024,
   formula: 2023,
@@ -124,6 +127,12 @@ describe('taskSource', () => {
 
   it('marks only tasks from the 2015 formula', () => {
     expect(taskSource({ ...TASK, formula: 2015 })).toBe('Maj 2024, formuła 2015, zad. 5')
+  })
+})
+
+describe('taskNumber', () => {
+  it('joins the topic number and the position in the topic', () => {
+    expect(taskNumber(3, 12)).toBe('3.12')
   })
 })
 

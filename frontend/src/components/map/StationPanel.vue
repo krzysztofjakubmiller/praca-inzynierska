@@ -207,18 +207,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         {{ isLast ? 'Kontynuuj' : 'Ćwicz' }}
       </RouterLink>
       <RouterLink
-        v-if="due"
         class="button button--quiet"
+        :to="{ name: 'topic-tasks', params: { exam: map.examId, topic: stationId } }"
+      >
+        Lista zadań
+      </RouterLink>
+      <RouterLink class="button button--quiet" :to="{ name: 'coming-soon' }">Teoria</RouterLink>
+      <RouterLink
+        v-if="due"
+        class="button button--quiet station-panel__main"
         :to="{ name: 'reviews', params: { exam: map.examId } }"
       >
         Powtórki · {{ shortCount(due) }}
-      </RouterLink>
-      <RouterLink
-        class="button button--quiet"
-        :class="{ 'station-panel__main': !due }"
-        :to="{ name: 'coming-soon' }"
-      >
-        Teoria
       </RouterLink>
     </div>
   </section>

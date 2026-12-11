@@ -28,6 +28,9 @@ export interface PracticeTask {
   exam: string
   topic: string
   topic_name: string
+  topic_number: number
+  /** Pozycja w temacie, od najnowszego arkusza; przesuwa się, gdy dochodzą nowe zadania. */
+  number_in_topic: number | null
   source: string
   year: number
   /** Rok formuły CKE: 2015 albo 2023. */
@@ -121,6 +124,31 @@ export function nextInTopic(
   skipped: number[],
 ): Promise<{ task: PracticeTask | null; left: number; total: number }> {
   return request(`/topic/${exam}/${topic}/next${query({ skipped })}`)
+}
+
+/** Wybrane zadanie, np. z listy zadań tematu. */
+export function loadTask(id: number): Promise<PracticeTask> {
+  return request(`/tasks/${id}`)
+}
+
+export interface TopicTask
+  extends Pick<PracticeTask, 'id' | 'source' | 'year' | 'formula' | 'number' | 'subnumber'> {
+  number_in_topic: number
+  max_points: number
+  /** Punkty z ostatniej próby; null, gdy uczeń jeszcze go nie robił. */
+  points: number | null
+  /** Dzień powrotu w powtórkach; null, gdy zadanie nie ma jeszcze karty. */
+  due: string | null
+}
+
+export interface TopicTasks {
+  topic: { code: string; name: string; number: number }
+  tasks: TopicTask[]
+}
+
+/** Wszystkie zadania tematu od najnowszego arkusza, z wynikiem ucznia i dniem powtórki. */
+export function topicTasks(exam: string, topic: string): Promise<TopicTasks> {
+  return request(`/topic/${exam}/${topic}/tasks`)
 }
 
 export interface NextReview {
@@ -323,8 +351,15 @@ export function isShortContent(content: string): boolean {
 }
 
 /** Np. „Maj 2024, zad. 9.1”. Arkusz starej formuły ma ten sam termin co nowej, więc dostaje dopisek. */
-export function taskSource(task: PracticeTask): string {
+export function taskSource(
+  task: Pick<PracticeTask, 'source' | 'year' | 'formula' | 'number' | 'subnumber'>,
+): string {
   const number = task.subnumber ? `${task.number}.${task.subnumber}` : `${task.number}`
   const formula = task.formula === 2015 ? ', formuła 2015' : ''
   return `${task.source} ${task.year}${formula}, zad. ${number}`
+}
+
+/** Np. „3.12”: numer tematu i pozycja zadania w temacie. */
+export function taskNumber(topicNumber: number, numberInTopic: number): string {
+  return `${topicNumber}.${numberInTopic}`
 }
