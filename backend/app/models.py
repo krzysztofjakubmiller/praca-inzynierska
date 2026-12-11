@@ -276,7 +276,7 @@ class Attempt(Base):
 class Profile(Base):
     __tablename__ = "profile"
     __table_args__ = (
-        CheckConstraint("level in ('podstawowa', 'rozszerzona')", name="profile_level_valid"),
+        CheckConstraint("level in ('podstawowa', 'rozszerzona', 'e8')", name="profile_level_valid"),
         CheckConstraint("target_percent between 1 and 100", name="profile_target_percent_valid"),
         CheckConstraint("theme in ('light', 'dark')", name="profile_theme_valid"),
         CheckConstraint("dark_shade in ('grey', 'black', 'navy')", name="profile_dark_shade_valid"),

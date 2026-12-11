@@ -12,13 +12,15 @@ from app.models import Account, Exam, Profile, ReviewCard, Solution, Task
 
 router = APIRouter(prefix="/api/profile", dependencies=[Depends(require_password)])
 
-# Terminy z harmonogramu CKE, dopisywane co roku po komunikacie dyrektora CKE.
-MATURA_DATES = {
+# Terminy z harmonogramu CKE, dopisywane co roku po komunikacie dyrektora CKE. Poziom „e8” to
+# egzamin ósmoklasisty, a dzień to dzień egzaminu z matematyki.
+EXAM_DATES = {
     (2027, "podstawowa"): date(2027, 5, 5),
     (2027, "rozszerzona"): date(2027, 5, 11),
+    (2027, "e8"): date(2027, 5, 11),
 }
 
-LEVELS = ("podstawowa", "rozszerzona")
+LEVELS = ("podstawowa", "rozszerzona", "e8")
 
 # Ile powtórek może przyjść jednego dnia przy „mało”, „średnio” i „dużo”. Jedyne miejsce z tymi
 # liczbami: kolejka powtórek liczy z nich limit, a frontend dostaje liczbę razem z profilem.
@@ -47,18 +49,18 @@ def exam_years(today: date) -> list[int]:
     return [first, first + 1, first + 2]
 
 
-# Bez terminu w słowniku odliczanie celuje w początek maja, kiedy zaczynają się matury.
+# Bez terminu w słowniku odliczanie celuje w początek maja, kiedy zaczynają się egzaminy.
 def exam_date(year: int, level: str) -> date:
-    return MATURA_DATES.get((year, level), date(year, 5, 3))
+    return EXAM_DATES.get((year, level), date(year, 5, 3))
 
 
 def problems(data: ProfileData) -> list[str]:
     found = []
     if data.level not in LEVELS:
-        found.append("Wybierz poziom matury: podstawowy albo rozszerzony.")
+        found.append("Wybierz egzamin: maturę podstawową, rozszerzoną albo egzamin ósmoklasisty.")
     years = exam_years(date.today())
     if data.exam_year not in years:
-        found.append(f"Wybierz rok matury: {years[0]}, {years[1]} albo {years[2]}.")
+        found.append(f"Wybierz rok egzaminu: {years[0]}, {years[1]} albo {years[2]}.")
     if data.target_percent is not None and not 1 <= data.target_percent <= 100:
         found.append("Cel podaj w procentach, od 1 do 100.")
     if data.theme not in ("light", "dark"):

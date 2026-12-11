@@ -83,6 +83,7 @@ def test_new_account_gets_the_default_profile(client, account):
         "exam_dates": {
             "podstawowa": exam_date(year, "podstawowa").isoformat(),
             "rozszerzona": exam_date(year, "rozszerzona").isoformat(),
+            "e8": exam_date(year, "e8").isoformat(),
         },
         "daily_review_limit": 20,
     }
@@ -152,6 +153,14 @@ def test_profile_is_removed_with_the_account(client, session, account):
 def test_exam_dates_come_from_the_cke_schedule():
     assert exam_date(2027, "podstawowa") == date(2027, 5, 5)
     assert exam_date(2027, "rozszerzona") == date(2027, 5, 11)
+    assert exam_date(2027, "e8") == date(2027, 5, 11)
+
+
+def test_eighth_grade_exam_is_a_level(client, account):
+    response = put_profile(client, level="e8")
+
+    assert response.status_code == 200
+    assert response.json()["level"] == "e8"
 
 
 def test_missing_exam_date_falls_back_to_the_third_of_may():

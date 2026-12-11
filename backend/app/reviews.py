@@ -20,7 +20,7 @@ RATINGS = {
 
 STATES = {State.Learning: "nauka", State.Review: "powtorka", State.Relearning: "ponowna-nauka"}
 
-LEVELS = {"matura-podstawowa": "podstawowa", "matura-rozszerzona": "rozszerzona"}
+LEVELS = {"matura-podstawowa": "podstawowa", "matura-rozszerzona": "rozszerzona", "e8": "e8"}
 
 
 # Doba liczy się od północy w Polsce. Strefę czasową zna baza, więc Python nie potrzebuje
