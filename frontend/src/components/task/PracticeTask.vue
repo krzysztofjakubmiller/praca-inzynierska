@@ -456,6 +456,16 @@ const keyText = computed(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Kafelek z pary ma pół szerokości, więc znak wyniku stoi pod literą, a nie zabiera tekstowi
+   trzeciej kolumny. */
+.practice-task__choices--pairs .practice-task__choice {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+}
+
+.practice-task__choices--pairs .practice-task__sign {
+  grid-column: 1;
+}
+
 /* Odpowiedzi w tym samym kształcie co pole wyniku: tło strony, a wybrana z obwódką tuszem. */
 .practice-task__choice {
   display: grid;
