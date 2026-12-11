@@ -1,9 +1,10 @@
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import create_engine, func, select
 
 from app import seed as seed_module
-from app.models import Exam, SourceKind, TaskFilter, Topic, TopicFilter
+from app.models import Exam, SourceKind, Task, TaskFilter, Topic, TopicFilter
 from app.seed import seed
+from tests.conftest import LOCAL_DATABASE_URL
 from tests.test_task import make_task
 
 
@@ -69,3 +70,27 @@ def test_filter_with_task_from_another_topic_is_rejected(session, monkeypatch):
 
     with pytest.raises(ValueError, match="nie należą do tematu potegi"):
         seed(session)
+
+
+def test_filters_file_matches_local_tasks():
+    # Baza testowa nie ma zadań, więc id z pliku filtrów sprawdza się w bazie lokalnej.
+    # Literówka w id albo przeniesienie zadania do innego tematu wychodzi od razu.
+    local = create_engine(LOCAL_DATABASE_URL)
+    with local.connect() as connection:
+        rows = connection.execute(
+            select(Task.id, Exam.code, Topic.code)
+            .join(Exam, Task.exam_id == Exam.id)
+            .join(Topic, Task.topic_id == Topic.id)
+        ).all()
+    local.dispose()
+    place = {task_id: (exam, topic) for task_id, exam, topic in rows}
+
+    wrong = [
+        (task_id, exam, topic, place.get(task_id))
+        for exam, topics in seed_module.FILTERS.items()
+        for topic, filters in topics.items()
+        for _, task_ids in filters.values()
+        for task_id in task_ids
+        if place.get(task_id) != (exam, topic)
+    ]
+    assert wrong == []
