@@ -126,6 +126,28 @@ def answer_key(task: Task) -> str:
     return task.answer
 
 
+# Kolejność zadań w temacie: najnowszy arkusz pierwszy, w jednym arkuszu jak w arkuszu.
+# Pozycja w tej kolejności to numer zadania w temacie. Liczy się go przy odczycie, a nie
+# zapisuje, więc po imporcie albo przeniesieniu zadania numery przesuwają się bez dziur.
+TOPIC_ORDER = (
+    Task.year.desc(),
+    Task.month.desc(),
+    Task.formula.desc(),
+    Task.source_kind_id,
+    Task.number,
+    Task.subnumber.nulls_first(),
+)
+
+
+def number_in_topic(session: Session, task: Task) -> int | None:
+    ids = session.scalars(
+        select(Task.id)
+        .where(Task.topic_id == task.topic_id, READY_FOR_STUDENT)
+        .order_by(*TOPIC_ORDER)
+    ).all()
+    return ids.index(task.id) + 1 if task.id in ids else None
+
+
 # Zadanie bez klucza, w postaci do pokazania uczniowi. Tu podstawia się wariant z generatora.
 def task_for_student(session: Session, task: Task) -> dict:
     topic = session.get(Topic, task.topic_id)
@@ -134,6 +156,8 @@ def task_for_student(session: Session, task: Task) -> dict:
         "exam": session.get(Exam, task.exam_id).code,
         "topic": topic.code,
         "topic_name": topic.name,
+        "topic_number": topic.number,
+        "number_in_topic": number_in_topic(session, task),
         "source": session.get(SourceKind, task.source_kind_id).name,
         "year": task.year,
         "formula": task.formula,
@@ -642,6 +666,61 @@ def next_in_topic(
         return {"task": None, "left": 0, "total": total}
     task = session.get(Task, random.choice(candidates))
     return {"task": task_for_student(session, task), "left": len(unsolved), "total": total}
+
+
+# Wszystkie zadania tematu z ostatnim wynikiem ucznia i dniem powrotu w powtórkach, żeby uczeń
+# mógł wybrać konkretne zadanie zamiast losowego.
+@router.get("/topic/{exam}/{topic}/tasks")
+def tasks_in_topic(
+    exam: str,
+    topic: str,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    found = session.scalar(
+        select(Topic).join(Exam).where(Exam.code == exam, Topic.code == topic)
+    )
+    if found is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego tematu."])
+    rows = session.execute(
+        select(Task, SourceKind.name)
+        .join(SourceKind, SourceKind.id == Task.source_kind_id)
+        .where(Task.topic_id == found.id, READY_FOR_STUDENT)
+        .order_by(*TOPIC_ORDER)
+    ).all()
+    ids = [task.id for task, _ in rows]
+    last_points: dict[int, int] = {}
+    for task_id, points in session.execute(
+        select(Solution.task_id, Solution.points)
+        .where(Solution.account_id == account.id, Solution.task_id.in_(ids))
+        .order_by(Solution.id.desc())
+    ):
+        last_points.setdefault(task_id, points)
+    due = dict(
+        session.execute(
+            select(ReviewCard.task_id, ReviewCard.due).where(
+                ReviewCard.account_id == account.id, ReviewCard.task_id.in_(ids)
+            )
+        ).all()
+    )
+    return {
+        "topic": {"code": found.code, "name": found.name, "number": found.number},
+        "tasks": [
+            {
+                "id": task.id,
+                "number_in_topic": position,
+                "source": source,
+                "year": task.year,
+                "formula": task.formula,
+                "number": task.number,
+                "subnumber": task.subnumber,
+                "max_points": task.max_points,
+                "points": last_points.get(task.id),
+                "due": due[task.id].isoformat() if task.id in due else None,
+            }
+            for position, (task, source) in enumerate(rows, start=1)
+        ],
+    }
 
 
 RATING_ORDER = ["latwy", "sredni", "trudny", "bardzo-trudny"]

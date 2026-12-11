@@ -459,6 +459,51 @@ def test_unknown_topic_is_rejected(client, account):
     assert response.json()["detail"] == ["Nie ma takiego tematu."]
 
 
+def tasks_in_topic(client, topic="logarytmy"):
+    return client.get(f"/api/practice/topic/matura-podstawowa/{topic}/tasks", headers=COOKIE)
+
+
+def test_topic_list_numbers_tasks_from_the_newest_sheet(client, account, task, session):
+    later = make_task(session, year=2025, number=7, review_status="sprawdzone")
+    first_in_sheet = make_task(session, year=2025, number=2, review_status="sprawdzone")
+    older = make_task(session, year=2023, number=10, review_status="sprawdzone")
+    make_task(session, year=2026, number=1)
+
+    body = tasks_in_topic(client).json()
+
+    assert body["topic"] == {"code": "logarytmy", "name": "Logarytmy", "number": 3}
+    assert [(item["number_in_topic"], item["id"]) for item in body["tasks"]] == [
+        (1, first_in_sheet.id),
+        (2, later.id),
+        (3, task.id),
+        (4, older.id),
+    ]
+
+
+def test_topic_list_shows_last_result_and_review_day(client, account, task, session):
+    untouched = make_task(session, number=6, review_status="sprawdzone")
+    solve(client, task.id, answer="C")
+    solve(client, task.id, answer="A")
+    due = datetime(2026, 12, 20, 6, tzinfo=UTC)
+    session.add(ReviewCard(account_id=account.id, task_id=task.id, state="powtorka", due=due))
+    session.flush()
+
+    tasks = {item["id"]: item for item in tasks_in_topic(client).json()["tasks"]}
+
+    assert tasks[task.id]["points"] == 0
+    assert tasks[task.id]["due"] == due.isoformat()
+    assert tasks[untouched.id]["points"] is None
+    assert tasks[untouched.id]["due"] is None
+
+
+def test_task_carries_its_number_in_topic(client, account, task, session):
+    make_task(session, year=2025, review_status="sprawdzone")
+
+    shown = client.get(f"/api/practice/tasks/{task.id}", headers=COOKIE).json()
+
+    assert (shown["topic_number"], shown["number_in_topic"]) == (3, 2)
+
+
 def add_card(session, account, task, due):
     card = ReviewCard(account_id=account.id, task_id=task.id, state="powtorka", due=due)
     session.add(card)
