@@ -17,12 +17,13 @@ defineProps<{ account: Account }>()
 const router = useRouter()
 const problem = ref('')
 
-// Dni do matury są w polu na górze konta, które pobiera też statystyki dla tej zakładki.
+// Dni do egzaminu są w polu na górze konta, które pobiera też statystyki dla tej zakładki.
 const { stats, loaded } = inject(ACCOUNT_STATS)!
 const lastSheet = computed(() => {
   const done = stats.value?.sheets.filter((sheet) => sheet.percent !== undefined) ?? []
   return done[done.length - 1]?.percent
 })
+const eighthGrade = computed(() => stats.value?.examId === 'e8')
 
 async function logOutAndGoToLogin() {
   try {
@@ -64,12 +65,13 @@ async function logOutAndGoToLogin() {
         v-if="stats.forecast"
         v-slot="{ width }"
         title="Prognoza wyniku"
-        note="Szacunek na dzień matury, liczony z powtórek i wag działów."
+        :note="`Szacunek na dzień ${eighthGrade ? 'egzaminu' : 'matury'}, liczony z powtórek i wag działów.`"
       >
         <ForecastRange
           :forecast="stats.forecast"
           :target="profile?.target_percent ?? null"
           :last-sheet="lastSheet"
+          :hide-pass="eighthGrade"
           :width="width"
         />
       </StatCard>

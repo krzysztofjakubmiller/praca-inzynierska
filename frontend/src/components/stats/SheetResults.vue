@@ -6,6 +6,8 @@ const props = defineProps<{
   sheets: readonly Sheet[]
   /** Cel ucznia w procentach; bez celu linia się nie pojawia. */
   target: number | null
+  /** Egzamin ósmoklasisty nie ma progu zdania. */
+  hidePass?: boolean
   width: number
 }>()
 
@@ -53,15 +55,18 @@ const summary = computed(() => {
     .filter((point) => !point.planned)
     .map((point) => `${point.sheet.name} ${point.sheet.percent}%`)
     .join(', ')
+  const pass = props.hidePass ? '' : ` Próg zdania ${PASS}%.`
   const target = props.target ? ` Cel ${props.target}%.` : ''
-  return `Wyniki arkuszy: ${results}. Próg zdania ${PASS}%.${target}`
+  return `Wyniki arkuszy: ${results}.${pass}${target}`
 })
 </script>
 
 <template>
   <svg class="chart" :viewBox="`0 0 ${width} ${BOTTOM + 40}`" role="img" :aria-label="summary">
-    <line class="sheets__pass" :x1="LEFT" :x2="width" :y1="y(PASS)" :y2="y(PASS)" />
-    <text x="0" :y="y(PASS) + 4">próg {{ PASS }}%</text>
+    <template v-if="!hidePass">
+      <line class="sheets__pass" :x1="LEFT" :x2="width" :y1="y(PASS)" :y2="y(PASS)" />
+      <text x="0" :y="y(PASS) + 4">próg {{ PASS }}%</text>
+    </template>
     <template v-if="target">
       <line class="sheets__target" :x1="LEFT" :x2="width" :y1="y(target)" :y2="y(target)" />
       <text class="chart__strong" x="0" :y="y(target) + 4">cel {{ target }}%</text>

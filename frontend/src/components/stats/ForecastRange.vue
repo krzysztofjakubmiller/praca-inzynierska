@@ -6,6 +6,8 @@ const props = defineProps<{
   target: number | null
   /** Wynik ostatniego arkusza w procentach; bez arkusza znacznik się nie pojawia. */
   lastSheet?: number
+  /** Egzamin ósmoklasisty nie ma progu zdania. */
+  hidePass?: boolean
   width: number
 }>()
 
@@ -21,8 +23,8 @@ const labelX = (percent: number) => Math.min(Math.max(x(percent), 60), props.wid
 const summary = computed(() => {
   const parts = [
     `Przewidywany wynik od ${props.forecast.low} do ${props.forecast.high}%, to szacunek.`,
-    `Próg zdania ${PASS}%.`,
   ]
+  if (!props.hidePass) parts.push(`Próg zdania ${PASS}%.`)
   if (props.target) parts.push(`Cel ${props.target}%.`)
   if (props.lastSheet !== undefined) parts.push(`Ostatni arkusz ${props.lastSheet}%.`)
   return parts.join(' ')
@@ -45,7 +47,14 @@ const summary = computed(() => {
         :y2="LINE"
         stroke-width="12"
       />
-      <line class="forecast__pass" :x1="x(PASS)" :x2="x(PASS)" :y1="LINE - 13" :y2="LINE + 13" />
+      <line
+        v-if="!hidePass"
+        class="forecast__pass"
+        :x1="x(PASS)"
+        :x2="x(PASS)"
+        :y1="LINE - 13"
+        :y2="LINE + 13"
+      />
       <template v-if="target">
         <path class="forecast__target" :d="`M${x(target)} ${LINE - 10}l-6 -9h12z`" />
         <text class="chart__strong" :x="x(target)" :y="LINE - 23" text-anchor="middle">
@@ -59,7 +68,7 @@ const summary = computed(() => {
         </text>
       </template>
       <text :x="x(0)" y="88">0</text>
-      <text :x="x(PASS)" y="88" text-anchor="middle">próg {{ PASS }}%</text>
+      <text v-if="!hidePass" :x="x(PASS)" y="88" text-anchor="middle">próg {{ PASS }}%</text>
       <text :x="x(100)" y="88" text-anchor="end">100%</text>
     </svg>
   </div>

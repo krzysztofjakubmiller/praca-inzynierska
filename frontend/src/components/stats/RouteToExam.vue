@@ -12,7 +12,8 @@ const props = defineProps<{
 }>()
 
 const exam = computed(() => EXAMS.find((item) => item.id === props.examId)!)
-// Trasa zaczyna się z początkiem roku szkolnego, który kończy się tą maturą.
+const examWord = computed(() => (props.examId === 'e8' ? 'Egzamin' : 'Matura'))
+// Trasa zaczyna się z początkiem roku szkolnego, który kończy się tym egzaminem.
 const start = computed(() => `${Number(props.examDate.slice(0, 4)) - 1}-09-01`)
 const length = computed(() => daysBetween(start.value, props.examDate))
 const left = computed(() => Math.max(0, daysBetween(props.today, props.examDate)))
@@ -71,7 +72,7 @@ const downToday = computed(() => downStops.value.find((stop) => stop.kind === 't
 
 const summary = computed(
   () =>
-    `Trasa od 1 września do matury ${longDate(props.examDate)}, ${leftText.value}. ` +
+    `Trasa od 1 września do ${props.examId === 'e8' ? 'egzaminu' : 'matury'} ${longDate(props.examDate)}, ${leftText.value}. ` +
     props.sheets
       .map(
         (sheet) =>
@@ -146,7 +147,9 @@ function examShape(x: number, y: number, size: number): string {
       :d="examShape(acrossX(1), ACROSS_LINE, 10)"
       :style="{ fill: `var(--exam-${examId})` }"
     />
-    <text class="chart__strong" :x="width" :y="ACROSS_LINE - 22" text-anchor="end">Matura</text>
+    <text class="chart__strong" :x="width" :y="ACROSS_LINE - 22" text-anchor="end">
+      {{ examWord }}
+    </text>
     <text :x="width" :y="ACROSS_LINE + 32" text-anchor="end">{{ leftText }}</text>
   </svg>
 
@@ -181,7 +184,7 @@ function examShape(x: number, y: number, size: number): string {
       :style="{ fill: `var(--exam-${examId})` }"
     />
     <text x="32" :y="downEnd - 10">
-      <tspan class="chart__strong">Matura</tspan>
+      <tspan class="chart__strong">{{ examWord }}</tspan>
       <tspan dx="6">{{ shortDate(examDate) }} · {{ leftText }}</tspan>
     </text>
   </svg>

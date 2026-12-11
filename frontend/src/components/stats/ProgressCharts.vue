@@ -24,6 +24,10 @@ const lastSheet = computed(() => {
   const done = props.stats.sheets.filter((sheet) => sheet.percent !== undefined)
   return done[done.length - 1]?.percent
 })
+
+const eighthGrade = computed(() => props.stats.examId === 'e8')
+const examWord = computed(() => (eighthGrade.value ? 'egzamin' : 'matura'))
+const examOf = computed(() => (eighthGrade.value ? 'egzaminu' : 'matury'))
 </script>
 
 <template>
@@ -115,35 +119,45 @@ const lastSheet = computed(() => {
     </section>
 
     <section class="progress-charts__group" aria-labelledby="group-sheets">
-      <h2 id="group-sheets" class="progress-charts__heading">Arkusze i matura</h2>
+      <h2 id="group-sheets" class="progress-charts__heading">Arkusze i {{ examWord }}</h2>
       <div class="progress-charts__grid">
         <StatCard
           v-if="stats.sheets.length"
           v-slot="{ width }"
           title="Wyniki arkuszy"
-          note="Kolejne arkusze na tle progu zdania i twojego celu."
+          :note="
+            eighthGrade
+              ? 'Kolejne arkusze na tle twojego celu.'
+              : 'Kolejne arkusze na tle progu zdania i twojego celu.'
+          "
           :level="3"
         >
-          <SheetResults :sheets="stats.sheets" :target="target" :width="width" />
+          <SheetResults
+            :sheets="stats.sheets"
+            :target="target"
+            :hide-pass="eighthGrade"
+            :width="width"
+          />
         </StatCard>
         <StatCard
           v-if="stats.forecast"
           v-slot="{ width }"
           title="Prognoza wyniku"
-          note="Szacunek na dzień matury, liczony z powtórek i wag działów."
+          :note="`Szacunek na dzień ${examOf}, liczony z powtórek i wag działów.`"
           :level="3"
         >
           <ForecastRange
             :forecast="stats.forecast"
             :target="target"
             :last-sheet="lastSheet"
+            :hide-pass="eighthGrade"
             :width="width"
           />
         </StatCard>
         <StatCard
           v-slot="{ width }"
           class="progress-charts__wide"
-          title="Trasa do matury"
+          :title="`Trasa do ${examOf}`"
           note="Arkusze za tobą i przed tobą, od początku roku szkolnego."
           :level="3"
         >
