@@ -1,22 +1,25 @@
 import { API_URL } from '@/access'
 import type { Exam } from '@/config/exams'
 
-export interface AnalysisCell {
+export interface AnalysisTask {
+  id: number
   topic_id: number
   kind: string
   year: number
   month: number
-  tasks: number
+  number: number
+  subnumber: number | null
   points: number
+  closed: boolean
 }
 
 export interface Analysis {
   topics: { id: number; code: string; name: string }[]
   kinds: { code: string; name: string }[]
-  cells: AnalysisCell[]
+  tasks: AnalysisTask[]
   params: {
-    recent_years: number
-    recent_weight: number
+    /** Klucze to lata jako tekst, bo tak przychodzą z JSON-a. */
+    year_weights: Record<string, number>
     softening: number
     hours: Record<string, number>
   }
@@ -43,42 +46,40 @@ export async function loadAnalysis(exam: Exam['id']): Promise<Analysis> {
   return response.json()
 }
 
-export const sheetKey = (cell: { kind: string; year: number; month: number }) =>
-  `${cell.kind}-${cell.year}-${cell.month}`
+export const sheetKey = (task: { kind: string; year: number; month: number }) =>
+  `${task.kind}-${task.year}-${task.month}`
 
-export function sheetsOf(cells: AnalysisCell[]): Sheet[] {
+export function sheetsOf(tasks: AnalysisTask[]): Sheet[] {
   const sheets = new Map<string, Sheet>()
-  for (const { kind, year, month } of cells) {
-    sheets.set(sheetKey({ kind, year, month }), { key: sheetKey({ kind, year, month }), kind, year, month })
+  for (const { kind, year, month } of tasks) {
+    const key = sheetKey({ kind, year, month })
+    sheets.set(key, { key, kind, year, month })
   }
   return [...sheets.values()].sort((a, b) => a.year - b.year || a.month - b.month)
 }
 
-// Wzór z arkusza „Matura Tier Lista”: punkty z arkuszy, najnowsze lata liczone mocniej,
-// dzielone przez czas nauki tematu. Czas jest łagodzony w stronę średniej, żeby trudny temat
-// nie spadał na dół tylko przez to, że długo się go uczy. Najlepszy temat dostaje 10.
-// Najnowsze lata bierzemy ze wszystkich arkuszy egzaminu, nie tylko z filtrowanych, żeby
-// odznaczenie rodzaju arkusza nie przesuwało wag.
-export function rankTopics(analysis: Analysis, cells: AnalysisCell[]): RankedTopic[] {
-  const { recent_years, recent_weight, softening, hours } = analysis.params
-  const years = [...new Set(analysis.cells.map((cell) => cell.year))].sort((a, b) => b - a)
-  const recent = new Set(years.slice(0, recent_years))
+// Wzór z arkusza „Matura Tier Lista”: punkty z arkuszy razy waga roku, dzielone przez czas
+// nauki tematu. Czas jest łagodzony w stronę średniej, żeby trudny temat nie spadał na dół
+// tylko przez to, że długo się go uczy. Najlepszy temat dostaje 10.
+export function rankTopics(
+  analysis: Analysis,
+  tasks: AnalysisTask[],
+  weights: Record<number, number>,
+): RankedTopic[] {
+  const { softening, hours } = analysis.params
   const given = Object.values(hours)
   const mean = given.length ? given.reduce((sum, value) => sum + value, 0) / given.length : 1
 
   const ranked = analysis.topics.map((topic) => {
-    const own = cells.filter((cell) => cell.topic_id === topic.id)
-    const weighted = own.reduce(
-      (sum, cell) => sum + cell.points * (recent.has(cell.year) ? recent_weight : 1),
-      0,
-    )
+    const own = tasks.filter((task) => task.topic_id === topic.id)
+    const weighted = own.reduce((sum, task) => sum + task.points * (weights[task.year] ?? 1), 0)
     const time = hours[topic.code] ?? mean
     const softened = time - (time - mean) * (1 - softening)
     return {
       id: topic.id,
       name: topic.name,
-      tasks: own.reduce((sum, cell) => sum + cell.tasks, 0),
-      points: own.reduce((sum, cell) => sum + cell.points, 0),
+      tasks: own.length,
+      points: own.reduce((sum, task) => sum + task.points, 0),
       tier: weighted / softened,
     }
   })

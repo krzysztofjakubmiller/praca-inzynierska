@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import AnalysisDemo from '@/components/analysis/AnalysisDemo.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import {
@@ -24,6 +25,7 @@ const analysis = ref<Analysis | null>(null)
 const failed = ref(false)
 const kinds = ref(new Set<string>())
 const years = ref(new Set<number>())
+const weights = ref<Record<number, number>>({})
 
 watch(
   () => props.exam,
@@ -32,9 +34,12 @@ watch(
     failed.value = false
     try {
       const loaded = await loadAnalysis(exam)
-      const present = new Set(loaded.cells.map((cell) => cell.kind))
+      const present = new Set(loaded.tasks.map((task) => task.kind))
       kinds.value = new Set(DEFAULT_KINDS.filter((kind) => present.has(kind)))
-      years.value = new Set(loaded.cells.map((cell) => cell.year))
+      years.value = new Set(loaded.tasks.map((task) => task.year))
+      weights.value = Object.fromEntries(
+        Object.entries(loaded.params.year_weights).map(([year, weight]) => [Number(year), weight]),
+      )
       analysis.value = loaded
     } catch {
       failed.value = true
@@ -45,30 +50,32 @@ watch(
 
 const kindsInData = computed(() =>
   (analysis.value?.kinds ?? []).filter((kind) =>
-    analysis.value!.cells.some((cell) => cell.kind === kind.code),
+    analysis.value!.tasks.some((task) => task.kind === kind.code),
   ),
 )
 const yearsInData = computed(() =>
-  [...new Set((analysis.value?.cells ?? []).map((cell) => cell.year))].sort(),
+  [...new Set((analysis.value?.tasks ?? []).map((task) => task.year))].sort(),
 )
 const kindName = (code: string) => kindsInData.value.find((kind) => kind.code === code)?.name ?? code
 
-const cells = computed(() =>
-  (analysis.value?.cells ?? []).filter(
-    (cell) => kinds.value.has(cell.kind) && years.value.has(cell.year),
+const tasks = computed(() =>
+  (analysis.value?.tasks ?? []).filter(
+    (task) => kinds.value.has(task.kind) && years.value.has(task.year),
   ),
 )
-const ranking = computed(() => (analysis.value ? rankTopics(analysis.value, cells.value) : []))
-const sheets = computed(() => sheetsOf(cells.value))
-const totals = computed(() => ({
-  tasks: cells.value.reduce((sum, cell) => sum + cell.tasks, 0),
-  points: cells.value.reduce((sum, cell) => sum + cell.points, 0),
-}))
+const ranking = computed(() =>
+  analysis.value ? rankTopics(analysis.value, tasks.value, weights.value) : [],
+)
+const sheets = computed(() => sheetsOf(tasks.value))
+const points = computed(() => tasks.value.reduce((sum, task) => sum + task.points, 0))
 
 const pointsAt = computed(() => {
-  const points = new Map<string, number>()
-  for (const cell of cells.value) points.set(`${cell.topic_id}/${sheetKey(cell)}`, cell.points)
-  return points
+  const sums = new Map<string, number>()
+  for (const task of tasks.value) {
+    const key = `${task.topic_id}/${sheetKey(task)}`
+    sums.set(key, (sums.get(key) ?? 0) + task.points)
+  }
+  return sums
 })
 const hottest = computed(() => Math.max(1, ...pointsAt.value.values()))
 
@@ -129,7 +136,7 @@ function toggle<T>(set: Set<T>, value: T) {
 
       <p v-if="failed" class="analysis__message">Nie udało się wczytać danych. Odśwież stronę.</p>
       <p v-else-if="!analysis" class="analysis__message">Wczytywanie…</p>
-      <p v-else-if="!analysis.cells.length" class="analysis__message">Brak zadań tego egzaminu.</p>
+      <p v-else-if="!analysis.tasks.length" class="analysis__message">Brak zadań tego egzaminu.</p>
 
       <template v-else>
         <section class="analysis__filters" aria-label="Filtry">
@@ -159,9 +166,24 @@ function toggle<T>(set: Set<T>, value: T) {
               {{ year }}
             </button>
           </div>
+          <div class="analysis__filter">
+            <span class="analysis__filter-name">Wagi lat</span>
+            <label v-for="year in yearsInData" :key="year" class="analysis__weight">
+              <span>{{ year }}</span>
+              <input
+                v-model.number="weights[year]"
+                type="range"
+                min="0"
+                max="3"
+                step="0.5"
+                :aria-label="`Waga roku ${year}`"
+              />
+              <output>{{ decimal.format(weights[year] ?? 1) }}</output>
+            </label>
+          </div>
         </section>
 
-        <p v-if="!cells.length" class="analysis__message">
+        <p v-if="!tasks.length" class="analysis__message">
           Wybierz co najmniej jeden rodzaj arkusza i rok.
         </p>
 
@@ -169,11 +191,11 @@ function toggle<T>(set: Set<T>, value: T) {
           <dl class="analysis__tiles">
             <div class="analysis__tile">
               <dt>Zadań</dt>
-              <dd>{{ totals.tasks }}</dd>
+              <dd>{{ tasks.length }}</dd>
             </div>
             <div class="analysis__tile">
               <dt>Punktów</dt>
-              <dd>{{ totals.points }}</dd>
+              <dd>{{ points }}</dd>
             </div>
             <div class="analysis__tile">
               <dt>Arkuszy</dt>
@@ -234,6 +256,8 @@ function toggle<T>(set: Set<T>, value: T) {
               </table>
             </div>
           </section>
+
+          <AnalysisDemo :analysis="analysis" :tasks="tasks" />
         </template>
       </template>
     </main>
@@ -344,6 +368,24 @@ function toggle<T>(set: Set<T>, value: T) {
   min-width: 4.5rem;
   color: var(--ink-soft);
   font-size: 0.875rem;
+}
+
+.analysis__weight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.analysis__weight input {
+  width: 5rem;
+  accent-color: var(--accent);
+}
+
+.analysis__weight output {
+  min-width: 1.75rem;
+  font-weight: 700;
 }
 
 .analysis__message {

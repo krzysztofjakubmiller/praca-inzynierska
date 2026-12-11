@@ -25,6 +25,7 @@ const EXCEL: [string, number[], number][] = [
   ['rachunek-prawdopodobienstwa', [2, 2, 1, 1], 0.5],
   ['dowody-algebra', [2, 2, 2, 2], 1.5],
 ]
+const WEIGHTS = { 2023: 1, 2024: 1, 2025: 2, 2026: 2 }
 const SHEETS = [
   { kind: 'maj', year: 2023, month: 5 },
   { kind: 'maj', year: 2024, month: 5 },
@@ -36,17 +37,19 @@ function excelAnalysis(): Analysis {
   return {
     topics: EXCEL.map(([code], index) => ({ id: index + 1, code, name: code })),
     kinds: [],
-    cells: EXCEL.flatMap(([, points], index) =>
+    tasks: EXCEL.flatMap(([, points], index) =>
       SHEETS.map((sheet, column) => ({
         ...sheet,
+        id: index * 10 + column,
         topic_id: index + 1,
-        tasks: 1,
+        number: index + 1,
+        subnumber: null,
         points: points[column]!,
+        closed: true,
       })),
     ),
     params: {
-      recent_years: 2,
-      recent_weight: 2,
+      year_weights: {},
       softening: 0.5,
       hours: Object.fromEntries(EXCEL.map(([code, , hours]) => [code, hours])),
     },
@@ -56,7 +59,7 @@ function excelAnalysis(): Analysis {
 describe('rankTopics', () => {
   it('daje te same wyniki co arkusz Excela', () => {
     const analysis = excelAnalysis()
-    const ranked = rankTopics(analysis, analysis.cells)
+    const ranked = rankTopics(analysis, analysis.tasks, WEIGHTS)
     const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
 
     expect(ranked[0]!.name).toBe('ciagi')
@@ -69,7 +72,7 @@ describe('rankTopics', () => {
   it('temat bez godzin nauki dostaje średnią', () => {
     const analysis = excelAnalysis()
     analysis.params.hours = { ciagi: 1, trygonometria: 3 }
-    const ranked = rankTopics(analysis, analysis.cells)
+    const ranked = rankTopics(analysis, analysis.tasks, WEIGHTS)
 
     // Logarytmy mają średnie 2 h, więc liczą się tylko punkty: 1 + 1 + (1 + 1) * 2.
     const logarytmy = ranked.find((topic) => topic.name === 'logarytmy')!
@@ -77,16 +80,25 @@ describe('rankTopics', () => {
     expect(logarytmy.tier / ciagi.tier).toBeCloseTo(6 / 2 / (30 / 1.5), 5)
   })
 
+  it('waga roku zmienia ranking', () => {
+    const analysis = excelAnalysis()
+    const ranked = rankTopics(analysis, analysis.tasks, { 2023: 1, 2024: 1, 2025: 0, 2026: 0 })
+
+    // Same lata 2023 i 2024: ciągi i trygonometria mają po 8 i 7,5 punktu przy 1,5 h i 1 h.
+    const trygonometria = ranked.find((topic) => topic.name === 'trygonometria')!
+    expect(ranked[0]).toBe(trygonometria)
+  })
+
   it('bez punktów wszystkie tematy mają zero', () => {
     const analysis = excelAnalysis()
-    expect(rankTopics(analysis, []).every((topic) => topic.tier === 0)).toBe(true)
+    expect(rankTopics(analysis, [], WEIGHTS).every((topic) => topic.tier === 0)).toBe(true)
   })
 })
 
 describe('sheetsOf', () => {
   it('układa arkusze od najstarszego', () => {
     const analysis = excelAnalysis()
-    expect(sheetsOf(analysis.cells).map((sheet) => sheet.key)).toEqual([
+    expect(sheetsOf(analysis.tasks).map((sheet) => sheet.key)).toEqual([
       'maj-2023-5',
       'maj-2024-5',
       'maj-2025-5',
