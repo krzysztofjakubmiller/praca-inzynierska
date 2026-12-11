@@ -168,6 +168,16 @@ def test_root_degree_and_braces_from_the_variant():
     )
 
 
+def test_thousands_format_like_cke():
+    template = Template.model_validate(
+        powers_template(content="$[[a*325 | tysiace]]$, $[[a*3250 | tysiace]]$, $[[-a*500000 | tysiace]]$")
+    )
+
+    assert render(template, {"a": 4, "b": 2, "c": 5})["content"] == (
+        "$1300$, $13\\,000$, $-2\\,000\\,000$"
+    )
+
+
 def test_decimal_format_needs_a_finite_decimal():
     template = Template.model_validate(powers_template(content="$[[a/3 | dziesietnie]]$"))
 

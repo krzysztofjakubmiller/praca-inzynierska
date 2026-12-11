@@ -186,12 +186,26 @@ def evaluate(expression: str, values: dict):
     return value
 
 
+def thousands_latex(value) -> str:
+    # Jak w arkuszach CKE: 1300 bez odstępu, od 10 000 odstęp co trzy cyfry, 10\,400.
+    if not value.is_Integer:
+        raise Unreadable(f"{value} nie jest liczbą całkowitą")
+    digits = str(abs(int(value)))
+    if len(digits) > 4:
+        groups = [digits[max(end - 3, 0) : end] for end in range(len(digits), 0, -3)]
+        digits = "\\,".join(reversed(groups))
+    return ("-" if value < 0 else "") + digits
+
+
 def show(placeholder: str, values: dict) -> str:
-    # [[x]] to liczba w LaTeX-u (\frac{6}{5}), [[x | dziesietnie]] to 1{,}2.
+    # [[x]] to liczba w LaTeX-u (\frac{6}{5}), [[x | dziesietnie]] to 1{,}2,
+    # [[x | tysiace]] to 10\,400.
     expression, _, style = placeholder.partition("|")
     value = evaluate(expression, values)
     if style.strip() == "dziesietnie":
         return decimal_latex(value)
+    if style.strip() == "tysiace":
+        return thousands_latex(value)
     if style.strip():
         raise Unreadable(f"nieznany format {style.strip()}")
     return latex(value)
