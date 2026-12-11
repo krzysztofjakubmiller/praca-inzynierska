@@ -24,3 +24,15 @@ def test_august_only_in_basic_matura(session):
     ).all()
 
     assert exams == ["matura-podstawowa"]
+
+
+def test_topic_numbers_follow_the_phone_map(session):
+    numbers = dict(
+        session.execute(
+            select(Topic.number, Topic.name)
+            .join(Exam)
+            .where(Exam.code == "matura-podstawowa", Topic.number <= 3)
+        ).all()
+    )
+
+    assert numbers == {1: "Procenty", 2: "Statystyka", 3: "Logarytmy"}

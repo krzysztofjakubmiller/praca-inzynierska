@@ -31,6 +31,7 @@ class Topic(Base):
     __tablename__ = "topic"
     __table_args__ = (
         UniqueConstraint("exam_id", "code"),
+        UniqueConstraint("exam_id", "number"),
         # Potrzebne, żeby zadanie mogło wskazać parę (egzamin, temat) kluczem obcym.
         UniqueConstraint("exam_id", "id"),
     )
@@ -39,6 +40,8 @@ class Topic(Base):
     exam_id: Mapped[int] = mapped_column(ForeignKey("exam.id"))
     code: Mapped[str]
     name: Mapped[str]
+    # Stały numer w egzaminie, pierwsza część numeru zadania (np. 3 w „3.12”).
+    number: Mapped[int] = mapped_column(SmallInteger)
 
 
 class SourceKind(Base):
