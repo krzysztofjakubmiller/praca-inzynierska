@@ -25,7 +25,9 @@ const EXCEL: [string, number[], number][] = [
   ['rachunek-prawdopodobienstwa', [2, 2, 1, 1], 0.5],
   ['dowody-algebra', [2, 2, 2, 2], 1.5],
 ]
-const WEIGHTS = { 2023: 1, 2024: 1, 2025: 2, 2026: 2 }
+// W Excelu lata 2025 i 2026 miały wagę 2, a starsze 1. Ten sam stosunek daje waga 0,5 dla
+// starszych przy pełnej wadze nowszych, więc wyniki powinny być takie same.
+const OLDER_WEIGHT = 0.5
 const SHEETS = [
   { kind: 'maj', year: 2023, month: 5 },
   { kind: 'maj', year: 2024, month: 5 },
@@ -49,7 +51,8 @@ function excelAnalysis(): Analysis {
       })),
     ),
     params: {
-      year_weights: {},
+      full_weight_from: 2025,
+      older_weight: OLDER_WEIGHT,
       softening: 0.5,
       hours: Object.fromEntries(EXCEL.map(([code, , hours]) => [code, hours])),
     },
@@ -59,7 +62,7 @@ function excelAnalysis(): Analysis {
 describe('rankTopics', () => {
   it('daje te same wyniki co arkusz Excela', () => {
     const analysis = excelAnalysis()
-    const ranked = rankTopics(analysis, analysis.tasks, WEIGHTS)
+    const ranked = rankTopics(analysis, analysis.tasks, OLDER_WEIGHT)
     const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
 
     expect(ranked[0]!.name).toBe('ciagi')
@@ -72,26 +75,27 @@ describe('rankTopics', () => {
   it('temat bez godzin nauki dostaje średnią', () => {
     const analysis = excelAnalysis()
     analysis.params.hours = { ciagi: 1, trygonometria: 3 }
-    const ranked = rankTopics(analysis, analysis.tasks, WEIGHTS)
+    const ranked = rankTopics(analysis, analysis.tasks, OLDER_WEIGHT)
 
-    // Logarytmy mają średnie 2 h, więc liczą się tylko punkty: 1 + 1 + (1 + 1) * 2.
+    // Logarytmy mają średnie 2 h, więc liczą się tylko punkty: (1 + 1) * 0,5 + 1 + 1.
     const logarytmy = ranked.find((topic) => topic.name === 'logarytmy')!
     const ciagi = ranked.find((topic) => topic.name === 'ciagi')!
-    expect(logarytmy.tier / ciagi.tier).toBeCloseTo(6 / 2 / (30 / 1.5), 5)
+    expect(logarytmy.tier / ciagi.tier).toBeCloseTo(3 / 2 / (15 / 1.5), 5)
   })
 
-  it('waga roku zmienia ranking', () => {
+  it('przy zerowej wadze liczą się tylko nowsze arkusze', () => {
     const analysis = excelAnalysis()
-    const ranked = rankTopics(analysis, analysis.tasks, { 2023: 1, 2024: 1, 2025: 0, 2026: 0 })
+    const ranked = rankTopics(analysis, analysis.tasks, 0)
 
-    // Same lata 2023 i 2024: ciągi i trygonometria mają po 8 i 7,5 punktu przy 1,5 h i 1 h.
-    const trygonometria = ranked.find((topic) => topic.name === 'trygonometria')!
-    expect(ranked[0]).toBe(trygonometria)
+    // Ciągi mają w 2025 i 2026 razem 11 punktów, wykresy 10, ale przy 1,5 h zamiast 2 h.
+    const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
+    expect(tier('ciagi')).toBe(10)
+    expect(tier('wykresy') / tier('ciagi')).toBeCloseTo(10 / 1.6875 / (11 / 1.4375), 5)
   })
 
   it('bez punktów wszystkie tematy mają zero', () => {
     const analysis = excelAnalysis()
-    expect(rankTopics(analysis, [], WEIGHTS).every((topic) => topic.tier === 0)).toBe(true)
+    expect(rankTopics(analysis, [], OLDER_WEIGHT).every((topic) => topic.tier === 0)).toBe(true)
   })
 })
 

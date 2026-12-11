@@ -11,15 +11,13 @@ from app.practice import CLOSED_FORMATS
 router = APIRouter(prefix="/api/analiza")
 
 # Parametry wzoru na opłacalność tematu. Zestawienia liczy przeglądarka, bo zmieniają się razem
-# z filtrami i wagami, a stąd bierze tylko wartości początkowe.
-# Arkusze od 2025 mają nową formułę, a starsze niż 2023 są najmniej podobne do obecnych.
-def year_weight(year: int) -> float:
-    if year >= 2025:
-        return 2
-    if year >= 2023:
-        return 1
-    return 0.5
-
+# z filtrami i wagą, a stąd bierze tylko wartości początkowe.
+# Arkusze sprzed 2023 są pisane pod starą podstawę programową, więc nie wchodzą do analizy.
+FIRST_YEAR = 2023
+# Od 2025 matura ma nową formę i te arkusze liczą się w pełni. Starsze dostają wspólną wagę,
+# którą uczeń może zmienić suwakiem.
+FULL_WEIGHT_FROM = 2025
+OLDER_WEIGHT = 0.5
 
 # Łagodzenie trudności: 0 liczy czas nauki w pełni, 1 pomija go całkiem.
 SOFTENING = 0.5
@@ -79,7 +77,11 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
             Task.answer_format,
         )
         .join(SourceKind, SourceKind.id == Task.source_kind_id)
-        .where(Task.exam_id == exam_id, Task.review_status == "sprawdzone")
+        .where(
+            Task.exam_id == exam_id,
+            Task.review_status == "sprawdzone",
+            Task.year >= FIRST_YEAR,
+        )
     ).all()
 
     return {
@@ -100,7 +102,8 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
             for task in tasks
         ],
         "params": {
-            "year_weights": {year: year_weight(year) for year in sorted({task.year for task in tasks})},
+            "full_weight_from": FULL_WEIGHT_FROM,
+            "older_weight": OLDER_WEIGHT,
             "softening": SOFTENING,
             "hours": HOURS.get(exam_code, {}),
         },

@@ -28,13 +28,13 @@ def test_unchecked_tasks_are_left_out(client, session):
     assert client.get("/api/analiza/matura-podstawowa").json()["tasks"] == []
 
 
-def test_year_weights_follow_exam_formula(client, session):
-    for year in (2021, 2023, 2025):
+def test_sheets_before_2023_are_left_out(client, session):
+    for year in (2022, 2023):
         make_task(session, year=year, review_status="sprawdzone")
 
-    weights = client.get("/api/analiza/matura-podstawowa").json()["params"]["year_weights"]
+    tasks = client.get("/api/analiza/matura-podstawowa").json()["tasks"]
 
-    assert weights == {"2021": 0.5, "2023": 1, "2025": 2}
+    assert [task["year"] for task in tasks] == [2023]
 
 
 def test_topics_without_tasks_are_listed(client):

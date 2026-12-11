@@ -25,7 +25,7 @@ const analysis = ref<Analysis | null>(null)
 const failed = ref(false)
 const kinds = ref(new Set<string>())
 const years = ref(new Set<number>())
-const weights = ref<Record<number, number>>({})
+const olderWeight = ref(0.5)
 
 watch(
   () => props.exam,
@@ -37,9 +37,7 @@ watch(
       const present = new Set(loaded.tasks.map((task) => task.kind))
       kinds.value = new Set(DEFAULT_KINDS.filter((kind) => present.has(kind)))
       years.value = new Set(loaded.tasks.map((task) => task.year))
-      weights.value = Object.fromEntries(
-        Object.entries(loaded.params.year_weights).map(([year, weight]) => [Number(year), weight]),
-      )
+      olderWeight.value = loaded.params.older_weight
       analysis.value = loaded
     } catch {
       failed.value = true
@@ -56,6 +54,9 @@ const kindsInData = computed(() =>
 const yearsInData = computed(() =>
   [...new Set((analysis.value?.tasks ?? []).map((task) => task.year))].sort(),
 )
+const olderYears = computed(() =>
+  yearsInData.value.filter((year) => year < analysis.value!.params.full_weight_from),
+)
 const kindName = (code: string) => kindsInData.value.find((kind) => kind.code === code)?.name ?? code
 
 const tasks = computed(() =>
@@ -64,7 +65,7 @@ const tasks = computed(() =>
   ),
 )
 const ranking = computed(() =>
-  analysis.value ? rankTopics(analysis.value, tasks.value, weights.value) : [],
+  analysis.value ? rankTopics(analysis.value, tasks.value, olderWeight.value) : [],
 )
 const sheets = computed(() => sheetsOf(tasks.value))
 const points = computed(() => tasks.value.reduce((sum, task) => sum + task.points, 0))
@@ -166,20 +167,14 @@ function toggle<T>(set: Set<T>, value: T) {
               {{ year }}
             </button>
           </div>
-          <div class="analysis__filter">
-            <span class="analysis__filter-name">Wagi lat</span>
-            <label v-for="year in yearsInData" :key="year" class="analysis__weight">
-              <span>{{ year }}</span>
-              <input
-                v-model.number="weights[year]"
-                type="range"
-                min="0"
-                max="3"
-                step="0.5"
-                :aria-label="`Waga roku ${year}`"
-              />
-              <output>{{ decimal.format(weights[year] ?? 1) }}</output>
+          <div v-if="olderYears.length" class="analysis__filter">
+            <span class="analysis__filter-name">Waga</span>
+            <label class="analysis__weight">
+              <span>Arkusze {{ olderYears.join(' i ') }}</span>
+              <input v-model.number="olderWeight" type="range" min="0" max="1" step="0.1" />
+              <output>{{ decimal.format(olderWeight) }}</output>
             </label>
+            <span class="analysis__weight-note">nowsze liczą się w pełni</span>
           </div>
         </section>
 
@@ -379,13 +374,18 @@ function toggle<T>(set: Set<T>, value: T) {
 }
 
 .analysis__weight input {
-  width: 5rem;
+  width: 8rem;
   accent-color: var(--accent);
 }
 
 .analysis__weight output {
   min-width: 1.75rem;
   font-weight: 700;
+}
+
+.analysis__weight-note {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
 }
 
 .analysis__message {

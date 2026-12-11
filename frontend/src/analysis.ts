@@ -18,8 +18,8 @@ export interface Analysis {
   kinds: { code: string; name: string }[]
   tasks: AnalysisTask[]
   params: {
-    /** Klucze to lata jako tekst, bo tak przychodzą z JSON-a. */
-    year_weights: Record<string, number>
+    full_weight_from: number
+    older_weight: number
     softening: number
     hours: Record<string, number>
   }
@@ -64,15 +64,16 @@ export function sheetsOf(tasks: AnalysisTask[]): Sheet[] {
 export function rankTopics(
   analysis: Analysis,
   tasks: AnalysisTask[],
-  weights: Record<number, number>,
+  olderWeight: number,
 ): RankedTopic[] {
-  const { softening, hours } = analysis.params
+  const { full_weight_from, softening, hours } = analysis.params
+  const weight = (year: number) => (year >= full_weight_from ? 1 : olderWeight)
   const given = Object.values(hours)
   const mean = given.length ? given.reduce((sum, value) => sum + value, 0) / given.length : 1
 
   const ranked = analysis.topics.map((topic) => {
     const own = tasks.filter((task) => task.topic_id === topic.id)
-    const weighted = own.reduce((sum, task) => sum + task.points * (weights[task.year] ?? 1), 0)
+    const weighted = own.reduce((sum, task) => sum + task.points * weight(task.year), 0)
     const time = hours[topic.code] ?? mean
     const softened = time - (time - mean) * (1 - softening)
     return {
