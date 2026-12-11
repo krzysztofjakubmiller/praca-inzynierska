@@ -3,6 +3,7 @@ import binascii
 import json
 import os
 import random
+import zlib
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from itertools import chain
@@ -47,6 +48,7 @@ from app.models import (
     TopicFilter,
 )
 from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_card
+from app.variants import pick_variant, task_with_variant
 
 router = APIRouter(prefix="/api/practice", dependencies=[Depends(require_password)])
 
@@ -66,6 +68,12 @@ class SolutionIn(BaseModel):
     answer: str | None = None
     # Zadanie otwarte: wpisane wyniki końcowe, w kolejności wyników z zasad oceniania.
     answers: list[str] | None = None
+    # Liczby wariantu, który uczeń widział; puste przy oryginale.
+    variant: dict | None = None
+
+
+class VariantIn(BaseModel):
+    variant: dict | None = None
 
 
 class GradeIn(BaseModel):
@@ -95,6 +103,8 @@ class QuestionIn(BaseModel):
     # Uczeń kliknął, że odczyt obrazu się nie zgadza: od tej chwili rozmowa idzie do
     # mocniejszego modelu. Domyślnie tańszy, bo większość pytań to drobne dopytania.
     strong: bool = False
+    # Liczby wariantu, żeby Dyżurny mówił o tych samych liczbach, które widzi uczeń.
+    variant: dict | None = None
 
 
 class FeedbackIn(BaseModel):
@@ -150,8 +160,31 @@ def number_in_topic(session: Session, task: Task) -> int | None:
     return ids.index(task.id) + 1 if task.id in ids else None
 
 
-# Zadanie bez klucza, w postaci do pokazania uczniowi. Tu podstawia się wariant z generatora.
-def task_for_student(session: Session, task: Task) -> dict:
+# Zadanie, które widział uczeń. Liczby wariantu wracają z przeglądarki, więc variants.py
+# sprawdza, czy naprawdę pochodzą ze sprawdzonego szablonu tego zadania.
+def shown_task(session: Session, task: Task, variant: dict | None) -> Task:
+    if variant is None:
+        return task
+    try:
+        return task_with_variant(session, task, variant)
+    except ValueError:
+        raise HTTPException(status_code=422, detail=["Nie ma takiego wariantu zadania."]) from None
+
+
+# W powtórce zamiast oryginału wariant, gdy zadanie ma sprawdzony szablon. Na razie tylko
+# zamknięte: przy otwartych AI ocenia rozwiązanie według przykładów CKE z liczbami oryginału.
+# Ziarno z ucznia, zadania i terminu karty: po odświeżeniu strony wariant zostaje ten sam,
+# a po ocenie trudności (nowy termin) przychodzi inny.
+def review_variant(session: Session, account: Account, task: Task, card: ReviewCard) -> dict | None:
+    if task.answer_format == "otwarte":
+        return None
+    seed = zlib.crc32(f"{account.id}-{task.id}-{card.due.isoformat()}".encode())
+    return pick_variant(session, task, seed)
+
+
+# Zadanie bez klucza, w postaci do pokazania uczniowi, z liczbami wariantu, jeśli jest.
+def task_for_student(session: Session, task: Task, variant: dict | None = None) -> dict:
+    task = shown_task(session, task, variant)
     topic = session.get(Topic, task.topic_id)
     shown = {
         "id": task.id,
@@ -171,6 +204,7 @@ def task_for_student(session: Session, task: Task) -> dict:
         "choices": task.choices,
         "connector": task.connector,
         "figures": figures_with_points(task.figures),
+        "variant": variant,
     }
     # Pola na wyniki końcowe, bez wyników z klucza; zasad oceniania uczeń nie widzi wcale.
     # Na egzaminie nikt nie przypomina o jednostce, więc unit_required też zostaje na serwerze.
@@ -237,11 +271,12 @@ def save_solution(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    task = load_task(session, task_id)
+    task = shown_task(session, load_task(session, task_id), body.variant)
     solution = Solution(
         account_id=account.id,
         task_id=task.id,
         mode=body.mode,
+        variant=body.variant,
         answer=body.answer if task.answer_format in CLOSED_FORMATS else None,
         points=scored_points(task, body),
         open_answer=(
@@ -564,10 +599,11 @@ def attempt_text(session: Session, task: Task, solution: Solution) -> str:
 @router.post("/tasks/{task_id}/ai-solution")
 def ai_solution(
     task_id: int,
+    body: VariantIn | None = None,
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    task = task_for_ai(session, task_id, account)
+    task = shown_task(session, task_for_ai(session, task_id, account), body and body.variant)
     parts = show_solution(task_for_model(task))
     return streamed_answer(parts, session, account, task, "rozwiazanie")
 
@@ -580,7 +616,7 @@ def ask_about_task(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    task = task_for_ai(session, task_id, account)
+    task = shown_task(session, task_for_ai(session, task_id, account), body.variant)
     if body.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail=["Wpisz pytanie."])
     messages = [message.model_dump() for message in body.messages]
@@ -843,9 +879,14 @@ def rate_solution(
     if any(request.kind == "rozwiazanie" for request in help_requests):
         solution.rating = harder(solution.rating, "trudny")
     if help_requests:
+        # Szablon mógł się zmienić od rozwiązania; wtedy AI dostaje oryginał.
+        try:
+            shown = task_with_variant(session, task, solution.variant) if solution.variant else task
+        except ValueError:
+            shown = task
         try:
             reply = judge_difficulty(
-                task_for_model(task) + attempt_text(session, task, solution),
+                task_for_model(shown) + attempt_text(session, shown, solution),
                 conversation(help_requests),
                 body.rating,
                 help_requests[-1].model,
@@ -918,8 +959,12 @@ def next_review(
     else:
         pool = due[:left_today]
     card = first_not_skipped(list(pool), skipped)
+    shown = None
+    if card:
+        task = session.get(Task, card.task_id)
+        shown = task_for_student(session, task, review_variant(session, account, task, card))
     return {
-        "task": task_for_student(session, session.get(Task, card.task_id)) if card else None,
+        "task": shown,
         "cards": total,
         "left_today": left_today,
         "limit": limit,

@@ -16,6 +16,7 @@ import {
   type Graded,
   type Picture,
   type PracticeMode,
+  type TaskVariant,
 } from '@/practice'
 
 // Rozmowa z Dyżurnym w arkuszu wysuwanym od dołu. Arkusz jest zamykany, a nie usuwany, więc
@@ -30,6 +31,8 @@ const props = defineProps<{
   about: string
   board: () => Promise<Picture | null>
   grading: { solutionId: number | null; mode: PracticeMode; answers: string[] } | null
+  // Liczby wariantu z powtórki, żeby Dyżurny mówił o tym, co uczeń widzi.
+  variant?: TaskVariant | null
 }>()
 
 const emit = defineEmits<{ graded: [result: Graded] }>()
@@ -192,6 +195,7 @@ async function send(question: Shown, grade: string | null = null) {
           current.answer += piece
           scrollToEnd()
         },
+        props.variant,
       )
     }
     const answer: Shown = { role: 'assistant', content: current.answer }

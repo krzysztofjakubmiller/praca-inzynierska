@@ -80,6 +80,30 @@ describe('PracticeTask', () => {
     ])
   })
 
+  it('marks a variant and sends its numbers with the answer', async () => {
+    const fetch = serverAnswers({ id: 3, points: 1, max_points: 1, answer: 'C' })
+    const wrapper = mount(PracticeTask, {
+      global: { stubs },
+      props: { task: { ...TASK, variant: { a: 3, b: 2 } }, mode: 'powtorka' },
+    })
+
+    expect(wrapper.find('.practice-task__meta').text()).toMatch(/zad\. 5\s*·\s*wariant\s*·\s*1 pkt/)
+    await button(wrapper, 'C.').trigger('click')
+    await button(wrapper, 'Sprawdź').trigger('click')
+    await flushPromises()
+
+    expect(sentBody(fetch, 0)).toEqual({ mode: 'powtorka', answer: 'C', variant: { a: 3, b: 2 } })
+  })
+
+  it('shows no variant mark at the original', () => {
+    const wrapper = mount(PracticeTask, {
+      global: { stubs },
+      props: { task: TASK, mode: 'cwiczenie' },
+    })
+
+    expect(wrapper.find('.practice-task__meta').text()).not.toContain('wariant')
+  })
+
   it('shows the key and greys out "easy" after a wrong answer', async () => {
     serverAnswers({ id: 3, points: 0, max_points: 1, answer: 'C' })
     const wrapper = mount(PracticeTask, {

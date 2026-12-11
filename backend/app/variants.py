@@ -501,3 +501,16 @@ def variant_of(session: Session, task: Task, variant: dict) -> dict:
     if template is None or not is_variant(template, variant):
         raise ValueError(f"zadanie {task.id} nie ma takiego wariantu")
     return shuffled(render(template, variant), variant)
+
+
+# Zadanie tak, jak widział je uczeń: kopia z liczbami wariantu, która nie trafia do sesji bazy,
+# więc nic się nie zapisze. Klucz, opis dla AI i punkty liczą się z niej tymi samymi funkcjami
+# co dla oryginału.
+def task_with_variant(session: Session, task: Task, variant: dict) -> Task:
+    rendered = variant_of(session, task, variant)
+    copy = Task(**{column.key: getattr(task, column.key) for column in Task.__table__.columns})
+    copy.content = rendered["content"]
+    copy.choices = rendered["choices"]
+    copy.figures = rendered["figures"]
+    copy.answer = rendered["answer"]
+    return copy

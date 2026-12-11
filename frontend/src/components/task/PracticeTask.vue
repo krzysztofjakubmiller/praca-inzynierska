@@ -168,7 +168,7 @@ function check(given: { answer: string } | { answers: string[] }) {
     checked.value =
       props.demo && 'answer' in given
         ? await checkDemoTask(given.answer)
-        : await checkSolution(props.task.id, props.mode, given)
+        : await checkSolution(props.task.id, props.mode, given, props.task.variant)
     emit('checked')
     showOutcome()
   })
@@ -208,7 +208,14 @@ const keyText = computed(() => {
         <template v-if="task.number_in_topic">
           {{ taskNumber(task.topic_number, task.number_in_topic) }} ·
         </template>
-        {{ taskSource(task) }} · {{ task.max_points }} pkt
+        {{ taskSource(task) }} ·
+        <template v-if="task.variant">
+          <span class="practice-task__variant" title="To samo zadanie z innymi liczbami">
+            wariant
+          </span>
+          ·
+        </template>
+        {{ task.max_points }} pkt
       </p>
 
       <div class="practice-task__content" :class="{ 'practice-task__content--short': short }">
@@ -384,7 +391,7 @@ const keyText = computed(() => {
       <AiFeedback :request-id="graded.request_id" about="ocena" />
     </template>
 
-    <AiSolution v-if="checked && !demo" :task-id="task.id" />
+    <AiSolution v-if="checked && !demo" :task-id="task.id" :variant="task.variant" />
 
     <!-- Przed sprawdzeniem AI tylko podpowiada, po sprawdzeniu może wyjaśnić wszystko. -->
     <AiTutor
@@ -395,6 +402,7 @@ const keyText = computed(() => {
       :about="`${task.topic_name} · ${taskSource(task)}`"
       :board="newBoard"
       :grading="grading"
+      :variant="task.variant"
       @graded="onGraded"
     />
   </article>
@@ -420,6 +428,11 @@ const keyText = computed(() => {
   color: var(--ink-soft);
   font-size: 0.9375rem;
   font-weight: 650;
+}
+
+.practice-task__variant {
+  color: var(--figure-color);
+  font-weight: 800;
 }
 
 .practice-task__content {

@@ -2,11 +2,11 @@
 import { ref } from 'vue'
 import AiFeedback from '@/components/task/AiFeedback.vue'
 import MathText from '@/components/task/MathText.vue'
-import { aiProblem, showAiSolution } from '@/practice'
+import { aiProblem, showAiSolution, type TaskVariant } from '@/practice'
 
 // Pełne rozwiązanie od AI na prośbę ucznia, dostępne dopiero po sprawdzeniu odpowiedzi.
 // Tekst dopisuje się kawałkami; reakcje ucznia pojawiają się dopiero przy całym rozwiązaniu.
-const props = defineProps<{ taskId: number }>()
+const props = defineProps<{ taskId: number; variant?: TaskVariant | null }>()
 
 const text = ref('')
 const requestId = ref<number | null>(null)
@@ -18,9 +18,13 @@ async function show() {
   problem.value = null
   text.value = ''
   try {
-    requestId.value = await showAiSolution(props.taskId, (piece) => {
-      text.value += piece
-    })
+    requestId.value = await showAiSolution(
+      props.taskId,
+      (piece) => {
+        text.value += piece
+      },
+      props.variant,
+    )
   } catch (error) {
     text.value = ''
     problem.value = aiProblem(error, 'Połączenie się urwało, zanim rozwiązanie było gotowe.')

@@ -45,6 +45,15 @@ export interface PracticeTask {
   figures: Figures | null
   /** Tylko przy zadaniu otwartym; pusta lista to dowód. */
   results?: ResultField[]
+  /** Liczby wariantu z powtórki; serwer składa z nich wariant przy sprawdzaniu i dla AI. */
+  variant?: TaskVariant | null
+}
+
+export type TaskVariant = Record<string, number | string>
+
+// Pole variant tylko przy wariancie, więc zapytania o oryginał wyglądają jak dotąd.
+function withVariant(variant: TaskVariant | null | undefined): { variant?: TaskVariant } {
+  return variant ? { variant } : {}
 }
 
 export interface Checked {
@@ -198,8 +207,9 @@ export function checkSolution(
   id: number,
   mode: PracticeMode,
   given: { answer: string } | { answers: string[] },
+  variant?: TaskVariant | null,
 ): Promise<Checked> {
-  return request(`/tasks/${id}/solution`, { mode, ...given })
+  return request(`/tasks/${id}/solution`, { mode, ...given, ...withVariant(variant) })
 }
 
 export interface Graded extends Checked {
@@ -272,8 +282,12 @@ async function readStream(
 }
 
 /** Pełne rozwiązanie od AI, dostępne dopiero po sprawdzeniu odpowiedzi. */
-export function showAiSolution(id: number, onText: (text: string) => void): Promise<number> {
-  return readStream(`/tasks/${id}/ai-solution`, {}, onText)
+export function showAiSolution(
+  id: number,
+  onText: (text: string) => void,
+  variant?: TaskVariant | null,
+): Promise<number> {
+  return readStream(`/tasks/${id}/ai-solution`, withVariant(variant), onText)
 }
 
 /** Rozmowa z Dyżurnym: cała rozmowa, ostatnia wiadomość to nowe pytanie ucznia, czasem
@@ -285,8 +299,13 @@ export function askAboutTask(
   picture: Picture | null,
   strong: boolean,
   onText: (text: string) => void,
+  variant?: TaskVariant | null,
 ): Promise<number> {
-  return readStream(`/tasks/${id}/question`, { messages, checked, strong, ...picture }, onText)
+  return readStream(
+    `/tasks/${id}/question`,
+    { messages, checked, strong, ...picture, ...withVariant(variant) },
+    onText,
+  )
 }
 
 /** Jak serwer odczytał wpis, w LaTeX-u; null, gdy zapisu nie da się odczytać. */
