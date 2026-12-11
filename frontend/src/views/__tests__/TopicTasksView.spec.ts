@@ -15,14 +15,27 @@ const TASK: TopicTask = {
   max_points: 2,
   points: null,
   due: null,
+  filters: [],
 }
 
 const DATA: TopicTasks = {
   topic: { code: 'logarytmy', name: 'Logarytmy', number: 3 },
+  filters: [
+    { code: 'wzory', name: 'Wzory' },
+    { code: 'rownania', name: 'Równania' },
+  ],
   tasks: [
-    TASK,
+    { ...TASK, filters: ['wzory'] },
     { ...TASK, id: 41, number_in_topic: 2, number: 3, points: 1, due: '2099-01-05T06:00:00Z' },
-    { ...TASK, id: 42, number_in_topic: 3, year: 2024, points: 0, due: new Date().toISOString() },
+    {
+      ...TASK,
+      id: 42,
+      number_in_topic: 3,
+      year: 2024,
+      points: 0,
+      due: new Date().toISOString(),
+      filters: ['rownania', 'wzory'],
+    },
   ],
 }
 
@@ -68,5 +81,24 @@ describe('TopicTasksView', () => {
     expect(tiles.map((tile) => tile.text())).toEqual(['1', '2', '3'])
     expect(tiles[2]!.find('.topic-tasks__dot').exists()).toBe(true)
     expect(tiles[1]!.attributes('href')).toBe('/matura-podstawowa/cwicz/logarytmy/41')
+  })
+
+  it('shows only tasks from the chosen filters and keeps their numbers', async () => {
+    const wrapper = await open()
+
+    const button = wrapper.findAll('.topic-tasks__filters button').find((item) => item.text() === 'Wzory')!
+    await button.trigger('click')
+    await flushPromises()
+
+    expect(button.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.findAll('.topic-tasks__number').map((number) => number.text())).toEqual([
+      '3.1',
+      '3.3',
+    ])
+    expect(wrapper.find('.topic-tasks__count').text()).toBe('2 zadania z 3')
+    expect(router.currentRoute.value.query).toEqual({ filtry: 'wzory' })
+    expect(wrapper.find('.topic-tasks__row').attributes('href')).toBe(
+      '/matura-podstawowa/cwicz/logarytmy/40?filtry=wzory',
+    )
   })
 })

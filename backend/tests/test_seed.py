@@ -1,7 +1,10 @@
+import pytest
 from sqlalchemy import func, select
 
-from app.models import Exam, SourceKind, Topic
+from app import seed as seed_module
+from app.models import Exam, SourceKind, TaskFilter, Topic, TopicFilter
 from app.seed import seed
+from tests.test_task import make_task
 
 
 def count(session, model):
@@ -36,3 +39,33 @@ def test_topic_numbers_follow_the_phone_map(session):
     )
 
     assert numbers == {1: "Procenty", 2: "Statystyka", 3: "Logarytmy"}
+
+
+def test_filters_follow_the_filters_file(session, monkeypatch):
+    task = make_task(session)
+    other = make_task(session, number=6)
+    monkeypatch.setattr(
+        seed_module, "FILTERS", {"matura-podstawowa": {"logarytmy": {"wzory": ("Wzory", [task.id])}}}
+    )
+    seed(session)
+    seed(session)
+    monkeypatch.setattr(
+        seed_module,
+        "FILTERS",
+        {"matura-podstawowa": {"logarytmy": {"wzory": ("Wzory", [other.id, 999999])}}},
+    )
+    seed(session)
+    session.flush()
+
+    assert session.scalars(select(TopicFilter.name)).all() == ["Wzory"]
+    assert session.scalars(select(TaskFilter.task_id)).all() == [other.id]
+
+
+def test_filter_with_task_from_another_topic_is_rejected(session, monkeypatch):
+    task = make_task(session)
+    monkeypatch.setattr(
+        seed_module, "FILTERS", {"matura-podstawowa": {"potegi": {"wzory": ("Wzory", [task.id])}}}
+    )
+
+    with pytest.raises(ValueError, match="nie należą do tematu potegi"):
+        seed(session)

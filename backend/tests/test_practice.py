@@ -8,7 +8,16 @@ from sqlalchemy.exc import IntegrityError
 from app import grading, practice
 from app.accounts import token_hash
 from app.grading import Grade, GradingUnavailable, Reply, StreamBroken, UnreadableSolution
-from app.models import Account, AiRequest, LoginSession, Profile, ReviewCard, Solution
+from app.models import (
+    Account,
+    AiRequest,
+    LoginSession,
+    Profile,
+    ReviewCard,
+    Solution,
+    TaskFilter,
+    TopicFilter,
+)
 from tests.test_task import make_task
 
 KEY = "klucz-sesji-testowej"
@@ -464,12 +473,20 @@ def test_deleting_the_account_deletes_its_solutions(session, account, task):
     assert session.scalar(select(Solution)) is None
 
 
-def next_in_topic(client, *skipped, topic="logarytmy"):
+def next_in_topic(client, *skipped, topic="logarytmy", filters=()):
     return client.get(
         f"/api/practice/topic/matura-podstawowa/{topic}/next",
-        params={"skipped": list(skipped)},
+        params={"skipped": list(skipped), "filters": list(filters)},
         headers=COOKIE,
     )
+
+
+def add_filter(session, topic_id, code, *tasks):
+    row = TopicFilter(topic_id=topic_id, code=code, name=code.capitalize(), number=1)
+    session.add(row)
+    session.flush()
+    session.add_all(TaskFilter(task_id=task.id, filter_id=row.id) for task in tasks)
+    session.flush()
 
 
 def test_topic_gives_only_unsolved_checked_tasks(client, account, task, session):
@@ -495,14 +512,33 @@ def test_skipped_task_comes_back_when_nothing_else_is_left(client, account, task
     assert next_in_topic(client, task.id).json()["task"]["id"] == task.id
 
 
+def test_topic_keeps_to_the_chosen_filters(client, account, task, session):
+    other = make_task(session, number=6, review_status="sprawdzone")
+    third = make_task(session, number=8, review_status="sprawdzone")
+    add_filter(session, task.topic_id, "wzory", task)
+    add_filter(session, task.topic_id, "rownania", third)
+
+    chosen = ["wzory", "rownania"]
+    seen = {next_in_topic(client, filters=chosen).json()["task"]["id"] for _ in range(20)}
+
+    assert seen == {task.id, third.id}
+    assert other.id not in seen
+    assert next_in_topic(client, filters=["wzory"]).json()["total"] == 1
+
+
 def test_finished_topic_has_no_next_task(client, account, task):
     solve(client, task.id, answer="A")
 
-    assert next_in_topic(client).json() == {"task": None, "left": 0, "total": 1}
+    assert next_in_topic(client).json() == {"task": None, "left": 0, "total": 1, "filters": []}
 
 
 def test_topic_without_tasks_says_so(client, account):
-    assert next_in_topic(client, topic="potegi").json() == {"task": None, "left": 0, "total": 0}
+    assert next_in_topic(client, topic="potegi").json() == {
+        "task": None,
+        "left": 0,
+        "total": 0,
+        "filters": [],
+    }
 
 
 def test_unknown_topic_is_rejected(client, account):
@@ -547,6 +583,19 @@ def test_topic_list_shows_last_result_and_review_day(client, account, task, sess
     assert tasks[task.id]["due"] == due.isoformat()
     assert tasks[untouched.id]["points"] is None
     assert tasks[untouched.id]["due"] is None
+
+
+def test_topic_list_shows_filters(client, account, task, session):
+    other = make_task(session, number=6, review_status="sprawdzone")
+    unchecked = make_task(session, number=7)
+    add_filter(session, task.topic_id, "wzory", task)
+    add_filter(session, task.topic_id, "puste", unchecked)
+
+    body = tasks_in_topic(client).json()
+    filters = {item["id"]: item["filters"] for item in body["tasks"]}
+
+    assert body["filters"] == [{"code": "wzory", "name": "Wzory"}]
+    assert filters == {task.id: ["wzory"], other.id: []}
 
 
 def test_task_carries_its_number_in_topic(client, account, task, session):

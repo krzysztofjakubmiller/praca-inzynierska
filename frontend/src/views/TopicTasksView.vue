@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import {
+  filtersFromQuery,
+  filtersQuery,
   Rejected,
   taskNumber,
   taskSource,
@@ -17,6 +19,7 @@ import { TASK_FORMS, plural } from '@/utils/plural'
 
 const props = defineProps<{ exam: string; topic: string }>()
 
+const route = useRoute()
 const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
 
@@ -24,6 +27,28 @@ const data = ref<TopicTasks | null>(null)
 const problem = ref('')
 const offline = ref(false)
 const view = ref<'lista' | 'macierz'>('lista')
+const chosenFilters = ref(filtersFromQuery(route.query.filtry))
+
+// Numery zadań zostają te same co bez filtrów, więc 21.7 to zawsze to samo zadanie.
+const shownTasks = computed(() => {
+  const tasks = data.value?.tasks ?? []
+  if (!chosenFilters.value.length) return tasks
+  return tasks.filter((task) => task.filters.some((code) => chosenFilters.value.includes(code)))
+})
+
+const countText = computed(() => {
+  const shown = shownTasks.value.length
+  const text = `${shown} ${plural(shown, TASK_FORMS)}`
+  return chosenFilters.value.length ? `${text} z ${data.value!.tasks.length}` : text
+})
+
+function toggleFilter(code: string) {
+  const chosen = chosenFilters.value
+  chosenFilters.value = chosen.includes(code)
+    ? chosen.filter((item) => item !== code)
+    : [...chosen, code]
+  router.replace({ query: filtersQuery(chosenFilters.value) })
+}
 
 async function load() {
   problem.value = ''
@@ -83,6 +108,7 @@ function link(task: TopicTask) {
   return {
     name: 'practice-task',
     params: { exam: props.exam, topic: props.topic, taskId: task.id },
+    query: filtersQuery(chosenFilters.value),
   }
 }
 </script>
@@ -108,9 +134,24 @@ function link(task: TopicTask) {
       <template v-else-if="data">
         <div class="topic-tasks__head">
           <h1 class="topic-tasks__title">{{ data.topic.number }}. {{ data.topic.name }}</h1>
-          <p class="topic-tasks__count">
-            {{ data.tasks.length }} {{ plural(data.tasks.length, TASK_FORMS) }}
-          </p>
+          <p class="topic-tasks__count">{{ countText }}</p>
+        </div>
+
+        <div
+          v-if="data.filters.length"
+          class="topic-tasks__filters"
+          role="group"
+          aria-label="Filtry zadań"
+        >
+          <button
+            v-for="filter in data.filters"
+            :key="filter.code"
+            type="button"
+            :aria-pressed="chosenFilters.includes(filter.code)"
+            @click="toggleFilter(filter.code)"
+          >
+            {{ filter.name }}
+          </button>
         </div>
 
         <div class="topic-tasks__tools">
@@ -125,7 +166,11 @@ function link(task: TopicTask) {
           <RouterLink
             v-if="data.tasks.length"
             class="button topic-tasks__practice"
-            :to="{ name: 'practice-topic', params: { exam, topic } }"
+            :to="{
+              name: 'practice-topic',
+              params: { exam, topic },
+              query: filtersQuery(chosenFilters),
+            }"
           >
             Ćwicz losowo
           </RouterLink>
@@ -136,7 +181,7 @@ function link(task: TopicTask) {
         </p>
 
         <ol v-else-if="view === 'lista'" class="topic-tasks__list">
-          <li v-for="task in data.tasks" :key="task.id">
+          <li v-for="task in shownTasks" :key="task.id">
             <RouterLink class="topic-tasks__row" :to="link(task)">
               <strong class="topic-tasks__number">{{ numberOf(task) }}</strong>
               <span class="topic-tasks__source">{{ taskSource(task) }}</span>
@@ -155,7 +200,7 @@ function link(task: TopicTask) {
 
         <template v-else>
           <ol class="topic-tasks__grid">
-            <li v-for="task in data.tasks" :key="task.id">
+            <li v-for="task in shownTasks" :key="task.id">
               <RouterLink
                 class="topic-tasks__tile"
                 :class="`topic-tasks--${resultKind(task)}`"
@@ -256,7 +301,32 @@ function link(task: TopicTask) {
   font-weight: 650;
 }
 
-/* Tu dojdą też filtry zadań w temacie. */
+/* Kilka filtrów naraz, więc przyciski włączane osobno, a nie jeden przełącznik. */
+.topic-tasks__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topic-tasks__filters button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1.5px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topic-tasks__filters button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
 .topic-tasks__tools {
   display: flex;
   flex-wrap: wrap;

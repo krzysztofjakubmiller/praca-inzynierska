@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import PracticeTask from '@/components/task/PracticeTask.vue'
@@ -9,6 +9,8 @@ import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { listGroups } from '@/maps/order'
 import {
+  filtersFromQuery,
+  filtersQuery,
   loadTask,
   nextInTopic,
   nextReview,
@@ -17,12 +19,14 @@ import {
   taskNumber,
   type PracticeMode,
   type PracticeTask as Task,
+  type TopicFilter,
 } from '@/practice'
 
 // Jedna strona dla trzech trybów: ćwiczenie tematu, powtórki i losowe. Różnią się tylko tym,
 // skąd biorą kolejne zadanie i co mówią, gdy zadań zabraknie.
 const props = defineProps<{ exam: string; mode: PracticeMode; topic?: string; taskId?: string }>()
 
+const route = useRoute()
 const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
 const map = computed(() => TOPIC_MAPS.find((item) => item.examId === props.exam)!)
@@ -47,6 +51,8 @@ const more = ref(false)
 // od liczby zrobionych.
 const position = computed(() => topicTotal.value - count.value + 1)
 const topics = ref<string[]>([])
+const topicFilters = ref<TopicFilter[]>([])
+const chosenFilters = ref(filtersFromQuery(route.query.filtry))
 // Zadanie wybrane z listy tematu. Po nim ćwiczenie idzie dalej losowo.
 const chosen = ref(props.taskId ? Number(props.taskId) : null)
 
@@ -71,8 +77,9 @@ async function fetchNext(): Promise<Task | null> {
   if (props.mode === 'cwiczenie') {
     const [shown, next] = await Promise.all([
       chosen.value ? loadTask(chosen.value) : null,
-      nextInTopic(props.exam, props.topic ?? '', recent.value),
+      nextInTopic(props.exam, props.topic ?? '', recent.value, chosenFilters.value),
     ])
+    topicFilters.value = next.filters
     count.value = next.left
     topicTotal.value = next.total
     return shown ?? next.task
@@ -109,7 +116,11 @@ function remember() {
   if (task.value) recent.value = [...recent.value, task.value.id].slice(-3)
   if (chosen.value) {
     chosen.value = null
-    router.replace({ name: 'practice-topic', params: { exam: props.exam, topic: props.topic } })
+    router.replace({
+      name: 'practice-topic',
+      params: { exam: props.exam, topic: props.topic },
+      query: filtersQuery(chosenFilters.value),
+    })
   }
 }
 
@@ -130,6 +141,16 @@ function keepGoing() {
 
 onMounted(loadNext)
 watch(topics, loadNext)
+// Filtry zostają w adresie, żeby „Lista zadań” pokazała te same.
+watch(chosenFilters, () => {
+  chosen.value = null
+  router.replace({
+    name: 'practice-topic',
+    params: { exam: props.exam, topic: props.topic },
+    query: filtersQuery(chosenFilters.value),
+  })
+  loadNext()
+})
 </script>
 
 <template>
@@ -147,7 +168,7 @@ watch(topics, loadNext)
       <RouterLink
         v-if="mode === 'cwiczenie'"
         class="practice__list"
-        :to="{ name: 'topic-tasks', params: { exam, topic } }"
+        :to="{ name: 'topic-tasks', params: { exam, topic }, query: filtersQuery(chosenFilters) }"
       >
         Lista zadań
       </RouterLink>
@@ -214,6 +235,16 @@ watch(topics, loadNext)
         </fieldset>
       </details>
 
+      <details v-if="mode === 'cwiczenie' && topicFilters.length" class="practice__filters">
+        <summary>
+          Filtry: {{ chosenFilters.length ? `wybrane (${chosenFilters.length})` : 'wszystkie zadania' }}
+        </summary>
+        <label v-for="filter in topicFilters" :key="filter.code" class="practice__filter">
+          <input v-model="chosenFilters" type="checkbox" :value="filter.code" />
+          {{ filter.name }}
+        </label>
+      </details>
+
       <ServerProblem v-if="offline" @retry="loadNext" />
       <p v-else-if="problem" class="practice__problem" role="alert">{{ problem }}</p>
 
@@ -227,6 +258,11 @@ watch(topics, loadNext)
         <template v-if="mode === 'cwiczenie' && !topicTotal">
           <h2>W tym temacie nie ma jeszcze zadań</h2>
           <p>Zadania z arkuszy dochodzą temat po temacie.</p>
+          <RouterLink class="button" :to="`/${exam}`">Wróć do mapy</RouterLink>
+        </template>
+        <template v-else-if="mode === 'cwiczenie' && chosenFilters.length">
+          <h2>Wszystkie zadania z wybranych filtrów są zrobione</h2>
+          <p>Wybierz inne filtry albo wróć do mapy.</p>
           <RouterLink class="button" :to="`/${exam}`">Wróć do mapy</RouterLink>
         </template>
         <template v-else-if="mode === 'cwiczenie'">
@@ -486,11 +522,15 @@ watch(topics, loadNext)
   border-radius: 999px;
 }
 
-.practice__topic {
+.practice__topic,
+.practice__filter {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
+}
+
+.practice__topic {
   padding-left: 1.75rem;
 }
 </style>

@@ -117,13 +117,22 @@ function query(params: Record<string, string | number | boolean | (string | numb
   return pairs.length ? `?${pairs.join('&')}` : ''
 }
 
-/** Następne nierobione zadanie tematu; task jest null, gdy wszystkie są zrobione. */
+export interface TopicFilter {
+  code: string
+  name: string
+}
+
+/**
+ * Następne nierobione zadanie tematu; task jest null, gdy wszystkie są zrobione.
+ * Z wybranymi filtrami tylko zadania z co najmniej jednego z nich, total i left też.
+ */
 export function nextInTopic(
   exam: string,
   topic: string,
   skipped: number[],
-): Promise<{ task: PracticeTask | null; left: number; total: number }> {
-  return request(`/topic/${exam}/${topic}/next${query({ skipped })}`)
+  filters: string[],
+): Promise<{ task: PracticeTask | null; left: number; total: number; filters: TopicFilter[] }> {
+  return request(`/topic/${exam}/${topic}/next${query({ skipped, filters })}`)
 }
 
 /** Wybrane zadanie, np. z listy zadań tematu. */
@@ -139,11 +148,23 @@ export interface TopicTask
   points: number | null
   /** Dzień powrotu w powtórkach; null, gdy zadanie nie ma jeszcze karty. */
   due: string | null
+  /** Kody filtrów tematu, do których należy zadanie. */
+  filters: string[]
 }
 
 export interface TopicTasks {
   topic: { code: string; name: string; number: number }
+  filters: TopicFilter[]
   tasks: TopicTask[]
+}
+
+/** Wybrane filtry w adresie strony, np. ?filtry=walec,stozek, żeby lista i ćwiczenie je dzieliły. */
+export function filtersFromQuery(value: unknown): string[] {
+  return typeof value === 'string' && value ? value.split(',') : []
+}
+
+export function filtersQuery(filters: string[]): { filtry?: string } {
+  return filters.length ? { filtry: filters.join(',') } : {}
 }
 
 /** Wszystkie zadania tematu od najnowszego arkusza, z wynikiem ucznia i dniem powtórki. */

@@ -44,6 +44,29 @@ class Topic(Base):
     number: Mapped[int] = mapped_column(SmallInteger)
 
 
+# Filtr zadań w temacie, np. „Walec” w stereometrii. Uczeń wybiera kilka naraz.
+class TopicFilter(Base):
+    __tablename__ = "topic_filter"
+    __table_args__ = (UniqueConstraint("topic_id", "code"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topic.id", ondelete="CASCADE"))
+    code: Mapped[str]
+    name: Mapped[str]
+    # Kolejność przycisków w widoku.
+    number: Mapped[int] = mapped_column(SmallInteger)
+
+
+# Zadanie może należeć do kilku filtrów, np. porównanie stożka z walcem.
+class TaskFilter(Base):
+    __tablename__ = "task_filter"
+
+    task_id: Mapped[int] = mapped_column(ForeignKey("task.id", ondelete="CASCADE"), primary_key=True)
+    filter_id: Mapped[int] = mapped_column(
+        ForeignKey("topic_filter.id", ondelete="CASCADE"), primary_key=True
+    )
+
+
 class SourceKind(Base):
     __tablename__ = "source_kind"
     __table_args__ = (

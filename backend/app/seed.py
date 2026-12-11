@@ -1,8 +1,9 @@
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
-from app.models import Exam, SourceKind, Topic
+from app.filters import FILTERS
+from app.models import Exam, SourceKind, Task, TaskFilter, Topic, TopicFilter
 
 EXAMS = {
     "matura-podstawowa": "Egzamin maturalny z matematyki na poziomie podstawowym",
@@ -108,6 +109,49 @@ def seed(session: Session) -> None:
             save(session, SourceKind, {"exam_id": exam.id, "code": code}, name=name)
         for number, (code, name) in enumerate(TOPICS[exam_code].items(), start=1):
             save(session, Topic, {"exam_id": exam.id, "code": code}, name=name, number=number)
+    session.flush()
+    seed_filters(session)
+
+
+# Filtry całkowicie wynikają z app/filters.py, więc usunięty stamtąd filtr albo zadanie znika
+# też z bazy. Zadania, których w tej bazie jeszcze nie ma, dostaną filtr przy następnym
+# uruchomieniu, już po ich publikacji.
+def seed_filters(session: Session) -> None:
+    kept = []
+    for exam_code, topics in FILTERS.items():
+        for topic_code, filters in topics.items():
+            topic = session.scalar(
+                select(Topic).join(Exam).where(Exam.code == exam_code, Topic.code == topic_code)
+            )
+            for number, (code, (name, task_ids)) in enumerate(filters.items(), start=1):
+                row = save(
+                    session, TopicFilter, {"topic_id": topic.id, "code": code},
+                    name=name, number=number,
+                )
+                session.flush()
+                kept.append(row.id)
+                tasks = session.execute(
+                    select(Task.id, Task.topic_id).where(Task.id.in_(task_ids))
+                ).all()
+                wrong = [task_id for task_id, topic_id in tasks if topic_id != topic.id]
+                if wrong:
+                    raise ValueError(f"zadania {wrong} nie należą do tematu {topic_code}")
+                present = {task_id for task_id, _ in tasks}
+                session.execute(
+                    delete(TaskFilter).where(
+                        TaskFilter.filter_id == row.id, TaskFilter.task_id.not_in(present)
+                    )
+                )
+                assigned = set(
+                    session.scalars(
+                        select(TaskFilter.task_id).where(TaskFilter.filter_id == row.id)
+                    )
+                )
+                session.add_all(
+                    TaskFilter(task_id=task_id, filter_id=row.id)
+                    for task_id in present - assigned
+                )
+    session.execute(delete(TopicFilter).where(TopicFilter.id.not_in(kept)))
 
 
 if __name__ == "__main__":

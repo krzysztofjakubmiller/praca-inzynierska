@@ -42,7 +42,9 @@ from app.models import (
     Solution,
     SourceKind,
     Task,
+    TaskFilter,
     Topic,
+    TopicFilter,
 )
 from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_card
 
@@ -658,6 +660,21 @@ def read_answer(body: ReadIn):
     return {"latex": read_latex(body.text, body.kind)}
 
 
+# Tylko filtry z zadaniami gotowymi dla ucznia, inaczej wybór filtra dawałby pustą listę.
+def topic_filters(session: Session, topic_id: int) -> list[dict]:
+    with_tasks = (
+        select(TaskFilter.filter_id)
+        .join(Task, Task.id == TaskFilter.task_id)
+        .where(READY_FOR_STUDENT)
+    )
+    rows = session.scalars(
+        select(TopicFilter)
+        .where(TopicFilter.topic_id == topic_id, TopicFilter.id.in_(with_tasks))
+        .order_by(TopicFilter.number)
+    )
+    return [{"code": row.code, "name": row.name} for row in rows]
+
+
 # Ćwiczenie tematu daje zadania, których uczeń jeszcze nie robił, w losowej kolejności.
 # Pominięte niedawno zadania (frontend pamięta ostatnie 3) wracają dopiero wtedy, gdy innych
 # nierobionych już nie ma.
@@ -666,6 +683,7 @@ def next_in_topic(
     exam: str,
     topic: str,
     skipped: list[int] = Query(default=[]),
+    filters: list[str] = Query(default=[]),
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
@@ -675,14 +693,25 @@ def next_in_topic(
     if topic_id is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego tematu."])
     checked = select(Task.id).where(Task.topic_id == topic_id, READY_FOR_STUDENT)
+    if filters:
+        checked = checked.where(
+            Task.id.in_(
+                select(TaskFilter.task_id)
+                .join(TopicFilter)
+                .where(TopicFilter.topic_id == topic_id, TopicFilter.code.in_(filters))
+            )
+        )
     total = session.scalar(select(func.count()).select_from(checked.subquery()))
     solved = select(Solution.task_id).where(Solution.account_id == account.id)
     unsolved = session.scalars(checked.where(Task.id.not_in(solved))).all()
     candidates = [task_id for task_id in unsolved if task_id not in skipped] or unsolved
-    if not candidates:
-        return {"task": None, "left": 0, "total": total}
-    task = session.get(Task, random.choice(candidates))
-    return {"task": task_for_student(session, task), "left": len(unsolved), "total": total}
+    task = session.get(Task, random.choice(candidates)) if candidates else None
+    return {
+        "task": task_for_student(session, task) if task else None,
+        "left": len(unsolved),
+        "total": total,
+        "filters": topic_filters(session, topic_id),
+    }
 
 
 # Wszystkie zadania tematu z ostatnim wynikiem ucznia i dniem powrotu w powtórkach, żeby uczeń
@@ -720,8 +749,17 @@ def tasks_in_topic(
             )
         ).all()
     )
+    task_filters: dict[int, list[str]] = {}
+    for task_id, code in session.execute(
+        select(TaskFilter.task_id, TopicFilter.code)
+        .join(TopicFilter)
+        .where(TaskFilter.task_id.in_(ids))
+        .order_by(TopicFilter.number)
+    ):
+        task_filters.setdefault(task_id, []).append(code)
     return {
         "topic": {"code": found.code, "name": found.name, "number": found.number},
+        "filters": topic_filters(session, found.id),
         "tasks": [
             {
                 "id": task.id,
@@ -734,6 +772,7 @@ def tasks_in_topic(
                 "max_points": task.max_points,
                 "points": last_points.get(task.id),
                 "due": due[task.id].isoformat() if task.id in due else None,
+                "filters": task_filters.get(task.id, []),
             }
             for position, (task, source) in enumerate(rows, start=1)
         ],

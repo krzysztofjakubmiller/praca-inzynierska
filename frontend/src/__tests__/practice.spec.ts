@@ -48,7 +48,7 @@ describe('practice api', () => {
     localStorage.setItem('haslo-dostepu', 'sekret')
     answer(200, { task: TASK, left: 3 })
 
-    await expect(nextInTopic('matura-podstawowa', 'logarytmy', [])).resolves.toEqual({
+    await expect(nextInTopic('matura-podstawowa', 'logarytmy', [], [])).resolves.toEqual({
       task: TASK,
       left: 3,
     })
@@ -70,13 +70,14 @@ describe('practice api', () => {
     expect(JSON.parse(init!.body as string)).toEqual({ mode: 'cwiczenie', answer: 'C' })
   })
 
-  it('lists the recently skipped tasks', async () => {
+  it('lists the recently skipped tasks and the chosen filters', async () => {
     answer(200, { task: null, left: 0 })
 
-    await nextInTopic('matura-podstawowa', 'logarytmy', [4, 9])
+    await nextInTopic('matura-podstawowa', 'stereometria', [4, 9], ['walec', 'stozek'])
 
     expect(vi.mocked(fetch).mock.calls[0]![0]).toBe(
-      '/api/practice/topic/matura-podstawowa/logarytmy/next?skipped=4&skipped=9',
+      '/api/practice/topic/matura-podstawowa/stereometria/next' +
+        '?skipped=4&skipped=9&filters=walec&filters=stozek',
     )
   })
 
