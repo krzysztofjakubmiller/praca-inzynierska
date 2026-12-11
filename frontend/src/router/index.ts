@@ -108,6 +108,13 @@ const router = createRouter({
       meta: { title: 'Przykładowe zadanie' },
     },
     {
+      path: '/analiza/:exam(matura-podstawowa|matura-rozszerzona|e8)',
+      name: 'analysis',
+      component: () => import('@/views/AnalysisView.vue'),
+      props: true,
+      meta: { title: 'Analiza arkuszy', public: true },
+    },
+    {
       path: '/potwierdz-adres',
       name: 'confirm-email',
       component: () => import('@/views/ConfirmEmailView.vue'),
