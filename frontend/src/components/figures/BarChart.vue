@@ -16,6 +16,11 @@ const TITLE = 22
 const AXIS_NUMBERS = 34
 const AXIS_TITLE = 20
 const CATEGORY = 22
+// Diagram poziomy: słupki w bok, kategorie od dołu do góry jak na arkuszach CKE.
+const PLOT_WIDTH = 360
+const ROW = 26
+const SIDE_BAR = 14
+const NUMBERS_BELOW = 22
 
 // Krok osi: najmniejszy z 1, 2, 5, 10, 20, 50… przy którym kresek jest najwyżej 10.
 function niceStep(max: number): number {
@@ -27,16 +32,22 @@ function niceStep(max: number): number {
 }
 
 const highest = computed(() => Math.max(...props.figure.charts.flatMap((chart) => chart.values)))
-const step = computed(() => props.figure.y_step ?? niceStep(props.figure.y_max ?? highest.value))
+// Oś wartości nie musi zaczynać się od zera, np. wyniki skoku wzwyż od 196 cm.
+const yMin = computed(() => props.figure.y_min ?? 0)
+const step = computed(
+  () => props.figure.y_step ?? niceStep((props.figure.y_max ?? highest.value) - yMin.value),
+)
 const yMax = computed(
   () =>
-    props.figure.y_max ?? Math.max(step.value, Math.ceil(highest.value / step.value) * step.value),
+    props.figure.y_max ??
+    yMin.value + Math.max(step.value, Math.ceil((highest.value - yMin.value) / step.value) * step.value),
 )
 const ticks = computed(() => {
   const values = []
-  for (let value = 0; value <= yMax.value + 1e-9; value += step.value) values.push(value)
+  for (let value = yMin.value; value <= yMax.value + 1e-9; value += step.value) values.push(value)
   return values
 })
+const share = (value: number) => (value - yMin.value) / (yMax.value - yMin.value)
 
 const titled = computed(() => props.figure.charts.some((chart) => chart.title))
 const left = computed(() => AXIS_NUMBERS + (props.figure.y_label ? AXIS_TITLE : 0))
@@ -50,13 +61,104 @@ const height = computed(
   () => top.value + PLOT_HEIGHT + CATEGORY + (props.figure.x_label ? AXIS_TITLE : 0) + 6,
 )
 
-const y = (value: number) => top.value + PLOT_HEIGHT * (1 - value / yMax.value)
+const y = (value: number) => top.value + PLOT_HEIGHT * (1 - share(value))
 const slotCenter = (index: number) => left.value + slot.value * (index + 0.5)
+
+const sideLeft = computed(
+  () =>
+    (props.figure.x_label ? AXIS_TITLE : 0) +
+    Math.max(...props.figure.categories.map((category) => category.length * LETTER)) +
+    14,
+)
+const plotHeight = computed(() => props.figure.categories.length * ROW)
+const sideWidth = computed(() => sideLeft.value + PLOT_WIDTH + 16)
+const sideHeight = computed(
+  () => top.value + plotHeight.value + NUMBERS_BELOW + (props.figure.y_label ? AXIS_TITLE : 0) + 6,
+)
+const x = (value: number) => sideLeft.value + PLOT_WIDTH * share(value)
+const rowCenter = (index: number) => top.value + plotHeight.value - ROW * (index + 0.5)
 const number = (value: number) => String(Math.round(value * 100) / 100).replace('.', ',')
 </script>
 
 <template>
-  <div class="bar-chart">
+  <div v-if="figure.horizontal" class="bar-chart">
+    <svg
+      v-for="(chart, chartIndex) in figure.charts"
+      :key="chartIndex"
+      class="bar-chart__panel"
+      :viewBox="`0 0 ${sideWidth} ${sideHeight}`"
+      :style="{ maxWidth: `${sideWidth}px` }"
+      role="img"
+      :aria-label="chart.title ?? 'Diagram słupkowy'"
+    >
+      <text
+        v-if="chart.title"
+        :x="sideLeft + PLOT_WIDTH / 2"
+        :y="TOP + 6"
+        class="bar-chart__text"
+      >
+        {{ chart.title }}
+      </text>
+
+      <g class="bar-chart__grid">
+        <path
+          v-for="tick in ticks"
+          :key="tick"
+          :d="`M${x(tick)} ${top} V${top + plotHeight}`"
+        />
+      </g>
+      <text
+        v-for="tick in ticks"
+        :key="`n${tick}`"
+        :x="x(tick)"
+        :y="top + plotHeight + 18"
+        class="bar-chart__text"
+      >
+        {{ number(tick) }}
+      </text>
+
+      <rect
+        v-for="(value, index) in chart.values"
+        :key="`b${index}`"
+        :x="x(yMin)"
+        :y="rowCenter(index) - SIDE_BAR / 2"
+        :width="x(value) - x(yMin)"
+        :height="SIDE_BAR"
+        class="bar-chart__bar"
+      />
+
+      <path
+        :d="`M${sideLeft} ${top} V${top + plotHeight} H${sideLeft + PLOT_WIDTH + 6}`"
+        class="bar-chart__axis"
+      />
+      <text
+        v-for="(category, index) in figure.categories"
+        :key="`k${index}`"
+        :x="sideLeft - 8"
+        :y="rowCenter(index) + 5"
+        class="bar-chart__text bar-chart__text--number"
+      >
+        {{ category }}
+      </text>
+
+      <text
+        v-if="figure.y_label"
+        :x="sideLeft + PLOT_WIDTH / 2"
+        :y="top + plotHeight + NUMBERS_BELOW + 16"
+        class="bar-chart__text"
+      >
+        {{ figure.y_label }}
+      </text>
+      <text
+        v-if="figure.x_label"
+        :transform="`translate(14 ${top + plotHeight / 2}) rotate(-90)`"
+        class="bar-chart__text"
+      >
+        {{ figure.x_label }}
+      </text>
+    </svg>
+  </div>
+  <div v-else class="bar-chart">
     <svg
       v-for="(chart, chartIndex) in figure.charts"
       :key="chartIndex"
@@ -89,7 +191,7 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
         :x="slotCenter(index) - BAR / 2"
         :y="y(value)"
         :width="BAR"
-        :height="y(0) - y(value)"
+        :height="y(yMin) - y(value)"
         class="bar-chart__bar"
       />
       <template v-if="figure.show_values">
@@ -104,12 +206,12 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
         </text>
       </template>
 
-      <path :d="`M${left} ${top - 6} V${y(0)} H${left + plotWidth}`" class="bar-chart__axis" />
+      <path :d="`M${left} ${top - 6} V${y(yMin)} H${left + plotWidth}`" class="bar-chart__axis" />
       <text
         v-for="(category, index) in figure.categories"
         :key="`k${index}`"
         :x="slotCenter(index)"
-        :y="y(0) + 18"
+        :y="y(yMin) + 18"
         class="bar-chart__text"
       >
         {{ category }}
@@ -118,7 +220,7 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
       <text
         v-if="figure.x_label"
         :x="left + plotWidth / 2"
-        :y="y(0) + CATEGORY + 16"
+        :y="y(yMin) + CATEGORY + 16"
         class="bar-chart__text"
       >
         {{ figure.x_label }}

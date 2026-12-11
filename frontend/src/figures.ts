@@ -12,12 +12,14 @@ export interface NumberLineFigure {
   type: 'os-liczbowa'
   labels?: number[]
   intervals?: Interval[]
-  /** Kropki, także między kreskami, z podpisem pod osią. */
-  points?: { at: number; label?: string | null }[]
+  /** Kropki, także między kreskami, z podpisem pod osią i literą nad osią. */
+  points?: { at: number; label?: string | null; name?: string | null }[]
   /** Podpisy pod kreskami zamiast liczb, np. litery. */
   marks?: { at: number; label: string }[]
   /** Litera przy grocie; pusta to oś bez litery. */
   x_name?: string
+  /** Odstęp między kreskami; kreski leżą na podpisanych liczbach. */
+  step?: number
 }
 
 export type Point = [number, number]
@@ -63,7 +65,7 @@ export interface CoordinatePlaneFigure {
   y_labels?: number[] | null
   graphs?: Graph[]
   circles?: { center: Point; radius: number }[]
-  segments?: { from: Point; to: Point; dashed?: boolean }[]
+  segments?: { from: Point; to: Point; dashed?: boolean; bold?: boolean }[]
   points?: Point[]
   angles?: { vertex: Point; from: Point; to: Point; radius?: number }[]
   texts?: FigureText[]
@@ -142,6 +144,8 @@ export interface BarChartFigure {
   y_label?: string | null
   y_max?: number | null
   y_step?: number | null
+  y_min?: number | null
+  horizontal?: boolean
   show_values?: boolean
 }
 
@@ -189,6 +193,11 @@ export type Figures = Record<string, Figure>
 // nie bierzemy, bo liczy kreski niedokładnie i oś wychodzi niesymetryczna.
 const MARGIN = 3
 
+// Kreska, od której liczymy pozostałe co step.
+function numberLineOrigin(figure: NumberLineFigure): number {
+  return figure.labels?.[0] ?? figure.marks?.[0]?.at ?? 0
+}
+
 function numberLineValues(figure: NumberLineFigure): number[] {
   const ends = (figure.intervals ?? []).flatMap((interval) => [interval.from, interval.to])
   const dots = [...(figure.points ?? []), ...(figure.marks ?? [])].map((point) => point.at)
@@ -203,13 +212,18 @@ export interface Range {
 // Osie z jednego zadania (np. warianty A–D) rysujemy we wspólnym zakresie, żeby leżały równo
 // jedna pod drugą i miały podpisy tej samej wielkości.
 export function numberLineRange(figures: Figure[]): Range {
-  const values = figures.filter((figure) => figure.type === 'os-liczbowa').flatMap(numberLineValues)
+  const lines = figures.filter((figure) => figure.type === 'os-liczbowa')
+  const values = lines.flatMap(numberLineValues)
   // Oś bez liczb odrzuca backend; zakres wokół zera tylko na czas poprawiania JSON-a w panelu.
   if (!values.length) return { min: -MARGIN, max: MARGIN }
-  // Kropka może leżeć między kreskami, a kreski są na liczbach całkowitych.
+  // Osie z jednego zadania mają te same kreski, więc odstęp i początek bierzemy z pierwszej.
+  const step = lines[0]!.step ?? 1
+  const origin = numberLineOrigin(lines[0]!)
+  // Kropka może leżeć między kreskami, a zakres zaczyna się i kończy na kresce.
+  const tick = (value: number) => (value - origin) / step
   return {
-    min: Math.floor(Math.min(...values)) - MARGIN,
-    max: Math.ceil(Math.max(...values)) + MARGIN,
+    min: origin + (Math.floor(Math.min(...values.map(tick))) - MARGIN) * step,
+    max: origin + (Math.ceil(Math.max(...values.map(tick))) + MARGIN) * step,
   }
 }
 

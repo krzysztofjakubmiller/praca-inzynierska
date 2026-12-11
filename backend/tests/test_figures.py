@@ -267,6 +267,29 @@ def test_number_line_with_letters_and_dots():
     assert problems(data) == []
 
 
+def test_number_line_ticks_every_step_from_the_first_label():
+    data = {
+        "type": "os-liczbowa",
+        "labels": [56, 83, 60],
+        "points": [{"at": 47, "name": "$A$"}, {"at": 69.5, "name": "$B$"}],
+        "step": 9,
+    }
+
+    assert problems(data) == ["liczba 60 nie leży na kresce (kreski co 9)"]
+
+
+def test_horizontal_bar_chart_starts_at_y_min():
+    data = {
+        "type": "diagram-slupkowy",
+        "categories": ["1", "2"],
+        "charts": [{"values": [200, 195]}],
+        "y_min": 196,
+        "horizontal": True,
+    }
+
+    assert problems(data) == ["diagram: słupek niższy niż początek osi"]
+
+
 def test_side_by_side_checks_each_figure_and_adds_formula_points():
     axis = {"type": "os-liczbowa", "labels": []}
     graph = {"kind": "wzor", "formula": "x", "from": 0, "to": 1}

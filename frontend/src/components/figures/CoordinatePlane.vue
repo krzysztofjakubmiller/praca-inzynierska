@@ -214,7 +214,10 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       :key="`s${index}`"
       :d="`M${screen(segment.from).join(' ')} L${screen(segment.to).join(' ')}`"
       class="coordinate-plane__line"
-      :class="{ 'coordinate-plane__line--dashed': segment.dashed }"
+      :class="{
+        'coordinate-plane__line--dashed': segment.dashed,
+        'coordinate-plane__line--bold': segment.bold,
+      }"
     />
     <path
       v-for="(angle, index) in figure.angles"
@@ -306,6 +309,12 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
 .coordinate-plane__line--dashed {
   stroke-width: 1.3;
   stroke-dasharray: 5 4;
+}
+
+.coordinate-plane__line--bold {
+  stroke: var(--figure-color, currentColor);
+  stroke-width: 4;
+  stroke-linecap: square;
 }
 
 .coordinate-plane__end {

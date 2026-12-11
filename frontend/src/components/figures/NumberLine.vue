@@ -14,13 +14,16 @@ const TOP = 16
 const HEIGHT = 84
 
 const range = computed(() => props.range ?? numberLineRange([props.figure]))
-const x = (value: number) => LEFT + (value - range.value.min) * UNIT
+const step = computed(() => props.figure.step ?? 1)
+const x = (value: number) => LEFT + ((value - range.value.min) / step.value) * UNIT
 const axisEnd = computed(() => x(range.value.max) + UNIT)
 const width = computed(() => axisEnd.value + 8)
 
 const ticks = computed(() => {
   const values = []
-  for (let value = range.value.min; value <= range.value.max; value++) values.push(value)
+  for (let value = range.value.min; value <= range.value.max + 1e-9; value += step.value) {
+    values.push(value)
+  }
   return values
 })
 
@@ -101,6 +104,7 @@ function label(value: number): string {
       />
       <template v-for="point in figure.points" :key="`p${point.at}`">
         <FigureLabel v-if="point.label" :at="[x(point.at), AXIS_Y + 22]" :text="point.label" />
+        <FigureLabel v-if="point.name" :at="[x(point.at), AXIS_Y - 20]" :text="point.name" />
       </template>
     </g>
     <circle

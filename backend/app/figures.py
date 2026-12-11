@@ -26,9 +26,11 @@ class Interval(Strict):
 
 
 class NumberLinePoint(Strict):
-    # Kropka na osi, także między kreskami, np. w miejscu pierwiastka; podpis pod osią.
+    # Kropka na osi, także między kreskami, np. w miejscu pierwiastka; podpis pod osią,
+    # nazwa (litera punktu) nad osią.
     at: Number
     label: str | None = None
+    name: str | None = None
 
 
 class NumberLineMark(Strict):
@@ -40,13 +42,14 @@ class NumberLineMark(Strict):
 class NumberLine(Strict):
     # Zakres osi wynika z podpisów, kropek i końców przedziałów, dlatego nie ma go w formacie.
     type: Literal["os-liczbowa"]
-    # Kreski są co 1, więc liczby podpisane pod nimi są całkowite.
+    # Kreski są co step, liczone od pierwszej podpisanej liczby, więc podpisy są całkowite.
     labels: list[int] = []
     intervals: list[Interval] = []
     points: list[NumberLinePoint] = []
     marks: list[NumberLineMark] = []
     # Pusta nazwa to oś bez litery przy grocie.
     x_name: str = "x"
+    step: int = Field(default=1, gt=0)
 
 
 class Text(Strict):
@@ -134,10 +137,11 @@ class PlaneCircle(Strict):
 
 
 class PlaneSegment(Strict):
-    # Przerywany odcinek to np. asymptota.
+    # Przerywany odcinek to np. asymptota; pogrubiony to np. łamana narysowana na kratce.
     from_: Point = Field(alias="from")
     to: Point
     dashed: bool = False
+    bold: bool = False
 
 
 class CoordinatePlane(Strict):
@@ -284,6 +288,10 @@ class BarChart(Strict):
     # Bez y_max i y_step oś dobiera się do największej wartości.
     y_max: Number | None = Field(default=None, gt=0)
     y_step: Number | None = Field(default=None, gt=0)
+    # Oś wartości może zaczynać się powyżej zera, np. wyniki skoku wzwyż od 196 cm.
+    y_min: Number | None = None
+    # Słupki poziome; kategorie od dołu do góry.
+    horizontal: bool = False
     # Liczby nad słupkami, gdy są na rysunku w arkuszu.
     show_values: bool = False
 
@@ -385,6 +393,12 @@ def number_line_problems(figure: NumberLine) -> list[str]:
             )
     if not numbers:
         problems.append("oś bez podpisów, kropek i końców przedziałów")
+    on_ticks = list(figure.labels) + [mark.at for mark in figure.marks]
+    if on_ticks:
+        origin = on_ticks[0]
+        for value in on_ticks:
+            if (value - origin) % figure.step:
+                problems.append(f"liczba {value} nie leży na kresce (kreski co {figure.step})")
     return problems
 
 
@@ -456,8 +470,9 @@ def bar_chart_problems(figure: BarChart) -> list[str]:
         name = f"diagram {panel.title}" if panel.title else "diagram"
         if len(panel.values) != len(figure.categories):
             problems.append(f"{name}: liczba słupków inna niż liczba kategorii")
-        if any(value < 0 for value in panel.values):
-            problems.append(f"{name}: ujemna wartość słupka")
+        low = figure.y_min or 0
+        if any(value < low for value in panel.values):
+            problems.append(f"{name}: słupek niższy niż początek osi")
         if figure.y_max is not None and max(panel.values) > figure.y_max:
             problems.append(f"{name}: słupek wyższy niż y_max")
     return problems
@@ -566,6 +581,7 @@ def figure_texts(figure: Figure) -> list[str]:
         texts += [angle.label for angle in figure.angles if angle.label]
     if isinstance(figure, NumberLine):
         texts += [point.label for point in figure.points if point.label]
+        texts += [point.name for point in figure.points if point.name]
         texts += [mark.label for mark in figure.marks]
     if isinstance(figure, SideBySide):
         texts += figure.captions or []

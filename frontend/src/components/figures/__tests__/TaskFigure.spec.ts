@@ -368,6 +368,39 @@ describe('TaskFigure', () => {
     expect(wrapper.findAll('.number-line__tick')).toHaveLength(16)
   })
 
+  it('draws ticks every step and point names above the axis', () => {
+    const wrapper = draw({
+      type: 'os-liczbowa',
+      labels: [56, 83],
+      step: 9,
+      points: [{ at: 47, name: '$A$' }],
+      x_name: '',
+    })
+
+    // Od 47 trzy kreski w lewo do 83 i trzy w prawo: od 20 do 110 co 9.
+    expect(wrapper.findAll('.number-line__tick')).toHaveLength(11)
+    expect(wrapper.findAll('.number-line__math .figure-label')).toHaveLength(1)
+  })
+
+  it('draws a horizontal bar chart from y_min', () => {
+    const wrapper = draw({
+      type: 'diagram-slupkowy',
+      categories: ['1', '2'],
+      charts: [{ values: [200, 205] }],
+      y_min: 196,
+      y_max: 209,
+      y_step: 1,
+      horizontal: true,
+    })
+
+    const bars = wrapper.findAll('.bar-chart__bar')
+    expect(bars).toHaveLength(2)
+    expect(Number(bars[1]!.attributes('width'))).toBeGreaterThan(
+      Number(bars[0]!.attributes('width')),
+    )
+    expect(wrapper.findAll('.bar-chart__grid path')).toHaveLength(14)
+  })
+
   it('draws only the grid of a coordinate plane without axes', () => {
     const wrapper = draw({ type: 'uklad-wspolrzednych', x: [0, 3], y: [0, 2], axes: false })
 
