@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import { EXAMS } from '@/config/exams'
 import {
+  LEVEL_EXAMS,
   profile,
   updateProfile,
   type DailyReviews,
@@ -26,6 +27,12 @@ const LEVELS = [
     label: 'Rozszerzona',
     note: 'Oba poziomy, mapą jest rozszerzenie.',
     exam: EXAMS.find((exam) => exam.id === 'matura-rozszerzona')!,
+  },
+  {
+    value: 'e8',
+    label: 'Ósmoklasisty',
+    note: 'Egzamin ósmoklasisty.',
+    exam: EXAMS.find((exam) => exam.id === 'e8')!,
   },
 ] as const
 const THEMES: { value: Theme; label: string }[] = [
@@ -79,12 +86,12 @@ async function save(field: Field, changes: Partial<ProfileSettings>) {
   }
 }
 
-// Zmiana poziomu to przejście na drugą maturę, więc konto przełącza się na nią od razu, tak jak
-// po otwarciu jej mapy.
+// Zmiana poziomu to przejście na inny egzamin, więc konto przełącza się na niego od razu, tak jak
+// po otwarciu jego mapy.
 async function chooseLevel(level: (typeof LEVELS)[number]['value']) {
   await save('level', { level })
   if (!problems.value.level) {
-    rememberExam(level === 'rozszerzona' ? 'matura-rozszerzona' : 'matura-podstawowa')
+    rememberExam(LEVEL_EXAMS[level])
   }
 }
 
@@ -126,12 +133,16 @@ function saveTarget() {
 <template>
   <div v-if="profile" class="settings">
     <section class="settings__group settings__group--wide" aria-labelledby="settings-learning">
-      <h2 id="settings-learning" class="settings__heading">Matura</h2>
+      <h2 id="settings-learning" class="settings__heading">Egzamin</h2>
 
       <div class="settings__matura">
         <div class="settings__field">
-          <p id="settings-level" class="settings__label">Poziom</p>
-          <div class="settings__tiles" role="radiogroup" aria-labelledby="settings-level">
+          <p id="settings-level" class="settings__label">Rodzaj</p>
+          <div
+            class="settings__tiles settings__tiles--three"
+            role="radiogroup"
+            aria-labelledby="settings-level"
+          >
             <label
               v-for="item in LEVELS"
               :key="item.value"
@@ -158,7 +169,7 @@ function saveTarget() {
 
         <div class="settings__side">
           <div class="settings__field">
-            <p id="settings-year" class="settings__label">Rok matury</p>
+            <p id="settings-year" class="settings__label">Rok egzaminu</p>
             <div class="settings__choice" role="radiogroup" aria-labelledby="settings-year">
               <label v-for="year in profile.exam_years" :key="year">
                 <input

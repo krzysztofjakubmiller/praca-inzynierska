@@ -5,7 +5,7 @@ import { listGroups } from '@/maps/order'
 import { effectiveness, topicState, type TopicState } from '@/maps/progress'
 import type { Difficulty, LineColor, MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
-import { loadStats, profile } from '@/profile'
+import { examLevel, loadStats, profile } from '@/profile'
 
 export interface LineStats {
   name: string
@@ -192,11 +192,10 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
   const taskCounts = Object.fromEntries(
     Object.entries(progress.topics).map(([id, topic]) => [id, topic?.total ?? 0]),
   )
-  const level = examId === 'matura-rozszerzona' ? 'rozszerzona' : 'podstawowa'
   return {
     examId,
     today: loaded.today,
-    examDate: profile.value!.exam_dates[level],
+    examDate: profile.value!.exam_dates[examLevel(examId)],
     days: loaded.days,
     recentScore: loaded.recent_score,
     lines: lineStats(map, progress, taskCounts),

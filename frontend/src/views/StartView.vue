@@ -9,6 +9,7 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
   { label: 'Wizytówka 3.0: nowe strony, mapy i bilety', to: { name: 'variants-3' } },
   { label: 'Matura podstawowa (mapa tematów)', to: { name: 'basic-matura' } },
   { label: 'Matura rozszerzona (mapa tematów)', to: { name: 'extended-matura' } },
+  { label: 'Egzamin ósmoklasisty (mapa tematów)', to: { name: 'e8-exam' } },
   { label: 'Panel właściciela', to: { name: 'panel' } },
   { label: 'Logowanie', to: { name: 'login' } },
   { label: 'Rejestracja', to: { name: 'register' } },

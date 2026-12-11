@@ -22,12 +22,12 @@ const props = defineProps<{
   tabs: { label: string; to: RouteLocationRaw; current: boolean }[]
 }>()
 
-// E8 nie ma jeszcze mapy tematów, więc jego przyciski prowadzą do strony „Wkrótce”.
-const EXAM_PAGES: Partial<Record<Exam['id'], RouteLocationRaw>> = {
+const EXAM_PAGES: Record<Exam['id'], RouteLocationRaw> = {
   'matura-podstawowa': { name: 'basic-matura' },
   'matura-rozszerzona': { name: 'extended-matura' },
+  e8: { name: 'e8-exam' },
 }
-const examPage = computed(() => EXAM_PAGES[props.exam.id] ?? { name: 'coming-soon' })
+const examPage = computed(() => EXAM_PAGES[props.exam.id])
 const examWord = computed(() => (props.exam.id === 'e8' ? 'egzaminu' : 'matury'))
 
 const left = computed(() =>

@@ -4,9 +4,10 @@ import type { Exam } from '@/config/exams'
 import { PRODUCT_NAME } from '@/config/product'
 import { rememberExam } from '@/lastExam'
 import { blockedClicks } from '@/landing2/survey'
-import { BASIC_MAP, EXTENDED_MAP } from '@/maps'
+import { BASIC_MAP, E8_MAP, EXTENDED_MAP } from '@/maps'
 import { BASIC_DEMO_PROGRESS, BASIC_DEMO_SHEETS } from '@/maps/basic/demoProgress'
 import { EXTENDED_DEMO_PROGRESS, EXTENDED_DEMO_SHEETS } from '@/maps/extended/demoProgress'
+import { E8_DEMO_PROGRESS, E8_DEMO_SHEETS } from '@/maps/e8/demoProgress'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -67,7 +68,7 @@ const router = createRouter({
           meta: { title: 'Profil' },
         },
         {
-          path: 'postep/:exam(matura-podstawowa|matura-rozszerzona)',
+          path: 'postep/:exam(matura-podstawowa|matura-rozszerzona|e8)',
           name: 'account-progress',
           component: () => import('@/views/account/ProgressTab.vue'),
           props: true,
@@ -311,35 +312,42 @@ const router = createRouter({
       meta: { title: 'Matura rozszerzona', exam: 'matura-rozszerzona' },
     },
     {
-      path: '/:exam(matura-podstawowa|matura-rozszerzona)/cwicz/:topic',
+      path: '/e8',
+      name: 'e8-exam',
+      component: () => import('@/views/ExamView.vue'),
+      props: { map: E8_MAP, progress: E8_DEMO_PROGRESS, sheets: E8_DEMO_SHEETS },
+      meta: { title: 'Egzamin ósmoklasisty', exam: 'e8' },
+    },
+    {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/cwicz/:topic',
       name: 'practice-topic',
       component: () => import('@/views/PracticeView.vue'),
       props: (route) => ({ ...route.params, mode: 'cwiczenie' }),
       meta: { title: 'Ćwiczenie' },
     },
     {
-      path: '/:exam(matura-podstawowa|matura-rozszerzona)/cwicz/:topic/:taskId(\\d+)',
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/cwicz/:topic/:taskId(\\d+)',
       name: 'practice-task',
       component: () => import('@/views/PracticeView.vue'),
       props: (route) => ({ ...route.params, mode: 'cwiczenie' }),
       meta: { title: 'Ćwiczenie' },
     },
     {
-      path: '/:exam(matura-podstawowa|matura-rozszerzona)/zadania/:topic',
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/zadania/:topic',
       name: 'topic-tasks',
       component: () => import('@/views/TopicTasksView.vue'),
       props: true,
       meta: { title: 'Lista zadań' },
     },
     {
-      path: '/:exam(matura-podstawowa|matura-rozszerzona)/powtorki',
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/powtorki',
       name: 'reviews',
       component: () => import('@/views/PracticeView.vue'),
       props: (route) => ({ ...route.params, mode: 'powtorka' }),
       meta: { title: 'Powtórki' },
     },
     {
-      path: '/:exam(matura-podstawowa|matura-rozszerzona)/losowe',
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/losowe',
       name: 'random-task',
       component: () => import('@/views/PracticeView.vue'),
       props: (route) => ({ ...route.params, mode: 'losowe' }),

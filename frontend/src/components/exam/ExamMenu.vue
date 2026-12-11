@@ -19,9 +19,10 @@ interface MenuItem {
 
 // Dopóki te strony nie powstaną, pozycje menu prowadzą do strony „Wkrótce”.
 const SOON: RouteLocationRaw = { name: 'coming-soon' }
-const EXAM_PAGES: Partial<Record<Exam['id'], RouteLocationRaw>> = {
+const EXAM_PAGES: Record<Exam['id'], RouteLocationRaw> = {
   'matura-podstawowa': { name: 'basic-matura' },
   'matura-rozszerzona': { name: 'extended-matura' },
+  e8: { name: 'e8-exam' },
 }
 
 const soon = (label: string): MenuItem => ({ label, to: SOON })
@@ -69,7 +70,7 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
   { title: 'Materiały', items: ['Moje materiały'].map(soon) },
   {
     title: 'Egzaminy',
-    items: EXAMS.map((exam) => ({ label: exam.name, to: EXAM_PAGES[exam.id] ?? SOON, exam })),
+    items: EXAMS.map((exam) => ({ label: exam.name, to: EXAM_PAGES[exam.id], exam })),
   },
   {
     title: 'Konto',

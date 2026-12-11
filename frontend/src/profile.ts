@@ -2,7 +2,8 @@ import { computed, ref } from 'vue'
 import { API_URL, authorization } from '@/access'
 import type { Exam } from '@/config/exams'
 
-export type Level = 'podstawowa' | 'rozszerzona'
+/** Poziom matury albo egzamin ósmoklasisty. */
+export type Level = 'podstawowa' | 'rozszerzona' | 'e8'
 export type DailyReviews = 'malo' | 'srednio' | 'duzo'
 export type LearningDifficulties = 'brak' | 'specyficzne' | 'dyskalkulia'
 
@@ -73,11 +74,21 @@ export async function loadStats(exam: string): Promise<StatsIn> {
 // czytają i zmieniają ten sam obiekt. null, gdy nikt nie jest zalogowany.
 export const profile = ref<Profile | null>(null)
 
+export const LEVEL_EXAMS: Record<Level, Exam['id']> = {
+  podstawowa: 'matura-podstawowa',
+  rozszerzona: 'matura-rozszerzona',
+  e8: 'e8',
+}
+
+export function examLevel(examId: Exam['id']): Level {
+  return (Object.keys(LEVEL_EXAMS) as Level[]).find((level) => LEVEL_EXAMS[level] === examId)!
+}
+
 // Egzamin, który konto pokazuje i na który liczy postęp. Uczeń rozszerzenia uczy się obu
 // poziomów, ale jego mapą i postępem jest rozszerzenie. Zmiana poziomu w ustawieniach zmienia go
 // od razu, bo profil jest wspólny.
-export const profileExamId = computed<Exam['id']>(() =>
-  profile.value?.level === 'rozszerzona' ? 'matura-rozszerzona' : 'matura-podstawowa',
+export const profileExamId = computed<Exam['id']>(
+  () => LEVEL_EXAMS[profile.value?.level ?? 'podstawowa'],
 )
 
 let loading: Promise<void> | null = null

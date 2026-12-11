@@ -6,7 +6,7 @@ import AccountStation from '@/components/account/AccountStation.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { accountExamId } from '@/lastExam'
-import { profile, refreshProfile } from '@/profile'
+import { examLevel, profile, refreshProfile } from '@/profile'
 import { ACCOUNT_STATS, currentStreak, localToday, useStudentStats } from '@/stats/stats'
 
 const router = useRouter()
@@ -17,12 +17,7 @@ const problem = ref('')
 const offline = ref(false)
 
 const exam = computed(() => EXAMS.find((item) => item.id === accountExamId.value)!)
-// Data z profilu dla poziomu matury, której jest konto; E8 nie ma jeszcze daty w profilu.
-const examDate = computed(() => {
-  if (exam.value.id === 'matura-rozszerzona') return profile.value?.exam_dates.rozszerzona
-  if (exam.value.id === 'matura-podstawowa') return profile.value?.exam_dates.podstawowa
-  return undefined
-})
+const examDate = computed(() => profile.value?.exam_dates[examLevel(exam.value.id)])
 
 const studentStats = useStudentStats(() => exam.value.id)
 provide(ACCOUNT_STATS, studentStats)

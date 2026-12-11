@@ -1,4 +1,5 @@
 import { daysAgo } from '@/utils/daysAgo'
+import type { DiagnosticSheets } from '../nextStep'
 import type { MapProgress } from '../types'
 import type { E8StationId } from './graph'
 
@@ -58,3 +59,5 @@ export const E8_DEMO_PROGRESS: MapProgress<E8StationId> = {
     },
   },
 }
+
+export const E8_DEMO_SHEETS: DiagnosticSheets = { last: daysAgo(12), next: daysAgo(-16) }
