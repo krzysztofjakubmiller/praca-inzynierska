@@ -36,4 +36,11 @@ const pieces = computed(() =>
 .math-text__plain {
   white-space: pre-line;
 }
+
+/* KaTeX nie łamie wzorów w osobnej linii, więc szeroki wzór albo tabela przewija się w bok. */
+.math-text :deep(.katex-display) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.25rem;
+}
 </style>

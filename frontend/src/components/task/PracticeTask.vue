@@ -397,14 +397,18 @@ const keyText = computed(() => {
 </template>
 
 <style scoped>
+/* Kolumny minmax(0, 1fr): szeroki wzór albo tabela przewija się w swoim pudełku, zamiast
+   rozpychać kartę poza ekran telefonu. */
 .practice-task {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
 /* Zadanie, odpowiedź i przyciski na jednej karcie, jak na wizytówce. */
 .practice-task__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
   border-radius: 1.25rem;
@@ -425,6 +429,7 @@ const keyText = computed(() => {
 
 .practice-task__content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
   line-height: 1.55;
