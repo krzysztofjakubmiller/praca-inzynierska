@@ -1,15 +1,21 @@
 import { API_URL, authorization } from '@/access'
 import type { Figures } from '@/figures'
-import type { MapProgress } from '@/maps/types'
+import type { Difficulty, MapProgress } from '@/maps/types'
 
 export type AnswerFormat =
-  | 'wielokrotny-wybor'
-  | 'prawda-falsz'
-  | 'dobieranie'
-  | 'dwa-wybory'
-  | 'otwarte'
+  'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' | 'dwa-wybory' | 'otwarte'
 export type PracticeMode = 'cwiczenie' | 'losowe' | 'powtorka'
+/** Tryb zapisanego rozwiązania: ćwiczenia albo zadanie z oddanego arkusza. */
+export type SolutionMode = PracticeMode | 'arkusz'
 export type Rating = 'latwy' | 'sredni' | 'trudny' | 'bardzo-trudny'
+
+// Kształty stacji z mapy: od koła (łatwy) do pięciokąta (bardzo trudny).
+export const RATINGS: { rating: Rating; name: string; shape: Difficulty }[] = [
+  { rating: 'latwy', name: 'Łatwe', shape: 0 },
+  { rating: 'sredni', name: 'Średnie', shape: 1 },
+  { rating: 'trudny', name: 'Trudne', shape: 2 },
+  { rating: 'bardzo-trudny', name: 'Bardzo trudne', shape: 3 },
+]
 
 export type ResultKind =
   'liczba' | 'wartosci' | 'przedzial' | 'punkt' | 'punkty' | 'serie' | 'rownanie' | 'wyrazenie'
@@ -149,8 +155,10 @@ export function loadTask(id: number): Promise<PracticeTask> {
   return request(`/tasks/${id}`)
 }
 
-export interface TopicTask
-  extends Pick<PracticeTask, 'id' | 'source' | 'year' | 'formula' | 'number' | 'subnumber'> {
+export interface TopicTask extends Pick<
+  PracticeTask,
+  'id' | 'source' | 'year' | 'formula' | 'number' | 'subnumber'
+> {
   number_in_topic: number
   max_points: number
   /** Punkty z ostatniej próby; null, gdy uczeń jeszcze go nie robił. */
@@ -237,7 +245,7 @@ export interface Picture {
     zapisane, i zostaje najlepsza z ocen; bez niego (dowód) powstaje nowe rozwiązanie. */
 export function gradeSolution(
   id: number,
-  mode: PracticeMode,
+  mode: SolutionMode,
   answers: string[],
   picture: Picture,
   solutionId: number | null,

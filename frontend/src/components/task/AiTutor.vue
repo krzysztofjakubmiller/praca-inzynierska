@@ -15,7 +15,7 @@ import {
   type Feedback,
   type Graded,
   type Picture,
-  type PracticeMode,
+  type SolutionMode,
   type TaskVariant,
 } from '@/practice'
 
@@ -30,7 +30,7 @@ const props = defineProps<{
   checked: boolean
   about: string
   board: () => Promise<Picture | null>
-  grading: { solutionId: number | null; mode: PracticeMode; answers: string[] } | null
+  grading: { solutionId: number | null; mode: SolutionMode; answers: string[] } | null
   // Liczby wariantu z powtórki, żeby Dyżurny mówił o tym, co uczeń widzi.
   variant?: TaskVariant | null
 }>()

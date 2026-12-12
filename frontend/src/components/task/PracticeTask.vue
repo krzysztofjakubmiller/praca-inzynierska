@@ -12,11 +12,11 @@ import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
 import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
 import { toBase64 } from '@/photo'
-import type { Difficulty } from '@/maps/types'
 import {
   checkDemoTask,
   checkSolution,
   isShortContent,
+  RATINGS,
   rateSolution,
   Rejected,
   splitInstructions,
@@ -39,16 +39,6 @@ import {
 const props = defineProps<{ task: PracticeTask; mode: PracticeMode; demo?: boolean }>()
 
 const emit = defineEmits<{ checked: []; next: [] }>()
-
-// Kształty stacji z mapy: od koła (łatwy) do pięciokąta (bardzo trudny).
-// Po złej odpowiedzi „Łatwe” zostaje wyszarzone zamiast znikać, żeby siatka 2 × 2 się nie
-// rozjeżdżała.
-const RATINGS: { rating: Rating; name: string; shape: Difficulty }[] = [
-  { rating: 'latwy', name: 'Łatwe', shape: 0 },
-  { rating: 'sredni', name: 'Średnie', shape: 1 },
-  { rating: 'trudny', name: 'Trudne', shape: 2 },
-  { rating: 'bardzo-trudny', name: 'Bardzo trudne', shape: 3 },
-]
 
 const choices = computed(() =>
   Object.entries(props.task.choices ?? {}).map(([label, text]) => ({ label, text })),
@@ -195,7 +185,6 @@ const keyText = computed(() => {
     : answer
 })
 </script>
-
 
 <template>
   <article class="practice-task" :style="{ '--figure-color': `var(--exam-${task.exam})` }">
@@ -360,6 +349,8 @@ const keyText = computed(() => {
           <legend class="practice-task__question">Jak trudne było to zadanie?</legend>
           <p class="practice-task__hint">Wybierz, a od razu przejdziesz do następnego.</p>
           <div class="practice-task__ratings">
+            <!-- Po złej odpowiedzi „Łatwe” zostaje wyszarzone zamiast znikać, żeby siatka 2 × 2
+                 się nie rozjeżdżała. -->
             <button
               v-for="option in RATINGS"
               :key="option.rating"
