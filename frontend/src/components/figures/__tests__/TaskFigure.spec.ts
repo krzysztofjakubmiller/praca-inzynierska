@@ -1,11 +1,28 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import TaskFigure from '../TaskFigure.vue'
 import type { Figure } from '@/figures'
 
 function draw(figure: Figure) {
   return mount(TaskFigure, { props: { figure } })
 }
+
+// jsdom nie ma ResizeObserver; zapamiętany callback pozwala udawać szerokość rysunku na ekranie.
+let reportSize: (width: number) => void = () => {}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: (entries: { contentRect: { width: number } }[]) => void) {
+        reportSize = (width) => callback([{ contentRect: { width } }])
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+})
 
 describe('TaskFigure', () => {
   it('draws ticks three beyond the outermost numbers and only the given labels', () => {
@@ -105,6 +122,23 @@ describe('TaskFigure', () => {
 
     expect(width(true)).toBe(28 + 4 * 32 + 19 + 28)
     expect(width(false)).toBe(28 + 400 + 19 + 28)
+  })
+
+  it('keeps axis numbers readable when a coordinate plane is shown smaller than drawn', async () => {
+    const wrapper = draw({ type: 'uklad-wspolrzednych', x: [-6, 6], y: [-2, 2] })
+    const svg = wrapper.find('svg')
+    const drawnWidth = 28 + 12 * 32 + 19 + 28
+
+    reportSize(drawnWidth)
+    await nextTick()
+    expect(svg.attributes('viewBox')).toBe(`0 0 ${drawnWidth} ${28 + 4 * 32 + 28}`)
+
+    reportSize(drawnWidth / 2)
+    await nextTick()
+    const [left, , viewWidth] = svg.attributes('viewBox')!.split(' ').map(Number)
+    const scale = 1 - left! / 28
+    expect(scale).toBeGreaterThan(1)
+    expect((15 * scale * (drawnWidth / 2)) / viewWidth!).toBeCloseTo(12)
   })
 
   it('draws a formula graph through its counted points, with circles, segments and axis names', () => {

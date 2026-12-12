@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 import {
   throughPoints,
   type CoordinatePlaneFigure,
@@ -46,6 +46,38 @@ const screen = (point: Point): [number, number] => [sx(point[0]), sy(point[1])]
 
 const width = computed(() => sx(x1.value) + OVERHANG + PAD)
 const height = computed(() => sy(y0.value) + PAD)
+
+// Na wąskim ekranie rysunek się zmniejsza, a z nim napisy. Napisy rosną więc w jednostkach SVG
+// tak, żeby liczby przy osiach miały na ekranie co najmniej MIN_NUMBER px, a margines rośnie
+// razem z nimi o (s - 1) * PAD. Wzór na s wynika z tego, że viewBox ma wtedy szerokość
+// width + 2 * (s - 1) * PAD, a rysunek na ekranie shownWidth.
+const NUMBER = 15
+const MIN_NUMBER = 12
+const MAX_TEXT_SCALE = 1.8
+const svg = useTemplateRef('svg')
+const shownWidth = ref(0)
+let observer: ResizeObserver | undefined
+
+onMounted(() => {
+  observer = new ResizeObserver(([entry]) => {
+    if (entry) shownWidth.value = entry.contentRect.width
+  })
+  observer.observe(svg.value!)
+})
+
+onBeforeUnmount(() => observer?.disconnect())
+
+const textScale = computed(() => {
+  if (shownWidth.value <= 2 * PAD) return 1
+  const scale =
+    (MIN_NUMBER * (width.value - 2 * PAD)) / (NUMBER * shownWidth.value - 2 * MIN_NUMBER * PAD)
+  return Math.min(MAX_TEXT_SCALE, Math.max(1, scale))
+})
+const margin = computed(() => (textScale.value - 1) * PAD)
+const viewBox = computed(() => {
+  const m = margin.value
+  return `${-m} ${-m} ${width.value + 2 * m} ${height.value + 2 * m}`
+})
 
 function integers(from: number, to: number): number[] {
   const values = []
@@ -132,9 +164,10 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
 
 <template>
   <svg
+    ref="svg"
     class="coordinate-plane"
-    :viewBox="`0 0 ${width} ${height}`"
-    :style="{ maxWidth: `${width}px` }"
+    :viewBox="viewBox"
+    :style="{ maxWidth: `${width + 2 * margin}px`, '--text-scale': textScale }"
     role="img"
     aria-label="Układ współrzędnych"
   >
@@ -170,8 +203,8 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       <text
         v-for="x in xLabels"
         :key="`lx${x}`"
-        :x="x === 0 ? sx(0) - 8 : sx(x) - 4"
-        :y="sy(0) + 18"
+        :x="x === 0 ? sx(0) - 8 * textScale : sx(x) - 4"
+        :y="sy(0) + 18 * textScale"
         class="coordinate-plane__number"
       >
         {{ number(x) }}
@@ -179,16 +212,16 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       <text
         v-for="y in yLabels"
         :key="`ly${y}`"
-        :x="sx(0) - 8"
-        :y="sy(y) + 5"
+        :x="sx(0) - 8 * textScale"
+        :y="sy(y) + 5 * textScale"
         class="coordinate-plane__number coordinate-plane__number--y"
       >
         {{ number(y) }}
       </text>
-      <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20" class="coordinate-plane__variable">
+      <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20 * textScale" class="coordinate-plane__variable">
         {{ figure.x_name ?? 'x' }}
       </text>
-      <text :x="sx(0) + 12" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">
+      <text :x="sx(0) + 12 * textScale" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">
         {{ figure.y_name ?? 'y' }}
       </text>
     </template>
@@ -277,7 +310,7 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
 .coordinate-plane__variable {
   fill: currentColor;
   font-family: KaTeX_Main, 'Times New Roman', serif;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
 }
 
 .coordinate-plane__number {
@@ -289,7 +322,7 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
 }
 
 .coordinate-plane__variable {
-  font-size: 17px;
+  font-size: calc(17px * var(--text-scale));
   font-style: italic;
   text-anchor: middle;
 }

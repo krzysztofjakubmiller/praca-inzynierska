@@ -17,6 +17,11 @@ const HEIGHT = 40
 </template>
 
 <style scoped>
+/* Powiększony ułamek może być wyższy niż pole, a ucięty byłby nieczytelny. */
+foreignObject {
+  overflow: visible;
+}
+
 .figure-label {
   display: flex;
   align-items: center;
@@ -24,7 +29,8 @@ const HEIGHT = 40
   height: 100%;
   color: var(--ink);
   font-family: KaTeX_Main, 'Times New Roman', serif;
-  font-size: 16px;
+  /* Układ współrzędnych powiększa napisy, gdy rysunek na ekranie jest mniejszy niż w viewBoxie. */
+  font-size: calc(16px * var(--text-scale, 1));
   line-height: 1;
   white-space: nowrap;
 }
