@@ -105,6 +105,10 @@ export function sheetTitle(sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'for
   return `${sheet.source}${month} ${sheet.year}${formula}`
 }
 
+export function taskNumber(task: { number: number; subnumber: number | null }): string {
+  return task.subnumber ? `${task.number}.${task.subnumber}` : `${task.number}`
+}
+
 /** 75 → „1:15”, 3725 → „1:02:05”. */
 export function formatTime(seconds: number): string {
   const whole = Math.max(Math.round(seconds), 0)
@@ -177,7 +181,10 @@ export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
     case 'wielokrotny-wybor':
       return given.answer !== ''
     case 'prawda-falsz':
-      return given.answer.length === Object.keys(task.choices ?? {}).length && !given.answer.includes(' ')
+      return (
+        given.answer.length === Object.keys(task.choices ?? {}).length &&
+        !given.answer.includes(' ')
+      )
     case 'dwa-wybory':
       return given.answer.length === 2 && !given.answer.includes(' ')
     case 'dobieranie':

@@ -226,3 +226,27 @@ def test_sheet_task_can_be_rated_for_reviews(client, account, sheet, session):
 
     assert response.status_code == 200
     assert session.get(Solution, solution_id).rating == "trudny"
+
+
+PANEL = {"Authorization": "Bearer haslo-panelu"}
+
+
+def test_panel_lists_attempts_of_every_student(client, account, sheet, session):
+    closed = sheet[0]
+    attempt_id = hand_in(client, [{"task_id": closed.id, "answer": "C", "seconds": 40}]).json()[
+        "id"
+    ]
+
+    rows = client.get("/api/panel/sheets", headers=PANEL).json()
+    result = client.get(f"/api/panel/sheets/{attempt_id}", headers=PANEL).json()
+
+    assert [(row["id"], row["email"], row["points"], row["max_points"]) for row in rows] == [
+        (attempt_id, "ola@example.com", 1, 50)
+    ]
+    assert rows[0]["used_seconds"] == 30 * 60
+    assert result["email"] == "ola@example.com"
+    assert [task["seconds"] for task in result["tasks"]] == [40, 0, 0]
+
+
+def test_panel_needs_panel_password(client, account, sheet):
+    assert client.get("/api/panel/sheets").status_code == 401

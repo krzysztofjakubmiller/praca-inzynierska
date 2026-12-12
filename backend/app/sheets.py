@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.access import require_password
+from app.access import require_panel_password, require_password
 from app.accounts import current_account
 from app.db import get_session
 from app.models import Account, Exam, SheetAttempt, Solution, SourceKind, Task, Topic
@@ -19,6 +19,9 @@ from app.practice import (
 )
 
 router = APIRouter(prefix="/api/sheets", dependencies=[Depends(require_password)])
+panel_router = APIRouter(
+    prefix="/api/panel/sheets", dependencies=[Depends(require_panel_password)]
+)
 
 ExamCode = Literal["matura-podstawowa", "matura-rozszerzona", "e8"]
 
@@ -232,7 +235,14 @@ def hand_in_sheet(
     return {"id": attempt.id}
 
 
-# Wynik arkusza z czasami zadań. Ten sam dla ucznia i, później, dla jego korepetytora.
+# Czas od startu do oddania bez pauz.
+def used_seconds(attempt: SheetAttempt) -> int:
+    used = (attempt.finished_at - attempt.started_at).total_seconds() - attempt.paused_seconds
+    return max(round(used), 0)
+
+
+# Wynik arkusza z czasami zadań. Ten sam dla ucznia, dla właściciela w panelu i, później,
+# dla korepetytora ucznia.
 def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     rows = session.execute(
         select(Solution, Task, Topic)
@@ -257,7 +267,6 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             .having(func.count(Solution.account_id.distinct()) >= MIN_STUDENTS)
         ).all()
     )
-    used = (attempt.finished_at - attempt.started_at).total_seconds() - attempt.paused_seconds
     return {
         "id": attempt.id,
         "exam": session.get(Exam, attempt.exam_id).code,
@@ -273,7 +282,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "formula": attempt.formula,
         "minutes": attempt.minutes,
         "finished_at": attempt.finished_at.isoformat(),
-        "used_seconds": max(round(used), 0),
+        "used_seconds": used_seconds(attempt),
         "points": sum(solution.points for solution, _, _ in rows),
         "max_points": max_points,
         "tasks": [
@@ -300,3 +309,50 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             for solution, task, topic in rows
         ],
     }
+
+
+# Wszystkie podejścia wszystkich uczniów, od najnowszego, z tym samym ekranem wyniku co u ucznia.
+@panel_router.get("")
+def panel_attempts(session: Session = Depends(get_session)):
+    rows = session.execute(
+        select(
+            SheetAttempt,
+            Account.email,
+            Exam.code,
+            SourceKind.name,
+            func.sum(Solution.points),
+            func.sum(Task.max_points),
+        )
+        .join(Account, Account.id == SheetAttempt.account_id)
+        .join(Exam, Exam.id == SheetAttempt.exam_id)
+        .join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id)
+        .join(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
+        .join(Task, Task.id == Solution.task_id)
+        .group_by(SheetAttempt.id, Account.email, Exam.code, SourceKind.name)
+        .order_by(SheetAttempt.finished_at.desc())
+    ).all()
+    return [
+        {
+            "id": attempt.id,
+            "email": email,
+            "exam": exam,
+            "source": source,
+            "year": attempt.year,
+            "month": attempt.month,
+            "formula": attempt.formula,
+            "finished_at": attempt.finished_at.isoformat(),
+            "used_seconds": used_seconds(attempt),
+            "points": points,
+            "max_points": max_points,
+        }
+        for attempt, email, exam, source, points, max_points in rows
+    ]
+
+
+@panel_router.get("/{attempt_id}")
+def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
+    attempt = session.get(SheetAttempt, attempt_id)
+    if attempt is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    email = session.get(Account, attempt.account_id).email
+    return {**attempt_result(session, attempt), "email": email}

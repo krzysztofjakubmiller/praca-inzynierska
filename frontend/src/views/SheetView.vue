@@ -22,6 +22,7 @@ import {
   saveProgress,
   sheetTitle,
   startProgress,
+  taskNumber,
   type Sheet,
   type SheetProgress,
 } from '@/sheets'
@@ -49,10 +50,6 @@ const unanswered = computed(() =>
     ? sheet.value.tasks.filter((item) => !isAnswered(item, progress.value!.given[item.id]!))
     : [],
 )
-
-function number(item: { number: number; subnumber: number | null }): string {
-  return item.subnumber ? `${item.number}.${item.subnumber}` : `${item.number}`
-}
 
 async function load() {
   problem.value = ''
@@ -159,7 +156,7 @@ onBeforeUnmount(() => {
       <div class="sheet__bar">
         <h1 class="sheet__title">{{ sheetTitle(sheet) }}</h1>
         <div v-if="progress" class="sheet__clock" role="timer" aria-live="off">
-          <strong :class="{ 'sheet__late': left < 0 }">
+          <strong :class="{ sheet__late: left < 0 }">
             {{ left < 0 ? `+${formatTime(-left)}` : formatTime(left) }}
           </strong>
           <span>{{ left < 0 ? 'po czasie' : 'zostało' }}</span>
@@ -177,13 +174,12 @@ onBeforeUnmount(() => {
         <section v-if="!progress" class="sheet__card sheet__intro">
           <p>
             {{ sheet.tasks.length }} {{ plural(sheet.tasks.length, TASK_FORMS) }},
-            {{ sheet.points }} pkt,
-            {{ sheet.minutes }} minut, jak na egzaminie.
+            {{ sheet.points }} pkt, {{ sheet.minutes }} minut, jak na egzaminie.
           </p>
           <p class="sheet__hint">
-            Odpowiedzi sprawdzimy dopiero po oddaniu arkusza. Zegar możesz zatrzymać, a wyjście
-            ze strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go
-            z planem i z innymi uczniami.
+            Odpowiedzi sprawdzimy dopiero po oddaniu arkusza. Zegar możesz zatrzymać, a wyjście ze
+            strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem
+            i z innymi uczniami.
           </p>
           <button type="button" class="button" @click="start">Zacznij arkusz</button>
         </section>
@@ -193,22 +189,18 @@ onBeforeUnmount(() => {
           <p class="sheet__hint">
             Zostało {{ formatTime(Math.max(left, 0)) }}. Zadania są schowane do wznowienia.
           </p>
-          <button type="button" class="button" @click="resume(progress, Date.now())">
-            Wznów
-          </button>
+          <button type="button" class="button" @click="resume(progress, Date.now())">Wznów</button>
         </section>
 
         <template v-else-if="task">
-          <p class="sheet__plan" :class="{ 'sheet__late': lead < -60 }">
+          <p class="sheet__plan" :class="{ sheet__late: lead < -60 }">
             <template v-if="Math.abs(lead) < 60">Idziesz zgodnie z planem</template>
             <template v-else-if="lead > 0">{{ formatTime(lead) }} przed planem</template>
             <template v-else>{{ formatTime(-lead) }} za planem</template>
           </p>
 
           <section class="sheet__card">
-            <p class="sheet__meta">
-              Zadanie {{ number(task) }} · {{ task.max_points }} pkt
-            </p>
+            <p class="sheet__meta">Zadanie {{ taskNumber(task) }} · {{ task.max_points }} pkt</p>
             <SheetTask
               :key="task.id"
               :given="progress.given[task.id]!"
@@ -245,7 +237,7 @@ onBeforeUnmount(() => {
               :aria-current="index === progress.current ? 'step' : undefined"
               @click="go(index)"
             >
-              {{ number(item) }}
+              {{ taskNumber(item) }}
             </button>
           </nav>
 
@@ -261,14 +253,12 @@ onBeforeUnmount(() => {
             <template v-else>
               <p>
                 <template v-if="unanswered.length">
-                  Bez odpowiedzi: {{ unanswered.map(number).join(', ') }}.
+                  Bez odpowiedzi: {{ unanswered.map(taskNumber).join(', ') }}.
                 </template>
                 Po oddaniu odpowiedzi nie da się już zmienić.
               </p>
               <div class="sheet__steps">
-                <button type="button" class="button" :disabled="busy" @click="finish">
-                  Oddaj
-                </button>
+                <button type="button" class="button" :disabled="busy" @click="finish">Oddaj</button>
                 <button type="button" class="button button--quiet" @click="confirming = false">
                   Wróć do zadań
                 </button>

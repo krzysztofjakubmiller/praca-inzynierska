@@ -27,6 +27,7 @@ app.include_router(accounts.router)
 app.include_router(profile.router)
 app.include_router(practice.router)
 app.include_router(sheets.router)
+app.include_router(sheets.panel_router)
 app.include_router(survey.router)
 app.include_router(analysis.router)
 

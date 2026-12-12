@@ -1,15 +1,12 @@
 import { API_URL, authorization, forgetPassword } from '@/access'
 import type { Figures } from '@/figures'
 import type { Rating, ResultKind } from '@/practice'
+import type { SheetResult } from '@/sheets'
 import router from '@/router'
 
 export type ReviewStatus = 'do-sprawdzenia' | 'sprawdzone'
 export type AnswerFormat =
-  | 'wielokrotny-wybor'
-  | 'prawda-falsz'
-  | 'dobieranie'
-  | 'dwa-wybory'
-  | 'otwarte'
+  'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' | 'dwa-wybory' | 'otwarte'
 
 export interface Option {
   code: string
@@ -221,6 +218,23 @@ export const panelApi = {
     request<void>(`/ai/grades/${id}/tutor-points`, json('PUT', { points })),
   ratings: (changed: boolean) => request<DifficultyRating[]>(`/ai/ratings?changed=${changed}`),
   survey: () => request<SurveyResults>('/survey'),
+  sheetAttempts: () => request<SheetAttempt[]>('/sheets'),
+  sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
+}
+
+/** Podejście ucznia do całego arkusza, do listy w panelu. */
+export interface SheetAttempt {
+  id: number
+  email: string
+  exam: string
+  source: string
+  year: number
+  month: number
+  formula: number
+  finished_at: string
+  used_seconds: number
+  points: number
+  max_points: number
 }
 
 /** Ocena trudności rozwiązania: wybór ucznia i ocena, która trafiła do FSRS. */

@@ -9,6 +9,7 @@ const TABS = [
   { label: 'Warianty', name: 'panel-templates', pages: ['panel-templates', 'panel-template'] },
   { label: 'Oceny AI', name: 'panel-ai-grades', pages: ['panel-ai-grades'] },
   { label: 'Oceny trudności', name: 'panel-ratings', pages: ['panel-ratings'] },
+  { label: 'Arkusze', name: 'panel-sheets', pages: ['panel-sheets', 'panel-sheet'] },
   { label: 'Ankieta', name: 'panel-survey', pages: ['panel-survey'] },
 ]
 

@@ -280,6 +280,19 @@ const router = createRouter({
       meta: { title: 'Oceny trudności', panel: true },
     },
     {
+      path: '/panel/arkusze',
+      name: 'panel-sheets',
+      component: () => import('@/views/PanelSheetsView.vue'),
+      meta: { title: 'Arkusze', panel: true },
+    },
+    {
+      path: '/panel/arkusze/:id(\\d+)',
+      name: 'panel-sheet',
+      component: () => import('@/views/PanelSheetView.vue'),
+      props: true,
+      meta: { title: 'Wynik arkusza', panel: true },
+    },
+    {
       path: '/panel/ankieta',
       name: 'panel-survey',
       component: () => import('@/views/PanelSurveyView.vue'),
