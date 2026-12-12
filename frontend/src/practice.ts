@@ -102,7 +102,7 @@ function send(path: string, body?: object): Promise<Response> {
   })
 }
 
-async function failure(response: Response): Promise<Error> {
+export async function failure(response: Response): Promise<Error> {
   const data = await response.json().catch(() => null)
   if (
     Array.isArray(data?.detail) &&
@@ -397,6 +397,31 @@ export function taskSource(
   const number = task.subnumber ? `${task.number}.${task.subnumber}` : `${task.number}`
   const formula = task.formula === 2015 ? ', formuła 2015' : ''
   return `${task.source} ${task.year}${formula}, zad. ${number}`
+}
+
+// Przy P/F i dwóch wyborach odpowiedź ma znak na każde miejsce, a spacja to brak wyboru.
+export function withTrueFalse(
+  picked: string,
+  count: number,
+  index: number,
+  mark: 'P' | 'F',
+): string {
+  const marks = picked.padEnd(count, ' ')
+  return marks.slice(0, index) + mark + marks.slice(index + 1)
+}
+
+// W dwóch wyborach pierwsza litera to A albo B, druga C albo D, jak w dwóch zdaniach z E8.
+export function withChoice(picked: string, format: AnswerFormat, label: string): string {
+  if (format !== 'dwa-wybory') return label
+  const pair = picked.padEnd(2, ' ')
+  return 'AB'.includes(label) ? label + pair[1] : pair[0] + label
+}
+
+// Para w dobieraniu to zawsze litera i cyfra; nowy wybór zastępuje poprzedni z tej samej kolumny.
+export function withMatching(picked: string, label: string): string {
+  const letter = picked.replace(/\d/g, '')
+  const digit = picked.replace(/\D/g, '')
+  return /\d/.test(label) ? letter + label : label + digit
 }
 
 /** Np. „3.12”: numer tematu i pozycja zadania w temacie. */

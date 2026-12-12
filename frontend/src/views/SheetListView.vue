@@ -1,0 +1,211 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import AppIcon from '@/components/AppIcon.vue'
+import StationMarker from '@/components/landing/StationMarker.vue'
+import ServerProblem from '@/components/ServerProblem.vue'
+import { EXAMS } from '@/config/exams'
+import { Rejected } from '@/practice'
+import { plural, TASK_FORMS } from '@/utils/plural'
+import { dropProgress, listSheets, loadProgress, sheetTitle, type SheetSummary } from '@/sheets'
+
+const props = defineProps<{ exam: string }>()
+
+const router = useRouter()
+const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
+const sheets = ref<SheetSummary[] | null>(null)
+const offline = ref(false)
+// Arkusze zaczęte w tej przeglądarce i jeszcze nieoddane.
+const started = ref<string[]>([])
+
+async function load() {
+  offline.value = false
+  try {
+    sheets.value = await listSheets(props.exam)
+    started.value = sheets.value
+      .filter((sheet) => loadProgress(props.exam, sheet.key))
+      .map((sheet) => sheet.key)
+  } catch (error) {
+    if (error instanceof Rejected && error.status === 401) {
+      await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
+      return
+    }
+    offline.value = true
+  }
+}
+
+function startOver(key: string) {
+  dropProgress(props.exam, key)
+  started.value = started.value.filter((item) => item !== key)
+}
+
+onMounted(load)
+</script>
+
+<template>
+  <div class="sheets" :style="{ '--marker-fill': `var(--exam-${exam})` }">
+    <header class="sheets__top app-bar">
+      <RouterLink class="sheets__back" :to="`/${exam}`">
+        <AppIcon name="chevron-left" class="sheets__chevron" />
+        <StationMarker :shape="examInfo.solid" class="sheets__marker" />
+        <span>{{ examInfo.name }}</span>
+      </RouterLink>
+    </header>
+
+    <main class="sheets__main">
+      <h1 class="sheets__title">Arkusze CKE</h1>
+      <p class="sheets__hint">
+        Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego
+        zadania.
+      </p>
+
+      <ServerProblem v-if="offline" @retry="load" />
+      <p v-else-if="sheets && !sheets.length" class="sheets__hint">
+        Nie ma jeszcze pełnych arkuszy tego egzaminu.
+      </p>
+      <ul v-else-if="sheets" class="sheets__list">
+        <li v-for="sheet in sheets" :key="sheet.key" class="sheets__item">
+          <div>
+            <h2 class="sheets__name">{{ sheetTitle(sheet) }}</h2>
+            <p class="sheets__hint">{{ sheet.tasks }} {{ plural(sheet.tasks, TASK_FORMS) }} · {{ sheet.points }} pkt</p>
+            <RouterLink
+              v-if="sheet.last"
+              class="sheets__last"
+              :to="{ name: 'sheet-result', params: { exam, id: sheet.last.id } }"
+            >
+              Ostatnio {{ sheet.last.points }} z {{ sheet.points }} pkt
+            </RouterLink>
+          </div>
+          <div class="sheets__actions">
+            <RouterLink
+              class="button"
+              :class="{ 'button--quiet': sheet.last && !started.includes(sheet.key) }"
+              :to="{ name: 'sheet', params: { exam, sheetKey: sheet.key } }"
+            >
+              {{ started.includes(sheet.key) ? 'Dokończ' : 'Rozwiąż' }}
+            </RouterLink>
+            <button
+              v-if="started.includes(sheet.key)"
+              type="button"
+              class="sheets__again"
+              @click="startOver(sheet.key)"
+            >
+              Zacznij od nowa
+            </button>
+          </div>
+        </li>
+      </ul>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.sheets {
+  min-height: 100svh;
+}
+
+.sheets__top {
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sheets__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin-left: -0.5rem;
+  padding: 0 0.875rem 0 0.25rem;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sheets__back:hover {
+  background: var(--hairline);
+}
+
+.sheets__chevron {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sheets__marker {
+  font-size: 1.1rem;
+}
+
+.sheets__main {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 0.9rem + 2vw, 3rem) var(--gutter) 4rem;
+}
+
+.sheets__title {
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+  font-weight: 800;
+  font-stretch: 76%;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.sheets__hint {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.sheets__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheets__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.sheets__name {
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.sheets__last {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-underline-offset: 0.25em;
+}
+
+.sheets__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sheets__again {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+</style>

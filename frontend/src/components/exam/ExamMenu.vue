@@ -57,7 +57,13 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
       soon('Moje zestawy'),
     ],
   },
-  { title: 'Arkusze', items: ['Arkusz diagnostyczny', 'Arkusz równoległy'].map(soon) },
+  {
+    title: 'Arkusze',
+    items: [
+      { label: 'Arkusze CKE', to: { name: 'sheets', params: { exam: exam.value } } },
+      ...['Arkusz diagnostyczny', 'Arkusz równoległy'].map(soon),
+    ],
+  },
   {
     title: 'Postęp',
     items: [

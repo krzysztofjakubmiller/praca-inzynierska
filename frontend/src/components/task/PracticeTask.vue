@@ -22,6 +22,9 @@ import {
   splitInstructions,
   taskNumber,
   taskSource,
+  withChoice,
+  withMatching,
+  withTrueFalse,
   type Checked,
   type Graded,
   type Picture,
@@ -101,21 +104,15 @@ const complete = computed(() => {
 const correct = computed(() => checked.value?.points === checked.value?.max_points)
 
 function pickTrueFalse(index: number, mark: 'P' | 'F') {
-  picked.value = picked.value.slice(0, index) + mark + picked.value.slice(index + 1)
+  picked.value = withTrueFalse(picked.value, choices.value.length, index, mark)
 }
 
-// W dwóch wyborach pierwsza litera to A albo B, druga C albo D, jak w dwóch zdaniach z E8.
 function pickChoice(label: string) {
-  if (format.value !== 'dwa-wybory') picked.value = label
-  else if ('AB'.includes(label)) picked.value = label + picked.value[1]
-  else picked.value = picked.value[0] + label
+  picked.value = withChoice(picked.value, format.value, label)
 }
 
-// Para w dobieraniu to zawsze litera i cyfra; nowy wybór zastępuje poprzedni z tej samej kolumny.
 function pickMatching(label: string) {
-  const letter = picked.value.replace(/\d/g, '')
-  const digit = picked.value.replace(/\D/g, '')
-  picked.value = /\d/.test(label) ? letter + label : label + digit
+  picked.value = withMatching(picked.value, label)
 }
 
 async function send(action: () => Promise<void>) {

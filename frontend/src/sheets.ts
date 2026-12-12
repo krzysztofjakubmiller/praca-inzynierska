@@ -1,0 +1,268 @@
+import { API_URL, authorization } from '@/access'
+import { failure, type AnswerFormat, type PracticeTask } from '@/practice'
+
+export interface SheetSummary {
+  key: string
+  source: string
+  year: number
+  month: number
+  formula: number
+  tasks: number
+  points: number
+  /** Ostatnie oddane podejście ucznia do tego arkusza. */
+  last: { id: number; points: number } | null
+}
+
+export interface Sheet {
+  key: string
+  source: string
+  year: number
+  month: number
+  formula: number
+  minutes: number
+  points: number
+  tasks: PracticeTask[]
+}
+
+export interface SheetResultTask {
+  solution_id: number
+  task_id: number
+  topic: string
+  topic_name: string
+  number: number
+  subnumber: number | null
+  answer_format: AnswerFormat
+  max_points: number
+  points: number
+  answer: string | null
+  answers: string[] | null
+  key: string
+  seconds: number
+  plan_seconds: number
+  /** Średni czas innych uczniów; pusty, dopóki zadania nie zrobiło dość osób. */
+  average_seconds: number | null
+  rating: string | null
+}
+
+export interface SheetResult {
+  id: number
+  exam: string
+  key: string
+  source: string
+  year: number
+  month: number
+  formula: number
+  minutes: number
+  finished_at: string
+  used_seconds: number
+  points: number
+  max_points: number
+  tasks: SheetResultTask[]
+}
+
+/** Odpowiedź ucznia na jedno zadanie arkusza i czas przy nim w sekundach. */
+export interface SheetGiven {
+  answer: string
+  answers: string[]
+  /** Czy serwer odczytał wpis w polu wyniku; nieodczytany wpis liczy się jak puste pole. */
+  readable: (boolean | null)[]
+  seconds: number
+}
+
+/**
+ * Stan rozwiązywania trzymany w przeglądarce do oddania arkusza. Czasy to milisekundy
+ * z Date.now(), więc zegar idzie dalej także przy zamkniętej karcie, jak na egzaminie.
+ */
+export interface SheetProgress {
+  startedAt: number
+  pausedSeconds: number
+  pausedAt: number | null
+  current: number
+  /** Od kiedy liczy się czas bieżącego zadania. */
+  enteredAt: number
+  given: Record<number, SheetGiven>
+}
+
+const MONTHS = [
+  'styczeń',
+  'luty',
+  'marzec',
+  'kwiecień',
+  'maj',
+  'czerwiec',
+  'lipiec',
+  'sierpień',
+  'wrzesień',
+  'październik',
+  'listopad',
+  'grudzień',
+]
+
+/** Np. „Maj 2025” albo „Próbny grudzień 2024”: próbnych bywa kilka w roku. */
+export function sheetTitle(sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula'>): string {
+  const month = sheet.source === 'Próbny' ? ` ${MONTHS[sheet.month - 1]}` : ''
+  const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
+  return `${sheet.source}${month} ${sheet.year}${formula}`
+}
+
+/** 75 → „1:15”, 3725 → „1:02:05”. */
+export function formatTime(seconds: number): string {
+  const whole = Math.max(Math.round(seconds), 0)
+  const hours = Math.floor(whole / 3600)
+  const minutes = Math.floor((whole % 3600) / 60)
+  const rest = String(whole % 60).padStart(2, '0')
+  return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`
+}
+
+export function emptyGiven(task: PracticeTask): SheetGiven {
+  const fields = task.results?.length ?? 0
+  return {
+    answer: '',
+    answers: Array(fields).fill(''),
+    readable: Array(fields).fill(null),
+    seconds: 0,
+  }
+}
+
+export function startProgress(tasks: PracticeTask[], now: number): SheetProgress {
+  return {
+    startedAt: now,
+    pausedSeconds: 0,
+    pausedAt: null,
+    current: 0,
+    enteredAt: now,
+    given: Object.fromEntries(tasks.map((task) => [task.id, emptyGiven(task)])),
+  }
+}
+
+export function elapsedSeconds(progress: SheetProgress, now: number): number {
+  return ((progress.pausedAt ?? now) - progress.startedAt) / 1000 - progress.pausedSeconds
+}
+
+// Czas od wejścia do zadania trafia do tego zadania. Wołane przy przejściu do innego zadania,
+// przy pauzie i przy oddaniu arkusza.
+function closeTask(progress: SheetProgress, tasks: PracticeTask[], now: number) {
+  const task = tasks[progress.current]
+  if (task && progress.pausedAt === null) {
+    progress.given[task.id]!.seconds += (now - progress.enteredAt) / 1000
+  }
+  progress.enteredAt = now
+}
+
+export function openTask(
+  progress: SheetProgress,
+  tasks: PracticeTask[],
+  index: number,
+  now: number,
+) {
+  closeTask(progress, tasks, now)
+  progress.current = index
+}
+
+export function pause(progress: SheetProgress, tasks: PracticeTask[], now: number) {
+  closeTask(progress, tasks, now)
+  progress.pausedAt = now
+}
+
+export function resume(progress: SheetProgress, now: number) {
+  if (progress.pausedAt === null) return
+  progress.pausedSeconds += (now - progress.pausedAt) / 1000
+  progress.pausedAt = null
+  progress.enteredAt = now
+}
+
+/** Dowodu nie wpisuje się w arkuszu, więc liczy się jako zrobiony, gdy uczeń przy nim był. */
+export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
+  switch (task.answer_format) {
+    case 'wielokrotny-wybor':
+      return given.answer !== ''
+    case 'prawda-falsz':
+      return given.answer.length === Object.keys(task.choices ?? {}).length && !given.answer.includes(' ')
+    case 'dwa-wybory':
+      return given.answer.length === 2 && !given.answer.includes(' ')
+    case 'dobieranie':
+      return /\D/.test(given.answer) && /\d/.test(given.answer)
+    case 'otwarte':
+      return task.results?.length
+        ? given.answers.some((answer) => answer.trim() !== '')
+        : given.seconds > 0
+  }
+}
+
+/**
+ * O ile sekund uczeń wyprzedza plan (ujemne: spóźnia się). Plan to czas egzaminu rozłożony na
+ * zadania według punktów, a liczą się zadania, które uczeń już zrobił.
+ */
+export function planLead(sheet: Sheet, progress: SheetProgress, now: number): number {
+  const perPoint = (sheet.minutes * 60) / sheet.points
+  const planned = sheet.tasks
+    .filter((task) => isAnswered(task, progress.given[task.id]!))
+    .reduce((sum, task) => sum + task.max_points * perPoint, 0)
+  return planned - elapsedSeconds(progress, now)
+}
+
+export function handInBody(sheet: Sheet, progress: SheetProgress, now: number) {
+  closeTask(progress, sheet.tasks, now)
+  return {
+    started_at: new Date(progress.startedAt).toISOString(),
+    paused_seconds: Math.round(progress.pausedSeconds),
+    answers: sheet.tasks.map((task) => {
+      const given = progress.given[task.id]!
+      return {
+        task_id: task.id,
+        seconds: Math.round(given.seconds),
+        ...(task.answer_format === 'otwarte'
+          ? { answers: given.answers.map((answer, i) => (given.readable[i] ? answer.trim() : '')) }
+          : { answer: given.answer }),
+      }
+    }),
+  }
+}
+
+function storageKey(exam: string, key: string): string {
+  return `arkusz:${exam}:${key}`
+}
+
+export function loadProgress(exam: string, key: string): SheetProgress | null {
+  const saved = localStorage.getItem(storageKey(exam, key))
+  return saved ? (JSON.parse(saved) as SheetProgress) : null
+}
+
+export function saveProgress(exam: string, key: string, progress: SheetProgress) {
+  localStorage.setItem(storageKey(exam, key), JSON.stringify(progress))
+}
+
+export function dropProgress(exam: string, key: string) {
+  localStorage.removeItem(storageKey(exam, key))
+}
+
+async function request<T>(path: string, body?: object): Promise<T> {
+  const response = await fetch(`${API_URL}/api/sheets${path}`, {
+    method: body ? 'POST' : 'GET',
+    body: body ? JSON.stringify(body) : undefined,
+    credentials: 'include',
+    headers: { ...authorization('access'), 'Content-Type': 'application/json' },
+  })
+  if (!response.ok) throw await failure(response)
+  return (await response.json()) as T
+}
+
+export function listSheets(exam: string): Promise<SheetSummary[]> {
+  return request(`/${exam}`)
+}
+
+export function loadSheet(exam: string, key: string): Promise<Sheet> {
+  return request(`/${exam}/${key}`)
+}
+
+export function handIn(
+  exam: string,
+  key: string,
+  body: ReturnType<typeof handInBody>,
+): Promise<{ id: number }> {
+  return request(`/${exam}/${key}`, body)
+}
+
+export function loadResult(id: number): Promise<SheetResult> {
+  return request(`/attempts/${id}`)
+}

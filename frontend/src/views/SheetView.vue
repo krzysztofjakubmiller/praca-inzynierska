@@ -1,0 +1,473 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import AppIcon from '@/components/AppIcon.vue'
+import ServerProblem from '@/components/ServerProblem.vue'
+import SheetTask from '@/components/sheet/SheetTask.vue'
+import { Rejected } from '@/practice'
+import { plural, TASK_FORMS } from '@/utils/plural'
+import {
+  dropProgress,
+  elapsedSeconds,
+  formatTime,
+  handIn,
+  handInBody,
+  isAnswered,
+  loadProgress,
+  loadSheet,
+  openTask,
+  pause,
+  planLead,
+  resume,
+  saveProgress,
+  sheetTitle,
+  startProgress,
+  type Sheet,
+  type SheetProgress,
+} from '@/sheets'
+
+const props = defineProps<{ exam: string; sheetKey: string }>()
+
+const router = useRouter()
+const sheet = ref<Sheet | null>(null)
+const progress = ref<SheetProgress | null>(null)
+const problem = ref('')
+const offline = ref(false)
+const busy = ref(false)
+const confirming = ref(false)
+const now = ref(Date.now())
+let timer: ReturnType<typeof setInterval> | undefined
+
+const task = computed(() => sheet.value?.tasks[progress.value?.current ?? 0] ?? null)
+const elapsed = computed(() => (progress.value ? elapsedSeconds(progress.value, now.value) : 0))
+const left = computed(() => (sheet.value ? sheet.value.minutes * 60 - elapsed.value : 0))
+const lead = computed(() =>
+  sheet.value && progress.value ? planLead(sheet.value, progress.value, now.value) : 0,
+)
+const unanswered = computed(() =>
+  sheet.value && progress.value
+    ? sheet.value.tasks.filter((item) => !isAnswered(item, progress.value!.given[item.id]!))
+    : [],
+)
+
+function number(item: { number: number; subnumber: number | null }): string {
+  return item.subnumber ? `${item.number}.${item.subnumber}` : `${item.number}`
+}
+
+async function load() {
+  problem.value = ''
+  offline.value = false
+  try {
+    sheet.value = await loadSheet(props.exam, props.sheetKey)
+    const saved = loadProgress(props.exam, props.sheetKey)
+    // Zapis z innego składu arkusza (np. po poprawce zadań) nie pasuje do zadań, więc przepada.
+    const fits = saved && sheet.value.tasks.every((item) => saved.given[item.id])
+    progress.value = fits ? saved : null
+  } catch (error) {
+    if (error instanceof Rejected && error.status === 401) {
+      await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
+      return
+    }
+    if (error instanceof Rejected) problem.value = error.problems.join(' ')
+    else offline.value = true
+  }
+}
+
+function start() {
+  progress.value = startProgress(sheet.value!.tasks, Date.now())
+}
+
+function go(index: number) {
+  openTask(progress.value!, sheet.value!.tasks, index, Date.now())
+  confirming.value = false
+  window.scrollTo(0, 0)
+}
+
+function stop() {
+  pause(progress.value!, sheet.value!.tasks, Date.now())
+}
+
+// Wyjście ze strony zatrzymuje zegar, żeby czas poza arkuszem nie liczył się do zadania.
+function stopOnLeave() {
+  if (progress.value && progress.value.pausedAt === null) {
+    stop()
+    saveProgress(props.exam, props.sheetKey, progress.value)
+  }
+}
+
+async function finish() {
+  busy.value = true
+  problem.value = ''
+  try {
+    const body = handInBody(sheet.value!, progress.value!, Date.now())
+    const { id } = await handIn(props.exam, props.sheetKey, body)
+    dropProgress(props.exam, props.sheetKey)
+    progress.value = null
+    await router.replace({ name: 'sheet-result', params: { exam: props.exam, id } })
+  } catch (error) {
+    problem.value =
+      error instanceof Rejected
+        ? error.problems.join(' ')
+        : 'Nie udało się oddać arkusza. Odpowiedzi są zapisane, spróbuj jeszcze raz.'
+  } finally {
+    busy.value = false
+  }
+}
+
+watch(
+  progress,
+  (value) => {
+    if (value) saveProgress(props.exam, props.sheetKey, value)
+  },
+  { deep: true },
+)
+
+onMounted(() => {
+  load()
+  timer = setInterval(() => (now.value = Date.now()), 1000)
+  window.addEventListener('pagehide', stopOnLeave)
+})
+
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  window.removeEventListener('pagehide', stopOnLeave)
+  stopOnLeave()
+})
+</script>
+
+<template>
+  <div class="sheet" :style="{ '--exam': `var(--exam-${exam})` }">
+    <header class="sheet__top app-bar">
+      <RouterLink class="sheet__back" :to="{ name: 'sheets', params: { exam } }">
+        <AppIcon name="chevron-left" class="sheet__chevron" />
+        Arkusze
+      </RouterLink>
+      <button
+        v-if="progress && progress.pausedAt === null"
+        type="button"
+        class="sheet__pause"
+        @click="stop"
+      >
+        Zatrzymaj zegar
+      </button>
+    </header>
+
+    <ServerProblem v-if="offline" @retry="load" />
+    <p v-else-if="problem && !sheet" class="sheet__problem" role="alert">{{ problem }}</p>
+
+    <template v-else-if="sheet">
+      <div class="sheet__bar">
+        <h1 class="sheet__title">{{ sheetTitle(sheet) }}</h1>
+        <div v-if="progress" class="sheet__clock" role="timer" aria-live="off">
+          <strong :class="{ 'sheet__late': left < 0 }">
+            {{ left < 0 ? `+${formatTime(-left)}` : formatTime(left) }}
+          </strong>
+          <span>{{ left < 0 ? 'po czasie' : 'zostało' }}</span>
+        </div>
+        <div class="sheet__track">
+          <span
+            :style="{
+              width: `${Math.min(elapsed / (sheet.minutes * 60), 1) * 100}%`,
+            }"
+          />
+        </div>
+      </div>
+
+      <main class="sheet__main">
+        <section v-if="!progress" class="sheet__card sheet__intro">
+          <p>
+            {{ sheet.tasks.length }} {{ plural(sheet.tasks.length, TASK_FORMS) }},
+            {{ sheet.points }} pkt,
+            {{ sheet.minutes }} minut, jak na egzaminie.
+          </p>
+          <p class="sheet__hint">
+            Odpowiedzi sprawdzimy dopiero po oddaniu arkusza. Zegar możesz zatrzymać, a wyjście
+            ze strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go
+            z planem i z innymi uczniami.
+          </p>
+          <button type="button" class="button" @click="start">Zacznij arkusz</button>
+        </section>
+
+        <section v-else-if="progress.pausedAt !== null" class="sheet__card sheet__intro">
+          <p>Zegar zatrzymany.</p>
+          <p class="sheet__hint">
+            Zostało {{ formatTime(Math.max(left, 0)) }}. Zadania są schowane do wznowienia.
+          </p>
+          <button type="button" class="button" @click="resume(progress, Date.now())">
+            Wznów
+          </button>
+        </section>
+
+        <template v-else-if="task">
+          <p class="sheet__plan" :class="{ 'sheet__late': lead < -60 }">
+            <template v-if="Math.abs(lead) < 60">Idziesz zgodnie z planem</template>
+            <template v-else-if="lead > 0">{{ formatTime(lead) }} przed planem</template>
+            <template v-else>{{ formatTime(-lead) }} za planem</template>
+          </p>
+
+          <section class="sheet__card">
+            <p class="sheet__meta">
+              Zadanie {{ number(task) }} · {{ task.max_points }} pkt
+            </p>
+            <SheetTask
+              :key="task.id"
+              :given="progress.given[task.id]!"
+              :task="task"
+              @update:given="(value) => (progress!.given[task!.id] = value)"
+            />
+            <div class="sheet__steps">
+              <button
+                type="button"
+                class="button button--quiet"
+                :disabled="progress.current === 0"
+                @click="go(progress.current - 1)"
+              >
+                Poprzednie
+              </button>
+              <button
+                v-if="progress.current < sheet.tasks.length - 1"
+                type="button"
+                class="button"
+                @click="go(progress.current + 1)"
+              >
+                Następne
+              </button>
+            </div>
+          </section>
+
+          <nav class="sheet__numbers" aria-label="Zadania arkusza">
+            <button
+              v-for="(item, index) in sheet.tasks"
+              :key="item.id"
+              type="button"
+              class="sheet__number"
+              :class="{ 'sheet__number--done': isAnswered(item, progress.given[item.id]!) }"
+              :aria-current="index === progress.current ? 'step' : undefined"
+              @click="go(index)"
+            >
+              {{ number(item) }}
+            </button>
+          </nav>
+
+          <section class="sheet__finish">
+            <button
+              v-if="!confirming"
+              type="button"
+              class="button button--quiet"
+              @click="confirming = true"
+            >
+              Oddaj arkusz
+            </button>
+            <template v-else>
+              <p>
+                <template v-if="unanswered.length">
+                  Bez odpowiedzi: {{ unanswered.map(number).join(', ') }}.
+                </template>
+                Po oddaniu odpowiedzi nie da się już zmienić.
+              </p>
+              <div class="sheet__steps">
+                <button type="button" class="button" :disabled="busy" @click="finish">
+                  Oddaj
+                </button>
+                <button type="button" class="button button--quiet" @click="confirming = false">
+                  Wróć do zadań
+                </button>
+              </div>
+            </template>
+            <p v-if="problem" class="sheet__problem" role="alert">{{ problem }}</p>
+          </section>
+        </template>
+      </main>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.sheet {
+  min-height: 100svh;
+}
+
+.sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sheet__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin-left: -0.5rem;
+  padding: 0 0.875rem 0 0.25rem;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sheet__back:hover {
+  background: var(--hairline);
+}
+
+.sheet__chevron {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sheet__pause {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.sheet__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding: clamp(1rem, 0.7rem + 1.2vw, 1.75rem) var(--gutter) 0;
+}
+
+.sheet__title {
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+  font-weight: 800;
+  font-stretch: 76%;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.sheet__clock {
+  display: grid;
+  justify-items: end;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.sheet__clock strong {
+  color: var(--ink);
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  font-weight: 800;
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet__clock .sheet__late,
+.sheet__late {
+  color: var(--danger);
+}
+
+.sheet__track {
+  grid-column: 1 / -1;
+  height: 0.3rem;
+  margin-inline: calc(-1 * var(--gutter));
+  background: var(--track);
+}
+
+.sheet__track span {
+  display: block;
+  height: 100%;
+  background: var(--exam);
+}
+
+.sheet__main {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 0.9rem + 2vw, 3rem) var(--gutter) 4rem;
+}
+
+.sheet__card {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.sheet__intro {
+  justify-items: start;
+  gap: 1rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.sheet__hint {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.sheet__plan {
+  font-weight: 650;
+}
+
+.sheet__meta {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.sheet__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sheet__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sheet__number {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--hairline);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.sheet__number--done {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.sheet__number[aria-current='step'] {
+  outline: 3px solid var(--exam);
+  outline-offset: 2px;
+}
+
+.sheet__finish {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.sheet__problem {
+  color: var(--danger);
+  font-weight: 600;
+}
+</style>

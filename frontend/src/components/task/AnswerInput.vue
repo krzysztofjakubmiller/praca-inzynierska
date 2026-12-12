@@ -33,6 +33,9 @@ const PLACEHOLDERS: Record<ResultKind, string> = {
 const PAUSE = 400
 
 const id = useId()
+// Wpis zapamiętany wcześniej (arkusz przy powrocie do zadania). Pole dostaje go tylko raz, bo
+// przypisanie przy każdej zmianie przestawiałoby kursor w trakcie pisania.
+const initial = value.value
 const ready = ref(false)
 const latex = ref<string | null>(null)
 const failed = ref(false)
@@ -49,24 +52,28 @@ onMounted(async () => {
   ready.value = true
 })
 
-watch(value, (text) => {
-  clearTimeout(timer)
-  readable.value = null
-  latex.value = null
-  failed.value = false
-  if (!text.trim()) return
-  timer = setTimeout(async () => {
-    try {
-      const read = await readAnswer(props.kind, text)
-      // Uczeń mógł w tym czasie pisać dalej; wtedy liczy się nowszy odczyt.
-      if (text !== value.value) return
-      latex.value = read.latex
-      readable.value = read.latex !== null
-    } catch {
-      failed.value = true
-    }
-  }, PAUSE)
-})
+watch(
+  value,
+  (text) => {
+    clearTimeout(timer)
+    readable.value = null
+    latex.value = null
+    failed.value = false
+    if (!text.trim()) return
+    timer = setTimeout(async () => {
+      try {
+        const read = await readAnswer(props.kind, text)
+        // Uczeń mógł w tym czasie pisać dalej; wtedy liczy się nowszy odczyt.
+        if (text !== value.value) return
+        latex.value = read.latex
+        readable.value = read.latex !== null
+      } catch {
+        failed.value = true
+      }
+    }, PAUSE)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -80,6 +87,7 @@ watch(value, (text) => {
       :menuItems.prop="[]"
       :placeholder="PLACEHOLDERS[kind]"
       :aria-label="label"
+      :value.prop="initial"
       :disabled="disabled"
       @input="value = plain(($event.target as HTMLInputElement).value)"
     />

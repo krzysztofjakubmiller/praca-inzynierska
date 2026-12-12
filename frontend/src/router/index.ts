@@ -354,6 +354,27 @@ const router = createRouter({
       meta: { title: 'Losowe zadanie' },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusze',
+      name: 'sheets',
+      component: () => import('@/views/SheetListView.vue'),
+      props: true,
+      meta: { title: 'Arkusze CKE' },
+    },
+    {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz/wynik/:id(\\d+)',
+      name: 'sheet-result',
+      component: () => import('@/views/SheetResultView.vue'),
+      props: true,
+      meta: { title: 'Wynik arkusza' },
+    },
+    {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz/:sheetKey',
+      name: 'sheet',
+      component: () => import('@/views/SheetView.vue'),
+      props: true,
+      meta: { title: 'Arkusz' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
