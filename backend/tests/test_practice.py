@@ -676,11 +676,12 @@ def test_task_due_after_the_exam_is_reported(client, account, task, monkeypatch)
     assert rate(client, solution_id, "sredni").json()["after_exam"] is True
 
 
-def next_review(client, *skipped, more=False):
+def next_review(client, *skipped, more=False, topic=None):
+    params = {"skipped": list(skipped), "more": more}
+    if topic:
+        params["topic"] = topic
     return client.get(
-        "/api/practice/reviews/matura-podstawowa/next",
-        params={"skipped": list(skipped), "more": more},
-        headers=COOKIE,
+        "/api/practice/reviews/matura-podstawowa/next", params=params, headers=COOKIE
     ).json()
 
 
@@ -695,6 +696,13 @@ def test_reviews_give_the_most_overdue_task_first(client, account, task, session
     assert review["left_today"] == 2
     assert review["cards"] == 2
     assert next_review(client, other.id)["task"]["id"] == task.id
+
+
+def test_reviews_of_one_topic_skip_other_topics(client, account, task, session):
+    add_card(session, account, task, NOW - timedelta(days=1))
+
+    assert next_review(client, topic="logarytmy")["task"]["id"] == task.id
+    assert next_review(client, topic="potegi")["task"] is None
 
 
 def test_reviews_stop_at_the_daily_limit(client, account, task, session):

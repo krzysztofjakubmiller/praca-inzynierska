@@ -48,7 +48,7 @@ describe('StationPanel', () => {
       '/matura-podstawowa/cwicz/wielomiany',
       '/matura-podstawowa/zadania/wielomiany',
       '/wkrotce',
-      '/matura-podstawowa/powtorki',
+      '/matura-podstawowa/powtorki?temat=wielomiany',
     ])
   })
 

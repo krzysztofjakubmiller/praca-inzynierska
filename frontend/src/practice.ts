@@ -228,8 +228,13 @@ export interface NextReview {
 }
 
 /** Bez more tylko powtórki na dziś w limicie; z more dalej zadania z najbliższym terminem. */
-export function nextReview(exam: string, more: boolean, skipped: number[]): Promise<NextReview> {
-  return request(`/reviews/${exam}/next${query({ more, skipped })}`)
+export function nextReview(
+  exam: string,
+  more: boolean,
+  skipped: number[],
+  topic?: string,
+): Promise<NextReview> {
+  return request(`/reviews/${exam}/next${query({ more, topic: topic ? [topic] : [], skipped })}`)
 }
 
 export function randomTask(

@@ -33,7 +33,12 @@ const route = useRoute()
 const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
 const map = computed(() => TOPIC_MAPS.find((item) => item.examId === props.exam)!)
+// Powtórki z panelu tematu na mapie idą najpierw z tego tematu.
+const reviewTopic = ref(typeof route.query.temat === 'string' ? route.query.temat : '')
 const title = computed(() => {
+  if (props.mode === 'powtorka' && reviewTopic.value) {
+    return `Powtórki: ${map.value.graph.stations[reviewTopic.value]?.name ?? ''}`
+  }
   if (props.mode === 'powtorka') return 'Powtórki'
   if (props.mode === 'losowe') return 'Losowe zadanie'
   return map.value.graph.stations[props.topic ?? '']?.name ?? examInfo.value.name
@@ -112,7 +117,13 @@ async function fetchNext(): Promise<Task | null> {
     return shown ?? next.task
   }
   if (props.mode === 'powtorka') {
-    const next = await nextReview(props.exam, more.value, recent.value)
+    let next = await nextReview(props.exam, more.value, recent.value, reviewTopic.value)
+    // Gdy w temacie nie ma już powtórek na dziś, dalej idą powtórki ze wszystkich tematów.
+    if (!next.task && reviewTopic.value) {
+      reviewTopic.value = ''
+      router.replace({ name: 'reviews', params: { exam: props.exam } })
+      next = await nextReview(props.exam, more.value, recent.value)
+    }
     count.value = next.cards
     leftToday.value = next.left_today
     return next.task

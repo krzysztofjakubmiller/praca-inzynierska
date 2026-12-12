@@ -120,7 +120,10 @@ describe('practice api', () => {
 
   it('asks for reviews and random tasks with their filters', async () => {
     answer(200, { task: null, cards: 0, left_today: 0, limit: 20 })
-    await nextReview('matura-podstawowa', true, [4])
+    await nextReview('matura-podstawowa', true, [4], 'potegi')
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe(
+      '/api/practice/reviews/matura-podstawowa/next?more=true&topic=potegi&skipped=4',
+    )
     answer(200, { task: null, cards: 0 })
     await randomTask('matura-podstawowa', ['potegi', 'logarytmy'], [])
 

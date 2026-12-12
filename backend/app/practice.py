@@ -942,16 +942,20 @@ def first_not_skipped(cards: list[ReviewCard], skipped: list[int]) -> ReviewCard
 
 # Najpierw zadania na dziś, najdawniej zaległe pierwsze, najwyżej tyle, ile pozwala dzienny
 # limit z profilu. Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem
-# tych, które i tak nie wrócą przed maturą.
+# tych, które i tak nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny
+# zostaje wspólny dla całego egzaminu.
 @router.get("/reviews/{exam}/next")
 def next_review(
     exam: str,
     more: bool = False,
+    topic: str | None = None,
     skipped: list[int] = Query(default=[]),
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
     cards = cards_of(account, exam)
+    if topic:
+        cards = cards.join(Topic, Topic.id == Task.topic_id).where(Topic.code == topic)
     total = session.scalar(select(func.count()).select_from(cards.subquery()))
     limit = daily_limit(session, account.id)
     done_today = session.scalar(

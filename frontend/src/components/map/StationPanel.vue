@@ -216,7 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <RouterLink
         v-if="due"
         class="button button--quiet station-panel__main"
-        :to="{ name: 'reviews', params: { exam: map.examId } }"
+        :to="{ name: 'reviews', params: { exam: map.examId }, query: { temat: stationId } }"
       >
         Powtórki · {{ shortCount(due) }}
       </RouterLink>
