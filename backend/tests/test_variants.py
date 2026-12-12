@@ -12,6 +12,7 @@ from app.variants import (
     draw_values,
     pick_variant,
     render,
+    task_with_variant,
     variant_of,
 )
 from tests.test_task import make_task
@@ -367,6 +368,26 @@ def test_student_gets_variants_only_from_checked_template(session):
 
     assert variant is not None
     assert variant_of(session, task, variant)["answer"] == "A"
+
+
+def test_open_task_variant_is_scored_with_the_variant_result(session):
+    original = open_task()
+    task = make_task(
+        session,
+        number=1,
+        content=original.content,
+        answer_format="otwarte",
+        answer=original.answer,
+        scoring=original.scoring,
+    )
+    entries = [{"task": task.id, "template": open_template()}]
+    import_templates(session, {"read_method": "recznie", "templates": entries})
+    session.get(TaskTemplate, task.id).review_status = "sprawdzone"
+
+    shown = task_with_variant(session, task, {"a": 4, "b": 3})
+
+    assert shown.scoring["results"] == [{"expected": "$x=\\frac{3}{4}$", "kind": "liczba"}]
+    assert task.scoring["results"][0]["expected"] == "$x=1{,}5$"
 
 
 @pytest.mark.parametrize(

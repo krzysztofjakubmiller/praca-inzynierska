@@ -545,4 +545,6 @@ def task_with_variant(session: Session, task: Task, variant: dict) -> Task:
     copy.choices = rendered["choices"]
     copy.figures = rendered["figures"]
     copy.answer = rendered["answer"]
+    # Program sprawdza wpis ucznia z wynikami ze scoring, więc też muszą być z liczb wariantu.
+    copy.scoring = rendered["scoring"]
     return copy
