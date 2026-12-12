@@ -58,11 +58,11 @@ function measure(text: string, fontSize: number, bold = false): number {
 // Otwarty panel stacji zwęża mapę. Orientacja zostaje wtedy taka jak przed otwarciem, żeby mapa
 // tylko się zmniejszyła, a nie przeskoczyła z poziomu w pion. Po zamknięciu panelu blokada trwa,
 // aż mapa wróci do dawnej szerokości, bo kolumna panelu chowa się chwilę. Orientację zmienia
-// dopiero zmiana okna, np. obrót telefonu.
-const kept = ref<{ orientation: Orientation; window: string; width: number }>()
-const windowSize = () => `${window.innerWidth}x${window.innerHeight}`
+// dopiero zmiana szerokości okna, np. obrót telefonu. Wysokość się nie liczy, bo na telefonie
+// zmienia się, gdy przeglądarka chowa albo pokazuje pasek adresu.
+const kept = ref<{ orientation: Orientation; window: number; width: number }>()
 const locked = computed(() => {
-  if (!kept.value || !size.value || kept.value.window !== windowSize()) return undefined
+  if (!kept.value || !size.value || kept.value.window !== window.innerWidth) return undefined
   return props.selected || size.value.width < kept.value.width ? kept.value.orientation : undefined
 })
 
@@ -78,7 +78,11 @@ const drawing = computed<MapDrawing | undefined>(() => {
 
 watch(drawing, (current) => {
   if (current && size.value && !locked.value && !props.selected) {
-    kept.value = { orientation: current.orientation, window: windowSize(), width: size.value.width }
+    kept.value = {
+      orientation: current.orientation,
+      window: window.innerWidth,
+      width: size.value.width,
+    }
   }
 })
 
