@@ -52,6 +52,31 @@ def test_good_template_passes():
     assert result["distinct"] >= 5
 
 
+def test_true_false_template_keeps_the_key_of_the_original():
+    task = Task(
+        content="Oceń prawdziwość stwierdzeń.",
+        answer_format="prawda-falsz",
+        choices={"1": "Liczba $12$ jest podzielna przez $3$.", "2": "Liczba $12$ jest pierwsza."},
+        answer="PF",
+    )
+    template = {
+        "params": {"a": {"from": 2, "to": 9}, "b": {"from": 2, "to": 9}},
+        "computed": {"n": "a*b"},
+        "content": "Oceń prawdziwość stwierdzeń.",
+        "choices": {
+            "1": "Liczba $[[n]]$ jest podzielna przez $[[a]]$.",
+            "2": "Liczba $[[n]]$ jest pierwsza.",
+        },
+        "answer": "PF",
+        "original": {"a": 3, "b": 4},
+    }
+
+    result = check_template(task, template)
+
+    assert result["problems"] == []
+    assert result["distinct"] >= 5
+
+
 def test_template_must_give_the_original_back():
     content = "Liczba $[[a]]^{[[b]]} \\cdot [[a]]^{[[c]]}$ wynosi"
     problems = check_template(Task(**POWERS), powers_template(content=content))["problems"]
