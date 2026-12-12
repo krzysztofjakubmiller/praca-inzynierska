@@ -21,7 +21,7 @@ const router = useRouter()
 const result = ref<SheetResult | null>(null)
 const problem = ref('')
 const offline = ref(false)
-// Po ocenie trudności: kiedy zadanie wróci w powtórkach, według id rozwiązania.
+// Po ocenie trudności: kiedy zadanie wróci w powtórkach, według id zadania.
 const scheduled = ref<Record<number, string>>({})
 const rating = ref<number | null>(null)
 const ratingProblem = ref<number | null>(null)
@@ -33,16 +33,17 @@ function ratingName(value: string): string {
 }
 
 async function rate(task: SheetResultTask, value: Rating) {
-  rating.value = task.solution_id
+  rating.value = task.task_id
   ratingProblem.value = null
   try {
-    const card = await rateSolution(task.solution_id, value)
+    // Ocenę trudności dostaje tylko zadanie z odpowiedzią, więc ma rozwiązanie.
+    const card = await rateSolution(task.solution_id!, value)
     task.rating = value
-    scheduled.value[task.solution_id] = card.after_exam
+    scheduled.value[task.task_id] = card.after_exam
       ? 'Opanowane, nie wróci przed maturą.'
       : `Wróci w powtórkach ${new Date(card.due).toLocaleDateString('pl-PL')}.`
   } catch {
-    ratingProblem.value = task.solution_id
+    ratingProblem.value = task.task_id
   } finally {
     rating.value = null
   }
@@ -98,8 +99,11 @@ onMounted(load)
 
       <SheetReport v-else-if="result" :result="result" :mine="true">
         <template #task="{ task }">
+          <p v-if="task.solution_id === null" class="result__hint">
+            Bez odpowiedzi. Zadanie zostaje w ćwiczeniach jako nierobione.
+          </p>
           <button
-            v-if="task.answer_format === 'otwarte' && task.points < task.max_points"
+            v-else-if="task.answer_format === 'otwarte' && task.points < task.max_points"
             type="button"
             class="button button--quiet result__tutor"
             @click="askTutor(task)"
@@ -107,7 +111,7 @@ onMounted(load)
             Wyślij rozwiązanie dyżurnemu
           </button>
 
-          <fieldset v-if="!task.rating" class="result__rating">
+          <fieldset v-if="task.solution_id !== null && !task.rating" class="result__rating">
             <legend class="result__hint">Do powtórek: jak trudne było to zadanie?</legend>
             <div class="result__ratings">
               <button
@@ -124,12 +128,12 @@ onMounted(load)
                 {{ option.name }}
               </button>
             </div>
-            <p v-if="ratingProblem === task.solution_id" class="result__problem" role="alert">
+            <p v-if="ratingProblem === task.task_id" class="result__problem" role="alert">
               Nie udało się zapisać oceny. Spróbuj jeszcze raz.
             </p>
           </fieldset>
-          <p v-else class="result__hint">
-            {{ scheduled[task.solution_id] ?? `W powtórkach jako: ${ratingName(task.rating)}.` }}
+          <p v-else-if="task.rating" class="result__hint">
+            {{ scheduled[task.task_id] ?? `W powtórkach jako: ${ratingName(task.rating)}.` }}
           </p>
 
           <RouterLink
@@ -147,14 +151,14 @@ onMounted(load)
 
     <AiTutor
       v-if="tutorTask && result"
-      :key="tutorTask.solution_id"
+      :key="tutorTask.task_id"
       ref="tutor"
       :task-id="tutorTask.task_id"
       :checked="true"
       :about="`${tutorTask.topic_name} · ${sheetTitle(result)}, zad. ${taskNumber(tutorTask)}`"
       :board="noBoard"
       :grading="{
-        solutionId: tutorTask.solution_id,
+        solutionId: tutorTask.solution_id!,
         mode: 'arkusz',
         answers: tutorTask.answers ?? [],
       }"

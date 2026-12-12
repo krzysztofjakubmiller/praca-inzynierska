@@ -3,7 +3,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.access import require_panel_password, require_password
@@ -129,9 +129,9 @@ def list_sheets(
             SheetAttempt.year,
             SheetAttempt.month,
             SheetAttempt.formula,
-            func.sum(Solution.points),
+            func.coalesce(func.sum(Solution.points), 0),
         )
-        .join(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
+        .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
         .where(SheetAttempt.account_id == account.id)
         .group_by(SheetAttempt.id)
         .order_by(SheetAttempt.finished_at)
@@ -174,16 +174,25 @@ def get_sheet(
     }
 
 
-def sheet_points(task: Task, given: SheetAnswer | None) -> int:
-    answer = given.answer if given else None
-    answers = given.answers if given else None
+def answered(task: Task, given: SheetAnswer | None) -> bool:
+    if given is None:
+        return False
     if task.answer_format in CLOSED_FORMATS:
-        return scored_points(task, answer, None) if answer else 0
-    return scored_points(task, None, answers or [""] * len(task.scoring["results"]))
+        return bool((given.answer or "").strip())
+    if task.scoring["results"]:
+        return any(answer.strip() for answer in given.answers or [])
+    # Dowód pisze się na kartce, więc liczy się samo wejście w zadanie, jak na liście numerów.
+    return given.seconds > 0
 
 
-# Oddanie całego arkusza. Każde zadanie dostaje rozwiązanie, także bez odpowiedzi (0 pkt),
-# jak na egzaminie, gdzie oddaje się cały arkusz.
+def sheet_points(task: Task, given: SheetAnswer) -> int:
+    if task.answer_format in CLOSED_FORMATS:
+        return scored_points(task, given.answer, None)
+    return scored_points(task, None, given.answers or [""] * len(task.scoring["results"]))
+
+
+# Oddanie całego arkusza. Zadanie bez odpowiedzi ma w wyniku 0 pkt, ale nie dostaje rozwiązania
+# (SheetAttempt.skipped_seconds).
 @router.post("/{exam}/{key}")
 def hand_in_sheet(
     exam: ExamCode,
@@ -206,29 +215,36 @@ def hand_in_sheet(
         minutes=MINUTES[exam],
         started_at=body.started_at,
         paused_seconds=body.paused_seconds,
+        skipped_seconds={
+            str(task.id): given[task.id].seconds if task.id in given else 0
+            for task in tasks
+            if not answered(task, given.get(task.id))
+        },
     )
     session.add(attempt)
     session.flush()
     for task in tasks:
         answer = given.get(task.id)
+        if not answered(task, answer):
+            continue
         is_open = task.answer_format == "otwarte"
         session.add(
             Solution(
                 account_id=account.id,
                 task_id=task.id,
                 mode="arkusz",
-                answer=None if is_open or answer is None else answer.answer,
+                answer=None if is_open else answer.answer,
                 points=sheet_points(task, answer),
                 open_answer=(
                     {
-                        "answers": (answer.answers if answer else None) or [],
+                        "answers": answer.answers or [],
                         "checked": "program" if task.scoring["results"] else "bez-oceny",
                     }
                     if is_open
                     else None
                 ),
                 sheet_attempt_id=attempt.id,
-                seconds=answer.seconds if answer else 0,
+                seconds=answer.seconds,
             )
         )
     session.commit()
@@ -244,11 +260,16 @@ def used_seconds(attempt: SheetAttempt) -> int:
 # Wynik arkusza z czasami zadań. Ten sam dla ucznia, dla właściciela w panelu i, później,
 # dla korepetytora ucznia.
 def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
+    skipped = {int(task_id): seconds for task_id, seconds in attempt.skipped_seconds.items()}
     rows = session.execute(
         select(Solution, Task, Topic)
-        .join(Task, Task.id == Solution.task_id)
+        .select_from(Task)
         .join(Topic, Topic.id == Task.topic_id)
-        .where(Solution.sheet_attempt_id == attempt.id)
+        .outerjoin(
+            Solution,
+            and_(Solution.task_id == Task.id, Solution.sheet_attempt_id == attempt.id),
+        )
+        .where(or_(Solution.id.is_not(None), Task.id.in_(skipped)))
         .order_by(Task.number, Task.subnumber)
     ).all()
     max_points = sum(task.max_points for _, task, _ in rows)
@@ -283,11 +304,12 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "minutes": attempt.minutes,
         "finished_at": attempt.finished_at.isoformat(),
         "used_seconds": used_seconds(attempt),
-        "points": sum(solution.points for solution, _, _ in rows),
+        "points": sum(solution.points for solution, _, _ in rows if solution),
         "max_points": max_points,
         "tasks": [
             {
-                "solution_id": solution.id,
+                # Bez rozwiązania, gdy uczeń zostawił zadanie bez odpowiedzi.
+                "solution_id": solution.id if solution else None,
                 "task_id": task.id,
                 "topic": topic.code,
                 "topic_name": topic.name,
@@ -295,16 +317,18 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "subnumber": task.subnumber,
                 "answer_format": task.answer_format,
                 "max_points": task.max_points,
-                "points": solution.points,
-                "answer": solution.answer,
-                "answers": solution.open_answer["answers"] if solution.open_answer else None,
+                "points": solution.points if solution else 0,
+                "answer": solution.answer if solution else None,
+                "answers": (
+                    solution.open_answer["answers"] if solution and solution.open_answer else None
+                ),
                 "key": answer_key(task),
-                "seconds": solution.seconds,
+                "seconds": solution.seconds if solution else skipped[task.id],
                 "plan_seconds": round(task.max_points * seconds_per_point),
                 "average_seconds": (
                     round(averages[task.id]) if task.id in averages else None
                 ),
-                "rating": solution.rating,
+                "rating": solution.rating if solution else None,
             }
             for solution, task, topic in rows
         ],
@@ -320,14 +344,12 @@ def panel_attempts(session: Session = Depends(get_session)):
             Account.email,
             Exam.code,
             SourceKind.name,
-            func.sum(Solution.points),
-            func.sum(Task.max_points),
+            func.coalesce(func.sum(Solution.points), 0),
         )
         .join(Account, Account.id == SheetAttempt.account_id)
         .join(Exam, Exam.id == SheetAttempt.exam_id)
         .join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id)
-        .join(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
-        .join(Task, Task.id == Solution.task_id)
+        .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
         .group_by(SheetAttempt.id, Account.email, Exam.code, SourceKind.name)
         .order_by(SheetAttempt.finished_at.desc())
     ).all()
@@ -343,9 +365,10 @@ def panel_attempts(session: Session = Depends(get_session)):
             "finished_at": attempt.finished_at.isoformat(),
             "used_seconds": used_seconds(attempt),
             "points": points,
-            "max_points": max_points,
+            # Oddać można tylko pełny arkusz, więc ma on tyle punktów co egzamin.
+            "max_points": FULL_POINTS[exam],
         }
-        for attempt, email, exam, source, points, max_points in rows
+        for attempt, email, exam, source, points in rows
     ]
 
 

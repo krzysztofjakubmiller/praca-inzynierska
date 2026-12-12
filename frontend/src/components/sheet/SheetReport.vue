@@ -77,7 +77,7 @@ function percent(part: number, whole: number): string {
     </section>
 
     <ol class="report__tasks">
-      <li v-for="task in result.tasks" :key="task.solution_id" class="report__card">
+      <li v-for="task in result.tasks" :key="task.task_id" class="report__card">
         <div class="report__head">
           <h2 class="report__name">Zadanie {{ taskNumber(task) }}</h2>
           <span

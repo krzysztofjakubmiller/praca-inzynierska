@@ -25,7 +25,8 @@ export interface Sheet {
 }
 
 export interface SheetResultTask {
-  solution_id: number
+  /** null przy zadaniu bez odpowiedzi: nie liczy się jako zrobione i wraca w ćwiczeniach. */
+  solution_id: number | null
   task_id: number
   topic: string
   topic_name: string

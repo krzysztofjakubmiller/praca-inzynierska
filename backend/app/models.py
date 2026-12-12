@@ -375,6 +375,9 @@ class SheetAttempt(Base):
     started_at: Mapped[datetime]
     finished_at: Mapped[datetime] = mapped_column(server_default=func.now())
     paused_seconds: Mapped[int]
+    # Zadanie bez odpowiedzi nie dostaje rozwiązania, żeby nie liczyło się na mapie jako zrobione
+    # i dalej wracało w ćwiczeniach. Jego czas zostaje tutaj, pod id zadania.
+    skipped_seconds: Mapped[dict[str, int]] = mapped_column(JSONB, server_default="{}")
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy

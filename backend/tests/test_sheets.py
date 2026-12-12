@@ -76,7 +76,7 @@ def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
     assert "answer" not in data["tasks"][0]
 
 
-def test_hand_in_scores_every_task_and_saves_times(client, account, sheet, session):
+def test_hand_in_scores_answered_tasks_and_saves_times(client, account, sheet, session):
     closed, open_task, rest = sheet
 
     response = hand_in(
@@ -95,11 +95,11 @@ def test_hand_in_scores_every_task_and_saves_times(client, account, sheet, sessi
     assert [(s.task_id, s.points, s.seconds, s.mode) for s in solutions] == [
         (closed.id, 1, 90, "arkusz"),
         (open_task.id, 2, 400, "arkusz"),
-        (rest.id, 0, 0, "arkusz"),
     ]
+    assert attempt.skipped_seconds == {str(rest.id): 0}
 
 
-def test_empty_answers_give_no_points(client, account, sheet):
+def test_empty_answers_give_no_points_and_keep_time(client, account, sheet, session):
     closed, open_task, _ = sheet
 
     response = hand_in(
@@ -113,6 +113,24 @@ def test_empty_answers_give_no_points(client, account, sheet):
     assert response.status_code == 200
     result = client.get(f"/api/sheets/attempts/{response.json()['id']}", headers=COOKIE).json()
     assert result["points"] == 0
+    assert [(task["solution_id"], task["seconds"]) for task in result["tasks"]] == [
+        (None, 5),
+        (None, 5),
+        (None, 0),
+    ]
+    assert session.scalars(select(Solution)).all() == []
+
+
+def test_unanswered_task_is_not_done_and_stays_in_practice(client, account, sheet):
+    hand_in(client, [{"task_id": sheet[0].id, "answer": "C", "seconds": 30}])
+
+    progress = client.get("/api/practice/progress/matura-podstawowa", headers=COOKIE).json()
+    practice = client.get(
+        "/api/practice/topic/matura-podstawowa/logarytmy/next", headers=COOKIE
+    ).json()
+
+    assert progress["topics"]["logarytmy"]["done"] == 1
+    assert practice["left"] == 2
 
 
 def test_task_from_another_sheet_is_rejected(client, account, sheet, session):
