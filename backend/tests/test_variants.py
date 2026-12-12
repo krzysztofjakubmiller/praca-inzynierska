@@ -238,6 +238,15 @@ def test_thousands_format_like_cke():
     )
 
 
+def test_word_format_like_cke():
+    template = Template.model_validate(powers_template(content="Jest [[a | slownie]] razy większy"))
+
+    assert render(template, {"a": 3, "b": 2, "c": 5})["content"] == "Jest trzy razy większy"
+    too_big = Template.model_validate(powers_template(content="[[a*5 | slownie]]"))
+    with pytest.raises(Unreadable):
+        render(too_big, {"a": 3, "b": 2, "c": 5})
+
+
 def test_decimal_format_needs_a_finite_decimal():
     template = Template.model_validate(powers_template(content="$[[a/3 | dziesietnie]]$"))
 

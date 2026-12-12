@@ -199,15 +199,25 @@ def thousands_latex(value) -> str:
     return ("-" if value < 0 else "") + digits
 
 
+# Liczebnik w formie z „dwa razy”, bo tak CKE pisze krotności w treści zadań.
+WORDS = {
+    2: "dwa", 3: "trzy", 4: "cztery", 5: "pięć", 6: "sześć", 7: "siedem", 8: "osiem", 9: "dziewięć"
+}
+
+
 def show(placeholder: str, values: dict) -> str:
     # [[x]] to liczba w LaTeX-u (\frac{6}{5}), [[x | dziesietnie]] to 1{,}2,
-    # [[x | tysiace]] to 10\,400.
+    # [[x | tysiace]] to 10\,400, [[x | slownie]] to „trzy”.
     expression, _, style = placeholder.partition("|")
     value = evaluate(expression, values)
     if style.strip() == "dziesietnie":
         return decimal_latex(value)
     if style.strip() == "tysiace":
         return thousands_latex(value)
+    if style.strip() == "slownie":
+        if value not in WORDS:
+            raise Unreadable(f"{value} nie ma zapisu słownego, tylko liczby od 2 do 9")
+        return WORDS[int(value)]
     if style.strip():
         raise Unreadable(f"nieznany format {style.strip()}")
     return latex(value)
