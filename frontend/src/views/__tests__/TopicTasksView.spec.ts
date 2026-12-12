@@ -45,7 +45,10 @@ afterEach(() => {
 
 async function open() {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(DATA))))
-  await router.push({ name: 'topic-tasks', params: { exam: 'matura-podstawowa', topic: 'logarytmy' } })
+  await router.push({
+    name: 'topic-tasks',
+    params: { exam: 'matura-podstawowa', topic: 'logarytmy' },
+  })
   const wrapper = mount(TopicTasksView, {
     props: { exam: 'matura-podstawowa', topic: 'logarytmy' },
     global: { plugins: [router] },
@@ -72,21 +75,12 @@ describe('TopicTasksView', () => {
     )
   })
 
-  it('shows the same tasks as tiles in the matrix', async () => {
-    const wrapper = await open()
-
-    await wrapper.findAll('button').find((button) => button.text() === 'Macierz')!.trigger('click')
-
-    const tiles = wrapper.findAll('.topic-tasks__tile')
-    expect(tiles.map((tile) => tile.text())).toEqual(['1', '2', '3'])
-    expect(tiles[2]!.find('.topic-tasks__dot').exists()).toBe(true)
-    expect(tiles[1]!.attributes('href')).toBe('/matura-podstawowa/cwicz/logarytmy/41')
-  })
-
   it('shows only tasks from the chosen filters and keeps their numbers', async () => {
     const wrapper = await open()
 
-    const button = wrapper.findAll('.topic-tasks__filters button').find((item) => item.text() === 'Wzory')!
+    const button = wrapper
+      .findAll('.topic-tasks__filters button')
+      .find((item) => item.text() === 'Wzory')!
     await button.trigger('click')
     await flushPromises()
 

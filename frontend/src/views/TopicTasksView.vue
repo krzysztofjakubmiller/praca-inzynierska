@@ -29,7 +29,6 @@ const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
 const data = ref<TopicTasks | null>(null)
 const problem = ref('')
 const offline = ref(false)
-const view = ref<'lista' | 'macierz'>('lista')
 const chosenFilters = ref(filtersFromQuery(route.query.filtry))
 
 // Numery zadań zostają te same co bez filtrów, więc 21.7 to zawsze to samo zadanie.
@@ -159,14 +158,6 @@ function link(task: TopicTask) {
         </div>
 
         <div class="topic-tasks__tools">
-          <div class="topic-tasks__switch" role="group" aria-label="Widok zadań">
-            <button type="button" :aria-pressed="view === 'lista'" @click="view = 'lista'">
-              Lista
-            </button>
-            <button type="button" :aria-pressed="view === 'macierz'" @click="view = 'macierz'">
-              Macierz
-            </button>
-          </div>
           <div class="topic-tasks__switch" role="group" aria-label="Następne zadanie">
             <button
               type="button"
@@ -200,7 +191,7 @@ function link(task: TopicTask) {
           W tym temacie nie ma jeszcze zadań. Zadania z arkuszy dochodzą temat po temacie.
         </p>
 
-        <ol v-else-if="view === 'lista'" class="topic-tasks__list">
+        <ol v-else class="topic-tasks__list">
           <li v-for="task in shownTasks" :key="task.id">
             <RouterLink class="topic-tasks__row" :to="link(task)">
               <strong class="topic-tasks__number">{{ numberOf(task) }}</strong>
@@ -217,29 +208,6 @@ function link(task: TopicTask) {
             </RouterLink>
           </li>
         </ol>
-
-        <template v-else>
-          <ol class="topic-tasks__grid">
-            <li v-for="task in shownTasks" :key="task.id">
-              <RouterLink
-                class="topic-tasks__tile"
-                :class="`topic-tasks--${resultKind(task)}`"
-                :to="link(task)"
-                :title="`${taskSource(task)}, ${resultText(task)}`"
-                :aria-label="`${numberOf(task)}, ${taskSource(task)}, ${resultText(task)}${task.due ? `, ${reviewText(task)}` : ''}`"
-              >
-                {{ task.number_in_topic }}
-                <span v-if="dueToday(task)" class="topic-tasks__dot" aria-hidden="true" />
-              </RouterLink>
-            </li>
-          </ol>
-          <p class="topic-tasks__legend">
-            <span class="topic-tasks--dobrze">dobrze</span>
-            <span class="topic-tasks--czesciowo">część punktów</span>
-            <span class="topic-tasks--zle">źle</span>
-            <span><span class="topic-tasks__dot" aria-hidden="true" /> powtórka dziś</span>
-          </p>
-        </template>
       </template>
     </main>
   </div>
@@ -461,59 +429,6 @@ function link(task: TopicTask) {
 
 .topic-tasks--zle {
   color: var(--danger);
-}
-
-.topic-tasks__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
-  gap: 0.5rem;
-  list-style: none;
-  padding: 0;
-}
-
-.topic-tasks__tile {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border: 2px solid currentColor;
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-}
-
-.topic-tasks__tile.topic-tasks--nierobione {
-  border-color: var(--hairline);
-  color: var(--ink);
-}
-
-.topic-tasks__tile.topic-tasks--dobrze,
-.topic-tasks__tile.topic-tasks--zle {
-  background: color-mix(in srgb, currentColor 14%, var(--surface));
-}
-
-.topic-tasks__dot {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-.topic-tasks__tile .topic-tasks__dot {
-  position: absolute;
-  top: 0.3rem;
-  right: 0.3rem;
-}
-
-.topic-tasks__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 650;
 }
 
 .topic-tasks__empty {
