@@ -457,7 +457,7 @@ def test_student_cannot_rate_someone_elses_solution(client, account, task, sessi
 
 
 def test_database_rejects_unknown_mode(session, account, task):
-    session.add(Solution(account_id=account.id, task_id=task.id, mode="arkusz", points=0))
+    session.add(Solution(account_id=account.id, task_id=task.id, mode="egzamin", points=0))
 
     with pytest.raises(IntegrityError):
         session.flush()

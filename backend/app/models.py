@@ -309,7 +309,10 @@ class Profile(Base):
 class Solution(Base):
     __tablename__ = "solution"
     __table_args__ = (
-        CheckConstraint("mode in ('cwiczenie', 'losowe', 'powtorka')", name="solution_mode_valid"),
+        CheckConstraint(
+            "mode in ('cwiczenie', 'losowe', 'powtorka', 'arkusz')", name="solution_mode_valid"
+        ),
+        CheckConstraint("seconds >= 0", name="solution_seconds_not_negative"),
         CheckConstraint("points >= 0", name="solution_points_not_negative"),
         CheckConstraint(
             "rating in ('latwy', 'sredni', 'trudny', 'bardzo-trudny')", name="solution_rating_valid"
@@ -342,7 +345,36 @@ class Solution(Base):
     # rodzaju ocena-trudnosci.
     rating: Mapped[str | None]
     student_rating: Mapped[str | None]
+    # Arkusz, w którym uczeń rozwiązał zadanie, i ile sekund był przy nim, licząc wszystkie
+    # powroty do zadania. Puste poza arkuszem.
+    sheet_attempt_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sheet_attempt.id", ondelete="CASCADE")
+    )
+    seconds: Mapped[int | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# Jedno rozwiązanie całego arkusza z zegarem. Arkusz to zadania z jednego źródła, więc
+# podejście zapisuje źródło, a zadania i punkty są w rozwiązaniach z sheet_attempt_id.
+class SheetAttempt(Base):
+    __tablename__ = "sheet_attempt"
+    __table_args__ = (
+        CheckConstraint("paused_seconds >= 0", name="sheet_attempt_paused_not_negative"),
+        Index("sheet_attempt_by_account", "account_id", "finished_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
+    exam_id: Mapped[int] = mapped_column(ForeignKey("exam.id"))
+    source_kind_id: Mapped[int] = mapped_column(ForeignKey("source_kind.id"))
+    year: Mapped[int] = mapped_column(SmallInteger)
+    month: Mapped[int] = mapped_column(SmallInteger)
+    formula: Mapped[int] = mapped_column(SmallInteger)
+    # Czas egzaminu w chwili rozwiązywania, bo stała w kodzie może się kiedyś zmienić.
+    minutes: Mapped[int] = mapped_column(SmallInteger)
+    started_at: Mapped[datetime]
+    finished_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    paused_seconds: Mapped[int]
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy

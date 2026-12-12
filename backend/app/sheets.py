@@ -1,0 +1,302 @@
+from datetime import datetime
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.access import require_password
+from app.accounts import current_account
+from app.db import get_session
+from app.models import Account, Exam, SheetAttempt, Solution, SourceKind, Task, Topic
+from app.practice import (
+    CLOSED_FORMATS,
+    READY_FOR_STUDENT,
+    answer_key,
+    scored_points,
+    task_for_student,
+)
+
+router = APIRouter(prefix="/api/sheets", dependencies=[Depends(require_password)])
+
+ExamCode = Literal["matura-podstawowa", "matura-rozszerzona", "e8"]
+
+# Jeden czas na egzamin, taki jak dziś, także przy starszych arkuszach, bo uczeń ćwiczy pod
+# tegoroczny egzamin. Wcześniej E8 trwał 100 minut (do 2024), a podstawa formuły 2015
+# 170 minut.
+MINUTES = {"matura-podstawowa": 180, "matura-rozszerzona": 180, "e8": 125}
+# Tyle punktów ma cały arkusz. Arkusz z mniejszą sumą nie ma w bazie części zadań, więc wynik
+# i czas nie dałyby się porównać z egzaminem.
+FULL_POINTS = {"matura-podstawowa": 50, "matura-rozszerzona": 50, "e8": 30}
+# Średni czas innych uczniów dopiero od tylu osób; z jednej czy dwóch nic nie wynika.
+MIN_STUDENTS = 3
+
+
+class SheetAnswer(BaseModel):
+    task_id: int
+    # Zadanie zamknięte: zaznaczona odpowiedź.
+    answer: str | None = None
+    # Zadanie otwarte: wpisane wyniki końcowe, puste pole to brak wyniku.
+    answers: list[str] | None = None
+    # Czas przy zadaniu, ze wszystkimi powrotami do niego.
+    seconds: int = Field(ge=0)
+
+
+class SheetIn(BaseModel):
+    started_at: datetime
+    paused_seconds: int = Field(ge=0)
+    answers: list[SheetAnswer]
+
+
+# Arkusz w adresie, np. „maj-2025-5-2023”: rodzaj źródła, rok, miesiąc i formuła, czyli to,
+# co odróżnia jeden arkusz od drugiego.
+def sheet_key(source: str, year: int, month: int, formula: int) -> str:
+    return f"{source}-{year}-{month}-{formula}"
+
+
+def full_sheet(session: Session, exam: str, key: str) -> tuple[SourceKind, list[Task]]:
+    missing = HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    parts = key.split("-")
+    if len(parts) != 4 or not all(part.isdigit() for part in parts[1:]):
+        raise missing
+    year, month, formula = (int(part) for part in parts[1:])
+    rows = session.execute(
+        select(Task, READY_FOR_STUDENT)
+        .join(SourceKind, SourceKind.id == Task.source_kind_id)
+        .join(Exam, Exam.id == Task.exam_id)
+        .where(
+            Exam.code == exam,
+            SourceKind.code == parts[0],
+            Task.year == year,
+            Task.month == month,
+            Task.formula == formula,
+        )
+        .order_by(Task.number, Task.subnumber)
+    ).all()
+    tasks = [task for task, _ in rows]
+    full = sum(task.max_points for task in tasks) == FULL_POINTS[exam]
+    if not full or not all(ready for _, ready in rows):
+        raise missing
+    return session.get(SourceKind, tasks[0].source_kind_id), tasks
+
+
+# Przed trasami z egzaminem w adresie, bo „attempts” pasowałoby też do /{exam}/{key}.
+@router.get("/attempts/{attempt_id}")
+def sheet_result(
+    attempt_id: int,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    attempt = session.get(SheetAttempt, attempt_id)
+    if attempt is None or attempt.account_id != account.id:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    return attempt_result(session, attempt)
+
+
+# Pełne arkusze egzaminu, od najnowszego, z ostatnim wynikiem ucznia.
+@router.get("/{exam}")
+def list_sheets(
+    exam: ExamCode,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    rows = session.execute(
+        select(
+            SourceKind.id,
+            SourceKind.code,
+            SourceKind.name,
+            Task.year,
+            Task.month,
+            Task.formula,
+            func.count(),
+            func.sum(Task.max_points),
+            func.bool_and(READY_FOR_STUDENT),
+        )
+        .join(SourceKind, SourceKind.id == Task.source_kind_id)
+        .join(Exam, Exam.id == Task.exam_id)
+        .where(Exam.code == exam)
+        .group_by(SourceKind.id, Task.year, Task.month, Task.formula)
+        .order_by(Task.year.desc(), Task.month.desc(), Task.formula.desc())
+    ).all()
+    attempts = session.execute(
+        select(
+            SheetAttempt.id,
+            SheetAttempt.source_kind_id,
+            SheetAttempt.year,
+            SheetAttempt.month,
+            SheetAttempt.formula,
+            func.sum(Solution.points),
+        )
+        .join(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
+        .where(SheetAttempt.account_id == account.id)
+        .group_by(SheetAttempt.id)
+        .order_by(SheetAttempt.finished_at)
+    ).all()
+    # Późniejsze podejście nadpisuje wcześniejsze, więc zostaje ostatnie.
+    last = {tuple(row[1:5]): {"id": row[0], "points": row[5]} for row in attempts}
+    return [
+        {
+            "key": sheet_key(code, year, month, formula),
+            "source": name,
+            "year": year,
+            "month": month,
+            "formula": formula,
+            "tasks": count,
+            "points": points,
+            "last": last.get((source_id, year, month, formula)),
+        }
+        for source_id, code, name, year, month, formula, count, points, ready in rows
+        if ready and points == FULL_POINTS[exam]
+    ]
+
+
+@router.get("/{exam}/{key}")
+def get_sheet(
+    exam: ExamCode,
+    key: str,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    source, tasks = full_sheet(session, exam, key)
+    return {
+        "key": key,
+        "source": source.name,
+        "year": tasks[0].year,
+        "month": tasks[0].month,
+        "formula": tasks[0].formula,
+        "minutes": MINUTES[exam],
+        "points": FULL_POINTS[exam],
+        "tasks": [task_for_student(session, task) for task in tasks],
+    }
+
+
+def sheet_points(task: Task, given: SheetAnswer | None) -> int:
+    answer = given.answer if given else None
+    answers = given.answers if given else None
+    if task.answer_format in CLOSED_FORMATS:
+        return scored_points(task, answer, None) if answer else 0
+    return scored_points(task, None, answers or [""] * len(task.scoring["results"]))
+
+
+# Oddanie całego arkusza. Każde zadanie dostaje rozwiązanie, także bez odpowiedzi (0 pkt),
+# jak na egzaminie, gdzie oddaje się cały arkusz.
+@router.post("/{exam}/{key}")
+def hand_in_sheet(
+    exam: ExamCode,
+    key: str,
+    body: SheetIn,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    source, tasks = full_sheet(session, exam, key)
+    given = {answer.task_id: answer for answer in body.answers}
+    if not given.keys() <= {task.id for task in tasks}:
+        raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
+    attempt = SheetAttempt(
+        account_id=account.id,
+        exam_id=source.exam_id,
+        source_kind_id=source.id,
+        year=tasks[0].year,
+        month=tasks[0].month,
+        formula=tasks[0].formula,
+        minutes=MINUTES[exam],
+        started_at=body.started_at,
+        paused_seconds=body.paused_seconds,
+    )
+    session.add(attempt)
+    session.flush()
+    for task in tasks:
+        answer = given.get(task.id)
+        is_open = task.answer_format == "otwarte"
+        session.add(
+            Solution(
+                account_id=account.id,
+                task_id=task.id,
+                mode="arkusz",
+                answer=None if is_open or answer is None else answer.answer,
+                points=sheet_points(task, answer),
+                open_answer=(
+                    {
+                        "answers": (answer.answers if answer else None) or [],
+                        "checked": "program" if task.scoring["results"] else "bez-oceny",
+                    }
+                    if is_open
+                    else None
+                ),
+                sheet_attempt_id=attempt.id,
+                seconds=answer.seconds if answer else 0,
+            )
+        )
+    session.commit()
+    return {"id": attempt.id}
+
+
+# Wynik arkusza z czasami zadań. Ten sam dla ucznia i, później, dla jego korepetytora.
+def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
+    rows = session.execute(
+        select(Solution, Task, Topic)
+        .join(Task, Task.id == Solution.task_id)
+        .join(Topic, Topic.id == Task.topic_id)
+        .where(Solution.sheet_attempt_id == attempt.id)
+        .order_by(Task.number, Task.subnumber)
+    ).all()
+    max_points = sum(task.max_points for _, task, _ in rows)
+    # Plan: czas egzaminu rozłożony na zadania według punktów.
+    seconds_per_point = attempt.minutes * 60 / max_points
+    averages = dict(
+        session.execute(
+            select(Solution.task_id, func.avg(Solution.seconds))
+            .where(
+                Solution.mode == "arkusz",
+                Solution.task_id.in_([task.id for _, task, _ in rows]),
+                Solution.account_id != attempt.account_id,
+                Solution.seconds > 0,
+            )
+            .group_by(Solution.task_id)
+            .having(func.count(Solution.account_id.distinct()) >= MIN_STUDENTS)
+        ).all()
+    )
+    used = (attempt.finished_at - attempt.started_at).total_seconds() - attempt.paused_seconds
+    return {
+        "id": attempt.id,
+        "exam": session.get(Exam, attempt.exam_id).code,
+        "key": sheet_key(
+            session.get(SourceKind, attempt.source_kind_id).code,
+            attempt.year,
+            attempt.month,
+            attempt.formula,
+        ),
+        "source": session.get(SourceKind, attempt.source_kind_id).name,
+        "year": attempt.year,
+        "month": attempt.month,
+        "formula": attempt.formula,
+        "minutes": attempt.minutes,
+        "finished_at": attempt.finished_at.isoformat(),
+        "used_seconds": max(round(used), 0),
+        "points": sum(solution.points for solution, _, _ in rows),
+        "max_points": max_points,
+        "tasks": [
+            {
+                "solution_id": solution.id,
+                "task_id": task.id,
+                "topic": topic.code,
+                "topic_name": topic.name,
+                "number": task.number,
+                "subnumber": task.subnumber,
+                "answer_format": task.answer_format,
+                "max_points": task.max_points,
+                "points": solution.points,
+                "answer": solution.answer,
+                "answers": solution.open_answer["answers"] if solution.open_answer else None,
+                "key": answer_key(task),
+                "seconds": solution.seconds,
+                "plan_seconds": round(task.max_points * seconds_per_point),
+                "average_seconds": (
+                    round(averages[task.id]) if task.id in averages else None
+                ),
+                "rating": solution.rating,
+            }
+            for solution, task, topic in rows
+        ],
+    }

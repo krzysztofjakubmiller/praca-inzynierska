@@ -5,7 +5,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app import accounts, analysis, panel, panel_ai, panel_templates, practice, profile, survey
+from app import (
+    accounts,
+    analysis,
+    panel,
+    panel_ai,
+    panel_templates,
+    practice,
+    profile,
+    sheets,
+    survey,
+)
 from app.access import require_password
 from app.db import get_session
 
@@ -16,6 +26,7 @@ app.include_router(panel_ai.router)
 app.include_router(accounts.router)
 app.include_router(profile.router)
 app.include_router(practice.router)
+app.include_router(sheets.router)
 app.include_router(survey.router)
 app.include_router(analysis.router)
 

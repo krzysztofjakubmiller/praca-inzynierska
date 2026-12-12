@@ -77,7 +77,8 @@ class VariantIn(BaseModel):
 
 
 class GradeIn(BaseModel):
-    mode: Literal["cwiczenie", "losowe", "powtorka"]
+    # „arkusz” tylko z solution_id: ocena zadania z oddanego arkusza na ekranie wyniku.
+    mode: Literal["cwiczenie", "losowe", "powtorka", "arkusz"]
     answers: list[str] | None = None
     # Złe rozwiązanie, które już jest: kolejna ocena do niego, a liczy się najlepsza.
     solution_id: int | None = None
@@ -216,19 +217,19 @@ def task_for_student(session: Session, task: Task, variant: dict | None = None) 
     return shown
 
 
-def scored_points(task: Task, body: SolutionIn) -> int:
+def scored_points(task: Task, answer: str | None, answers: list[str] | None) -> int:
     if task.answer_format in CLOSED_FORMATS:
-        if not body.answer:
+        if not answer:
             raise HTTPException(status_code=422, detail=["Zaznacz odpowiedź."])
         # Jak w arkuszu CKE: punkt tylko za całą odpowiedź, także w prawda-fałsz.
-        return task.max_points if body.answer == answer_key(task) else 0
+        return task.max_points if answer == answer_key(task) else 0
     results = task.scoring["results"]
     # Dowód bez oceny AI (uczeń pominął zdjęcie albo AI nie działa) nie dostaje punktów.
     if not results:
         return 0
-    if body.answers is None or len(body.answers) != len(results):
+    if answers is None or len(answers) != len(results):
         raise HTTPException(status_code=422, detail=["Wpisz wszystkie wyniki."])
-    lost = [lost_points(given, result) for given, result in zip(body.answers, results)]
+    lost = [lost_points(given, result) for given, result in zip(answers, results)]
     # Części z własnymi punktami liczą się osobno; inaczej komplet tylko za wszystkie wyniki.
     if "part" in results[0]:
         return sum(
@@ -246,6 +247,9 @@ def scored_points(task: Task, body: SolutionIn) -> int:
 # zamiast 28 cm^2, egzaminator uznaje za dobry. Gdy zasady wymagają jednostki, dobra liczba bez
 # jednostki albo z niewłaściwą jednostką to dla CKE błąd rachunkowy, czyli 1 punkt.
 def lost_points(given: str, result: dict) -> int | None:
+    # W arkuszu, jak na egzaminie, można zostawić puste pole.
+    if not given.strip():
+        return None
     same = equivalent(given, result["expected"], result["kind"])
     # Podgląd pod polem nie pozwala wysłać nieczytelnego wpisu, więc tu to tylko zabezpieczenie.
     if same is None:
@@ -278,7 +282,7 @@ def save_solution(
         mode=body.mode,
         variant=body.variant,
         answer=body.answer if task.answer_format in CLOSED_FORMATS else None,
-        points=scored_points(task, body),
+        points=scored_points(task, body.answer, body.answers),
         open_answer=(
             {
                 "answers": body.answers or [],

@@ -1,0 +1,228 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from sqlalchemy import select
+
+from app.models import Account, SheetAttempt, Solution
+# account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc wystarczy import.
+from tests.test_practice import COOKIE, account, client  # noqa: F401
+from tests.test_task import make_task
+
+KEY_2025 = "maj-2025-5-2023"
+
+
+# Arkusz za 50 pkt: zamknięte za 1 pkt, otwarte za 2 pkt i zamknięte za resztę punktów.
+@pytest.fixture
+def sheet(session):
+    common = dict(year=2025, month=5, review_status="sprawdzone")
+    closed = make_task(session, number=1, **common)
+    open_task = make_task(
+        session,
+        number=2,
+        answer_format="otwarte",
+        choices=None,
+        answer="$x = 3$",
+        max_points=2,
+        scoring={"results": [{"expected": "$x = 3$", "kind": "liczba"}], "rules": "2 pkt"},
+        **common,
+    )
+    rest = make_task(session, number=3, max_points=47, **common)
+    return [closed, open_task, rest]
+
+
+def other_student(session, email):
+    other = Account(email=email, password_hash="skrot")
+    session.add(other)
+    session.flush()
+    return other
+
+
+def hand_in(client, answers, started=None):
+    started = started or datetime.now(UTC) - timedelta(minutes=30)
+    return client.post(
+        f"/api/sheets/matura-podstawowa/{KEY_2025}",
+        json={"started_at": started.isoformat(), "paused_seconds": 0, "answers": answers},
+        headers=COOKIE,
+    )
+
+
+def test_list_shows_only_full_sheets(client, account, sheet, session):
+    make_task(session, year=2024, month=5, number=1, review_status="sprawdzone")
+
+    response = client.get("/api/sheets/matura-podstawowa", headers=COOKIE)
+
+    assert response.status_code == 200
+    assert [row["key"] for row in response.json()] == [KEY_2025]
+    assert response.json()[0]["points"] == 50
+    assert response.json()[0]["last"] is None
+
+
+def test_sheet_with_unchecked_task_is_not_full(client, account, sheet, session):
+    sheet[2].review_status = "do-sprawdzenia"
+    session.flush()
+
+    assert client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json() == []
+    response = client.get(f"/api/sheets/matura-podstawowa/{KEY_2025}", headers=COOKIE)
+    assert response.status_code == 404
+
+
+def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
+    response = client.get(f"/api/sheets/matura-podstawowa/{KEY_2025}", headers=COOKIE)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["minutes"] == 180
+    assert [task["number"] for task in data["tasks"]] == [1, 2, 3]
+    assert "answer" not in data["tasks"][0]
+
+
+def test_hand_in_scores_every_task_and_saves_times(client, account, sheet, session):
+    closed, open_task, rest = sheet
+
+    response = hand_in(
+        client,
+        [
+            {"task_id": closed.id, "answer": "C", "seconds": 90},
+            {"task_id": open_task.id, "answers": ["3"], "seconds": 400},
+        ],
+    )
+
+    assert response.status_code == 200
+    attempt = session.get(SheetAttempt, response.json()["id"])
+    solutions = session.scalars(
+        select(Solution).where(Solution.sheet_attempt_id == attempt.id).order_by(Solution.task_id)
+    ).all()
+    assert [(s.task_id, s.points, s.seconds, s.mode) for s in solutions] == [
+        (closed.id, 1, 90, "arkusz"),
+        (open_task.id, 2, 400, "arkusz"),
+        (rest.id, 0, 0, "arkusz"),
+    ]
+
+
+def test_empty_answers_give_no_points(client, account, sheet):
+    closed, open_task, _ = sheet
+
+    response = hand_in(
+        client,
+        [
+            {"task_id": closed.id, "answer": "", "seconds": 5},
+            {"task_id": open_task.id, "answers": [""], "seconds": 5},
+        ],
+    )
+
+    assert response.status_code == 200
+    result = client.get(f"/api/sheets/attempts/{response.json()['id']}", headers=COOKIE).json()
+    assert result["points"] == 0
+
+
+def test_task_from_another_sheet_is_rejected(client, account, sheet, session):
+    stranger = make_task(session, year=2024, number=1, review_status="sprawdzone")
+
+    response = hand_in(client, [{"task_id": stranger.id, "answer": "C", "seconds": 5}])
+
+    assert response.status_code == 422
+
+
+def test_result_has_plan_and_time_used(client, account, sheet):
+    closed, _, _ = sheet
+    started = datetime.now(UTC) - timedelta(minutes=40)
+
+    attempt_id = hand_in(
+        client, [{"task_id": closed.id, "answer": "B", "seconds": 60}], started
+    ).json()["id"]
+    result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+
+    assert result["points"] == 0
+    assert result["max_points"] == 50
+    assert 40 * 60 <= result["used_seconds"] < 41 * 60
+    first = result["tasks"][0]
+    # 180 minut na 50 pkt to 216 sekund za punkt.
+    assert first["plan_seconds"] == 216
+    assert first["key"] == "C"
+    assert first["answer"] == "B"
+    assert first["average_seconds"] is None
+
+
+def test_average_time_needs_three_other_students(client, account, sheet, session):
+    closed = sheet[0]
+    for index, seconds in enumerate([60, 120, 180]):
+        other = other_student(session, f"uczen{index}@example.com")
+        attempt = SheetAttempt(
+            account_id=other.id,
+            exam_id=closed.exam_id,
+            source_kind_id=closed.source_kind_id,
+            year=2025,
+            month=5,
+            formula=2023,
+            minutes=180,
+            started_at=datetime.now(UTC),
+            paused_seconds=0,
+        )
+        session.add(attempt)
+        session.flush()
+        session.add(
+            Solution(
+                account_id=other.id,
+                task_id=closed.id,
+                mode="arkusz",
+                points=1,
+                sheet_attempt_id=attempt.id,
+                seconds=seconds,
+            )
+        )
+        session.flush()
+        attempt_id = hand_in(client, [{"task_id": closed.id, "answer": "C", "seconds": 30}]).json()[
+            "id"
+        ]
+        average = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()[
+            "tasks"
+        ][0]["average_seconds"]
+        assert average == (None if index < 2 else 120)
+
+
+def test_list_shows_last_result(client, account, sheet):
+    closed = sheet[0]
+    hand_in(client, [{"task_id": closed.id, "answer": "B", "seconds": 5}])
+    last = hand_in(client, [{"task_id": closed.id, "answer": "C", "seconds": 5}]).json()["id"]
+
+    row = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()[0]
+
+    assert row["last"] == {"id": last, "points": 1}
+
+
+def test_someone_elses_result_is_hidden(client, account, sheet, session):
+    other = other_student(session, "ktos@example.com")
+    attempt = SheetAttempt(
+        account_id=other.id,
+        exam_id=sheet[0].exam_id,
+        source_kind_id=sheet[0].source_kind_id,
+        year=2025,
+        month=5,
+        formula=2023,
+        minutes=180,
+        started_at=datetime.now(UTC),
+        paused_seconds=0,
+    )
+    session.add(attempt)
+    session.flush()
+
+    response = client.get(f"/api/sheets/attempts/{attempt.id}", headers=COOKIE)
+
+    assert response.status_code == 404
+
+
+def test_sheet_task_can_be_rated_for_reviews(client, account, sheet, session):
+    closed = sheet[0]
+    attempt_id = hand_in(client, [{"task_id": closed.id, "answer": "B", "seconds": 5}]).json()["id"]
+    solution_id = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()[
+        "tasks"
+    ][0]["solution_id"]
+
+    response = client.post(
+        f"/api/practice/solutions/{solution_id}/rating",
+        json={"rating": "trudny"},
+        headers=COOKIE,
+    )
+
+    assert response.status_code == 200
+    assert session.get(Solution, solution_id).rating == "trudny"
