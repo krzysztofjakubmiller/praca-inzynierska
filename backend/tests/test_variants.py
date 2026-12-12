@@ -82,6 +82,19 @@ def test_choices_equal_in_value_are_equal():
     assert not has_equal_choices({"choices": {"A": "$4^{6}$", "B": "$2^{13}$", "C": "tak"}})
 
 
+def test_data_on_the_figure_count_as_different_variants():
+    task = Task(
+        **POWERS | {"figures": {"content": {"type": "os-liczbowa", "labels": [0, 3]}}, "has_figure": True}
+    )
+    template = powers_template(
+        content=POWERS["content"],
+        choices=POWERS["choices"],
+        figures={"content": {"type": "os-liczbowa", "labels": [0, "[[b]]"]}},
+    )
+
+    assert check_template(task, template)["problems"] == []
+
+
 def test_same_data_in_every_draw_fails():
     template = powers_template(content=POWERS["content"], choices=POWERS["choices"])
 

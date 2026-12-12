@@ -443,9 +443,10 @@ def check_template(task: Task, data) -> dict:
                 continue
             result["successful"] += 1
             found = variant_problems(rendered)
-            # Różne warianty to różne dane w treści; ten sam wynik przy innych danych jest dobry.
+            # Różne warianty to różne dane w treści albo na rysunku (np. proste na wykresie przy
+            # stałej treści); ten sam wynik przy innych danych jest dobry.
             if not found:
-                seen.add(rendered["content"])
+                seen.add(json.dumps([rendered["content"], rendered["figures"]], sort_keys=True))
         for problem in found:
             # Ten sam błąd w wielu losowaniach to jeden problem, z przykładem liczb.
             if not any(known.startswith(problem) for known in problems):
