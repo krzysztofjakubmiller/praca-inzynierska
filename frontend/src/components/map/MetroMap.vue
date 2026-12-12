@@ -55,14 +55,28 @@ function measure(text: string, fontSize: number, bold = false): number {
   return width ?? 0
 }
 
+// Otwarty panel stacji zwęża mapę. Orientacja zostaje wtedy taka jak przed otwarciem, żeby mapa
+// tylko się zmniejszyła, a nie przeskoczyła z poziomu w pion. Zmienia ją dopiero zmiana okna,
+// np. obrót telefonu.
+const kept = ref<{ orientation: Orientation; window: string }>()
+const windowSize = () => `${window.innerWidth}x${window.innerHeight}`
+
 const drawing = computed<MapDrawing | undefined>(() => {
   if (!size.value || !fontReady.value) return undefined
+  const locked =
+    props.selected && kept.value?.window === windowSize() ? kept.value.orientation : undefined
   return drawMap(props.map, {
     ...size.value,
-    orientation: props.orientation,
+    orientation: props.orientation ?? locked,
     progress: props.progress,
     measure,
   })
+})
+
+watch(drawing, (current) => {
+  if (current && !props.selected) {
+    kept.value = { orientation: current.orientation, window: windowSize() }
+  }
 })
 
 function describe(id: string): string {
