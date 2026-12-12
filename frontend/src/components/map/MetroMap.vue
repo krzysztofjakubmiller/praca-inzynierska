@@ -56,26 +56,29 @@ function measure(text: string, fontSize: number, bold = false): number {
 }
 
 // Otwarty panel stacji zwęża mapę. Orientacja zostaje wtedy taka jak przed otwarciem, żeby mapa
-// tylko się zmniejszyła, a nie przeskoczyła z poziomu w pion. Zmienia ją dopiero zmiana okna,
-// np. obrót telefonu.
-const kept = ref<{ orientation: Orientation; window: string }>()
+// tylko się zmniejszyła, a nie przeskoczyła z poziomu w pion. Po zamknięciu panelu blokada trwa,
+// aż mapa wróci do dawnej szerokości, bo kolumna panelu chowa się chwilę. Orientację zmienia
+// dopiero zmiana okna, np. obrót telefonu.
+const kept = ref<{ orientation: Orientation; window: string; width: number }>()
 const windowSize = () => `${window.innerWidth}x${window.innerHeight}`
+const locked = computed(() => {
+  if (!kept.value || !size.value || kept.value.window !== windowSize()) return undefined
+  return props.selected || size.value.width < kept.value.width ? kept.value.orientation : undefined
+})
 
 const drawing = computed<MapDrawing | undefined>(() => {
   if (!size.value || !fontReady.value) return undefined
-  const locked =
-    props.selected && kept.value?.window === windowSize() ? kept.value.orientation : undefined
   return drawMap(props.map, {
     ...size.value,
-    orientation: props.orientation ?? locked,
+    orientation: props.orientation ?? locked.value,
     progress: props.progress,
     measure,
   })
 })
 
 watch(drawing, (current) => {
-  if (current && !props.selected) {
-    kept.value = { orientation: current.orientation, window: windowSize() }
+  if (current && size.value && !locked.value && !props.selected) {
+    kept.value = { orientation: current.orientation, window: windowSize(), width: size.value.width }
   }
 })
 
