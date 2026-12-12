@@ -231,6 +231,7 @@ export interface SheetAttempt {
   year: number
   month: number
   formula: number
+  check: number | null
   finished_at: string
   used_seconds: number
   points: number

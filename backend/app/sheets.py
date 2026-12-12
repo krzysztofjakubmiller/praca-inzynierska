@@ -17,6 +17,7 @@ from app.practice import (
     scored_points,
     task_for_student,
 )
+from app.variants import pick_variant, task_with_variant
 
 router = APIRouter(prefix="/api/sheets", dependencies=[Depends(require_password)])
 panel_router = APIRouter(
@@ -35,6 +36,11 @@ MINUTES = {"matura-podstawowa": 180, "matura-rozszerzona": 180, "e8": 125}
 FULL_POINTS = {"matura-podstawowa": 50, "matura-rozszerzona": 50, "e8": 30}
 # Średni czas innych uczniów dopiero od tylu osób; z jednej czy dwóch nic nie wynika.
 MIN_STUDENTS = 3
+# Arkusze sprawdzające: numer i arkusz CKE, z którego powstają. Każde zadanie dostaje liczby
+# wariantu, takie same dla wszystkich uczniów, żeby wyniki dało się porównać. Uczeń widzi tylko
+# numer, bez miesiąca i roku.
+CHECK_SHEETS = {"matura-podstawowa": {1: "maj-2026-5-2023"}}
+CHECK_PREFIX = "sprawdzajacy-"
 
 
 class SheetAnswer(BaseModel):
@@ -93,6 +99,38 @@ def sheet_tasks(session: Session, exam: str, key: str) -> tuple[SourceKind, list
     return session.get(SourceKind, tasks[0].source_kind_id), tasks
 
 
+def check_number(key: str) -> int | None:
+    number = key.removeprefix(CHECK_PREFIX)
+    return int(number) if key.startswith(CHECK_PREFIX) and number.isdigit() else None
+
+
+# Zadania arkusza i liczby wariantów po id zadania (puste przy arkuszu CKE). Arkusz sprawdzający
+# czeka, aż każde zadanie będzie miało sprawdzony szablon; do tego czasu go nie ma.
+def sheet_for_student(
+    session: Session, exam: str, key: str
+) -> tuple[SourceKind, list[Task], dict[int, dict]]:
+    number = check_number(key)
+    if number is None:
+        source, tasks = sheet_tasks(session, exam, key)
+        return source, tasks, {}
+    cke_key = CHECK_SHEETS.get(exam, {}).get(number)
+    if cke_key is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    source, tasks = sheet_tasks(session, exam, cke_key)
+    # Ziarnem jest numer arkusza, więc liczby są stałe dla wszystkich i przy każdym wejściu.
+    variants = {task.id: pick_variant(session, task, number) for task in tasks}
+    if None in variants.values():
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    return source, tasks, variants
+
+
+def shown_tasks(session: Session, tasks: list[Task], variants: dict[int, dict]) -> list[Task]:
+    return [
+        task_with_variant(session, task, variants[task.id]) if task.id in variants else task
+        for task in tasks
+    ]
+
+
 # Przed trasami z egzaminem w adresie, bo „attempts” pasowałoby też do /{exam}/{key}.
 @router.get("/attempts/{attempt_id}")
 def sheet_result(
@@ -141,7 +179,7 @@ def list_sheets(
             func.coalesce(func.sum(Solution.points), 0),
         )
         .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
-        .where(SheetAttempt.account_id == account.id)
+        .where(SheetAttempt.account_id == account.id, SheetAttempt.check_sheet.is_(None))
         .group_by(SheetAttempt.id)
         .order_by(SheetAttempt.finished_at)
     ).all()
@@ -157,11 +195,51 @@ def list_sheets(
             "tasks": count,
             "points": points,
             "full_points": FULL_POINTS[exam],
+            "check": None,
             "last": last.get((source_id, year, month, formula)),
         }
         for source_id, code, name, year, month, formula, count, points, ready in rows
         if ready and enough_points(exam, points)
     ]
+
+
+# Przed /{exam}/{key}, bo „sprawdzajace” pasowałoby też tam.
+@router.get("/{exam}/sprawdzajace")
+def list_check_sheets(
+    exam: ExamCode,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    attempts = session.execute(
+        select(SheetAttempt.id, SheetAttempt.check_sheet, func.coalesce(func.sum(Solution.points), 0))
+        .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
+        .where(SheetAttempt.account_id == account.id, SheetAttempt.check_sheet.is_not(None))
+        .group_by(SheetAttempt.id)
+        .order_by(SheetAttempt.finished_at)
+    ).all()
+    last = {number: {"id": attempt_id, "points": points} for attempt_id, number, points in attempts}
+    sheets = []
+    for number in CHECK_SHEETS.get(exam, {}):
+        key = f"{CHECK_PREFIX}{number}"
+        try:
+            source, tasks, _ = sheet_for_student(session, exam, key)
+        except HTTPException:
+            continue
+        sheets.append(
+            {
+                "key": key,
+                "source": source.name,
+                "year": tasks[0].year,
+                "month": tasks[0].month,
+                "formula": tasks[0].formula,
+                "tasks": len(tasks),
+                "points": sum(task.max_points for task in tasks),
+                "full_points": FULL_POINTS[exam],
+                "check": number,
+                "last": last.get(number),
+            }
+        )
+    return sheets
 
 
 @router.get("/{exam}/{key}")
@@ -171,7 +249,7 @@ def get_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    source, tasks = sheet_tasks(session, exam, key)
+    source, tasks, variants = sheet_for_student(session, exam, key)
     points = sum(task.max_points for task in tasks)
     numbers = {task.number for task in tasks}
     return {
@@ -185,7 +263,8 @@ def get_sheet(
         "full_points": FULL_POINTS[exam],
         # Numery wyciętych zadań. Za ostatnim zadaniem w bazie braków nie widać.
         "missing": [number for number in range(1, max(numbers)) if number not in numbers],
-        "tasks": [task_for_student(session, task) for task in tasks],
+        "check": check_number(key),
+        "tasks": [task_for_student(session, task, variants.get(task.id)) for task in tasks],
     }
 
 
@@ -216,7 +295,8 @@ def hand_in_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    source, tasks = sheet_tasks(session, exam, key)
+    source, tasks, variants = sheet_for_student(session, exam, key)
+    tasks = shown_tasks(session, tasks, variants)
     given = {answer.task_id: answer for answer in body.answers}
     if not given.keys() <= {task.id for task in tasks}:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
@@ -230,6 +310,7 @@ def hand_in_sheet(
         minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
         started_at=body.started_at,
         paused_seconds=body.paused_seconds,
+        check_sheet=check_number(key),
         skipped_seconds={
             str(task.id): given[task.id].seconds if task.id in given else 0
             for task in tasks
@@ -260,6 +341,7 @@ def hand_in_sheet(
                 ),
                 sheet_attempt_id=attempt.id,
                 seconds=answer.seconds,
+                variant=variants.get(task.id),
             )
         )
     session.commit()
@@ -287,14 +369,28 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         .where(or_(Solution.id.is_not(None), Task.id.in_(skipped)))
         .order_by(Task.number, Task.subnumber)
     ).all()
+    # Klucz z liczb, które uczeń widział. Zadanie bez odpowiedzi nie ma rozwiązania, więc jego
+    # liczby losuje się jeszcze raz tym samym ziarnem co w arkuszu.
+    shown = {}
+    for solution, task, _ in rows if attempt.check_sheet is not None else []:
+        variant = solution.variant if solution else pick_variant(session, task, attempt.check_sheet)
+        if variant is None:
+            continue
+        try:
+            shown[task.id] = task_with_variant(session, task, variant)
+        except ValueError:
+            # Szablon poprawiony po oddaniu arkusza nie zna już tych liczb; zostaje klucz oryginału.
+            pass
     max_points = sum(task.max_points for _, task, _ in rows)
     # Plan: czas egzaminu rozłożony na zadania według punktów.
     seconds_per_point = attempt.minutes * 60 / max_points
     averages = dict(
         session.execute(
             select(Solution.task_id, func.avg(Solution.seconds))
+            .join(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
             .where(
-                Solution.mode == "arkusz",
+                # Inne liczby to inne zadanie, więc średnia osobno dla CKE i każdego sprawdzającego.
+                SheetAttempt.check_sheet.is_not_distinct_from(attempt.check_sheet),
                 Solution.task_id.in_([task.id for _, task, _ in rows]),
                 Solution.account_id != attempt.account_id,
                 Solution.seconds > 0,
@@ -317,6 +413,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "month": attempt.month,
         "formula": attempt.formula,
         "minutes": attempt.minutes,
+        "check": attempt.check_sheet,
         "finished_at": attempt.finished_at.isoformat(),
         "used_seconds": used_seconds(attempt),
         "points": sum(solution.points for solution, _, _ in rows if solution),
@@ -337,7 +434,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "answers": (
                     solution.open_answer["answers"] if solution and solution.open_answer else None
                 ),
-                "key": answer_key(task),
+                "key": answer_key(shown.get(task.id, task)),
                 "seconds": solution.seconds if solution else skipped[task.id],
                 "plan_seconds": round(task.max_points * seconds_per_point),
                 "average_seconds": (
@@ -390,6 +487,7 @@ def panel_attempts(session: Session = Depends(get_session)):
             "year": attempt.year,
             "month": attempt.month,
             "formula": attempt.formula,
+            "check": attempt.check_sheet,
             "finished_at": attempt.finished_at.isoformat(),
             "used_seconds": used_seconds(attempt),
             "points": points,

@@ -7,9 +7,17 @@ import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
-import { dropProgress, listSheets, loadProgress, sheetTitle, type SheetSummary } from '@/sheets'
+import {
+  dropProgress,
+  listCheckSheets,
+  listSheets,
+  loadProgress,
+  sheetTitle,
+  type SheetSummary,
+} from '@/sheets'
 
-const props = defineProps<{ exam: string }>()
+// check: arkusze sprawdzające zamiast arkuszy CKE.
+const props = defineProps<{ exam: string; check?: boolean }>()
 
 const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
@@ -21,7 +29,7 @@ const started = ref<string[]>([])
 async function load() {
   offline.value = false
   try {
-    sheets.value = await listSheets(props.exam)
+    sheets.value = await (props.check ? listCheckSheets : listSheets)(props.exam)
     started.value = sheets.value
       .filter((sheet) => loadProgress(props.exam, sheet.key))
       .map((sheet) => sheet.key)
@@ -53,14 +61,25 @@ onMounted(load)
     </header>
 
     <main class="sheets__main">
-      <h1 class="sheets__title">Arkusze CKE</h1>
+      <h1 class="sheets__title">{{ check ? 'Arkusze sprawdzające' : 'Arkusze CKE' }}</h1>
       <p class="sheets__hint">
-        Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego zadania.
+        <template v-if="check">
+          Arkusz CKE z innymi liczbami, takimi samymi dla wszystkich uczniów. Zegar i punktacja jak
+          na egzaminie.
+        </template>
+        <template v-else>
+          Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego
+          zadania.
+        </template>
       </p>
 
       <ServerProblem v-if="offline" @retry="load" />
       <p v-else-if="sheets && !sheets.length" class="sheets__hint">
-        Nie ma jeszcze pełnych arkuszy tego egzaminu.
+        <template v-if="check">
+          Nie ma jeszcze arkuszy sprawdzających. Arkusz pojawi się, gdy wszystkie jego zadania będą
+          miały sprawdzone warianty.
+        </template>
+        <template v-else>Nie ma jeszcze pełnych arkuszy tego egzaminu.</template>
       </p>
       <ul v-else-if="sheets" class="sheets__list">
         <li v-for="sheet in sheets" :key="sheet.key" class="sheets__item">

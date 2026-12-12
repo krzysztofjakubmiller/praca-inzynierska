@@ -374,6 +374,13 @@ const router = createRouter({
       meta: { title: 'Arkusze CKE' },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusze-sprawdzajace',
+      name: 'check-sheets',
+      component: () => import('@/views/SheetListView.vue'),
+      props: (route) => ({ exam: route.params.exam, check: true }),
+      meta: { title: 'Arkusze sprawdzające' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz/wynik/:id(\\d+)',
       name: 'sheet-result',
       component: () => import('@/views/SheetResultView.vue'),

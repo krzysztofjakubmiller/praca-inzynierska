@@ -9,6 +9,7 @@ import AiTutor from '@/components/task/AiTutor.vue'
 import { RATINGS, rateSolution, Rejected, type Graded, type Rating } from '@/practice'
 import {
   loadResult,
+  sheetsPage,
   sheetTitle,
   taskNumber,
   type SheetResult,
@@ -87,7 +88,7 @@ onMounted(load)
 <template>
   <div class="result">
     <header class="result__top app-bar">
-      <RouterLink class="result__back" :to="{ name: 'sheets', params: { exam } }">
+      <RouterLink class="result__back" :to="sheetsPage(exam, result?.check ?? null)">
         <AppIcon name="chevron-left" class="result__chevron" />
         Arkusze
       </RouterLink>

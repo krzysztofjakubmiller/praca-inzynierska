@@ -11,6 +11,8 @@ export interface SheetSummary {
   points: number
   /** Punkty całego egzaminu; więcej niż points, gdy części zadań nie ma w bazie. */
   full_points: number
+  /** Numer arkusza sprawdzającego; null przy arkuszu CKE. */
+  check: number | null
   /** Ostatnie oddane podejście ucznia do tego arkusza. */
   last: { id: number; points: number } | null
 }
@@ -26,6 +28,7 @@ export interface Sheet {
   full_points: number
   /** Numery zadań wyciętych z arkusza. */
   missing: number[]
+  check: number | null
   tasks: PracticeTask[]
 }
 
@@ -59,6 +62,7 @@ export interface SheetResult {
   month: number
   formula: number
   minutes: number
+  check: number | null
   finished_at: string
   used_seconds: number
   points: number
@@ -104,8 +108,14 @@ const MONTHS = [
   'grudzień',
 ]
 
-/** Np. „Maj 2025” albo „Próbny grudzień 2024”: próbnych bywa kilka w roku. */
-export function sheetTitle(sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula'>): string {
+/**
+ * Np. „Maj 2025” albo „Próbny grudzień 2024”: próbnych bywa kilka w roku. Arkusz sprawdzający
+ * ma sam numer, bez arkusza CKE, z którego powstał.
+ */
+export function sheetTitle(
+  sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula'> & { check?: number | null },
+): string {
+  if (sheet.check) return `Arkusz sprawdzający ${sheet.check}`
   const month = sheet.source === 'Próbny' ? ` ${MONTHS[sheet.month - 1]}` : ''
   const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
   return `${sheet.source}${month} ${sheet.year}${formula}`
@@ -276,6 +286,15 @@ async function request<T>(path: string, body?: object): Promise<T> {
 
 export function listSheets(exam: string): Promise<SheetSummary[]> {
   return request(`/${exam}`)
+}
+
+export function listCheckSheets(exam: string): Promise<SheetSummary[]> {
+  return request(`/${exam}/sprawdzajace`)
+}
+
+/** Lista, do której wraca arkusz i jego wynik. */
+export function sheetsPage(exam: string, check: number | null) {
+  return { name: check ? 'check-sheets' : 'sheets', params: { exam } }
 }
 
 export function loadSheet(exam: string, key: string): Promise<Sheet> {

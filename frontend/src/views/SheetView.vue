@@ -21,6 +21,7 @@ import {
   resume,
   saveProgress,
   sheetNumbers,
+  sheetsPage,
   sheetTitle,
   startProgress,
   taskNumber,
@@ -137,7 +138,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="sheet" :style="{ '--exam': `var(--exam-${exam})` }">
     <header class="sheet__top app-bar">
-      <RouterLink class="sheet__back" :to="{ name: 'sheets', params: { exam } }">
+      <RouterLink class="sheet__back" :to="sheetsPage(exam, sheet?.check ?? null)">
         <AppIcon name="chevron-left" class="sheet__chevron" />
         Arkusze
       </RouterLink>

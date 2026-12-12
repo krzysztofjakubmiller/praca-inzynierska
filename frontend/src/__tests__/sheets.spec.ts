@@ -55,6 +55,7 @@ const sheet: Sheet = {
   points: 50,
   full_points: 50,
   missing: [],
+  check: null,
   tasks: [task(1), open],
 }
 
@@ -75,6 +76,7 @@ describe('sheetTitle', () => {
       'Próbny grudzień 2024',
     )
     expect(sheetTitle({ ...sheet, formula: 2015 })).toBe('Maj 2025, formuła 2015')
+    expect(sheetTitle({ ...sheet, check: 1 })).toBe('Arkusz sprawdzający 1')
   })
 })
 

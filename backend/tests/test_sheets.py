@@ -3,10 +3,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from app.models import Account, SheetAttempt, Solution
+from app import sheets
+from app.models import Account, SheetAttempt, Solution, TaskTemplate
+from app.variants import pick_variant, variant_of
 # account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc wystarczy import.
 from tests.test_practice import COOKIE, account, client  # noqa: F401
 from tests.test_task import make_task
+from tests.test_variants import POWERS, powers_template
 
 KEY_2025 = "maj-2025-5-2023"
 PANEL = {"Authorization": "Bearer haslo-panelu"}
@@ -292,3 +295,63 @@ def test_panel_lists_attempts_of_every_student(client, account, sheet, session):
 
 def test_panel_needs_panel_password(client, account, sheet):
     assert client.get("/api/panel/sheets").status_code == 401
+
+
+# Arkusz sprawdzający z dwóch zadań zamkniętych po 25 pkt, każde z szablonem wariantów.
+@pytest.fixture
+def check_sheet(session, monkeypatch):
+    monkeypatch.setitem(sheets.CHECK_SHEETS, "matura-podstawowa", {1: KEY_2025})
+    tasks = []
+    for number in (1, 2):
+        task = make_task(
+            session, year=2025, month=5, number=number, max_points=25,
+            review_status="sprawdzone", **POWERS,
+        )
+        session.add(
+            TaskTemplate(
+                task_id=task.id, body=powers_template(), read_method="recznie",
+                review_status="sprawdzone", check_result={},
+            )
+        )
+        tasks.append(task)
+    session.flush()
+    return tasks
+
+
+def test_check_sheet_waits_for_every_checked_template(client, account, check_sheet, session):
+    session.get(TaskTemplate, check_sheet[1].id).review_status = "do-sprawdzenia"
+    session.flush()
+
+    assert client.get("/api/sheets/matura-podstawowa/sprawdzajace", headers=COOKIE).json() == []
+    response = client.get("/api/sheets/matura-podstawowa/sprawdzajacy-1", headers=COOKIE)
+    assert response.status_code == 404
+
+
+def test_check_sheet_has_the_same_variant_for_everyone(client, account, check_sheet, session):
+    first, second = check_sheet
+    variant = pick_variant(session, first, 1)
+    key = variant_of(session, first, variant)["answer"]
+
+    listed = client.get("/api/sheets/matura-podstawowa/sprawdzajace", headers=COOKIE).json()
+    shown = client.get("/api/sheets/matura-podstawowa/sprawdzajacy-1", headers=COOKIE).json()
+    attempt_id = client.post(
+        "/api/sheets/matura-podstawowa/sprawdzajacy-1",
+        json={
+            "started_at": datetime.now(UTC).isoformat(),
+            "paused_seconds": 0,
+            "answers": [{"task_id": first.id, "answer": key, "seconds": 40}],
+        },
+        headers=COOKIE,
+    ).json()["id"]
+    result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+    cke = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+
+    assert [(row["key"], row["check"], row["last"]) for row in listed] == [
+        ("sprawdzajacy-1", 1, None)
+    ]
+    assert (shown["check"], shown["tasks"][0]["variant"]) == (1, variant)
+    assert session.get(SheetAttempt, attempt_id).check_sheet == 1
+    assert session.scalar(select(Solution.variant).where(Solution.task_id == first.id)) == variant
+    assert (result["check"], result["points"]) == (1, 25)
+    assert result["tasks"][1]["key"] == variant_of(session, second, pick_variant(session, second, 1))["answer"]
+    assert cke[0]["last"] is None

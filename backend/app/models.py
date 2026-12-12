@@ -378,6 +378,9 @@ class SheetAttempt(Base):
     # Zadanie bez odpowiedzi nie dostaje rozwiązania, żeby nie liczyło się na mapie jako zrobione
     # i dalej wracało w ćwiczeniach. Jego czas zostaje tutaj, pod id zadania.
     skipped_seconds: Mapped[dict[str, int]] = mapped_column(JSONB, server_default="{}")
+    # Numer arkusza sprawdzającego (CHECK_SHEETS w sheets.py), czyli arkusza CKE z liczbami
+    # wariantów; pusty przy arkuszu CKE.
+    check_sheet: Mapped[int | None] = mapped_column(SmallInteger)
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy
