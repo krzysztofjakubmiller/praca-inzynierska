@@ -82,6 +82,27 @@ def test_choices_equal_in_value_are_equal():
     assert not has_equal_choices({"choices": {"A": "$4^{6}$", "B": "$2^{13}$", "C": "tak"}})
 
 
+def test_two_correct_choices_may_be_the_same_formula():
+    choices = {"A": "$-x^2-9$", "B": "$-(x-3)^2$", "C": "$-x^2+6x-9$"}
+    wrong_twice = choices | {"D": "$-(x+3)^2$", "E": "$-x^2-6x-9$"}
+
+    assert not has_equal_choices({"choices": choices, "answer": "BC"})
+    assert not has_equal_choices({"choices": wrong_twice, "answer": "BC"})
+    assert has_equal_choices({"choices": choices, "answer": "AB"})
+    assert has_equal_choices({"choices": choices, "answer": "B"})
+
+
+def test_choices_that_are_figures_are_compared_by_figure():
+    def plane(top):
+        graph = {"kind": "kwadratowa", "through": [[-1, 0], [0, top], [1, 0]]}
+        return {"type": "uklad-wspolrzednych", "x": [-5, 5], "y": [-5, 5], "graphs": [graph]}
+
+    choices = {"A": "", "B": ""}
+
+    assert not has_equal_choices({"choices": choices, "figures": {"A": plane(1), "B": plane(-1)}})
+    assert has_equal_choices({"choices": choices, "figures": {"A": plane(1), "B": plane(1)}})
+
+
 def test_data_on_the_figure_count_as_different_variants():
     task = Task(
         **POWERS | {"figures": {"content": {"type": "os-liczbowa", "labels": [0, 3]}}, "has_figure": True}

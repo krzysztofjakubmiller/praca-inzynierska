@@ -291,16 +291,33 @@ def rendered_texts(rendered: dict) -> list[str]:
 # Takie losowanie generator po cichu odrzuca i losuje dalej; to nie jest błąd szablonu.
 # Równe są też odpowiedzi zapisane inaczej, np. 4^{6} i 2^{12}: pytanie miałoby dwie dobre.
 def has_equal_choices(rendered: dict) -> bool:
-    choices = [normalized(text) for text in (rendered["choices"] or {}).values()]
+    # Gdy odpowiedzią jest rysunek, tekst odpowiedzi jest pusty i różnią się same rysunki.
+    figures = rendered.get("figures") or {}
+    choices = [
+        normalized(text) + json.dumps(figures.get(label), sort_keys=True)
+        for label, text in (rendered["choices"] or {}).items()
+    ]
     if len(set(choices)) < len(choices):
         return True
     values = []
-    for text in (rendered["choices"] or {}).values():
+    for label, text in (rendered["choices"] or {}).items():
         try:
-            values.append(read(text, "wyrazenie"))
+            values.append((label, read(text, "wyrazenie")))
         except Unreadable:
             continue
-    return any(same_number(first, second) for first, second in combinations(values, 2))
+    answer = rendered.get("answer") or ""
+
+    def clash(first_label: str, second_label: str) -> bool:
+        # Przy dwóch dobrych odpowiedziach CKE daje celowo dwa zapisy tego samego wzoru
+        # (dobre albo złe, np. -(x-3)^2 i -x^2+6x-9); zła jest tylko dobra równa złej.
+        if len(answer) > 1:
+            return (first_label in answer) != (second_label in answer)
+        return True
+
+    return any(
+        same_number(first, second) and clash(first_label, second_label)
+        for (first_label, first), (second_label, second) in combinations(values, 2)
+    )
 
 
 def variant_problems(rendered: dict) -> list[str]:
