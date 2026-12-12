@@ -49,7 +49,7 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [261, 263, 264, 265, 266, 267, 268, 269, 271, 272, 273, 274],
             ),
             "odczyt": ("Odczytywanie z wykresu", [245, 246, 247, 248, 249, 253, 254, 256, 257]),
-            "tabela-wzor": ("Funkcja w tabeli lub wzorem", [252, 258, 259, 260, 262]),
+            "tabela-wzor": ("Funkcja w tabeli lub wzorem", [252, 258, 259, 260]),
             "wykladnicza": ("Zastosowania funkcji wykładniczej", [250, 251, 255]),
         },
         "funkcja-liniowa": {
