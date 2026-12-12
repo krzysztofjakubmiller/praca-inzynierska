@@ -20,6 +20,7 @@ import {
   planLead,
   resume,
   saveProgress,
+  sheetNumbers,
   sheetTitle,
   startProgress,
   taskNumber,
@@ -45,6 +46,7 @@ const left = computed(() => (sheet.value ? sheet.value.minutes * 60 - elapsed.va
 const lead = computed(() =>
   sheet.value && progress.value ? planLead(sheet.value, progress.value, now.value) : 0,
 )
+const numbers = computed(() => (sheet.value ? sheetNumbers(sheet.value) : []))
 const unanswered = computed(() =>
   sheet.value && progress.value
     ? sheet.value.tasks.filter((item) => !isAnswered(item, progress.value!.given[item.id]!))
@@ -174,7 +176,14 @@ onBeforeUnmount(() => {
         <section v-if="!progress" class="sheet__card sheet__intro">
           <p>
             {{ sheet.tasks.length }} {{ plural(sheet.tasks.length, TASK_FORMS) }},
-            {{ sheet.points }} pkt, {{ sheet.minutes }} minut, jak na egzaminie.
+            {{ sheet.points }} pkt, {{ sheet.minutes }}
+            {{ plural(sheet.minutes, ['minuta', 'minuty', 'minut'])
+            }}{{ sheet.points < sheet.full_points ? '.' : ', jak na egzaminie.' }}
+          </p>
+          <p v-if="sheet.points < sheet.full_points" class="sheet__hint">
+            Niektórych zadań z tego arkusza nie ma, bo zostały wycięte. Arkusz ma przez to
+            {{ sheet.points }} z {{ sheet.full_points }} pkt, a czas jest krótszy w tej samej
+            proporcji.
           </p>
           <p class="sheet__hint">
             Odpowiedzi sprawdzimy dopiero po oddaniu arkusza. Zegar możesz zatrzymać, a wyjście ze
@@ -228,18 +237,36 @@ onBeforeUnmount(() => {
           </section>
 
           <nav class="sheet__numbers" aria-label="Zadania arkusza">
-            <button
-              v-for="(item, index) in sheet.tasks"
-              :key="item.id"
-              type="button"
-              class="sheet__number"
-              :class="{ 'sheet__number--done': isAnswered(item, progress.given[item.id]!) }"
-              :aria-current="index === progress.current ? 'step' : undefined"
-              @click="go(index)"
-            >
-              {{ taskNumber(item) }}
-            </button>
+            <template v-for="item in numbers" :key="item.label">
+              <button
+                v-if="item.index === null"
+                type="button"
+                class="sheet__number"
+                disabled
+                :title="`Zadania ${item.label} nie ma, zostało wycięte`"
+              >
+                {{ item.label }}
+              </button>
+              <button
+                v-else
+                type="button"
+                class="sheet__number"
+                :class="{
+                  'sheet__number--done': isAnswered(
+                    sheet.tasks[item.index]!,
+                    progress.given[sheet.tasks[item.index]!.id]!,
+                  ),
+                }"
+                :aria-current="item.index === progress.current ? 'step' : undefined"
+                @click="go(item.index)"
+              >
+                {{ item.label }}
+              </button>
+            </template>
           </nav>
+          <p v-if="sheet.missing.length" class="sheet__hint">
+            Szare numery to zadania wycięte z arkusza.
+          </p>
 
           <section class="sheet__finish">
             <button
@@ -437,6 +464,13 @@ onBeforeUnmount(() => {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+
+.sheet__number:disabled {
+  border-style: dashed;
+  background: var(--track);
+  color: var(--ink-soft);
+  cursor: not-allowed;
 }
 
 .sheet__number--done {

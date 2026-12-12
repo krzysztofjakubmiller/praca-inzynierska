@@ -9,6 +9,8 @@ export interface SheetSummary {
   formula: number
   tasks: number
   points: number
+  /** Punkty całego egzaminu; więcej niż points, gdy części zadań nie ma w bazie. */
+  full_points: number
   /** Ostatnie oddane podejście ucznia do tego arkusza. */
   last: { id: number; points: number } | null
 }
@@ -21,6 +23,9 @@ export interface Sheet {
   formula: number
   minutes: number
   points: number
+  full_points: number
+  /** Numery zadań wyciętych z arkusza. */
+  missing: number[]
   tasks: PracticeTask[]
 }
 
@@ -108,6 +113,20 @@ export function sheetTitle(sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'for
 
 export function taskNumber(task: { number: number; subnumber: number | null }): string {
   return task.subnumber ? `${task.number}.${task.subnumber}` : `${task.number}`
+}
+
+/**
+ * Numery do przeskakiwania między zadaniami, a między nimi numery wyciętych zadań bez indeksu.
+ * Zadania przychodzą już w kolejności, a sortowanie w JS jest stabilne, więc 12.1 zostaje przed 12.2.
+ */
+export function sheetNumbers(
+  sheet: Pick<Sheet, 'tasks' | 'missing'>,
+): { label: string; index: number | null }[] {
+  const items = [
+    ...sheet.tasks.map((task, index) => ({ number: task.number, label: taskNumber(task), index })),
+    ...sheet.missing.map((number) => ({ number, label: `${number}`, index: null })),
+  ]
+  return items.sort((a, b) => a.number - b.number).map(({ label, index }) => ({ label, index }))
 }
 
 /** 75 → „1:15”, 3725 → „1:02:05”. */

@@ -9,6 +9,7 @@ import {
   pause,
   planLead,
   resume,
+  sheetNumbers,
   sheetTitle,
   startProgress,
   type Sheet,
@@ -52,6 +53,8 @@ const sheet: Sheet = {
   formula: 2023,
   minutes: 180,
   points: 50,
+  full_points: 50,
+  missing: [],
   tasks: [task(1), open],
 }
 
@@ -72,6 +75,23 @@ describe('sheetTitle', () => {
       'Próbny grudzień 2024',
     )
     expect(sheetTitle({ ...sheet, formula: 2015 })).toBe('Maj 2025, formuła 2015')
+  })
+})
+
+describe('sheetNumbers', () => {
+  it('wstawia wycięte numery między zadania, a podpunkty zostawia w kolejności', () => {
+    const tasks = [
+      task(1),
+      task(4, { number: 3, subnumber: 1 }),
+      task(5, { number: 3, subnumber: 2 }),
+    ]
+
+    expect(sheetNumbers({ tasks, missing: [2] })).toEqual([
+      { label: '1', index: 0 },
+      { label: '2', index: null },
+      { label: '3.1', index: 1 },
+      { label: '3.2', index: 2 },
+    ])
   })
 })
 

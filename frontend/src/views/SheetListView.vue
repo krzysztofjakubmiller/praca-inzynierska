@@ -55,8 +55,7 @@ onMounted(load)
     <main class="sheets__main">
       <h1 class="sheets__title">Arkusze CKE</h1>
       <p class="sheets__hint">
-        Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego
-        zadania.
+        Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego zadania.
       </p>
 
       <ServerProblem v-if="offline" @retry="load" />
@@ -67,7 +66,13 @@ onMounted(load)
         <li v-for="sheet in sheets" :key="sheet.key" class="sheets__item">
           <div>
             <h2 class="sheets__name">{{ sheetTitle(sheet) }}</h2>
-            <p class="sheets__hint">{{ sheet.tasks }} {{ plural(sheet.tasks, TASK_FORMS) }} · {{ sheet.points }} pkt</p>
+            <p class="sheets__hint">
+              {{ sheet.tasks }} {{ plural(sheet.tasks, TASK_FORMS) }} ·
+              <template v-if="sheet.points < sheet.full_points">
+                {{ sheet.points }} z {{ sheet.full_points }} pkt · niektórych zadań nie ma
+              </template>
+              <template v-else>{{ sheet.points }} pkt</template>
+            </p>
             <RouterLink
               v-if="sheet.last"
               class="sheets__last"

@@ -29,8 +29,9 @@ ExamCode = Literal["matura-podstawowa", "matura-rozszerzona", "e8"]
 # tegoroczny egzamin. Wcześniej E8 trwał 100 minut (do 2024), a podstawa formuły 2015
 # 170 minut.
 MINUTES = {"matura-podstawowa": 180, "matura-rozszerzona": 180, "e8": 125}
-# Tyle punktów ma cały arkusz. Arkusz z mniejszą sumą nie ma w bazie części zadań, więc wynik
-# i czas nie dałyby się porównać z egzaminem.
+# Tyle punktów ma cały arkusz. Arkusz z mniejszą sumą ma w bazie tylko część zadań. Uczeń
+# dostaje go, gdy zostało co najmniej pół punktów, z czasem skróconym w tej samej proporcji,
+# żeby na punkt przypadało tyle czasu co na egzaminie.
 FULL_POINTS = {"matura-podstawowa": 50, "matura-rozszerzona": 50, "e8": 30}
 # Średni czas innych uczniów dopiero od tylu osób; z jednej czy dwóch nic nie wynika.
 MIN_STUDENTS = 3
@@ -58,7 +59,15 @@ def sheet_key(source: str, year: int, month: int, formula: int) -> str:
     return f"{source}-{year}-{month}-{formula}"
 
 
-def full_sheet(session: Session, exam: str, key: str) -> tuple[SourceKind, list[Task]]:
+def enough_points(exam: str, points: int) -> bool:
+    return points * 2 >= FULL_POINTS[exam]
+
+
+def sheet_minutes(exam: str, points: int) -> int:
+    return round(MINUTES[exam] * points / FULL_POINTS[exam])
+
+
+def sheet_tasks(session: Session, exam: str, key: str) -> tuple[SourceKind, list[Task]]:
     missing = HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     parts = key.split("-")
     if len(parts) != 4 or not all(part.isdigit() for part in parts[1:]):
@@ -78,8 +87,8 @@ def full_sheet(session: Session, exam: str, key: str) -> tuple[SourceKind, list[
         .order_by(Task.number, Task.subnumber)
     ).all()
     tasks = [task for task, _ in rows]
-    full = sum(task.max_points for task in tasks) == FULL_POINTS[exam]
-    if not full or not all(ready for _, ready in rows):
+    enough = enough_points(exam, sum(task.max_points for task in tasks))
+    if not enough or not all(ready for _, ready in rows):
         raise missing
     return session.get(SourceKind, tasks[0].source_kind_id), tasks
 
@@ -97,7 +106,7 @@ def sheet_result(
     return attempt_result(session, attempt)
 
 
-# Pełne arkusze egzaminu, od najnowszego, z ostatnim wynikiem ucznia.
+# Arkusze egzaminu, od najnowszego, z ostatnim wynikiem ucznia.
 @router.get("/{exam}")
 def list_sheets(
     exam: ExamCode,
@@ -147,10 +156,11 @@ def list_sheets(
             "formula": formula,
             "tasks": count,
             "points": points,
+            "full_points": FULL_POINTS[exam],
             "last": last.get((source_id, year, month, formula)),
         }
         for source_id, code, name, year, month, formula, count, points, ready in rows
-        if ready and points == FULL_POINTS[exam]
+        if ready and enough_points(exam, points)
     ]
 
 
@@ -161,15 +171,20 @@ def get_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    source, tasks = full_sheet(session, exam, key)
+    source, tasks = sheet_tasks(session, exam, key)
+    points = sum(task.max_points for task in tasks)
+    numbers = {task.number for task in tasks}
     return {
         "key": key,
         "source": source.name,
         "year": tasks[0].year,
         "month": tasks[0].month,
         "formula": tasks[0].formula,
-        "minutes": MINUTES[exam],
-        "points": FULL_POINTS[exam],
+        "minutes": sheet_minutes(exam, points),
+        "points": points,
+        "full_points": FULL_POINTS[exam],
+        # Numery wyciętych zadań. Za ostatnim zadaniem w bazie braków nie widać.
+        "missing": [number for number in range(1, max(numbers)) if number not in numbers],
         "tasks": [task_for_student(session, task) for task in tasks],
     }
 
@@ -201,7 +216,7 @@ def hand_in_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    source, tasks = full_sheet(session, exam, key)
+    source, tasks = sheet_tasks(session, exam, key)
     given = {answer.task_id: answer for answer in body.answers}
     if not given.keys() <= {task.id for task in tasks}:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
@@ -212,7 +227,7 @@ def hand_in_sheet(
         year=tasks[0].year,
         month=tasks[0].month,
         formula=tasks[0].formula,
-        minutes=MINUTES[exam],
+        minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
         started_at=body.started_at,
         paused_seconds=body.paused_seconds,
         skipped_seconds={
@@ -353,6 +368,19 @@ def panel_attempts(session: Session = Depends(get_session)):
         .group_by(SheetAttempt.id, Account.email, Exam.code, SourceKind.name)
         .order_by(SheetAttempt.finished_at.desc())
     ).all()
+    sheet_points = {
+        tuple(row[:5]): row[5]
+        for row in session.execute(
+            select(
+                Task.exam_id,
+                Task.source_kind_id,
+                Task.year,
+                Task.month,
+                Task.formula,
+                func.sum(Task.max_points),
+            ).group_by(Task.exam_id, Task.source_kind_id, Task.year, Task.month, Task.formula)
+        )
+    }
     return [
         {
             "id": attempt.id,
@@ -365,8 +393,15 @@ def panel_attempts(session: Session = Depends(get_session)):
             "finished_at": attempt.finished_at.isoformat(),
             "used_seconds": used_seconds(attempt),
             "points": points,
-            # Oddać można tylko pełny arkusz, więc ma on tyle punktów co egzamin.
-            "max_points": FULL_POINTS[exam],
+            "max_points": sheet_points[
+                (
+                    attempt.exam_id,
+                    attempt.source_kind_id,
+                    attempt.year,
+                    attempt.month,
+                    attempt.formula,
+                )
+            ],
         }
         for attempt, email, exam, source, points in rows
     ]

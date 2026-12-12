@@ -9,6 +9,7 @@ from tests.test_practice import COOKIE, account, client  # noqa: F401
 from tests.test_task import make_task
 
 KEY_2025 = "maj-2025-5-2023"
+PANEL = {"Authorization": "Bearer haslo-panelu"}
 
 
 # Arkusz za 50 pkt: zamknięte za 1 pkt, otwarte za 2 pkt i zamknięte za resztę punktów.
@@ -46,8 +47,8 @@ def hand_in(client, answers, started=None):
     )
 
 
-def test_list_shows_only_full_sheets(client, account, sheet, session):
-    make_task(session, year=2024, month=5, number=1, review_status="sprawdzone")
+def test_list_skips_sheets_under_half_points(client, account, sheet, session):
+    make_task(session, year=2024, month=5, number=1, max_points=24, review_status="sprawdzone")
 
     response = client.get("/api/sheets/matura-podstawowa", headers=COOKIE)
 
@@ -55,6 +56,31 @@ def test_list_shows_only_full_sheets(client, account, sheet, session):
     assert [row["key"] for row in response.json()] == [KEY_2025]
     assert response.json()[0]["points"] == 50
     assert response.json()[0]["last"] is None
+
+
+# Pół arkusza 2024: zadania 1 i 4, bez wyciętych 2 i 3.
+def test_half_sheet_has_shorter_time_and_missing_numbers(client, account, session):
+    common = dict(year=2024, month=5, review_status="sprawdzone")
+    first = make_task(session, number=1, max_points=24, **common)
+    make_task(session, number=4, max_points=1, **common)
+    key = "maj-2024-5-2023"
+
+    listed = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+    data = client.get(f"/api/sheets/matura-podstawowa/{key}", headers=COOKIE).json()
+    attempt_id = client.post(
+        f"/api/sheets/matura-podstawowa/{key}",
+        json={
+            "started_at": datetime.now(UTC).isoformat(),
+            "paused_seconds": 0,
+            "answers": [{"task_id": first.id, "answer": "C", "seconds": 40}],
+        },
+        headers=COOKIE,
+    ).json()["id"]
+
+    assert [(row["points"], row["full_points"]) for row in listed] == [(25, 50)]
+    assert (data["minutes"], data["points"], data["missing"]) == (90, 25, [2, 3])
+    assert session.get(SheetAttempt, attempt_id).minutes == 90
+    assert client.get("/api/panel/sheets", headers=PANEL).json()[0]["max_points"] == 25
 
 
 def test_sheet_with_unchecked_task_is_not_full(client, account, sheet, session):
@@ -71,7 +97,7 @@ def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
 
     assert response.status_code == 200
     data = response.json()
-    assert data["minutes"] == 180
+    assert (data["minutes"], data["missing"]) == (180, [])
     assert [task["number"] for task in data["tasks"]] == [1, 2, 3]
     assert "answer" not in data["tasks"][0]
 
@@ -245,8 +271,6 @@ def test_sheet_task_can_be_rated_for_reviews(client, account, sheet, session):
     assert response.status_code == 200
     assert session.get(Solution, solution_id).rating == "trudny"
 
-
-PANEL = {"Authorization": "Bearer haslo-panelu"}
 
 
 def test_panel_lists_attempts_of_every_student(client, account, sheet, session):
