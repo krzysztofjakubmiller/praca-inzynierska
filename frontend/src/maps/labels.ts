@@ -123,12 +123,14 @@ function candidate(
   width: number,
   height: number,
   textHeight: number,
+  badgeFirst: boolean,
 ): Box {
   const diagonal = offset * reach
-  // Z boku nazwa stoi na wysokości stacji, a pasażerowie pod nią.
+  // Z boku nazwa stoi na wysokości stacji, a pasażerowie pod nią albo nad nią.
+  const sideY = at.y - textHeight / 2 - (badgeFirst ? height - textHeight : 0)
   const [x, y] = {
-    right: [at.x + offset, at.y - textHeight / 2],
-    left: [at.x - offset - width, at.y - textHeight / 2],
+    right: [at.x + offset, sideY],
+    left: [at.x - offset - width, sideY],
     above: [at.x - width / 2, at.y - offset - height],
     below: [at.x - width / 2, at.y + offset],
     'above-right': [at.x + diagonal, at.y - diagonal - height],
@@ -185,6 +187,8 @@ interface Option {
   lines: string[]
   side: LabelSide
   box: Box
+  /** Pasażerowie nad nazwą zamiast pod nią. */
+  badgeFirst: boolean
 }
 
 // Wszystkie miejsca, w których może stanąć etykieta, od najlepszego, i sposób, w jaki się
@@ -212,30 +216,50 @@ function describe(request: LabelRequest, settings: LabelSettings) {
   })
   const offset = request.radius + settings.gap
 
+  // Pasażerowie stoją po tej stronie nazwy, która jest bliżej stacji. Z boku stacji najpierw
+  // pod nazwą, a gdy tam przechodzi linia, nad nią, żeby nazwa nie uciekała po skosie.
+  const badgePlaces = (side: LabelSide) => {
+    if (!badge) return [false]
+    if (side === 'right' || side === 'left') return [false, true]
+    return [side.startsWith('below')]
+  }
+
   const options: Option[] = []
   for (const side of sides) {
     for (const lines of variants) {
       const { width, height, textHeight } = size(lines)
-      for (const reach of side.includes('-') ? DIAGONAL_REACH : [1]) {
-        options.push({
-          lines,
-          side,
-          box: candidate(side, request.at, offset, reach, width, height, textHeight),
-        })
+      for (const badgeFirst of badgePlaces(side)) {
+        for (const reach of side.includes('-') ? DIAGONAL_REACH : [1]) {
+          options.push({
+            lines,
+            side,
+            badgeFirst,
+            box: candidate(side, request.at, offset, reach, width, height, textHeight, badgeFirst),
+          })
+        }
       }
     }
   }
   const first = size(variants[0]!)
+  const firstBadge = badgePlaces(sides[0]!)[0]!
   const fallback: Option = {
     lines: variants[0]!,
     side: sides[0]!,
-    box: candidate(sides[0]!, request.at, offset, 1, first.width, first.height, first.textHeight),
+    badgeFirst: firstBadge,
+    box: candidate(
+      sides[0]!,
+      request.at,
+      offset,
+      1,
+      first.width,
+      first.height,
+      first.textHeight,
+      firstBadge,
+    ),
   }
 
-  // Pasażerowie stoją po tej stronie nazwy, która jest bliżej stacji.
-  const label = ({ lines, side, box }: Option, overlaps: boolean): PlacedLabel => {
-    const badgeFirst = badge !== undefined && side.startsWith('below')
-    const textTop = badgeFirst ? box.y + badge.height + settings.badgeGap : box.y
+  const label = ({ lines, side, box, badgeFirst }: Option, overlaps: boolean): PlacedLabel => {
+    const textTop = badge && badgeFirst ? box.y + badge.height + settings.badgeGap : box.y
     const badgeTop = badge
       ? badgeFirst
         ? box.y

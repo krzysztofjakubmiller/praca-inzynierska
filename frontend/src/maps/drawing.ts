@@ -385,6 +385,15 @@ function drawPortrait(map: TopicMap, options: DrawOptions): MapDrawing {
   const alongFor = (margin: number) =>
     clamp((options.height - margin) / Math.max(rows - 1, 1), across, across * 1.35)
 
+  // Etykieta z ręcznie wybraną stroną, która stanęła gdzie indziej, też się liczy jako
+  // niezmieszczona, bo zwykle brakuje jej kilku pikseli do krawędzi.
+  const misses = (drawing: MapDrawing) =>
+    failures(drawing) +
+    drawing.labels.filter((label) => {
+      const side = map.layout.labels?.[label.id]?.portrait
+      return side !== undefined && label.side !== side
+    }).length
+
   // Siatka stoi pośrodku, a jeśli etykiety się nie mieszczą, przesuwa się w bok.
   const arrange = (along: number): MapDrawing => {
     let best: MapDrawing | undefined
@@ -399,8 +408,8 @@ function drawPortrait(map: TopicMap, options: DrawOptions): MapDrawing {
           bounds,
           options,
         })
-        if (failures(drawing) === 0) return drawing
-        if (!best || failures(drawing) < failures(best)) best = drawing
+        if (misses(drawing) === 0) return drawing
+        if (!best || misses(drawing) < misses(best)) best = drawing
       }
     }
     return best!
