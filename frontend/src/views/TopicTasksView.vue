@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { backTo } from '@/backTo'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
@@ -118,15 +119,16 @@ function link(task: TopicTask) {
 <template>
   <div class="topic-tasks">
     <header class="topic-tasks__top app-bar">
-      <RouterLink
+      <a
         class="topic-tasks__back"
-        :to="`/${exam}`"
+        :href="`/${exam}`"
         :style="{ '--marker-fill': `var(--exam-${exam})` }"
+        @click.prevent="backTo(router, `/${exam}`)"
       >
         <AppIcon name="chevron-left" class="topic-tasks__chevron" />
         <StationMarker :shape="examInfo.solid" class="topic-tasks__marker" />
         <span class="topic-tasks__exam">{{ examInfo.name }}</span>
-      </RouterLink>
+      </a>
     </header>
 
     <main class="topic-tasks__main">

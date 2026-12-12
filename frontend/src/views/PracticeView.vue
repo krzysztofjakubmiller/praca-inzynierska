@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { backTo } from '@/backTo'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import PracticeTask from '@/components/task/PracticeTask.vue'
@@ -67,6 +68,20 @@ const groups = computed(() =>
     line: group.line,
     ids: group.stops.filter((stop) => !stop.repeat).map((stop) => stop.id),
   })),
+)
+
+// Z ćwiczenia tematu strzałka wraca do listy zadań tematu, z powtórek i losowych do mapy.
+const back = computed(() =>
+  props.mode === 'cwiczenie'
+    ? {
+        to: {
+          name: 'topic-tasks',
+          params: { exam: props.exam, topic: props.topic },
+          query: filtersQuery(chosenFilters.value),
+        },
+        label: title.value,
+      }
+    : { to: `/${props.exam}`, label: examInfo.value.name },
 )
 
 function lineChosen(ids: string[]) {
@@ -170,22 +185,16 @@ watch(chosenFilters, () => {
 <template>
   <div class="practice">
     <header class="practice__top app-bar">
-      <RouterLink
+      <a
         class="practice__back"
-        :to="`/${exam}`"
+        :href="router.resolve(back.to).href"
         :style="{ '--marker-fill': `var(--exam-${exam})` }"
+        @click.prevent="backTo(router, back.to)"
       >
         <AppIcon name="chevron-left" class="practice__chevron" />
         <StationMarker :shape="examInfo.solid" class="practice__marker" />
-        <span class="practice__exam">{{ examInfo.name }}</span>
-      </RouterLink>
-      <RouterLink
-        v-if="mode === 'cwiczenie'"
-        class="practice__list"
-        :to="{ name: 'topic-tasks', params: { exam, topic }, query: filtersQuery(chosenFilters) }"
-      >
-        Lista zadań
-      </RouterLink>
+        <span class="practice__exam">{{ back.label }}</span>
+      </a>
     </header>
 
     <div class="practice__bar">
@@ -357,14 +366,6 @@ watch(chosenFilters, () => {
 
 .practice__back:hover {
   background: var(--hairline);
-}
-
-.practice__list {
-  flex: none;
-  margin-left: auto;
-  padding: 0.5rem 0;
-  font-weight: 650;
-  text-underline-offset: 0.25em;
 }
 
 .practice__chevron {
