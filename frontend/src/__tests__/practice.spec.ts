@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   checkSolution,
   nextInTopic,
+  setTaskOrder,
+  taskOrder,
   nextReview,
   randomTask,
   rateSolution,
@@ -48,16 +50,18 @@ describe('practice api', () => {
     localStorage.setItem('haslo-dostepu', 'sekret')
     answer(200, { task: TASK, left: 3 })
 
-    await expect(nextInTopic('matura-podstawowa', 'logarytmy', [], [])).resolves.toEqual({
-      task: TASK,
-      left: 3,
-    })
-    expect(fetch).toHaveBeenCalledWith('/api/practice/topic/matura-podstawowa/logarytmy/next', {
-      method: 'GET',
-      body: undefined,
-      credentials: 'include',
-      headers: { Authorization: 'Bearer sekret', 'Content-Type': 'application/json' },
-    })
+    await expect(
+      nextInTopic('matura-podstawowa', 'logarytmy', [], [], 'losowo', null),
+    ).resolves.toEqual({ task: TASK, left: 3 })
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/practice/topic/matura-podstawowa/logarytmy/next?order=losowo',
+      {
+        method: 'GET',
+        body: undefined,
+        credentials: 'include',
+        headers: { Authorization: 'Bearer sekret', 'Content-Type': 'application/json' },
+      },
+    )
   })
 
   it('sends the chosen answer with the mode', async () => {
@@ -73,12 +77,36 @@ describe('practice api', () => {
   it('lists the recently skipped tasks and the chosen filters', async () => {
     answer(200, { task: null, left: 0 })
 
-    await nextInTopic('matura-podstawowa', 'stereometria', [4, 9], ['walec', 'stozek'])
+    await nextInTopic(
+      'matura-podstawowa',
+      'stereometria',
+      [4, 9],
+      ['walec', 'stozek'],
+      'losowo',
+      null,
+    )
 
     expect(vi.mocked(fetch).mock.calls[0]![0]).toBe(
       '/api/practice/topic/matura-podstawowa/stereometria/next' +
-        '?skipped=4&skipped=9&filters=walec&filters=stozek',
+        '?skipped=4&skipped=9&filters=walec&filters=stozek&order=losowo',
     )
+  })
+
+  it('asks for the task after the finished one when going in order', async () => {
+    answer(200, { task: null, left: 0 })
+
+    await nextInTopic('matura-podstawowa', 'logarytmy', [], [], 'po-kolei', 12)
+
+    expect(vi.mocked(fetch).mock.calls[0]![0]).toBe(
+      '/api/practice/topic/matura-podstawowa/logarytmy/next?order=po-kolei&after=12',
+    )
+  })
+
+  it('remembers the task order in the browser', () => {
+    setTaskOrder('losowo')
+
+    expect(taskOrder.value).toBe('losowo')
+    expect(localStorage.getItem('kolejnosc-zadan')).toBe('losowo')
   })
 
   it('returns when the rated task comes back', async () => {

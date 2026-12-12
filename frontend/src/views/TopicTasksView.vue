@@ -9,7 +9,9 @@ import {
   filtersFromQuery,
   filtersQuery,
   Rejected,
+  setTaskOrder,
   taskNumber,
+  taskOrder,
   taskSource,
   topicTasks,
   type TopicTask,
@@ -155,12 +157,28 @@ function link(task: TopicTask) {
         </div>
 
         <div class="topic-tasks__tools">
-          <div class="topic-tasks__views" role="group" aria-label="Widok zadań">
+          <div class="topic-tasks__switch" role="group" aria-label="Widok zadań">
             <button type="button" :aria-pressed="view === 'lista'" @click="view = 'lista'">
               Lista
             </button>
             <button type="button" :aria-pressed="view === 'macierz'" @click="view = 'macierz'">
               Macierz
+            </button>
+          </div>
+          <div class="topic-tasks__switch" role="group" aria-label="Następne zadanie">
+            <button
+              type="button"
+              :aria-pressed="taskOrder === 'po-kolei'"
+              @click="setTaskOrder('po-kolei')"
+            >
+              Po kolei
+            </button>
+            <button
+              type="button"
+              :aria-pressed="taskOrder === 'losowo'"
+              @click="setTaskOrder('losowo')"
+            >
+              Losowo
             </button>
           </div>
           <RouterLink
@@ -172,7 +190,7 @@ function link(task: TopicTask) {
               query: filtersQuery(chosenFilters),
             }"
           >
-            Ćwicz losowo
+            Ćwicz
           </RouterLink>
         </div>
 
@@ -335,7 +353,7 @@ function link(task: TopicTask) {
   gap: 0.75rem;
 }
 
-.topic-tasks__views {
+.topic-tasks__switch {
   display: inline-flex;
   height: 2.75rem;
   padding: 0.125rem;
@@ -343,7 +361,7 @@ function link(task: TopicTask) {
   border-radius: 999px;
 }
 
-.topic-tasks__views button {
+.topic-tasks__switch button {
   padding: 0 1rem;
   border: 0;
   border-radius: 999px;
@@ -355,7 +373,7 @@ function link(task: TopicTask) {
   cursor: pointer;
 }
 
-.topic-tasks__views button[aria-pressed='true'] {
+.topic-tasks__switch button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--ground);
 }

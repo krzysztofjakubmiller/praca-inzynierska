@@ -16,7 +16,9 @@ import {
   nextReview,
   randomTask,
   Rejected,
+  setTaskOrder,
   taskNumber,
+  taskOrder,
   type PracticeMode,
   type PracticeTask as Task,
   type TopicFilter,
@@ -53,8 +55,11 @@ const position = computed(() => topicTotal.value - count.value + 1)
 const topics = ref<string[]>([])
 const topicFilters = ref<TopicFilter[]>([])
 const chosenFilters = ref(filtersFromQuery(route.query.filtry))
-// Zadanie wybrane z listy tematu. Po nim ćwiczenie idzie dalej losowo.
+// Zadanie wybrane z listy tematu. Po nim ćwiczenie idzie dalej po kolei albo losowo.
 const chosen = ref(props.taskId ? Number(props.taskId) : null)
+// Po kolei następne jest zadanie po tym, które uczeń właśnie skończył albo pominął.
+let finished: number | null = null
+const showNumber = computed(() => chosen.value !== null || taskOrder.value === 'po-kolei')
 
 // Każdy temat raz, na pierwszej linii, jak w widoku listy.
 const groups = computed(() =>
@@ -77,7 +82,14 @@ async function fetchNext(): Promise<Task | null> {
   if (props.mode === 'cwiczenie') {
     const [shown, next] = await Promise.all([
       chosen.value ? loadTask(chosen.value) : null,
-      nextInTopic(props.exam, props.topic ?? '', recent.value, chosenFilters.value),
+      nextInTopic(
+        props.exam,
+        props.topic ?? '',
+        recent.value,
+        chosenFilters.value,
+        taskOrder.value,
+        finished,
+      ),
     ])
     topicFilters.value = next.filters
     count.value = next.left
@@ -114,6 +126,7 @@ async function loadNext() {
 
 function remember() {
   if (task.value) recent.value = [...recent.value, task.value.id].slice(-3)
+  finished = task.value?.id ?? null
   if (chosen.value) {
     chosen.value = null
     router.replace({
@@ -144,6 +157,7 @@ watch(topics, loadNext)
 // Filtry zostają w adresie, żeby „Lista zadań” pokazała te same.
 watch(chosenFilters, () => {
   chosen.value = null
+  finished = null
   router.replace({
     name: 'practice-topic',
     params: { exam: props.exam, topic: props.topic },
@@ -176,8 +190,9 @@ watch(chosenFilters, () => {
 
     <div class="practice__bar">
       <h1 class="practice__title">{{ title }}</h1>
-      <p v-if="task && chosen && task.number_in_topic" class="practice__count">
-        <span>Zadanie</span> <strong>{{ taskNumber(task.topic_number, task.number_in_topic) }}</strong>
+      <p v-if="task && showNumber && task.number_in_topic" class="practice__count">
+        <span>Zadanie</span>
+        <strong>{{ taskNumber(task.topic_number, task.number_in_topic) }}</strong>
       </p>
       <p v-else-if="task && mode === 'cwiczenie'" class="practice__count">
         <span>Zadanie</span> <strong>{{ position }} z {{ topicTotal }}</strong>
@@ -235,9 +250,32 @@ watch(chosenFilters, () => {
         </fieldset>
       </details>
 
+      <div
+        v-if="mode === 'cwiczenie' && topicTotal"
+        class="practice__switch practice__order"
+        role="group"
+        aria-label="Następne zadanie"
+      >
+        <button
+          type="button"
+          :aria-pressed="taskOrder === 'po-kolei'"
+          @click="setTaskOrder('po-kolei')"
+        >
+          Po kolei
+        </button>
+        <button
+          type="button"
+          :aria-pressed="taskOrder === 'losowo'"
+          @click="setTaskOrder('losowo')"
+        >
+          Losowo
+        </button>
+      </div>
+
       <details v-if="mode === 'cwiczenie' && topicFilters.length" class="practice__filters">
         <summary>
-          Filtry: {{ chosenFilters.length ? `wybrane (${chosenFilters.length})` : 'wszystkie zadania' }}
+          Filtry:
+          {{ chosenFilters.length ? `wybrane (${chosenFilters.length})` : 'wszystkie zadania' }}
         </summary>
         <label v-for="filter in topicFilters" :key="filter.code" class="practice__filter">
           <input v-model="chosenFilters" type="checkbox" :value="filter.code" />
@@ -479,6 +517,10 @@ watch(chosenFilters, () => {
   padding: 0.25rem;
   border: 1.5px solid var(--hairline);
   border-radius: 999px;
+}
+
+.practice__order {
+  justify-self: start;
 }
 
 .practice__switch button {

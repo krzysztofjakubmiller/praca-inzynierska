@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import { API_URL, authorization } from '@/access'
 import type { Figures } from '@/figures'
 import type { Difficulty, MapProgress } from '@/maps/types'
@@ -137,8 +138,34 @@ export interface TopicFilter {
   name: string
 }
 
+/** Które zadanie tematu jest następne: o kolejnym numerze albo losowe nierobione. */
+export type TaskOrder = 'po-kolei' | 'losowo'
+
+const ORDER_KEY = 'kolejnosc-zadan'
+
+// Tak jak widok mapy: wybór zostaje w przeglądarce.
+function loadTaskOrder(): TaskOrder {
+  try {
+    return localStorage.getItem(ORDER_KEY) === 'losowo' ? 'losowo' : 'po-kolei'
+  } catch {
+    return 'po-kolei'
+  }
+}
+
+export const taskOrder = ref<TaskOrder>(loadTaskOrder())
+
+export function setTaskOrder(order: TaskOrder): void {
+  taskOrder.value = order
+  try {
+    localStorage.setItem(ORDER_KEY, order)
+  } catch {
+    // Bez zapisu po odświeżeniu wraca kolejność po kolei.
+  }
+}
+
 /**
- * Następne nierobione zadanie tematu; task jest null, gdy wszystkie są zrobione.
+ * Następne zadanie tematu; task jest null, gdy wszystkie są zrobione.
+ * Po kolei: zadanie po `after`, bez niego pierwsze nierobione. Losowo: nierobione.
  * Z wybranymi filtrami tylko zadania z co najmniej jednego z nich, total i left też.
  */
 export function nextInTopic(
@@ -146,8 +173,11 @@ export function nextInTopic(
   topic: string,
   skipped: number[],
   filters: string[],
+  order: TaskOrder,
+  after: number | null,
 ): Promise<{ task: PracticeTask | null; left: number; total: number; filters: TopicFilter[] }> {
-  return request(`/topic/${exam}/${topic}/next${query({ skipped, filters })}`)
+  const params = { skipped, filters, order, ...(after ? { after } : {}) }
+  return request(`/topic/${exam}/${topic}/next${query(params)}`)
 }
 
 /** Wybrane zadanie, np. z listy zadań tematu. */

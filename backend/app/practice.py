@@ -715,15 +715,19 @@ def topic_filters(session: Session, topic_id: int) -> list[dict]:
     return [{"code": row.code, "name": row.name} for row in rows]
 
 
-# Ćwiczenie tematu daje zadania, których uczeń jeszcze nie robił, w losowej kolejności.
-# Pominięte niedawno zadania (frontend pamięta ostatnie 3) wracają dopiero wtedy, gdy innych
-# nierobionych już nie ma.
+# Ćwiczenie tematu losowo daje zadania, których uczeń jeszcze nie robił. Pominięte niedawno
+# zadania (frontend pamięta ostatnie 3) wracają dopiero wtedy, gdy innych nierobionych już nie ma.
+# Po kolei daje zadanie o następnym numerze po tym, które uczeń właśnie skończył, także zrobione
+# wcześniej, bo uczeń idzie po liście. Bez poprzedniego zadania albo za końcem listy daje pierwsze
+# nierobione.
 @router.get("/topic/{exam}/{topic}/next")
 def next_in_topic(
     exam: str,
     topic: str,
     skipped: list[int] = Query(default=[]),
     filters: list[str] = Query(default=[]),
+    order: Literal["losowo", "po-kolei"] = "losowo",
+    after: int | None = None,
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
@@ -744,8 +748,15 @@ def next_in_topic(
     total = session.scalar(select(func.count()).select_from(checked.subquery()))
     solved = select(Solution.task_id).where(Solution.account_id == account.id)
     unsolved = session.scalars(checked.where(Task.id.not_in(solved))).all()
-    candidates = [task_id for task_id in unsolved if task_id not in skipped] or unsolved
-    task = session.get(Task, random.choice(candidates)) if candidates else None
+    if order == "po-kolei":
+        ordered = session.scalars(checked.order_by(*TOPIC_ORDER)).all()
+        following = ordered[ordered.index(after) + 1 :] if after in ordered else []
+        first_unsolved = next((task_id for task_id in ordered if task_id in unsolved), None)
+        task_id = following[0] if following else first_unsolved
+    else:
+        candidates = [task_id for task_id in unsolved if task_id not in skipped] or unsolved
+        task_id = random.choice(candidates) if candidates else None
+    task = session.get(Task, task_id) if task_id else None
     return {
         "task": task_for_student(session, task) if task else None,
         "left": len(unsolved),

@@ -473,10 +473,10 @@ def test_deleting_the_account_deletes_its_solutions(session, account, task):
     assert session.scalar(select(Solution)) is None
 
 
-def next_in_topic(client, *skipped, topic="logarytmy", filters=()):
+def next_in_topic(client, *skipped, topic="logarytmy", filters=(), **params):
     return client.get(
         f"/api/practice/topic/matura-podstawowa/{topic}/next",
-        params={"skipped": list(skipped), "filters": list(filters)},
+        params={"skipped": list(skipped), "filters": list(filters), **params},
         headers=COOKIE,
     )
 
@@ -524,6 +524,38 @@ def test_topic_keeps_to_the_chosen_filters(client, account, task, session):
     assert seen == {task.id, third.id}
     assert other.id not in seen
     assert next_in_topic(client, filters=["wzory"]).json()["total"] == 1
+
+
+def test_in_order_gives_the_next_number_even_if_already_solved(client, account, task, session):
+    second = make_task(session, number=6, review_status="sprawdzone")
+    third = make_task(session, number=7, review_status="sprawdzone")
+    solve(client, second.id, answer="A")
+
+    def next_after(previous):
+        return next_in_topic(client, order="po-kolei", after=previous).json()["task"]["id"]
+
+    assert next_after(task.id) == second.id
+    assert next_after(second.id) == third.id
+
+
+def test_in_order_starts_at_the_first_unsolved_task(client, account, task, session):
+    second = make_task(session, number=6, review_status="sprawdzone")
+    third = make_task(session, number=7, review_status="sprawdzone")
+    solve(client, task.id, answer="A")
+    solve(client, third.id, answer="A")
+
+    assert next_in_topic(client, order="po-kolei").json()["task"]["id"] == second.id
+    assert next_in_topic(client, order="po-kolei", after=third.id).json()["task"]["id"] == second.id
+
+
+def test_in_order_keeps_to_the_chosen_filters(client, account, task, session):
+    make_task(session, number=6, review_status="sprawdzone")
+    third = make_task(session, number=7, review_status="sprawdzone")
+    add_filter(session, task.topic_id, "wzory", task, third)
+
+    response = next_in_topic(client, filters=["wzory"], order="po-kolei", after=task.id)
+
+    assert response.json()["task"]["id"] == third.id
 
 
 def test_finished_topic_has_no_next_task(client, account, task):
