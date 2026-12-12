@@ -23,6 +23,7 @@ from app.import_tasks import (
     task_problems,
 )
 from app.models import Exam, SourceKind, Task, TaskTemplate, Topic
+from app.sheets import sheet_key
 
 router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_panel_password)])
 
@@ -53,6 +54,33 @@ def load_task(session: Session, task_id: int) -> Task:
     if task is None:
         raise HTTPException(status_code=404, detail=["nie ma takiego zadania"])
     return task
+
+
+MONTHS = (
+    "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
+    "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień",
+)
+
+
+# Próbnych arkuszy bywa kilka w roku, więc przy nich nazwa mówi też, z którego miesiąca są.
+def sheet_name(source: str, year: int, month: int, formula: int) -> str:
+    when = f"{year}" if source.lower() == MONTHS[month - 1] else f"{MONTHS[month - 1]} {year}"
+    return f"{source} {when}, formuła {formula}"
+
+
+# Arkusz ma w filtrze ten sam klucz co na stronie arkuszy, np. „maj-2026-5-2023”.
+# Warunki zakładają, że zapytanie łączy już Task z SourceKind.
+def sheet_conditions(key: str) -> tuple:
+    parts = key.split("-")
+    if len(parts) != 4 or not all(part.isdigit() for part in parts[1:]):
+        raise rejected([f"Nie ma arkusza {key}."])
+    source, year, month, formula = parts[0], *(int(part) for part in parts[1:])
+    return (
+        SourceKind.code == source,
+        Task.year == year,
+        Task.month == month,
+        Task.formula == formula,
+    )
 
 
 def task_details(session: Session, task: Task) -> dict:
@@ -102,6 +130,15 @@ def options(session: Session = Depends(get_session)):
         sources = session.scalars(
             select(SourceKind).where(SourceKind.exam_id == exam.id).order_by(SourceKind.id)
         )
+        sheets = session.execute(
+            select(
+                SourceKind.code, SourceKind.name, Task.year, Task.month, Task.formula, func.count()
+            )
+            .join(SourceKind, SourceKind.id == Task.source_kind_id)
+            .where(Task.exam_id == exam.id)
+            .group_by(SourceKind.id, Task.year, Task.month, Task.formula)
+            .order_by(Task.year.desc(), Task.month.desc(), SourceKind.id, Task.formula.desc())
+        )
         result.append(
             {
                 "code": exam.code,
@@ -111,6 +148,14 @@ def options(session: Session = Depends(get_session)):
                     for topic in topics
                 ],
                 "sources": [{"code": source.code, "name": source.name} for source in sources],
+                "sheets": [
+                    {
+                        "code": sheet_key(code, year, month, formula),
+                        "name": sheet_name(name, year, month, formula),
+                        "tasks": count,
+                    }
+                    for code, name, year, month, formula, count in sheets
+                ],
             }
         )
     return result
@@ -126,6 +171,7 @@ def list_tasks(
     without_scoring: bool = False,
     # Status szablonu wariantów albo „brak” dla zadań bez szablonu.
     template: str | None = None,
+    sheet: str | None = None,
     session: Session = Depends(get_session),
 ):
     query = (
@@ -150,6 +196,10 @@ def list_tasks(
         query = query.where(TaskTemplate.task_id.is_(None))
     elif template:
         query = query.where(TaskTemplate.review_status == template)
+    if sheet:
+        # Zadania arkusza w kolejności z arkusza, a nie w kolejności dodania do bazy.
+        query = query.where(*sheet_conditions(sheet)).order_by(None)
+        query = query.order_by(Task.number, Task.subnumber)
 
     return [
         {

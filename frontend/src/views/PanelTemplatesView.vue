@@ -10,16 +10,19 @@ import '@/assets/panel.css'
 const { problems, run } = useProblems()
 
 const exams = ref<ExamOptions[]>([])
-const filters = ref({ exam: '', topic: '', template: '' })
+const filters = ref({ exam: '', sheet: '', topic: '', template: '' })
 const tasks = ref<TaskSummary[]>([])
-// Podgląd wszystkich szablonów wybranego tematu; null, dopóki nikt go nie otworzy.
+// Podgląd wszystkich szablonów wybranego tematu albo arkusza; null, dopóki nikt go nie otworzy.
 const topicPreview = ref<TopicTemplate[] | null>(null)
 const notice = ref('')
 const busy = ref(false)
 
-const topics = computed(
-  () => exams.value.find((exam) => exam.code === filters.value.exam)?.topics ?? [],
-)
+const chosenExam = computed(() => exams.value.find((exam) => exam.code === filters.value.exam))
+const group = computed(() => ({
+  exam: filters.value.exam,
+  topic: filters.value.topic,
+  sheet: filters.value.sheet,
+}))
 const waiting = computed(
   () => tasks.value.filter((task) => task.template_status === 'do-sprawdzenia').length,
 )
@@ -38,13 +41,13 @@ watch(
   { deep: true, immediate: true },
 )
 
-// Serwer losuje warianty dla każdego szablonu tematu, więc to trwa nawet pół minuty.
+// Serwer losuje warianty dla każdego szablonu, więc to trwa nawet pół minuty.
 const loading = ref(false)
 
 function loadTopicPreview() {
   loading.value = true
   return run(async () => {
-    topicPreview.value = await panelApi.topicTemplates(filters.value.exam, filters.value.topic)
+    topicPreview.value = await panelApi.groupTemplates(group.value)
   }).finally(() => {
     loading.value = false
   })
@@ -52,13 +55,10 @@ function loadTopicPreview() {
 
 // Backend sprawdza każdy szablon od nowa, więc przy dużym temacie to trwa kilkanaście sekund.
 function acceptTopic() {
-  if (!window.confirm('Zaakceptować wszystkie szablony tematu, które przejdą sprawdzanie?')) return
+  if (!window.confirm('Zaakceptować wszystkie wybrane szablony, które przejdą sprawdzanie?')) return
   busy.value = true
   return run(async () => {
-    const { accepted, failed } = await panelApi.acceptTopicTemplates(
-      filters.value.exam,
-      filters.value.topic,
-    )
+    const { accepted, failed } = await panelApi.acceptGroupTemplates(group.value)
     const failedIds = failed.length ? ` (id ${failed.join(', ')})` : ''
     notice.value = `Zaakceptowane: ${accepted.length}. Nie przeszły sprawdzania: ${failed.length}${failedIds}.`
     tasks.value = await panelApi.tasks(filters.value)
@@ -72,6 +72,7 @@ watch(
   () => filters.value.exam,
   () => {
     filters.value.topic = ''
+    filters.value.sheet = ''
   },
 )
 </script>
@@ -98,10 +99,19 @@ watch(
           </select>
         </label>
         <label>
+          Arkusz
+          <select v-model="filters.sheet" :disabled="!filters.exam">
+            <option value="">wszystkie</option>
+            <option v-for="sheet in chosenExam?.sheets" :key="sheet.code" :value="sheet.code">
+              {{ sheet.name }} ({{ sheet.tasks }})
+            </option>
+          </select>
+        </label>
+        <label>
           Temat
           <select v-model="filters.topic" :disabled="!filters.exam">
             <option value="">wszystkie</option>
-            <option v-for="topic in topics" :key="topic.code" :value="topic.code">
+            <option v-for="topic in chosenExam?.topics" :key="topic.code" :value="topic.code">
               {{ topic.name }}
             </option>
           </select>
@@ -118,7 +128,7 @@ watch(
         </label>
       </div>
 
-      <div v-if="filters.exam && filters.topic" class="templates__actions">
+      <div v-if="filters.exam && (filters.topic || filters.sheet)" class="templates__actions">
         <button type="button" class="button" :disabled="busy || !waiting" @click="acceptTopic">
           {{ busy ? 'Sprawdzam…' : `Zaakceptuj wszystkie, które przeszły (${waiting} do sprawdzenia)` }}
         </button>
@@ -128,7 +138,7 @@ watch(
           :disabled="loading"
           @click="loadTopicPreview"
         >
-          {{ loading ? 'Wczytuję warianty…' : 'Pokaż warianty tematu' }}
+          {{ loading ? 'Wczytuję warianty…' : 'Pokaż warianty wszystkich naraz' }}
         </button>
       </div>
       <p v-if="notice" class="panel__notice">{{ notice }}</p>

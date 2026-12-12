@@ -54,13 +54,14 @@ async function shown() {
       name: 'Matura podstawowa',
       topics: [{ code: 'ciagi', name: 'Ciągi', tasks: 1 }],
       sources: [],
+      sheets: [{ code: 'maj-2025-5-2023', name: 'Maj 2025, formuła 2023', tasks: 37 }],
     },
   ])
   vi.spyOn(panelApi, 'tasks').mockResolvedValue([TASK])
   await router.push({ name: 'panel-templates' })
   const wrapper = mount(PanelTemplatesView, { global: { plugins: [router] } })
   await flushPromises()
-  const [exam, topic] = wrapper.findAll('select')
+  const [exam, , topic] = wrapper.findAll('select')
   await exam!.setValue('matura-podstawowa')
   await flushPromises()
   await topic!.setValue('ciagi')
@@ -81,7 +82,7 @@ describe('PanelTemplatesView', () => {
     const wrapper = await shown()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     const accept = vi
-      .spyOn(panelApi, 'acceptTopicTemplates')
+      .spyOn(panelApi, 'acceptGroupTemplates')
       .mockResolvedValue({ accepted: [5], failed: [6] })
 
     const accepting = button(wrapper, 'Zaakceptuj wszystkie')
@@ -89,7 +90,7 @@ describe('PanelTemplatesView', () => {
     await accepting.trigger('click')
     await flushPromises()
 
-    expect(accept).toHaveBeenCalledWith('matura-podstawowa', 'ciagi')
+    expect(accept).toHaveBeenCalledWith({ exam: 'matura-podstawowa', topic: 'ciagi', sheet: '' })
     expect(wrapper.find('.panel__notice').text()).toBe(
       'Zaakceptowane: 1. Nie przeszły sprawdzania: 1 (id 6).',
     )
@@ -97,13 +98,24 @@ describe('PanelTemplatesView', () => {
 
   it('shows the original next to variants for the whole topic', async () => {
     const wrapper = await shown()
-    vi.spyOn(panelApi, 'topicTemplates').mockResolvedValue([PREVIEW])
+    vi.spyOn(panelApi, 'groupTemplates').mockResolvedValue([PREVIEW])
 
-    await button(wrapper, 'Pokaż warianty tematu').trigger('click')
+    await button(wrapper, 'Pokaż warianty').trigger('click')
     await flushPromises()
 
     const titles = wrapper.findAll('.templates__topic h3').map((title) => title.text())
     expect(titles).toEqual(['Oryginał', 'a = 4'])
     expect(wrapper.find('.templates__topic').text()).toContain('przeszedł sprawdzanie')
+  })
+
+  it('asks for the tasks of the chosen sheet', async () => {
+    const wrapper = await shown()
+    const tasks = vi.spyOn(panelApi, 'tasks').mockResolvedValue([TASK])
+
+    await wrapper.findAll('select')[1]!.setValue('maj-2025-5-2023')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Maj 2025, formuła 2023 (37)')
+    expect(tasks).toHaveBeenLastCalledWith(expect.objectContaining({ sheet: 'maj-2025-5-2023' }))
   })
 })

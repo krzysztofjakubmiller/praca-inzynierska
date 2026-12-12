@@ -10,7 +10,7 @@ from app.db import get_session
 from app.equivalence import Unreadable
 from app.figures import figures_with_points
 from app.models import Exam, SourceKind, Task, TaskTemplate, Topic
-from app.panel import load_task
+from app.panel import load_task, rejected, sheet_conditions
 from app.variants import Template, check_template, draw_values, render, shuffled
 
 router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_panel_password)])
@@ -23,9 +23,11 @@ class TemplateBody(BaseModel):
     body: dict
 
 
-class TopicChoice(BaseModel):
+# Temat albo arkusz; puste pole to brak tego warunku.
+class TemplateGroup(BaseModel):
     exam: str
-    topic: str
+    topic: str = ""
+    sheet: str = ""
 
 
 def preview(body: dict) -> list[dict]:
@@ -104,20 +106,33 @@ def delete_template(task_id: int, session: Session = Depends(get_session)):
     session.commit()
 
 
-def topic_templates(session: Session, exam: str, topic: str) -> list[tuple[Task, TaskTemplate]]:
-    return session.execute(
+def group_templates(session: Session, choice: TemplateGroup) -> list[tuple[Task, TaskTemplate]]:
+    # Bez tematu i arkusza byłyby to wszystkie szablony egzaminu, a każdy jest losowany od nowa.
+    if not choice.topic and not choice.sheet:
+        raise rejected(["Wybierz temat albo arkusz."])
+    query = (
         select(Task, TaskTemplate)
         .join(TaskTemplate, TaskTemplate.task_id == Task.id)
         .join(Topic, Topic.id == Task.topic_id)
         .join(Exam, Exam.id == Task.exam_id)
-        .where(Exam.code == exam, Topic.code == topic)
+        .join(SourceKind, SourceKind.id == Task.source_kind_id)
+        .where(Exam.code == choice.exam)
         .order_by(Task.year.desc(), Task.month.desc(), Task.number, Task.subnumber)
-    ).all()
+    )
+    if choice.topic:
+        query = query.where(Topic.code == choice.topic)
+    if choice.sheet:
+        query = query.where(*sheet_conditions(choice.sheet))
+    return session.execute(query).all()
 
 
-# Wszystkie szablony tematu na jednej stronie, żeby przejrzeć je naraz przed akceptacją.
+# Wszystkie szablony tematu albo arkusza na jednej stronie, żeby przejrzeć je naraz
+# przed akceptacją.
 @router.get("/templates/preview")
-def topic_preview(exam: str, topic: str, session: Session = Depends(get_session)):
+def group_preview(
+    exam: str, topic: str = "", sheet: str = "", session: Session = Depends(get_session)
+):
+    group = TemplateGroup(exam=exam, topic=topic, sheet=sheet)
     return [
         {
             "task_id": task.id,
@@ -130,16 +145,16 @@ def topic_preview(exam: str, topic: str, session: Session = Depends(get_session)
             "check_result": row.check_result,
             "preview": preview(row.body),
         }
-        for task, row in topic_templates(session, exam, topic)
+        for task, row in group_templates(session, group)
     ]
 
 
-# Akceptacja całego tematu. Każdy szablon sprawdzany od nowa, bo zadanie mogło się zmienić;
-# te, które nie przeszły, zostają do poprawki na stronie zadania.
+# Akceptacja całego tematu albo arkusza. Każdy szablon sprawdzany od nowa, bo zadanie mogło
+# się zmienić; te, które nie przeszły, zostają do poprawki na stronie zadania.
 @router.post("/templates/accept")
-def accept_topic(choice: TopicChoice, session: Session = Depends(get_session)):
+def accept_group(choice: TemplateGroup, session: Session = Depends(get_session)):
     accepted, failed = [], []
-    for task, row in topic_templates(session, choice.exam, choice.topic):
+    for task, row in group_templates(session, choice):
         if row.review_status == "sprawdzone":
             continue
         row.check_result = check_template(task, row.body)

@@ -17,6 +17,8 @@ export interface ExamOptions extends Option {
   /** tasks to liczba zadań tematu w bazie, niezależnie od statusu. */
   topics: (Option & { tasks: number })[]
   sources: Option[]
+  /** code to klucz arkusza, np. 'maj-2026-5-2023'. */
+  sheets: (Option & { tasks: number })[]
 }
 
 export interface TaskSummary {
@@ -130,6 +132,14 @@ export interface TaskFilters {
   without_scoring?: string
   /** Status szablonu wariantów albo 'brak'. */
   template?: string
+  sheet?: string
+}
+
+/** Temat albo arkusz, którego szablony panel pokazuje i akceptuje naraz. */
+export interface TemplateGroup {
+  exam: string
+  topic: string
+  sheet: string
 }
 
 // Backend odrzuca błędne dane kodem 422 z listą problemów po polsku.
@@ -205,14 +215,11 @@ export const panelApi = {
   acceptTemplate: (id: number) =>
     request<TemplateDetails>(`/tasks/${id}/template/accept`, { method: 'POST' }),
   removeTemplate: (id: number) => request<void>(`/tasks/${id}/template`, { method: 'DELETE' }),
-  topicTemplates: (exam: string, topic: string) =>
-    request<TopicTemplate[]>(`/templates/preview?${new URLSearchParams({ exam, topic })}`),
+  groupTemplates: (group: TemplateGroup) =>
+    request<TopicTemplate[]>(`/templates/preview?${new URLSearchParams({ ...group })}`),
   // Backend sprawdza każdy szablon od nowa i akceptuje tylko te, które przeszły.
-  acceptTopicTemplates: (exam: string, topic: string) =>
-    request<{ accepted: number[]; failed: number[] }>(
-      '/templates/accept',
-      json('POST', { exam, topic }),
-    ),
+  acceptGroupTemplates: (group: TemplateGroup) =>
+    request<{ accepted: number[]; failed: number[] }>('/templates/accept', json('POST', group)),
   aiGrades: () => request<AiGrade[]>('/ai/grades'),
   setTutorPoints: (id: number, points: number) =>
     request<void>(`/ai/grades/${id}/tutor-points`, json('PUT', { points })),

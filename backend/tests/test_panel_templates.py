@@ -1,4 +1,5 @@
 from app.models import TaskTemplate
+from app.panel import sheet_name
 from tests.test_task import make_task
 from tests.test_variants import POWERS, powers_template
 
@@ -132,3 +133,41 @@ def test_topic_accept_takes_only_passing_templates(client, session):
     assert session.get(TaskTemplate, good.id).review_status == "sprawdzone"
     assert session.get(TaskTemplate, good.id).reviewed_at is not None
     assert session.get(TaskTemplate, bad.id).review_status == "do-sprawdzenia"
+
+
+def test_tasks_of_one_sheet_are_listed_in_sheet_order(client, session):
+    later = make_task(session, number=7)
+    earlier = make_task(session, number=3)
+    make_task(session, year=2025, number=1)
+
+    listed = client.get("/api/panel/tasks", params={"sheet": "maj-2024-5-2023"}).json()
+    exams = {exam["code"]: exam for exam in client.get("/api/panel/options").json()}
+
+    assert [task["id"] for task in listed] == [earlier.id, later.id]
+    assert {"code": "maj-2024-5-2023", "name": "Maj 2024, formuła 2023", "tasks": 2} in exams[
+        "matura-podstawowa"
+    ]["sheets"]
+    assert client.get("/api/panel/tasks", params={"sheet": "maj-2024"}).status_code == 422
+
+
+def test_name_of_mock_sheet_tells_the_month():
+    assert sheet_name("Próbny", 2022, 12, 2023) == "Próbny grudzień 2022, formuła 2023"
+    assert sheet_name("Maj", 2026, 5, 2023) == "Maj 2026, formuła 2023"
+
+
+def test_sheet_preview_lists_templates_of_that_sheet_only(client, session):
+    task = make_task(session, **POWERS)
+    other = make_task(session, **(POWERS | {"year": 2025}))
+    for each in (task, other):
+        client.put(f"/api/panel/tasks/{each.id}/template", json={"body": powers_template()})
+
+    listed = client.get(
+        "/api/panel/templates/preview",
+        params={"exam": "matura-podstawowa", "sheet": f"maj-{task.year}-5-2023"},
+    ).json()
+    without_choice = client.get(
+        "/api/panel/templates/preview", params={"exam": "matura-podstawowa"}
+    )
+
+    assert [item["task_id"] for item in listed] == [task.id]
+    assert without_choice.status_code == 422
