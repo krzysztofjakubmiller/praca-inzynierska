@@ -10,6 +10,10 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
   { label: 'Matura podstawowa (mapa tematów)', to: { name: 'basic-matura' } },
   { label: 'Matura rozszerzona (mapa tematów)', to: { name: 'extended-matura' } },
   { label: 'Egzamin ósmoklasisty (mapa tematów)', to: { name: 'e8-exam' } },
+  {
+    label: 'Analiza arkuszy (statystyki tematów)',
+    to: { name: 'analysis', params: { exam: 'matura-podstawowa' } },
+  },
   { label: 'Panel właściciela', to: { name: 'panel' } },
   { label: 'Logowanie', to: { name: 'login' } },
   { label: 'Rejestracja', to: { name: 'register' } },

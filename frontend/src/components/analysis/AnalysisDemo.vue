@@ -55,28 +55,41 @@ const formats = computed(() =>
 )
 const formatsMax = computed(() => Math.max(1, ...formats.value.map((row) => row.closed + row.open)))
 
-// Maj i próbne liczone ze wszystkich arkuszy, niezależnie od filtra rodzaju, bo inaczej
-// porównanie znika po odznaczeniu jednego z nich.
-const versus = computed(() => {
+// Dwie dowolne grupy arkuszy, liczone niezależnie od filtra rodzaju na górze strony, bo inaczej
+// porównanie znikałoby po odznaczeniu jednego z rodzajów.
+const groupA = ref(new Set(['maj']))
+const groupB = ref(new Set(['probny']))
+const pool = computed(() => {
   const years = new Set(props.tasks.map((task) => task.year))
-  const pool = props.analysis.tasks.filter((task) => years.has(task.year))
-  const average = (kind: string, topicId: number) => {
-    const ofKind = pool.filter((task) => task.kind === kind)
-    const sheets = sheetsOf(ofKind).length
-    return sheets ? sum(ofKind.filter((task) => task.topic_id === topicId)) / sheets : 0
+  return props.analysis.tasks.filter((task) => years.has(task.year))
+})
+const kindsInPool = computed(() =>
+  props.analysis.kinds.filter((kind) => pool.value.some((task) => task.kind === kind.code)),
+)
+const versus = computed(() => {
+  const average = (group: Set<string>, topicId: number) => {
+    const ofGroup = pool.value.filter((task) => group.has(task.kind))
+    const sheets = sheetsOf(ofGroup).length
+    return sheets ? sum(ofGroup.filter((task) => task.topic_id === topicId)) / sheets : 0
   }
   return props.analysis.topics
     .map((topic) => ({
       name: topic.name,
-      may: average('maj', topic.id),
-      trial: average('probny', topic.id),
+      first: average(groupA.value, topic.id),
+      second: average(groupB.value, topic.id),
     }))
-    .filter((row) => row.may + row.trial > 0)
-    .sort((a, b) => b.may - a.may)
+    .filter((row) => row.first + row.second > 0)
+    .sort((a, b) => b.first - a.first)
 })
 const versusMax = computed(() =>
-  Math.max(1, ...versus.value.flatMap((row) => [row.may, row.trial])),
+  Math.max(1, ...versus.value.flatMap((row) => [row.first, row.second])),
 )
+
+function toggle(group: Set<string>, kind: string) {
+  const next = new Set(group)
+  if (!next.delete(kind)) next.add(kind)
+  return next
+}
 
 const sheets = computed(() => sheetsOf(props.tasks))
 const chosenSheet = ref('')
@@ -100,11 +113,16 @@ const structure = computed(() => {
 })
 const structureMax = computed(() => Math.max(0.01, ...structure.value.map((row) => row.share)))
 
-const top = computed(() =>
-  [...props.tasks]
-    .sort((a, b) => b.points - a.points || b.year - a.year || a.number - b.number)
-    .slice(0, 12),
+const perTask = computed(() =>
+  props.analysis.topics
+    .map((topic) => {
+      const own = props.tasks.filter((task) => task.topic_id === topic.id)
+      return { name: topic.name, tasks: own.length, average: own.length ? sum(own) / own.length : 0 }
+    })
+    .filter((row) => row.tasks > 0)
+    .sort((a, b) => b.average - a.average || b.tasks - a.tasks),
 )
+const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.average)))
 </script>
 
 <template>
@@ -162,26 +180,51 @@ const top = computed(() =>
       </article>
 
       <article class="demo__card">
-        <h3>Maj a próbne</h3>
-        <p class="demo__hint">
-          Średnio punktów na arkusz: maj <span class="demo__swatch demo__swatch--closed" />,
-          próbne <span class="demo__swatch demo__swatch--trial" />. Wszystkie rodzaje arkuszy.
-        </p>
+        <h3>Porównanie dwóch grup arkuszy</h3>
+        <div class="demo__groups">
+          <div class="demo__group">
+            <span class="demo__swatch demo__swatch--closed" />
+            <button
+              v-for="kind in kindsInPool"
+              :key="kind.code"
+              type="button"
+              class="demo__chip"
+              :aria-pressed="groupA.has(kind.code)"
+              @click="groupA = toggle(groupA, kind.code)"
+            >
+              {{ kind.name }}
+            </button>
+          </div>
+          <div class="demo__group">
+            <span class="demo__swatch demo__swatch--trial" />
+            <button
+              v-for="kind in kindsInPool"
+              :key="kind.code"
+              type="button"
+              class="demo__chip"
+              :aria-pressed="groupB.has(kind.code)"
+              @click="groupB = toggle(groupB, kind.code)"
+            >
+              {{ kind.name }}
+            </button>
+          </div>
+        </div>
+        <p class="demo__hint">Średnio punktów z tematu na jeden arkusz w każdej z grup.</p>
         <ul class="demo__bars">
           <li v-for="row in versus" :key="row.name">
             <span class="demo__name">{{ row.name }}</span>
             <span class="demo__pair">
               <span
                 class="demo__part demo__part--closed"
-                :style="{ width: `${(row.may / versusMax) * 100}%` }"
+                :style="{ width: `${(row.first / versusMax) * 100}%` }"
               />
               <span
                 class="demo__part demo__part--trial"
-                :style="{ width: `${(row.trial / versusMax) * 100}%` }"
+                :style="{ width: `${(row.second / versusMax) * 100}%` }"
               />
             </span>
             <span class="demo__number">
-              {{ decimal.format(row.may) }} / {{ decimal.format(row.trial) }}
+              {{ decimal.format(row.first) }} / {{ decimal.format(row.second) }}
             </span>
           </li>
         </ul>
@@ -212,17 +255,20 @@ const top = computed(() =>
       </article>
 
       <article class="demo__card">
-        <h3>Zadania za najwięcej punktów</h3>
-        <ol class="demo__top">
-          <li v-for="task in top" :key="task.id">
-            <span class="demo__points">{{ task.points }} pkt</span>
-            <span>
-              Zadanie {{ task.number }}{{ task.subnumber ? `.${task.subnumber}` : '' }},
-              {{ sheetLabel(task) }}
-              <span class="demo__topic">{{ topicName(task.topic_id) }}</span>
+        <h3>Średnio punktów za zadanie w temacie</h3>
+        <p class="demo__hint">Ile przeciętnie jest warte jedno zadanie z tematu.</p>
+        <ul class="demo__bars">
+          <li v-for="row in perTask" :key="row.name">
+            <span class="demo__name">{{ row.name }}</span>
+            <span class="demo__stack">
+              <span
+                class="demo__part demo__part--closed"
+                :style="{ width: `${(row.average / perTaskMax) * 100}%` }"
+              />
             </span>
+            <span class="demo__number">{{ decimal.format(row.average) }} ({{ row.tasks }} zad.)</span>
           </li>
-        </ol>
+        </ul>
       </article>
     </div>
   </section>
@@ -330,8 +376,7 @@ const top = computed(() =>
   fill: var(--ink-soft);
 }
 
-.demo__bars,
-.demo__top {
+.demo__bars {
   display: grid;
   gap: 0.3rem;
   padding: 0;
@@ -340,7 +385,7 @@ const top = computed(() =>
 
 .demo__bars li {
   display: grid;
-  grid-template-columns: minmax(7rem, 11rem) 1fr 4.5rem;
+  grid-template-columns: minmax(7rem, 11rem) 1fr 6.5rem;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8125rem;
@@ -404,21 +449,34 @@ const top = computed(() =>
   text-align: right;
 }
 
-.demo__top li {
+.demo__groups {
   display: grid;
-  grid-template-columns: 3.25rem 1fr;
-  gap: 0.5rem;
-  font-size: 0.875rem;
+  gap: 0.4rem;
 }
 
-.demo__points {
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
+.demo__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.demo__topic {
-  display: block;
-  color: var(--ink-soft);
+.demo__chip {
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  border: 1.5px solid var(--hairline);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
   font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo__chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
 }
 </style>
