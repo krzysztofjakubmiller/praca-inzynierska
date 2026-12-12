@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import AnalysisDemo from '@/components/analysis/AnalysisDemo.vue'
+import AnalysisExperimental from '@/components/analysis/AnalysisExperimental.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import {
@@ -253,6 +254,7 @@ function toggle<T>(set: Set<T>, value: T) {
           </section>
 
           <AnalysisDemo :analysis="analysis" :tasks="tasks" />
+          <AnalysisExperimental :analysis="analysis" :tasks="tasks" />
         </template>
       </template>
     </main>
