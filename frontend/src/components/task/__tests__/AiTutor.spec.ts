@@ -65,6 +65,17 @@ async function sendPhoto(wrapper: ReturnType<typeof mount>) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('AiTutor', () => {
+  it('asks about a theory exercise at its own address', async () => {
+    const fetch = serverAnswers(stream(['delta', { text: 'Policz deltę.' }], ['done', { request_id: 1 }]))
+    const key = 'matura-podstawowa/funkcja-kwadratowa/nierownosci-kwadratowe/1'
+    const wrapper = mount(AiTutor, { props: { ...props, taskId: key } })
+
+    await askQuestion(wrapper, 'Od czego zacząć?')
+
+    expect(fetch.mock.calls[0]![0]).toBe(`/api/theory/exercises/${key}/question`)
+    expect(wrapper.text()).toContain('Policz deltę.')
+  })
+
   it('glues the streamed pieces and sends the whole conversation', async () => {
     const fetch = serverAnswers(
       stream(['delta', { text: 'Zapisz 4 ' }], ['delta', { text: 'jako potęgę.' }], [

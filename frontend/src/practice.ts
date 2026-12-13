@@ -101,7 +101,11 @@ export function aiProblem(error: unknown, otherwise: string): { text: string; re
 }
 
 function send(path: string, body?: object): Promise<Response> {
-  return fetch(`${API_URL}/api/practice${path}`, {
+  return sendTo(`/api/practice${path}`, body)
+}
+
+export function sendTo(url: string, body?: object): Promise<Response> {
+  return fetch(`${API_URL}${url}`, {
     method: body ? 'POST' : 'GET',
     body: body ? JSON.stringify(body) : undefined,
     credentials: 'include',
@@ -297,11 +301,11 @@ export interface ChatMessage {
 // wynikiem jest numer zapytania do reakcji ucznia. EventSource nie wysyła POST-a, dlatego
 // strumień czyta fetch.
 async function readStream(
-  path: string,
+  url: string,
   body: object,
   onText: (text: string) => void,
 ): Promise<number> {
-  const response = await send(path, body)
+  const response = await sendTo(url, body)
   if (!response.ok || !response.body) throw await failure(response)
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -330,13 +334,17 @@ export function showAiSolution(
   onText: (text: string) => void,
   variant?: TaskVariant | null,
 ): Promise<number> {
-  return readStream(`/tasks/${id}/ai-solution`, withVariant(variant), onText)
+  return readStream(`/api/practice/tasks/${id}/ai-solution`, withVariant(variant), onText)
 }
+
+/** Zadanie z arkusza ma numer, a zadanie przykładowe z teorii klucz, np.
+    matura-podstawowa/funkcja-kwadratowa/nierownosci-kwadratowe/1. */
+export type TaskRef = number | string
 
 /** Rozmowa z Dyżurnym: cała rozmowa, ostatnia wiadomość to nowe pytanie ucznia, czasem
     ze zdjęciem albo tablicą. strong: odpowiada mocniejszy model, który lepiej odczytuje obraz. */
 export function askAboutTask(
-  id: number,
+  id: TaskRef,
   messages: ChatMessage[],
   checked: boolean,
   picture: Picture | null,
@@ -344,8 +352,10 @@ export function askAboutTask(
   onText: (text: string) => void,
   variant?: TaskVariant | null,
 ): Promise<number> {
+  const url =
+    typeof id === 'number' ? `/api/practice/tasks/${id}` : `/api/theory/exercises/${id}`
   return readStream(
-    `/tasks/${id}/question`,
+    `${url}/question`,
     { messages, checked, strong, ...picture, ...withVariant(variant) },
     onText,
   )

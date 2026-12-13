@@ -16,6 +16,7 @@ import {
   type Graded,
   type Picture,
   type SolutionMode,
+  type TaskRef,
   type TaskVariant,
 } from '@/practice'
 
@@ -26,7 +27,7 @@ import {
 // grading: jest przy złym wyniku zadania otwartego i przy dowodzie; wtedy zdjęcie albo nowa
 // tablica idą najpierw do oceny według zasad CKE.
 const props = defineProps<{
-  taskId: number
+  taskId: TaskRef
   checked: boolean
   about: string
   board: () => Promise<Picture | null>
@@ -168,7 +169,8 @@ async function send(question: Shown, grade: string | null = null) {
   scrollToEnd()
   try {
     let checked = props.checked || !!grade
-    if (picture && props.grading && grade === null) {
+    // Ocena według zasad CKE jest tylko przy zadaniach z arkuszy, które mają numer.
+    if (picture && props.grading && grade === null && typeof props.taskId === 'number') {
       const { mode, answers, solutionId } = props.grading
       const graded = await gradeSolution(props.taskId, mode, answers, picture, solutionId)
       emit('graded', graded)

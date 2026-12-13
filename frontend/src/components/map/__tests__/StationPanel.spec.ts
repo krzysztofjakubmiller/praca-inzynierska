@@ -40,14 +40,14 @@ describe('StationPanel', () => {
     expect(links).toEqual(['Kontynuuj', 'Lista zadań', 'Teoria', 'Powtórki · 11'])
   })
 
-  it('links practice, the task list and reviews to the pages of this topic', () => {
+  it('links practice, the task list, theory and reviews to the pages of this topic', () => {
     const links = open('wielomiany')
       .findAll('a')
       .map((link) => link.attributes('href'))
     expect(links).toEqual([
       '/matura-podstawowa/cwicz/wielomiany',
       '/matura-podstawowa/zadania/wielomiany',
-      '/wkrotce',
+      '/matura-podstawowa/teoria/wielomiany',
       '/matura-podstawowa/powtorki?temat=wielomiany',
     ])
   })

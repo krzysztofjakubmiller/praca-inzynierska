@@ -212,7 +212,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       >
         Lista zadań
       </RouterLink>
-      <RouterLink class="button button--quiet" :to="{ name: 'coming-soon' }">Teoria</RouterLink>
+      <RouterLink
+        class="button button--quiet"
+        :to="{ name: 'theory', params: { exam: map.examId, topic: stationId } }"
+      >
+        Teoria
+      </RouterLink>
       <RouterLink
         v-if="due"
         class="button button--quiet station-panel__main"

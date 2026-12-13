@@ -1,0 +1,480 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { backTo } from '@/backTo'
+import AppIcon from '@/components/AppIcon.vue'
+import StationMarker from '@/components/landing/StationMarker.vue'
+import ServerProblem from '@/components/ServerProblem.vue'
+import MathText from '@/components/task/MathText.vue'
+import TheoryBlock from '@/components/theory/TheoryBlock.vue'
+import TheoryExercise from '@/components/theory/TheoryExercise.vue'
+import { EXAMS } from '@/config/exams'
+import { TOPIC_MAPS } from '@/maps'
+import { Rejected } from '@/practice'
+import { loadNote, notesInTopic, type Note, type NoteSummary } from '@/theory'
+
+// Notatka przy stacji mapy w stylu linii metra: spis notatki to linia z przystankami (na
+// telefonie poziomy pasek u góry), metoda to odcinek linii, zadania przykładowe to ostatni
+// przystanek. Bez notatki w adresie strona otwiera pierwszą notatkę tematu.
+const props = defineProps<{ exam: string; topic: string; note?: string }>()
+
+const router = useRouter()
+const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
+const map = computed(() => TOPIC_MAPS.find((item) => item.examId === props.exam)!)
+const stationName = computed(() => map.value.graph.stations[props.topic]?.name ?? props.topic)
+const lineColor = computed(
+  () => map.value.graph.lines.find((line) => line.stations.includes(props.topic))?.color ?? 1,
+)
+
+const notes = ref<NoteSummary[] | null>(null)
+// Otwarta notatka; nazwa note należy już do parametru z adresu.
+const current = ref<Note | null>(null)
+const problem = ref('')
+const offline = ref(false)
+const done = ref(0)
+
+const sectionId = (index: number) => `czesc-${index + 1}`
+
+async function load() {
+  problem.value = ''
+  offline.value = false
+  current.value = null
+  try {
+    notes.value = await notesInTopic(props.exam, props.topic)
+    const slug = props.note ?? notes.value[0]?.slug
+    if (!slug) return
+    if (!props.note) {
+      await router.replace({ name: 'theory-note', params: { ...props, note: slug } })
+      return
+    }
+    current.value = await loadNote(props.exam, props.topic, slug)
+    done.value = current.value.exercises.filter((exercise) => exercise.answer).length
+  } catch (error) {
+    if (error instanceof Rejected && error.status === 401) {
+      await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
+      return
+    }
+    if (error instanceof Rejected) problem.value = error.problems.join(' ')
+    else offline.value = true
+  }
+}
+
+watch(() => [props.topic, props.note], load, { immediate: true })
+
+// Wydruk czarno-biały to ten sam wydruk w skali szarości: kolory linii i szkiców tracą
+// znaczenie, a podpisy i kropki zostają.
+function print(grayscale: boolean) {
+  document.documentElement.classList.toggle('print-grayscale', grayscale)
+  window.print()
+  document.documentElement.classList.remove('print-grayscale')
+}
+</script>
+
+<template>
+  <div
+    class="theory"
+    :style="{
+      '--theory-line': `var(--line-${lineColor})`,
+      '--theory-line-soft': `color-mix(in srgb, var(--line-${lineColor}) 12%, transparent)`,
+    }"
+  >
+    <header class="theory__top app-bar">
+      <a
+        class="theory__back"
+        :href="`/${exam}`"
+        :style="{ '--marker-fill': `var(--exam-${exam})` }"
+        @click.prevent="backTo(router, `/${exam}`)"
+      >
+        <AppIcon name="chevron-left" class="theory__chevron" />
+        <StationMarker :shape="examInfo.solid" class="theory__marker" />
+        <span class="theory__exam">{{ examInfo.name }}</span>
+      </a>
+    </header>
+
+    <ServerProblem v-if="offline" @retry="load" />
+    <p v-else-if="problem" class="theory__message" role="alert">{{ problem }}</p>
+
+    <div v-else-if="notes && !notes.length" class="theory__message">
+      <h1 class="theory__title">{{ stationName }}</h1>
+      <p>Notatka do tego tematu jest w przygotowaniu. Do tego czasu ćwicz zadania z matur.</p>
+      <RouterLink class="button" :to="{ name: 'practice-topic', params: { exam, topic } }">
+        Ćwicz zadania z matur
+      </RouterLink>
+    </div>
+
+    <template v-else-if="current">
+      <div class="theory__topic">
+        <div class="theory__topic-inner">
+          <h1 class="theory__title">{{ current.title }}</h1>
+          <p class="theory__eyebrow">
+            {{ stationName }}<template v-if="current.count > 1">
+              · notatka {{ current.position }} z {{ current.count }}</template
+            >
+          </p>
+        </div>
+        <div class="theory__track" />
+      </div>
+
+      <div class="theory__layout">
+        <nav class="theory__rail" aria-label="Spis notatki">
+          <p class="theory__eyebrow theory__rail-title">Na tej notatce</p>
+          <ol>
+            <li v-for="(section, index) in current.sections" :key="index">
+              <span class="theory__dot" />
+              <a :href="`#${sectionId(index)}`">{{ section.short }}</a>
+            </li>
+            <li v-if="current.exercises.length">
+              <span class="theory__dot" />
+              <a href="#zadania">Zadania <small>{{ done }}/{{ current.exercises.length }}</small></a>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="theory__content">
+          <p class="theory__lead"><MathText :text="current.lead" /></p>
+
+          <section
+            v-for="(section, index) in current.sections"
+            :id="sectionId(index)"
+            :key="index"
+            class="theory__stop"
+            :class="{ 'theory__stop--warning': section.warning }"
+          >
+            <h2><span class="theory__dot" />{{ section.title }}</h2>
+            <TheoryBlock v-for="(block, blockIndex) in section.blocks" :key="blockIndex" :block="block" />
+          </section>
+
+          <section v-if="current.exercises.length" id="zadania" class="theory__stop">
+            <h2><span class="theory__dot" />Zadania przykładowe</h2>
+            <TheoryExercise
+              v-for="(exercise, index) in current.exercises"
+              :key="exercise.key"
+              :exercise="exercise"
+              :number="index + 1"
+              :about="current.title"
+              @done="done++"
+            />
+          </section>
+
+          <div class="theory__buttons no-print">
+            <RouterLink
+              v-if="current.next"
+              class="button"
+              :to="{ name: 'theory-note', params: { exam, topic, note: current.next.slug } }"
+            >
+              Dalej: {{ current.next.title }}
+            </RouterLink>
+            <RouterLink
+              class="button button--quiet"
+              :to="{ name: 'practice-topic', params: { exam, topic } }"
+            >
+              Ćwicz zadania z matur
+            </RouterLink>
+            <button type="button" class="button button--quiet" @click="print(false)">
+              Drukuj w kolorze
+            </button>
+            <button type="button" class="button button--quiet" @click="print(true)">
+              Drukuj czarno-biało
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.theory {
+  --theory-pad: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+
+  min-height: 100svh;
+}
+
+.theory__top {
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.theory__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin-left: -0.5rem;
+  padding: 0 0.875rem 0 0.25rem;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.theory__back:hover {
+  background: var(--hairline);
+}
+
+.theory__chevron {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.theory__marker {
+  flex: none;
+  font-size: 1.1rem;
+}
+
+.theory__exam {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theory__message {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding-inline: var(--gutter);
+}
+
+/* Pasek tematu jak na mapie: nazwa dużym zwężonym krojem i tor w kolorze linii. */
+.theory__topic {
+  background: var(--surface);
+}
+
+.theory__topic-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  width: min(100% - 2 * var(--gutter), 68rem);
+  margin: 0 auto;
+  padding: 1rem 0 0.8rem;
+}
+
+.theory__title {
+  font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+  font-weight: 800;
+  font-stretch: 76%;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.theory__eyebrow {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.theory__track {
+  height: 5px;
+  background: var(--theory-line);
+}
+
+.theory__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  width: min(100% - 2 * var(--gutter), 68rem);
+  margin: 1.5rem auto 4rem;
+}
+
+.theory__dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.theory__rail {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: start;
+}
+
+.theory__rail ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.theory__rail a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.theory__rail small {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* Telefon: spis jako poziomy pasek z linią przez kropki, przewijany w bok. */
+@media (max-width: 899px) {
+  .theory__rail {
+    margin: -1.5rem calc(-1 * var(--gutter)) 0;
+    padding: 0.6rem var(--gutter);
+    background: var(--ground);
+  }
+
+  .theory__rail-title {
+    display: none;
+  }
+
+  .theory__rail ol {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .theory__rail li {
+    position: relative;
+    display: grid;
+    flex: none;
+    justify-items: center;
+    gap: 0.3rem;
+    padding: 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .theory__rail li::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: var(--theory-line);
+  }
+
+  .theory__rail li:first-child::before {
+    left: 50%;
+  }
+
+  .theory__rail li:last-child::before {
+    right: 50%;
+  }
+}
+
+/* Komputer: spis jako pionowa linia w lewej kolumnie. */
+@media (min-width: 900px) {
+  .theory__layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .theory__rail {
+    top: 1.5rem;
+  }
+
+  .theory__rail-title {
+    margin-bottom: 1rem;
+  }
+
+  .theory__rail ol {
+    position: relative;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .theory__rail ol::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    left: calc(0.55rem - 2.5px);
+    width: 5px;
+    border-radius: 3px;
+    background: var(--theory-line);
+  }
+
+  .theory__rail li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 650;
+  }
+}
+
+.theory__content {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.theory__lead {
+  font-size: 1.15rem;
+}
+
+.theory__stop {
+  display: grid;
+  gap: 0.9rem;
+  padding: var(--theory-pad);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  scroll-margin-top: 4rem;
+}
+
+.theory__stop h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+
+.theory__stop h2 .theory__dot {
+  border-color: var(--theory-line);
+}
+
+.theory__stop--warning {
+  border-left: 6px solid var(--danger);
+}
+
+.theory__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media print {
+  .theory__top,
+  .theory__rail,
+  .no-print {
+    display: none !important;
+  }
+
+  .theory__layout {
+    display: block;
+  }
+
+  .theory__stop {
+    margin-bottom: 1rem;
+    box-shadow: none;
+    border: 1px solid var(--hairline);
+    break-inside: avoid;
+  }
+}
+</style>
+
+<style>
+/* Klasa na <html> tylko na czas wydruku czarno-białego (funkcja print). */
+@media print {
+  html.print-grayscale body {
+    filter: grayscale(1);
+  }
+}
+</style>
