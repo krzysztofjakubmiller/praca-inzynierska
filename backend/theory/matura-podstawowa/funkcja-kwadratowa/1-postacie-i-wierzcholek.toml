@@ -1,0 +1,115 @@
+title = "Postacie funkcji kwadratowej"
+lead = 'Ta sama parabola ma trzy zapisy. Każdy od razu pokazuje coś innego: ogólna przecięcie z osią $y$, kanoniczna wierzchołek, iloczynowa miejsca zerowe.'
+
+[[sections]]
+title = "Trzy postacie"
+short = "Postacie"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["postać", "wzór", "od razu widać"]
+rows = [
+  ["ogólna", '$y=ax^2+bx+c$', 'punkt $(0; c)$ na osi $y$'],
+  ["kanoniczna", '$y=a(x-p)^2+q$', 'wierzchołek $W=(p; q)$'],
+  ["iloczynowa", '$y=a(x-x_1)(x-x_2)$', 'miejsca zerowe $x_1$, $x_2$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'We wszystkich trzech $a$ jest to samo: $a>0$ to ramiona w górę, $a<0$ w dół. Postać iloczynowa istnieje tylko wtedy, gdy $\Delta \ge 0$.'
+
+[[sections]]
+title = "Wierzchołek z postaci ogólnej"
+short = "Wierzchołek"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Odczytuję $a$, $b$, $c$.',
+  '$p=\dfrac{-b}{2a}$',
+  '$q$ liczę, wstawiając $p$ do wzoru: $q=f(p)$. Można też $q=\dfrac{-\Delta}{4a}$.',
+  'Wierzchołek $W=(p; q)$. Postać kanoniczna: $y=a(x-p)^2+q$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Zapisz funkcję $f(x)=2x^2-8x+5$ w postaci kanonicznej.'
+steps = [
+  '$a=2$, $b=-8$, $c=5$.',
+  '$p=\dfrac{8}{4}=2$.',
+  '$q=f(2)=8-16+5=-3$.',
+  'Wierzchołek $W=(2; -3)$.',
+]
+answer = '$f(x)=2(x-2)^2-3$'
+
+[[sections]]
+title = "Najmniejsza i największa wartość"
+short = "Wartości"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$a>0$: najmniejsza wartość to $q$, a zbiór wartości $\langle q; +\infty)$.',
+  '$a<0$: największa wartość to $q$, a zbiór wartości $(-\infty; q\rangle$.',
+  'Funkcja zmienia monotoniczność w $x=p$: dla $a>0$ maleje do $p$, potem rośnie.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'W $y=a(x-p)^2+q$ jest minus: z $y=(x+3)^2-1$ wierzchołek to $(-3; -1)$, a nie $(3; -1)$.',
+  'W $p=\dfrac{-b}{2a}$ przy ujemnym $b$ wychodzi liczba dodatnia: dla $b=-8$ jest $-b=8$.',
+  'Zbiór wartości czytasz z $q$, a nie z $p$.',
+]
+
+[[exercises]]
+content = 'Podaj współrzędne wierzchołka paraboli $y=x^2-6x+5$.'
+kind = "punkt"
+answer = '$W=(3; -4)$'
+steps = [
+  '$p=\dfrac{6}{2}=3$.',
+  '$q=9-18+5=-4$.',
+  '$W=(3; -4)$',
+]
+
+[[exercises]]
+content = 'Podaj współrzędne wierzchołka paraboli $y=-2(x+1)^2+7$.'
+kind = "punkt"
+answer = '$W=(-1; 7)$'
+trap = true
+steps = [
+  'Postać kanoniczna $a(x-p)^2+q$: $x+1=x-(-1)$, więc $p=-1$.',
+  '$q=7$, więc $W=(-1; 7)$.',
+]
+
+[[exercises]]
+content = 'Wyznacz zbiór wartości funkcji $f(x)=x^2+4x+1$.'
+kind = "przedzial"
+answer = '$\langle -3; +\infty)$'
+steps = [
+  '$p=\dfrac{-4}{2}=-2$, $q=f(-2)=4-8+1=-3$.',
+  '$a=1>0$, ramiona w górę, więc najmniejsza wartość to $-3$.',
+  'Zbiór wartości: $\langle -3; +\infty)$',
+]
+
+[[exercises]]
+content = 'Podaj miejsca zerowe funkcji $f(x)=3(x-2)(x+5)$.'
+kind = "wartosci"
+answer = '$x=2$, $x=-5$'
+steps = [
+  'Postać iloczynowa: iloczyn jest zerem, gdy $x-2=0$ albo $x+5=0$.',
+  '$x=2$ lub $x=-5$.',
+]
+
+[[exercises]]
+content = 'Funkcja $f(x)=-x^2+2x+3$ przyjmuje największą wartość. Oblicz ją.'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  '$a=-1<0$, ramiona w dół, więc największa wartość jest w wierzchołku.',
+  '$p=\dfrac{-2}{-2}=1$, $q=f(1)=-1+2+3=4$.',
+]
