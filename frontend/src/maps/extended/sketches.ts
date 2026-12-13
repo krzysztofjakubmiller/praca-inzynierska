@@ -45,7 +45,7 @@ export const EXTENDED_SKETCHES: readonly Sketch<ExtendedStationId>[] = [
     drawing: 'symbol-newtona',
     width: 60,
     height: 32,
-    portrait: { x: 3.3, y: 3.3 },
+    portrait: { x: 3.3, y: 2.8 },
     landscape: { x: 2.6, y: 4 },
     tilt: 2,
   },
