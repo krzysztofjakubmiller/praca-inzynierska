@@ -10,18 +10,33 @@ const props = defineProps<{
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 const signed = (value: number) => `${value > 0 ? '+' : ''}${decimal.format(value)}`
 
-const years = computed(() => [...new Set(props.tasks.map((task) => task.year))].sort())
+// Własny wybór rodzajów arkuszy, niezależny od filtra na górze strony; lata zostają z góry.
+const kinds = ref(new Set(['maj']))
+const pool = computed(() => {
+  const chosenYears = new Set(props.tasks.map((task) => task.year))
+  return props.analysis.tasks.filter((task) => chosenYears.has(task.year) && kinds.value.has(task.kind))
+})
+const kindsInData = computed(() =>
+  props.analysis.kinds.filter((kind) => props.analysis.tasks.some((task) => task.kind === kind.code)),
+)
+function toggleKind(code: string) {
+  const next = new Set(kinds.value)
+  if (!next.delete(code)) next.add(code)
+  kinds.value = next
+}
+
+const years = computed(() => [...new Set(pool.value.map((task) => task.year))].sort())
 
 // Średnio punktów z tematu na arkusz w każdym roku, żeby rok z większą liczbą arkuszy
 // nie wyglądał na wzrost.
 const series = computed(() => {
   const sheetsInYear = new Map(
-    years.value.map((year) => [year, sheetsOf(props.tasks.filter((task) => task.year === year)).length]),
+    years.value.map((year) => [year, sheetsOf(pool.value.filter((task) => task.year === year)).length]),
   )
   return props.analysis.topics
     .map((topic) => {
       const values = years.value.map((year) => {
-        const points = props.tasks
+        const points = pool.value
           .filter((task) => task.topic_id === topic.id && task.year === year)
           .reduce((total, task) => total + task.points, 0)
         return points / sheetsInYear.get(year)!
@@ -90,47 +105,6 @@ const sparkLine = (values: number[]) =>
     .map((value, index) => `${(index / (values.length - 1)) * 100},${30 - (value / sparkMax.value) * 28}`)
     .join(' ')
 const toneOf = (change: number) => (change > 0.05 ? 'up' : change < -0.05 ? 'down' : 'flat')
-
-// Czas nauki z arkusza „Matura Tier Lista”; temat bez wpisu dostaje średnią, tak jak w rankingu.
-const effort = computed(() => {
-  const hours = props.analysis.params.hours
-  const given = Object.values(hours)
-  if (!given.length) return []
-  const mean = given.reduce((total, value) => total + value, 0) / given.length
-  const sheets = sheetsOf(props.tasks).length
-  return props.analysis.topics
-    .map((topic) => ({
-      id: topic.id,
-      name: topic.name,
-      hours: props.analysis.params.hours[topic.code] ?? mean,
-      points:
-        props.tasks
-          .filter((task) => task.topic_id === topic.id)
-          .reduce((total, task) => total + task.points, 0) / Math.max(1, sheets),
-    }))
-    .filter((row) => row.points > 0)
-})
-const SCATTER_W = 440
-const SCATTER_H = 300
-const SCATTER_LEFT = 44
-const SCATTER_BOTTOM = SCATTER_H - 40
-const hoursMax = computed(() => Math.ceil(Math.max(1, ...effort.value.map((row) => row.hours)) + 0.25))
-const pointsMax = computed(() => Math.ceil(Math.max(1, ...effort.value.map((row) => row.points)) * 1.1))
-const scatterX = (hours: number) => SCATTER_LEFT + (hours / hoursMax.value) * (SCATTER_W - SCATTER_LEFT - 16)
-const scatterY = (points: number) => SCATTER_BOTTOM - (points / pointsMax.value) * (SCATTER_BOTTOM - 16)
-const hourTicks = computed(() => Array.from({ length: hoursMax.value + 1 }, (_, index) => index))
-const pointTicks = computed(() => {
-  const step = pointsMax.value > 6 ? 2 : 1
-  return Array.from({ length: Math.floor(pointsMax.value / step) + 1 }, (_, index) => index * step)
-})
-const meanOf = (values: number[]) => values.reduce((total, value) => total + value, 0) / values.length
-const meanHours = computed(() => meanOf(effort.value.map((row) => row.hours)))
-const meanPoints = computed(() => meanOf(effort.value.map((row) => row.points)))
-const picked = computed(
-  () =>
-    effort.value.find((row) => row.id === selected.value) ??
-    [...effort.value].sort((a, b) => b.points / b.hours - a.points / a.hours)[0],
-)
 </script>
 
 <template>
@@ -141,8 +115,22 @@ const picked = computed(
       wykresach.
     </p>
 
+    <div class="exp__kinds">
+      <span class="exp__kinds-label">Arkusze</span>
+      <button
+        v-for="kind in kindsInData"
+        :key="kind.code"
+        type="button"
+        class="exp__chip"
+        :aria-pressed="kinds.has(kind.code)"
+        @click="toggleKind(kind.code)"
+      >
+        {{ kind.name }}
+      </button>
+    </div>
+
     <p v-if="years.length < 2" class="exp__note">
-      Do trendów potrzeba co najmniej dwóch lat w filtrze.
+      Do trendów potrzeba co najmniej dwóch lat z wybranymi arkuszami.
     </p>
 
     <div v-else class="exp__grid">
@@ -225,42 +213,6 @@ const picked = computed(
           </li>
         </ul>
       </article>
-
-      <article v-if="effort.length" class="exp__card exp__card--wide">
-        <h3>Czas nauki a punkty</h3>
-        <p class="exp__hint">
-          Każda kropka to temat. W lewym górnym rogu tematy, które dają dużo punktów przy krótkiej
-          nauce. Przerywane linie to średnie.
-        </p>
-        <svg :viewBox="`0 0 ${SCATTER_W} ${SCATTER_H}`" class="exp__svg" role="img" aria-label="Czas nauki a punkty z tematu">
-          <g v-for="tick in pointTicks" :key="`y${tick}`">
-            <line :x1="SCATTER_LEFT" :x2="SCATTER_W - 16" :y1="scatterY(tick)" :y2="scatterY(tick)" class="exp__grid-line" />
-            <text :x="SCATTER_LEFT - 8" :y="scatterY(tick) + 5" class="exp__tick exp__tick--y">{{ tick }}</text>
-          </g>
-          <text v-for="tick in hourTicks" :key="`x${tick}`" :x="scatterX(tick)" :y="SCATTER_BOTTOM + 20" class="exp__tick">
-            {{ tick }}
-          </text>
-          <text :x="SCATTER_W - 16" :y="SCATTER_H - 2" class="exp__axis-title exp__axis-title--end">godziny nauki</text>
-          <text :x="SCATTER_LEFT" y="10" class="exp__axis-title">pkt na arkusz</text>
-          <line :x1="scatterX(meanHours)" :x2="scatterX(meanHours)" :y1="16" :y2="SCATTER_BOTTOM" class="exp__mean" />
-          <line :x1="SCATTER_LEFT" :x2="SCATTER_W - 16" :y1="scatterY(meanPoints)" :y2="scatterY(meanPoints)" class="exp__mean" />
-          <text :x="SCATTER_LEFT + 6" y="32" class="exp__corner">opłaca się</text>
-          <g
-            v-for="row in effort"
-            :key="row.id"
-            :class="['exp__dot', { 'exp__dot--on': picked?.id === row.id }]"
-            @click="select(row.id)"
-          >
-            <title>{{ row.name }}</title>
-            <circle :cx="scatterX(row.hours)" :cy="scatterY(row.points)" r="14" class="exp__hit-dot" />
-            <circle :cx="scatterX(row.hours)" :cy="scatterY(row.points)" r="6" class="exp__dot-mark" />
-          </g>
-        </svg>
-        <p v-if="picked" class="exp__picked">
-          <strong>{{ picked.name }}</strong>: {{ decimal.format(picked.hours) }} h nauki,
-          {{ decimal.format(picked.points) }} pkt na arkusz.
-        </p>
-      </article>
     </div>
   </section>
 </template>
@@ -283,6 +235,38 @@ const picked = computed(
 .exp__hint {
   color: var(--ink-soft);
   font-size: 0.875rem;
+}
+
+.exp__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.exp__kinds-label {
+  margin-right: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.exp__chip {
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1.5px solid var(--hairline);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exp__chip[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
 }
 
 .exp__grid {
@@ -328,19 +312,14 @@ const picked = computed(
   background: var(--map-last);
 }
 
-.exp__year,
-.exp__tick {
+.exp__year {
   fill: var(--ink-soft);
   font-size: 14px;
+  font-weight: 700;
   text-anchor: middle;
 }
 
-.exp__year {
-  font-weight: 700;
-}
-
-.exp__rank,
-.exp__tick--y {
+.exp__rank {
   fill: var(--ink-soft);
   font-size: 13px;
   text-anchor: end;
@@ -471,51 +450,13 @@ const picked = computed(
   color: var(--ink);
 }
 
-.exp__grid-line {
-  stroke: var(--hairline);
-}
 
-.exp__axis-title {
-  fill: var(--ink-soft);
-  font-size: 13px;
-}
 
-.exp__axis-title--end {
-  text-anchor: end;
-}
 
-.exp__mean {
-  stroke: var(--ink-soft);
-  stroke-dasharray: 4 4;
-  opacity: 0.6;
-}
 
-.exp__corner {
-  fill: var(--accent);
-  font-size: 13px;
-  font-weight: 700;
-}
 
-.exp__dot {
-  cursor: pointer;
-}
 
-.exp__hit-dot {
-  fill: transparent;
-}
 
-.exp__dot-mark {
-  fill: color-mix(in srgb, var(--accent) 55%, var(--surface));
-  stroke: var(--surface);
-  stroke-width: 2;
-}
 
-.exp__dot--on .exp__dot-mark {
-  fill: var(--map-last);
-  r: 8;
-}
 
-.exp__picked {
-  font-size: 0.875rem;
-}
 </style>
