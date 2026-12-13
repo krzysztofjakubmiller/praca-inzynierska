@@ -1,0 +1,112 @@
+title = "Pierwiastki"
+lead = 'Pierwiastki mnożysz i dzielisz swobodnie, ale dodajesz tylko te same, jak $x$ z $x$. Większość zadań to wyłączenie czynnika przed pierwiastek albo usunięcie pierwiastka z mianownika.'
+
+[[sections]]
+title = "Co wolno"
+short = "Zasady"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["działanie", "wzór", "przykład"]
+rows = [
+  ["mnożenie", '$\sqrt a\cdot\sqrt b=\sqrt{ab}$', '$\sqrt2\cdot\sqrt8=\sqrt{16}=4$'],
+  ["dzielenie", '$\sqrt a:\sqrt b=\sqrt{\frac ab}$', '$\sqrt{18}:\sqrt2=\sqrt9=3$'],
+  ["kwadrat", '$(\sqrt a)^2=a$', '$(\sqrt5)^2=5$'],
+  ["dodawanie", "tylko te same pierwiastki", '$3\sqrt2+5\sqrt2=8\sqrt2$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = '$\sqrt3+\sqrt2$ nie równa się $\sqrt5$. Różnych pierwiastków nie da się dodać, tak jak nie dodasz $x$ do $y$.'
+
+[[sections]]
+title = "Wyłączanie przed pierwiastek"
+short = "Wyłączanie"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Rozkładam liczbę pod pierwiastkiem na czynniki, szukając największego kwadratu: $4$, $9$, $16$, $25$, $36$, $49$, $64$, $81$, $100$.',
+  'Zapisuję liczbę jako kwadrat razy reszta: $32=16\cdot2$.',
+  'Kwadrat wychodzi przed pierwiastek: $\sqrt{16\cdot2}=4\sqrt2$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $\sqrt{32}-\sqrt2$.'
+steps = [
+  '$\sqrt{32}=\sqrt{16\cdot2}=4\sqrt2$.',
+  'Teraz pierwiastki są te same: $4\sqrt2-\sqrt2=3\sqrt2$.',
+]
+answer = '$3\sqrt2$'
+
+[[sections]]
+title = "Pierwiastek z mianownika"
+short = "Mianownik"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Jeden pierwiastek w mianowniku: mnożę licznik i mianownik przez ten pierwiastek. $\dfrac{6}{\sqrt3}=\dfrac{6\sqrt3}{3}=2\sqrt3$.',
+  'Suma albo różnica w mianowniku: mnożę przez ten sam nawias z przeciwnym znakiem i korzystam z $(a-b)(a+b)=a^2-b^2$. $\dfrac{1}{\sqrt2-1}=\dfrac{\sqrt2+1}{2-1}=\sqrt2+1$.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$\sqrt{9+16}=\sqrt{25}=5$, a nie $3+4=7$: pierwiastka z sumy nie rozbija się na sumę pierwiastków.',
+  '$(2\sqrt3)^2=4\cdot3=12$: do kwadratu idzie i liczba, i pierwiastek.',
+  'Pierwiastek kwadratowy z liczby ujemnej nie istnieje, a $\sqrt[3]{-8}=-2$ istnieje.',
+]
+
+[[exercises]]
+content = 'Oblicz $\sqrt{50}+\sqrt{8}$.'
+kind = "liczba"
+answer = '$7\sqrt2$'
+steps = [
+  '$\sqrt{50}=\sqrt{25\cdot2}=5\sqrt2$.',
+  '$\sqrt8=\sqrt{4\cdot2}=2\sqrt2$.',
+  '$5\sqrt2+2\sqrt2=7\sqrt2$',
+]
+
+[[exercises]]
+content = 'Usuń niewymierność z mianownika: $\dfrac{10}{\sqrt5}$.'
+kind = "liczba"
+answer = '$2\sqrt5$'
+steps = [
+  'Mnożę licznik i mianownik przez $\sqrt5$: $\dfrac{10\sqrt5}{5}$.',
+  'Skracam: $2\sqrt5$.',
+]
+
+[[exercises]]
+content = 'Oblicz $(3\sqrt2)^2$.'
+kind = "liczba"
+answer = '$18$'
+trap = true
+steps = [
+  'Do kwadratu idzie i $3$, i $\sqrt2$: $9\cdot2$.',
+  '$18$',
+]
+
+[[exercises]]
+content = 'Oblicz $\sqrt{12}\cdot\sqrt3$.'
+kind = "liczba"
+answer = '$6$'
+steps = [
+  '$\sqrt{12\cdot3}=\sqrt{36}$.',
+  '$6$',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac{2}{\sqrt3+1}$ i zapisz bez pierwiastka w mianowniku.'
+kind = "liczba"
+answer = '$\sqrt3-1$'
+steps = [
+  'Mnożę licznik i mianownik przez $\sqrt3-1$.',
+  'Mianownik: $(\sqrt3)^2-1^2=2$. Licznik: $2(\sqrt3-1)$.',
+  '$\dfrac{2(\sqrt3-1)}{2}=\sqrt3-1$',
+]

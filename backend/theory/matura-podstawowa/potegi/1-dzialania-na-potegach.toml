@@ -1,0 +1,117 @@
+title = "Działania na potęgach"
+lead = 'Wszystkie wzory na potęgach działają tylko przy tej samej podstawie albo tym samym wykładniku. Najpierw sprowadź liczby do wspólnej podstawy, potem licz.'
+
+[[sections]]
+title = "Trzy rodzaje potęg"
+short = "Rodzaje"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["potęga", "co robi", "przykład"]
+rows = [
+  ["naturalna", "mnożę podstawę przez siebie", '$2^3=2\cdot2\cdot2=8$'],
+  ["ujemna", "robi odwrotność", '$2^{-3}=\dfrac{1}{2^3}=\dfrac18$'],
+  ["ułamkowa", "mianownik to stopień pierwiastka", '$8^{\frac23}=\sqrt[3]{8^2}=4$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Do tego $a^0=1$ i $a^1=a$. Ułamek do potęgi ujemnej odwracam: $\left(\dfrac23\right)^{-2}=\left(\dfrac32\right)^2=\dfrac94$.'
+
+[[sections]]
+title = "Wzory"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["działanie", "wzór", "słowami"]
+rows = [
+  ["mnożenie", '$a^r\cdot a^s=a^{r+s}$', "ta sama podstawa: wykładniki dodaję"],
+  ["dzielenie", '$a^r : a^s=a^{r-s}$', "ta sama podstawa: wykładniki odejmuję"],
+  ["potęga potęgi", '$(a^r)^s=a^{r\cdot s}$', "wykładniki mnożę"],
+  ["iloczyn", '$(a\cdot b)^r=a^r\cdot b^r$', "potęguję każdy czynnik"],
+  ["iloraz", '$\left(\dfrac ab\right)^r=\dfrac{a^r}{b^r}$', "potęguję licznik i mianownik"],
+]
+
+[[sections]]
+title = "Wspólna podstawa"
+short = "Podstawa"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Każdą liczbę zapisuję jako potęgę tej samej liczby: $4=2^2$, $8=2^3$, $\dfrac12=2^{-1}$.',
+  'Potęgę potęgi zamieniam na jedną potęgę: $(2^2)^5=2^{10}$.',
+  'Mnożenie i dzielenie zamieniam na dodawanie i odejmowanie wykładników.',
+  'Zostaje jedna potęga: liczę ją albo zostawiam w tej postaci.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $\dfrac{4^5\cdot 8}{2^{10}}$.'
+steps = [
+  '$4^5=(2^2)^5=2^{10}$ i $8=2^3$.',
+  'Licznik: $2^{10}\cdot2^3=2^{13}$.',
+  'Dzielenie: $2^{13}:2^{10}=2^3$.',
+]
+answer = '$8$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$2^3\cdot3^2$ to nie $6^5$: różne podstawy, więc żaden wzór nie działa. Liczę $8\cdot9=72$.',
+  '$(2x)^2=4x^2$, a $2x^2$ to co innego: do kwadratu idzie tylko $x$.',
+  'Potęga ujemna nie robi liczby ujemnej: $2^{-1}=\dfrac12$, a nie $-2$.',
+  '$-2^2=-4$, a $(-2)^2=4$: bez nawiasu minus nie jest potęgowany.',
+  '$2^3+2^3$ to $2\cdot2^3=2^4$, a nie $2^6$: przy dodawaniu wykładników się nie dodaje.',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac{3^7\cdot 9}{27^2}$.'
+kind = "liczba"
+answer = '$27$'
+steps = [
+  '$9=3^2$, $27^2=(3^3)^2=3^6$.',
+  '$\dfrac{3^7\cdot3^2}{3^6}=\dfrac{3^9}{3^6}=3^3$.',
+  '$3^3=27$',
+]
+
+[[exercises]]
+content = 'Oblicz $\left(\dfrac25\right)^{-2}$.'
+kind = "liczba"
+answer = '$\dfrac{25}{4}$'
+steps = [
+  'Potęga ujemna odwraca ułamek: $\left(\dfrac52\right)^2$.',
+  '$\dfrac{25}{4}$',
+]
+
+[[exercises]]
+content = 'Oblicz $16^{\frac34}$.'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'Mianownik $4$ to pierwiastek czwartego stopnia: $\sqrt[4]{16}=2$.',
+  'Licznik $3$ to potęga: $2^3=8$.',
+]
+
+[[exercises]]
+content = 'Zapisz $2^{30}+2^{30}$ w postaci jednej potęgi liczby $2$.'
+kind = "liczba"
+answer = '$2^{31}$'
+trap = true
+steps = [
+  'Przy dodawaniu wykładników nie dodaję. To dwa razy to samo: $2\cdot2^{30}$.',
+  '$2^1\cdot2^{30}=2^{31}$',
+]
+
+[[exercises]]
+content = 'Oblicz $(-3)^2-3^2$.'
+kind = "liczba"
+answer = '$0$'
+steps = [
+  '$(-3)^2=9$, bo minus jest w nawiasie.',
+  '$3^2=9$, więc $9-9=0$.',
+]
