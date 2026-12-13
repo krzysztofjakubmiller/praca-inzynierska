@@ -1,0 +1,101 @@
+title = "Okręgi i podobieństwo"
+lead = 'Przy okręgu wpisanym i opisanym prawie zawsze pomaga promień poprowadzony do punktu styczności albo do wierzchołka. Przy podobieństwie jedna liczba, skala $k$, przenosi wszystkie długości, a jej kwadrat pola.'
+
+[[sections]]
+title = "Okrąg wpisany i opisany"
+short = "Okręgi"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["figura", "okrąg wpisany", "okrąg opisany"]
+rows = [
+  ["trójkąt równoboczny o boku $a$", '$r=\dfrac{a\sqrt3}{6}$, czyli $\dfrac13h$', '$R=\dfrac{a\sqrt3}{3}$, czyli $\dfrac23h$'],
+  ["kwadrat o boku $a$", '$r=\dfrac a2$', '$R=\dfrac{a\sqrt2}{2}$, połowa przekątnej'],
+  ["trójkąt prostokątny", '$r=\dfrac{a+b-c}{2}$', '$R=\dfrac c2$, środek w połowie przeciwprostokątnej'],
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Styczna jest prostopadła do promienia poprowadzonego do punktu styczności.',
+  'Odcinki stycznych poprowadzonych z jednego punktu do okręgu są równe.',
+]
+
+[[sections]]
+title = "Podobieństwo"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Trójkąty są podobne, gdy mają równe kąty, np. wspólny kąt i po kącie prostym.',
+  'Ustawiam boki parami: najkrótszy z najkrótszym, najdłuższy z najdłuższym.',
+  'Skala $k$ to stosunek odpowiadających sobie boków: $k=\dfrac{a_2}{a_1}$.',
+  'Długości mnożę przez $k$, pola przez $k^2$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Trójkąt o bokach $3$, $4$, $5$ i polu $6$ powiększono w skali $k=3$. Podaj obwód i pole nowego trójkąta.'
+steps = [
+  'Obwód starego: $12$. Długości razy $3$: obwód $36$.',
+  'Pole razy $k^2=9$: $6\cdot9=54$.',
+]
+answer = 'obwód $36$, pole $54$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Pole w skali $k$ rośnie $k^2$ razy, a nie $k$ razy.',
+  'W okręgu opisanym na trójkącie równobocznym $R$ to $\dfrac23$ wysokości, we wpisanym $r$ to $\dfrac13$. Łatwo je zamienić.',
+  'Przy podobieństwie dopasowuję boki leżące naprzeciw równych kątów, a nie te, które stoją na rysunku w tym samym miejscu.',
+]
+
+[[exercises]]
+content = 'Oblicz promień okręgu opisanego na kwadracie o boku $6$.'
+kind = "liczba"
+answer = '$3\sqrt2$'
+steps = [
+  'Przekątna kwadratu: $6\sqrt2$.',
+  'Promień to połowa przekątnej: $3\sqrt2$.',
+]
+
+[[exercises]]
+content = 'Oblicz promień okręgu wpisanego w trójkąt równoboczny o boku $6$.'
+kind = "liczba"
+answer = '$\sqrt3$'
+steps = [
+  'Wysokość: $h=\dfrac{6\sqrt3}{2}=3\sqrt3$.',
+  '$r=\dfrac13h=\sqrt3$',
+]
+
+[[exercises]]
+content = 'Przyprostokątne trójkąta prostokątnego mają długości $6$ i $8$. Oblicz promień okręgu opisanego na tym trójkącie.'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Przeciwprostokątna: $\sqrt{36+64}=10$.',
+  '$R=\dfrac{10}{2}=5$',
+]
+
+[[exercises]]
+content = 'Trójkąty są podobne w skali $k=2$. Pole mniejszego wynosi $7$. Oblicz pole większego.'
+kind = "liczba"
+answer = '$28$'
+trap = true
+steps = [
+  'Pola zmieniają się $k^2$ razy: $2^2=4$.',
+  '$7\cdot4=28$, a nie $14$.',
+]
+
+[[exercises]]
+content = 'Trójkąt $ABC$ ma boki $4$, $6$, $8$. Trójkąt do niego podobny ma najkrótszy bok $6$. Oblicz długość najdłuższego boku tego trójkąta.'
+kind = "liczba"
+answer = '$12$'
+steps = [
+  'Skala: $k=\dfrac64=\dfrac32$.',
+  '$8\cdot\dfrac32=12$',
+]

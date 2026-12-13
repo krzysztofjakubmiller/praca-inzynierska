@@ -1,0 +1,119 @@
+title = "Nawiasy i wyrażenia wymierne"
+lead = 'Nawias można policzyć albo rozwinąć. Gdy w środku są same liczby, liczysz. Gdy jest $x$, rozwijasz: mnożysz każdy wyraz z nawiasu, pilnując znaku przed nim.'
+
+[[sections]]
+title = "Kiedy liczyć, kiedy rozwijać"
+short = "Nawiasy"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["w nawiasie", "co robię", "przykład"]
+rows = [
+  ["same liczby", "liczę środek", '$2(3+4)=2\cdot7=14$'],
+  ['jest $x$', "mnożę każdy wyraz", '$2(x+4)=2x+8$'],
+  ["minus przed nawiasem", "zmieniam znak każdego wyrazu", '$-(x-4)=-x+4$'],
+  ["nawias razy nawias", "każdy z każdym", '$(x+2)(x-3)=x^2-3x+2x-6=x^2-x-6$'],
+]
+
+[[sections]]
+title = "Upraszczanie wyrażenia"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Najpierw wzory skróconego mnożenia i iloczyny nawiasów, każdy w osobnym nawiasie.',
+  'Potem opuszczam nawiasy. Przed nawiasem z minusem zmieniam wszystkie znaki.',
+  'Zbieram wyrazy podobne: $x^2$ z $x^2$, $x$ z $x$, liczby z liczbami.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Uprość wyrażenie $(x+3)^2-(x-1)(x+2)$.'
+steps = [
+  '$(x+3)^2=x^2+6x+9$.',
+  '$(x-1)(x+2)=x^2+x-2$. Zostawiam w nawiasie, bo przed nim jest minus.',
+  '$x^2+6x+9-(x^2+x-2)=x^2+6x+9-x^2-x+2$.',
+]
+answer = '$5x+11$'
+
+[[sections]]
+title = "Skracanie ułamków z x"
+short = "Skracanie"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Wyznaczam dziedzinę: mianownik nie może być zerem.',
+  'Licznik i mianownik rozkładam na czynniki: przed nawias, wzory skróconego mnożenia.',
+  'Skracam tylko jednakowe czynniki, czyli całe nawiasy, a nie pojedyncze wyrazy.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Skróć wyrażenie $\dfrac{x^2-9}{2x+6}$.'
+steps = [
+  'Dziedzina: $2x+6\ne0$, więc $x\ne-3$.',
+  'Licznik: $(x-3)(x+3)$. Mianownik: $2(x+3)$.',
+  'Skracam nawias $(x+3)$.',
+]
+answer = '$\dfrac{x-3}{2}$ dla $x\ne-3$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$-(x^2+x-2)=-x^2-x+2$: minus zmienia znak każdego wyrazu, także ostatniego.',
+  'W $\dfrac{x+3}{3}$ nie skracam trójek: $3$ w liczniku jest wyrazem sumy, a nie czynnikiem.',
+  'Dziedzinę wyznaczam przed skracaniem. Po skróceniu mianownik może już nie pokazywać, czego nie wolno.',
+]
+
+[[exercises]]
+content = 'Uprość wyrażenie $3(x-2)-(2x-5)$.'
+kind = "wyrazenie"
+answer = '$x-1$'
+steps = [
+  '$3x-6-2x+5$',
+  '$x-1$',
+]
+
+[[exercises]]
+content = 'Zapisz bez nawiasów: $(x+4)(x-2)$.'
+kind = "wyrazenie"
+answer = '$x^2+2x-8$'
+steps = [
+  'Każdy z każdym: $x^2-2x+4x-8$.',
+  '$x^2+2x-8$',
+]
+
+[[exercises]]
+content = 'Uprość wyrażenie $(x-2)^2-(x+1)(x-1)$.'
+kind = "wyrazenie"
+answer = '$-4x+5$'
+trap = true
+steps = [
+  '$(x-2)^2=x^2-4x+4$, $(x+1)(x-1)=x^2-1$.',
+  'Minus przed nawiasem: $x^2-4x+4-x^2+1$.',
+  '$-4x+5$',
+]
+
+[[exercises]]
+content = 'Skróć wyrażenie $\dfrac{x^2-4x}{x^2-16}$ dla $x\ne-4$ i $x\ne4$.'
+kind = "wyrazenie"
+answer = '$\dfrac{x}{x+4}$'
+steps = [
+  'Licznik: $x(x-4)$. Mianownik: $(x-4)(x+4)$.',
+  'Skracam $(x-4)$: $\dfrac{x}{x+4}$.',
+]
+
+[[exercises]]
+content = 'Dla jakiej liczby $x$ wyrażenie $\dfrac{x+1}{3x-6}$ nie jest określone?'
+kind = "wartosci"
+answer = '$x=2$'
+steps = [
+  'Mianownik nie może być zerem: $3x-6=0$.',
+  '$x=2$',
+]
