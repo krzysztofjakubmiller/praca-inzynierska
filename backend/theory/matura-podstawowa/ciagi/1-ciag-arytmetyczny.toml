@@ -1,0 +1,96 @@
+title = "Ciąg arytmetyczny"
+lead = 'W ciągu arytmetycznym do każdego wyrazu dodajesz tę samą liczbę $r$. Ciąg $2, 5, 8, 11, 14$ ma $r=3$.'
+
+[[sections]]
+title = "Wzory"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["wzór", "do czego", "dla $2, 5, 8, 11, 14$"]
+rows = [
+  ['$r=a_{n+1}-a_n$', "różnica: następny minus poprzedni", '$r=5-2=3$'],
+  ['$a_n=a_1+(n-1)r$', "dowolny wyraz bez wypisywania", '$a_{10}=2+9\cdot3=29$'],
+  ['$S_n=\dfrac{a_1+a_n}{2}\cdot n$', "suma $n$ początkowych wyrazów", '$S_5=\dfrac{2+14}{2}\cdot5=40$'],
+  ['$a_n=\dfrac{a_{n-1}+a_{n+1}}{2}$', "środkowy z trzech kolejnych to średnia", '$8=\dfrac{5+11}{2}$'],
+]
+
+[[sections]]
+title = "Dwa wyrazy dane, reszta szukana"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Każdy dany wyraz zapisuję wzorem $a_n=a_1+(n-1)r$.',
+  'Dostaję układ dwóch równań z $a_1$ i $r$.',
+  'Odejmuję równania: $a_1$ znika, zostaje $r$.',
+  'Wstawiam $r$ i liczę $a_1$, potem to, o co pytają.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'W ciągu arytmetycznym $a_3=7$ i $a_8=22$. Oblicz $a_1$ i $r$.'
+steps = [
+  '$a_3=a_1+2r=7$ i $a_8=a_1+7r=22$.',
+  'Odejmuję: $5r=15$, więc $r=3$.',
+  '$a_1=7-2\cdot3=1$.',
+]
+answer = '$a_1=1$, $r=3$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'We wzorze jest $(n-1)r$, a nie $nr$: do $a_1$ dodaję $r$ o jeden raz mniej, niż wskazuje numer.',
+  '$r$ to następny minus poprzedni. W ciągu $10, 7, 4$ jest $r=-3$.',
+  'Do sumy $S_n$ potrzebny jest ostatni wyraz $a_n$, często trzeba go najpierw policzyć.',
+]
+
+[[exercises]]
+content = 'Ciąg arytmetyczny ma $a_1=4$ i $r=5$. Oblicz $a_{20}$.'
+kind = "liczba"
+answer = '$99$'
+steps = [
+  '$a_{20}=4+19\cdot5$',
+  '$4+95=99$',
+]
+
+[[exercises]]
+content = 'W ciągu arytmetycznym $a_2=11$ i $a_6=3$. Oblicz różnicę $r$.'
+kind = "liczba"
+answer = '$-2$'
+steps = [
+  '$a_1+r=11$ i $a_1+5r=3$.',
+  'Odejmuję: $4r=-8$, więc $r=-2$.',
+]
+
+[[exercises]]
+content = 'Oblicz sumę dziesięciu początkowych wyrazów ciągu arytmetycznego $3, 7, 11, \ldots$'
+kind = "liczba"
+answer = '$210$'
+steps = [
+  '$r=4$, $a_{10}=3+9\cdot4=39$.',
+  '$S_{10}=\dfrac{3+39}{2}\cdot10=21\cdot10=210$',
+]
+
+[[exercises]]
+content = 'Liczby $x-1$, $6$, $2x+1$ są w podanej kolejności kolejnymi wyrazami ciągu arytmetycznego. Oblicz $x$.'
+kind = "wartosci"
+answer = '$x=4$'
+steps = [
+  'Środkowy to średnia sąsiednich: $6=\dfrac{(x-1)+(2x+1)}{2}$.',
+  '$12=3x$, więc $x=4$.',
+]
+
+[[exercises]]
+content = 'Ciąg arytmetyczny ma $a_1=2$ i $r=3$. Który wyraz jest równy $50$?'
+kind = "liczba"
+answer = '$17$'
+trap = true
+steps = [
+  '$2+(n-1)\cdot3=50$, więc $(n-1)\cdot3=48$.',
+  '$n-1=16$, więc $n=17$, a nie $16$.',
+]
