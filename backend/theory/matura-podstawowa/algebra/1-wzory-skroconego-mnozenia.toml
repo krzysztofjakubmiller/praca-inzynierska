@@ -1,0 +1,111 @@
+title = "Wzory skróconego mnożenia"
+lead = 'Trzy wzory wystarczą na całą maturę podstawową. Trudniejsze od samych wzorów jest pytanie, kiedy ich użyć, a kiedy po prostu policzyć.'
+
+[[sections]]
+title = "Trzy wzory"
+short = "Wzory"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["wzór", "przykład"]
+rows = [
+  ['$(a+b)^2=a^2+2ab+b^2$', '$(x+3)^2=x^2+6x+9$'],
+  ['$(a-b)^2=a^2-2ab+b^2$', '$(2x-1)^2=4x^2-4x+1$'],
+  ['$a^2-b^2=(a-b)(a+b)$', '$x^2-25=(x-5)(x+5)$'],
+]
+
+[[sections]]
+title = "Kiedy użyć wzoru"
+short = "Kiedy"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Jest nawias do kwadratu: $(\ldots)^2$.',
+  'W nawiasie jest dodawanie albo odejmowanie, a nie mnożenie.',
+  'Działania w nawiasie nie da się wykonać, bo są tam różne rzeczy, np. $x$ i liczba albo pierwiastek i liczba.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Wszystkie trzy warunki naraz: używam wzoru. $(2+3)^2$ po prostu liczę: $5^2=25$. $(2\cdot x)^2=4x^2$ to potęga iloczynu, nie wzór.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $(\sqrt3-2)^2$.'
+steps = [
+  'Nawias do kwadratu, w środku odejmowanie, $\sqrt3$ i $2$ nie da się odjąć: wzór $(a-b)^2$.',
+  '$a=\sqrt3$, $b=2$: $(\sqrt3)^2-2\cdot\sqrt3\cdot2+2^2$.',
+  '$3-4\sqrt3+4$',
+]
+answer = '$7-4\sqrt3$'
+
+[[sections]]
+title = "Wzór od tyłu"
+short = "Od tyłu"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Różnica kwadratów rozkłada na czynniki: $9x^2-4=(3x-2)(3x+2)$.',
+  'Trzy wyrazy z kwadratami na brzegach mogą być kwadratem nawiasu: $x^2-10x+25=(x-5)^2$. Sprawdzam środek: $2\cdot x\cdot5=10x$.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$(x+3)^2$ to nie $x^2+9$: brakuje podwojonego iloczynu $6x$.',
+  '$(2x)^2=4x^2$, a nie $2x^2$: kwadrat idzie na liczbę i na $x$.',
+  'Minus przed nawiasem z kwadratem: $-(x-1)^2=-(x^2-2x+1)=-x^2+2x-1$. Najpierw wzór w nawiasie, potem zmiana znaków.',
+]
+
+[[exercises]]
+content = 'Zapisz bez nawiasów: $(x-4)^2$.'
+kind = "wyrazenie"
+answer = '$x^2-8x+16$'
+steps = [
+  '$a=x$, $b=4$: $x^2-2\cdot x\cdot4+4^2$.',
+  '$x^2-8x+16$',
+]
+
+[[exercises]]
+content = 'Oblicz $(2\sqrt2+1)^2$.'
+kind = "liczba"
+answer = '$9+4\sqrt2$'
+steps = [
+  '$(2\sqrt2)^2=8$, $2\cdot2\sqrt2\cdot1=4\sqrt2$, $1^2=1$.',
+  '$8+4\sqrt2+1=9+4\sqrt2$',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^2-49=0$, rozkładając lewą stronę wzorem na różnicę kwadratów.'
+kind = "wartosci"
+answer = '$x=-7$, $x=7$'
+steps = [
+  'Różnica kwadratów: $x^2-7^2=(x-7)(x+7)$.',
+  '$(x-7)(x+7)=0$, więc $x=7$ albo $x=-7$.',
+]
+
+[[exercises]]
+content = 'Zapisz bez nawiasów: $(x+5)^2-(x-5)^2$.'
+kind = "wyrazenie"
+answer = '$20x$'
+trap = true
+steps = [
+  '$(x+5)^2=x^2+10x+25$.',
+  '$(x-5)^2=x^2-10x+25$, a przed nim minus zmienia wszystkie znaki: $-x^2+10x-25$.',
+  '$x^2+10x+25-x^2+10x-25=20x$',
+]
+
+[[exercises]]
+content = 'Oblicz $(\sqrt5-\sqrt3)(\sqrt5+\sqrt3)$.'
+kind = "liczba"
+answer = '$2$'
+steps = [
+  'To $(a-b)(a+b)=a^2-b^2$.',
+  '$5-3=2$',
+]
