@@ -97,9 +97,11 @@ describe.each([
 })
 
 describe.each([
-  ['basic', BASIC_MAP, BASIC_DEMO_PROGRESS],
-  ['extended', EXTENDED_MAP, EXTENDED_DEMO_PROGRESS],
-] as const)('sketches on the %s map', (_, map, progress) => {
+  ['basic', BASIC_MAP, BASIC_DEMO_PROGRESS, 0],
+  ['extended', EXTENDED_MAP, EXTENDED_DEMO_PROGRESS, 0],
+  // Wąska mapa E8 nie mieści na telefonie trzech rysunków.
+  ['e8', E8_MAP, E8_DEMO_PROGRESS, 3],
+] as const)('sketches on the %s map', (_, map, progress, missingOnPhone) => {
   const plain = { ...map, sketches: undefined }
   const inside = (drawing: MapDrawing) =>
     drawing.sketches.every(
@@ -155,7 +157,7 @@ describe.each([
 
   it('all fit on a typical phone', () => {
     const drawing = drawMap(map, { width: 358, height: 680, measure })
-    expect(drawing.sketches).toHaveLength(map.sketches!.length)
+    expect(drawing.sketches).toHaveLength(map.sketches!.length - missingOnPhone)
   })
 
   it('stay within the width of a narrow phone', () => {
