@@ -1,0 +1,104 @@
+title = "Dowody algebraiczne"
+lead = 'Dowód to rachunek, który kończy się zdaniem „co należało wykazać”. Przykłady liczbowe niczego nie dowodzą: trzeba pokazać, że teza zachodzi dla każdej liczby, więc liczy się na literach.'
+
+[[sections]]
+title = "Jak zapisać liczby"
+short = "Zapis"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["liczba", "zapis"]
+rows = [
+  ["dowolna całkowita", '$n$'],
+  ["parzysta", '$2n$'],
+  ["nieparzysta", '$2n+1$'],
+  ["kolejne całkowite", '$n$, $n+1$, $n+2$'],
+  ['podzielna przez $3$', '$3k$'],
+  ['daje resztę $2$ z dzielenia przez $5$', '$5k+2$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Wszędzie $n$ i $k$ to liczby całkowite.'
+
+[[sections]]
+title = "Dwa rodzaje dowodów"
+short = "Rodzaje"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Podzielność: zapisuję wyrażenie, upraszczam i wyciągam dzielnik przed nawias. $3n+3=3(n+1)$, a $n+1$ jest całkowite, więc liczba dzieli się przez $3$.',
+  'Nierówność: przenoszę wszystko na jedną stronę i pokazuję, że to kwadrat albo suma kwadratów. Kwadrat nigdy nie jest ujemny: $(a-b)^2\ge0$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Wykaż, że dla każdej liczby rzeczywistej $a$ zachodzi $a^2+9\ge 6a$.'
+steps = [
+  'Przenoszę na lewo: $a^2-6a+9\ge0$.',
+  'Lewa strona to wzór: $(a-3)^2\ge0$.',
+  'Kwadrat każdej liczby jest nieujemny, więc nierówność jest prawdziwa dla każdego $a$.',
+]
+answer = '$(a-3)^2\ge0$, co należało wykazać'
+
+[[sections]]
+title = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Zapisuję liczby z treści na literach.',
+  'Wykonuję działanie z treści i upraszczam wyrażenie.',
+  'Szukam postaci, która od razu pokazuje tezę: dzielnik przed nawiasem albo kwadrat.',
+  'Kończę zdaniem: dlaczego to dowodzi tezy.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Sprawdzenie dla $n=1, 2, 3$ to nie dowód.',
+  'Dwie różne liczby parzyste to $2n$ i $2k$, a nie $2n$ i $2n$: druga litera jest potrzebna.',
+  'W nierówności nie zaczynaj od tezy jako pewnika. Przekształcaj ją równoważnie albo zacznij od $(\ldots)^2\ge0$.',
+]
+
+[[exercises]]
+content = 'Suma trzech kolejnych liczb całkowitych $n$, $n+1$, $n+2$ dzieli się przez $3$. Zapisz tę sumę w najprostszej postaci.'
+kind = "wyrazenie"
+answer = '$3n+3$'
+steps = [
+  '$n+n+1+n+2=3n+3$',
+  '$3n+3=3(n+1)$, więc dzieli się przez $3$.',
+]
+
+[[exercises]]
+content = 'Kwadrat liczby nieparzystej $2n+1$ daje resztę $1$ z dzielenia przez $4$. Zapisz $(2n+1)^2$ bez nawiasów.'
+kind = "wyrazenie"
+answer = '$4n^2+4n+1$'
+steps = [
+  '$(2n+1)^2=4n^2+4n+1$',
+  '$4(n^2+n)+1$: wielokrotność $4$ plus $1$.',
+]
+
+[[exercises]]
+content = 'Różnica kwadratów dwóch kolejnych liczb całkowitych $(n+1)^2-n^2$ jest liczbą nieparzystą. Zapisz tę różnicę w najprostszej postaci.'
+kind = "wyrazenie"
+answer = '$2n+1$'
+trap = true
+steps = [
+  '$(n+1)^2=n^2+2n+1$, a nie $n^2+1$.',
+  '$n^2+2n+1-n^2=2n+1$: liczba nieparzysta.',
+]
+
+[[exercises]]
+content = 'Aby wykazać, że $x^2+4\ge 4x$, przenosimy wszystko na lewą stronę. Zapisz lewą stronę jako kwadrat wyrażenia.'
+kind = "wyrazenie"
+answer = '$(x-2)^2$'
+steps = [
+  '$x^2-4x+4$',
+  'To wzór $(a-b)^2$: $(x-2)^2\ge0$.',
+]

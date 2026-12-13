@@ -1,0 +1,99 @@
+title = "Wartość bezwzględna"
+lead = 'Wartość bezwzględna to odległość od zera na osi liczbowej, więc nigdy nie jest ujemna. $|x-a|$ to odległość liczby $x$ od $a$, i z tego zdania rozwiązuje się prawie każde zadanie.'
+
+[[sections]]
+title = "Definicja"
+
+[[sections.blocks]]
+type = "tekst"
+text = '$|x|=x$, gdy $x\ge0$, oraz $|x|=-x$, gdy $x<0$. Na przykład $|5|=5$, $|-5|=5$, $|0|=0$.'
+
+[[sections]]
+title = "Odległość na osi"
+short = "Odległość"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["zapis", "czytam", "rozwiązanie"]
+rows = [
+  ['$|x-a|=r$', 'odległość od $a$ równa $r$', '$x=a-r$ lub $x=a+r$'],
+  ['$|x-a|<r$', 'bliżej niż $r$ od $a$', '$x\in(a-r; a+r)$'],
+  ['$|x-a|>r$', 'dalej niż $r$ od $a$', '$x\in(-\infty; a-r)\cup(a+r; +\infty)$'],
+]
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Zapisuję wyrażenie jako $|x-a|$. $|x+2|=|x-(-2)|$, więc $a=-2$.',
+  'Zaznaczam $a$ na osi i odmierzam $r$ w lewo i w prawo.',
+  'Mniej niż $r$: środek między końcami. Więcej: dwa kawałki na zewnątrz.',
+  'Przy $\le$ i $\ge$ końce należą do rozwiązania.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż nierówność $|x+1|\le 3$.'
+steps = [
+  '$|x+1|=|x-(-1)|$: odległość od $-1$ co najwyżej $3$.',
+  'Od $-1-3=-4$ do $-1+3=2$, z końcami.',
+]
+answer = '$x\in\langle -4; 2\rangle$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$|x|=-3$ nie ma rozwiązań: odległość nie może być ujemna.',
+  '$|x+4|$ to odległość od $-4$, a nie od $4$.',
+  'Przy „większe niż” wynik to dwa przedziały połączone znakiem $\cup$.',
+  '$\sqrt{x^2}=|x|$, a nie $x$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $|x-4|=6$.'
+kind = "wartosci"
+answer = '$x=-2$, $x=10$'
+steps = [
+  'Odległość od $4$ równa $6$.',
+  '$4-6=-2$ i $4+6=10$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $|x-2|<5$.'
+kind = "przedzial"
+answer = '$x\in(-3; 7)$'
+steps = [
+  'Bliżej niż $5$ od $2$.',
+  'Od $-3$ do $7$, bez końców.',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $|x+3|\ge 2$.'
+kind = "przedzial"
+answer = '$x\in(-\infty; -5\rangle\cup\langle -1; +\infty)$'
+trap = true
+steps = [
+  '$|x+3|=|x-(-3)|$: odległość od $-3$, a nie od $3$.',
+  'Co najmniej $2$: na lewo od $-5$ i na prawo od $-1$, z końcami.',
+]
+
+[[exercises]]
+content = 'Oblicz $|3-\sqrt{10}|$.'
+kind = "liczba"
+answer = '$\sqrt{10}-3$'
+steps = [
+  '$\sqrt{10}>3$, bo $3=\sqrt9$, więc $3-\sqrt{10}<0$.',
+  'Liczba ujemna: zmieniam znak, $\sqrt{10}-3$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $|2x-6|=0$.'
+kind = "wartosci"
+answer = '$x=3$'
+steps = [
+  'Wartość bezwzględna jest zerem tylko dla zera: $2x-6=0$.',
+  '$x=3$',
+]
