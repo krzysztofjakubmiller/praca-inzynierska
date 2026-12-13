@@ -1,0 +1,108 @@
+title = "Funkcja liniowa"
+lead = 'We wzorze $y=ax+b$ są tylko dwie liczby. $a$ mówi, jak stromo idzie prosta, a $b$ to wysokość, na której przecina oś $y$.'
+
+[[sections]]
+title = "Co mówią a i b"
+short = "a i b"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["liczba", "co znaczy", "przykład"]
+rows = [
+  ['$a>0$', "funkcja rośnie", '$y=2x-3$'],
+  ['$a<0$', "funkcja maleje", '$y=-x+5$'],
+  ['$a=0$', "funkcja stała, prosta pozioma", '$y=4$'],
+  ['$b$', 'prosta przecina oś $y$ w punkcie $(0; b)$', '$y=2x-3$: punkt $(0; -3)$'],
+  ["miejsce zerowe", 'rozwiązanie $ax+b=0$', '$y=2x-3$: $x=\dfrac32$'],
+]
+
+[[sections]]
+title = "Wzór prostej przez dwa punkty"
+short = "Dwa punkty"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  '$a=\dfrac{y_2-y_1}{x_2-x_1}$: o ile wzrasta $y$, gdy $x$ rośnie o $1$.',
+  'Wstawiam jeden z punktów i $a$ do $y=ax+b$, liczę $b$.',
+  'Sprawdzam drugim punktem.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Wyznacz wzór funkcji liniowej, której wykres przechodzi przez punkty $A=(1; 3)$ i $B=(3; 7)$.'
+steps = [
+  '$a=\dfrac{7-3}{3-1}=\dfrac42=2$.',
+  'Punkt $A$: $3=2\cdot1+b$, więc $b=1$.',
+  'Sprawdzam $B$: $2\cdot3+1=7$. Zgadza się.',
+]
+answer = '$y=2x+1$'
+
+[[sections]]
+title = "Proste równoległe i prostopadłe"
+short = "Proste"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Równoległe mają to samo $a$: $y=2x+1$ i $y=2x-5$.',
+  'Prostopadłe mają $a$ odwrotne i przeciwne: $a_1\cdot a_2=-1$. Do $y=2x+1$ prostopadła ma $a=-\dfrac12$.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przy liczeniu $a$ odejmuję w tej samej kolejności na górze i na dole: $y_2-y_1$ i $x_2-x_1$.',
+  'Miejsce zerowe to $x$, a punkt przecięcia z osią $y$ to $b$. Łatwo je pomylić.',
+  'Prostopadła do $y=-3x$ ma $a=\dfrac13$, a nie $-\dfrac13$: odwracam i zmieniam znak.',
+]
+
+[[exercises]]
+content = 'Wyznacz miejsce zerowe funkcji $f(x)=-4x+6$.'
+kind = "wartosci"
+answer = '$x=\dfrac32$'
+steps = [
+  '$-4x+6=0$, więc $-4x=-6$.',
+  '$x=\dfrac{-6}{-4}=\dfrac32$',
+]
+
+[[exercises]]
+content = 'Wyznacz wzór funkcji liniowej, której wykres przechodzi przez punkty $(0; 4)$ i $(2; 0)$.'
+kind = "rownanie"
+answer = '$y=-2x+4$'
+steps = [
+  '$a=\dfrac{0-4}{2-0}=-2$.',
+  'Punkt $(0; 4)$ leży na osi $y$, więc od razu $b=4$.',
+]
+
+[[exercises]]
+content = 'Wyznacz wzór prostej równoległej do $y=3x-1$, przechodzącej przez punkt $(1; 5)$.'
+kind = "rownanie"
+answer = '$y=3x+2$'
+steps = [
+  'Równoległa, więc $a=3$.',
+  '$5=3\cdot1+b$, więc $b=2$.',
+]
+
+[[exercises]]
+content = 'Wyznacz wzór prostej prostopadłej do $y=-2x+7$, przechodzącej przez punkt $(4; 1)$.'
+kind = "rownanie"
+answer = '$y=\dfrac12x-1$'
+trap = true
+steps = [
+  'Prostopadła: odwracam i zmieniam znak $-2$, więc $a=\dfrac12$.',
+  '$1=\dfrac12\cdot4+b$, czyli $1=2+b$, więc $b=-1$.',
+]
+
+[[exercises]]
+content = 'Dla jakiego $m$ funkcja $f(x)=(m-3)x+2$ jest malejąca? Podaj zbiór wartości $m$.'
+kind = "przedzial"
+answer = '$m\in(-\infty; 3)$'
+steps = [
+  'Funkcja maleje, gdy $a<0$: $m-3<0$.',
+  '$m<3$',
+]
