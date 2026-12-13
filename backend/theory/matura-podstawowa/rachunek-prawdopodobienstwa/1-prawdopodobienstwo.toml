@@ -1,0 +1,116 @@
+title = "Prawdopodobieństwo"
+lead = 'Prawdopodobieństwo to ułamek: na górze wyniki, które mi pasują, na dole wszystkie możliwe wyniki. Najtrudniejsze jest dobre policzenie obu, a do tego służy tabela.'
+
+[[sections]]
+title = "Wzór"
+
+[[sections.blocks]]
+type = "tekst"
+text = '$P(A)=\dfrac{|A|}{|\Omega|}$. $|\Omega|$ to liczba wszystkich wyników, $|A|$ to liczba wyników, które mi pasują. Zawsze $0\le P(A)\le1$.'
+
+[[sections]]
+title = "Dwa losowania: tabela"
+short = "Tabela"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Wiersze to wynik pierwszego losowania, kolumny drugiego.',
+  'Każda kratka to jeden wynik. Liczba kratek to $|\Omega|$.',
+  'Zaznaczam kratki, które pasują do treści. Ich liczba to $|A|$.',
+  'Dzielę $|A|$ przez $|\Omega|$ i skracam.',
+]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["", "1", "2", "3", "4", "5", "6"]
+rows = [
+  ["1", "2", "3", "4", "5", "6", "7"],
+  ["2", "3", "4", "5", "6", "7", "8"],
+  ["3", "4", "5", "6", "7", "8", "9"],
+  ["4", "5", "6", "7", "8", "9", "10"],
+  ["5", "6", "7", "8", "9", "10", "11"],
+  ["6", "7", "8", "9", "10", "11", "12"],
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek wynosi $8$.'
+steps = [
+  'Tabela sum wyżej: $6\cdot6=36$ kratek, więc $|\Omega|=36$.',
+  'Suma $8$ jest w kratkach $(2,6)$, $(3,5)$, $(4,4)$, $(5,3)$, $(6,2)$: $|A|=5$.',
+]
+answer = '$P(A)=\dfrac{5}{36}$'
+
+[[sections]]
+title = "Ze zwracaniem i bez"
+short = "Zwracanie"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Ze zwracaniem: tabela jest pełna. W urnie $3$ kule, dwa losowania, $3\cdot3=9$ wyników.',
+  'Bez zwracania: przekątna tabeli odpada, bo tej samej kuli nie wylosuję drugi raz. $3\cdot2=6$ wyników.',
+  'Zdarzenie przeciwne: $P(A^{\prime})=1-P(A)$. Przydaje się przy „co najmniej jeden”.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$(2,6)$ i $(6,2)$ to dwa różne wyniki: pierwszy rzut i drugi rzut to co innego.',
+  'Wynik większy od $1$ albo ujemny oznacza błąd w liczeniu.',
+  'Przy losowaniu bez zwracania mianownik maleje w drugim losowaniu.',
+]
+
+[[exercises]]
+content = 'Rzucamy raz kostką. Oblicz prawdopodobieństwo wyrzucenia liczby oczek podzielnej przez $3$.'
+kind = "liczba"
+answer = '$\dfrac13$'
+steps = [
+  '$|\Omega|=6$. Podzielne przez $3$: $3$ i $6$, więc $|A|=2$.',
+  '$\dfrac26=\dfrac13$',
+]
+
+[[exercises]]
+content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek jest równa $10$.'
+kind = "liczba"
+answer = '$\dfrac{1}{12}$'
+steps = [
+  '$|\Omega|=36$.',
+  'Suma $10$: $(4,6)$, $(5,5)$, $(6,4)$, czyli $|A|=3$.',
+  '$\dfrac3{36}=\dfrac1{12}$',
+]
+
+[[exercises]]
+content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że w obu rzutach wypadnie ta sama liczba oczek.'
+kind = "liczba"
+answer = '$\dfrac16$'
+steps = [
+  'Pasują kratki na przekątnej tabeli: $(1,1)$, $(2,2)$, …, $(6,6)$, czyli $6$.',
+  '$\dfrac6{36}=\dfrac16$',
+]
+
+[[exercises]]
+content = 'Rzucamy dwa razy monetą. Oblicz prawdopodobieństwo, że co najmniej raz wypadnie orzeł.'
+kind = "liczba"
+answer = '$\dfrac34$'
+steps = [
+  'Wyniki: OO, OR, RO, RR, więc $|\Omega|=4$.',
+  'Przeciwne do „co najmniej raz orzeł” to RR: $P=\dfrac14$.',
+  '$1-\dfrac14=\dfrac34$',
+]
+
+[[exercises]]
+content = 'Z urny z kulami ponumerowanymi $1$, $2$, $3$, $4$ losujemy dwa razy po jednej kuli bez zwracania. Oblicz prawdopodobieństwo, że suma numerów jest równa $5$.'
+kind = "liczba"
+answer = '$\dfrac13$'
+trap = true
+steps = [
+  'Bez zwracania: $4\cdot3=12$ wyników, przekątna odpada.',
+  'Suma $5$: $(1,4)$, $(4,1)$, $(2,3)$, $(3,2)$, czyli $4$ wyniki.',
+  '$\dfrac4{12}=\dfrac13$',
+]

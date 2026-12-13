@@ -1,0 +1,114 @@
+title = "Procenty i lokaty"
+lead = 'Procent to setna część. Prawie każde zadanie liczy się szybciej, gdy zamiast „dodaj $20\%$” pomnożysz przez $1{,}2$.'
+
+[[sections]]
+title = "Mnożnik"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["zmiana", "mnożę przez", "przykład dla $50$ zł"]
+rows = [
+  ['wzrost o $20\%$', '$1{,}2$', '$50\cdot1{,}2=60$'],
+  ['spadek o $20\%$', '$0{,}8$', '$50\cdot0{,}8=40$'],
+  ['wzrost o $p\%$', '$1+\dfrac{p}{100}$', '$p=5$: $50\cdot1{,}05=52{,}5$'],
+  ['spadek o $p\%$', '$1-\dfrac{p}{100}$', '$p=5$: $50\cdot0{,}95=47{,}5$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Kilka zmian po kolei to kilka mnożników: wzrost o $10\%$, a potem spadek o $10\%$ to $1{,}1\cdot0{,}9=0{,}99$, czyli spadek o $1\%$.'
+
+[[sections]]
+title = "Lokata"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Kapitał $k_0$ na $p\%$ w skali roku, odsetki doliczane raz w roku. Po $n$ latach: $k_n=k_0\left(1+\dfrac{p}{100}\right)^n$.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Wpłacono $2000$ zł na lokatę $5\%$ w skali roku z roczną kapitalizacją. Ile będzie na lokacie po $2$ latach?'
+steps = [
+  'Mnożnik $1{,}05$, dwa lata: $2000\cdot1{,}05^2$.',
+  '$1{,}05^2=1{,}1025$.',
+  '$2000\cdot1{,}1025=2205$',
+]
+answer = '$2205$ zł'
+
+[[sections]]
+title = "Szukam tego, co było przed zmianą"
+short = "Od końca"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Zapisuję, co się stało z ceną: $x\cdot1{,}2=60$.',
+  'Idę od końca i robię działanie odwrotne: zamiast mnożyć, dzielę. $x=60:1{,}2$.',
+  '$x=50$. Sprawdzam: $50\cdot1{,}2=60$.',
+]
+
+[[sections]]
+title = "Procenty i punkty procentowe"
+short = "Punkty"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Oprocentowanie wzrosło z $4\%$ do $5\%$: to wzrost o $1$ punkt procentowy, ale o $25\%$, bo $1$ to ćwierć z $4$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Po obniżce o $20\%$ podwyżka o $20\%$ nie wraca do ceny wyjściowej: $0{,}8\cdot1{,}2=0{,}96$.',
+  'Cenę przed podwyżką liczę dzieleniem, a nie odejmowaniem procentu od nowej ceny.',
+  'Punkty procentowe to różnica procentów, a procent zmiany liczę względem starej wartości.',
+]
+
+[[exercises]]
+content = 'Cena kurtki $240$ zł została obniżona o $15\%$. Ile kosztuje kurtka po obniżce?'
+kind = "liczba"
+answer = '$204$'
+steps = [
+  'Mnożnik $0{,}85$.',
+  '$240\cdot0{,}85=204$',
+]
+
+[[exercises]]
+content = 'Po podwyżce o $25\%$ bilet kosztuje $30$ zł. Ile kosztował przed podwyżką?'
+kind = "liczba"
+answer = '$24$'
+trap = true
+steps = [
+  '$x\cdot1{,}25=30$, idę od końca: $x=30:1{,}25$.',
+  '$x=24$. Odjęcie $25\%$ od $30$ dałoby błędne $22{,}5$.',
+]
+
+[[exercises]]
+content = 'Cenę podniesiono o $10\%$, a potem nową cenę obniżono o $10\%$. O ile procent nowa cena jest niższa od pierwotnej?'
+kind = "liczba"
+answer = '$1$'
+steps = [
+  '$1{,}1\cdot0{,}9=0{,}99$',
+  'Nowa cena to $99\%$ starej, czyli o $1\%$ niższa.',
+]
+
+[[exercises]]
+content = 'Na lokatę $4\%$ w skali roku z roczną kapitalizacją wpłacono $5000$ zł. Ile zł będzie na lokacie po $2$ latach?'
+kind = "liczba"
+answer = '$5408$'
+steps = [
+  '$5000\cdot1{,}04^2=5000\cdot1{,}0816$',
+  '$5408$',
+]
+
+[[exercises]]
+content = 'Liczba $x$ to $40\%$ liczby $70$. Oblicz $x$.'
+kind = "liczba"
+answer = '$28$'
+steps = [
+  '$40\%$ to $0{,}4$.',
+  '$0{,}4\cdot70=28$',
+]
