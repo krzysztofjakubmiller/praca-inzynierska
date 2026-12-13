@@ -10,7 +10,7 @@ from app.practice import CLOSED_FORMATS
 # hasła dostępu.
 router = APIRouter(prefix="/api/analiza")
 
-# Parametry wzoru na opłacalność tematu. Zestawienia liczy przeglądarka, bo zmieniają się razem
+# Parametry wag lat. Zestawienia liczy przeglądarka, bo zmieniają się razem
 # z filtrami i wagą, a stąd bierze tylko wartości początkowe.
 # Arkusze sprzed 2023 są pisane pod starą podstawę programową, więc nie wchodzą do analizy.
 FIRST_YEAR = 2023
@@ -18,35 +18,6 @@ FIRST_YEAR = 2023
 # którą uczeń może zmienić suwakiem.
 FULL_WEIGHT_FROM = 2025
 OLDER_WEIGHT = 0.5
-
-# Łagodzenie trudności: 0 liczy czas nauki w pełni, 1 pomija go całkiem.
-SOFTENING = 0.5
-# Szacowany czas nauki tematu w godzinach. Temat bez wpisu dostaje średnią z wpisanych,
-# więc nie traci ani nie zyskuje na trudności.
-HOURS = {
-    "matura-podstawowa": {
-        "potegi": 1,
-        "logarytmy": 1,
-        "procenty": 1,
-        "wartosc-bezwzgledna": 0.5,
-        "rownania-nierownosci": 1.5,
-        "funkcja-liniowa": 1.5,
-        "uklad-rownan": 1,
-        "funkcja-kwadratowa": 3,
-        "optymalizacja": 3,
-        "wielomiany": 1,
-        "wykresy": 2,
-        "ciagi": 1.5,
-        "trygonometria": 1,
-        "planimetria": 1.5,
-        "stereometria": 2.5,
-        "geometria-analityczna": 1,
-        "statystyka": 0.5,
-        "kombinatoryka": 1,
-        "rachunek-prawdopodobienstwa": 0.5,
-        "dowody-algebra": 1.5,
-    },
-}
 
 
 @router.get("/{exam_code}")
@@ -104,7 +75,5 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
         "params": {
             "full_weight_from": FULL_WEIGHT_FROM,
             "older_weight": OLDER_WEIGHT,
-            "softening": SOFTENING,
-            "hours": HOURS.get(exam_code, {}),
         },
     }

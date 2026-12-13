@@ -119,7 +119,7 @@ function toggle<T>(set: Set<T>, value: T) {
         <h1 class="analysis__title">Analiza arkuszy</h1>
         <p class="analysis__lead">
           Które tematy najbardziej opłaca się powtórzyć: punkty z arkuszy CKE, nowsze lata liczone
-          mocniej, podzielone przez czas nauki tematu.
+          mocniej.
         </p>
       </div>
 

@@ -41,11 +41,6 @@ def test_topics_without_tasks_are_listed(client):
     data = client.get("/api/analiza/matura-podstawowa").json()
 
     assert len(data["topics"]) == 22
-    assert data["params"]["hours"]["ciagi"] == 1.5
-
-
-def test_exam_without_hours_gets_empty_list(client):
-    assert client.get("/api/analiza/e8").json()["params"]["hours"] == {}
 
 
 def test_unknown_exam(client):

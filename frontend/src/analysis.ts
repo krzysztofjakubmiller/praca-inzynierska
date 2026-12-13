@@ -20,8 +20,6 @@ export interface Analysis {
   params: {
     full_weight_from: number
     older_weight: number
-    softening: number
-    hours: Record<string, number>
   }
 }
 
@@ -58,30 +56,21 @@ export function sheetsOf(tasks: AnalysisTask[]): Sheet[] {
   return [...sheets.values()].sort((a, b) => a.year - b.year || a.month - b.month)
 }
 
-// Wzór z arkusza „Matura Tier Lista”: punkty z arkuszy razy waga roku, dzielone przez czas
-// nauki tematu. Czas jest łagodzony w stronę średniej, żeby trudny temat nie spadał na dół
-// tylko przez to, że długo się go uczy. Najlepszy temat dostaje 10.
+// Punkty tematu ze wszystkich arkuszy, starsze lata z mniejszą wagą. Najlepszy temat dostaje 10.
 export function rankTopics(
   analysis: Analysis,
   tasks: AnalysisTask[],
   olderWeight: number,
 ): RankedTopic[] {
-  const { full_weight_from, softening, hours } = analysis.params
-  const weight = (year: number) => (year >= full_weight_from ? 1 : olderWeight)
-  const given = Object.values(hours)
-  const mean = given.length ? given.reduce((sum, value) => sum + value, 0) / given.length : 1
-
+  const weight = (year: number) => (year >= analysis.params.full_weight_from ? 1 : olderWeight)
   const ranked = analysis.topics.map((topic) => {
     const own = tasks.filter((task) => task.topic_id === topic.id)
-    const weighted = own.reduce((sum, task) => sum + task.points * weight(task.year), 0)
-    const time = hours[topic.code] ?? mean
-    const softened = time - (time - mean) * (1 - softening)
     return {
       id: topic.id,
       name: topic.name,
       tasks: own.length,
       points: own.reduce((sum, task) => sum + task.points, 0),
-      tier: weighted / softened,
+      tier: own.reduce((sum, task) => sum + task.points * weight(task.year), 0),
     }
   })
   const best = Math.max(...ranked.map((topic) => topic.tier))
