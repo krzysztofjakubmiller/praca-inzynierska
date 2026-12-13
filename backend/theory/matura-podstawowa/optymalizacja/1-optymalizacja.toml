@@ -1,0 +1,76 @@
+title = "Zadania optymalizacyjne"
+lead = 'Zadanie pyta o największe albo najmniejsze pole, zysk czy koszt. Na maturze podstawowej prawie zawsze wychodzi z tego funkcja kwadratowa, a odpowiedź siedzi w jej wierzchołku.'
+
+[[sections]]
+title = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Oznaczam jedną niewiadomą jako $x$. Drugą wyrażam przez $x$ z warunku w treści.',
+  'Zapisuję wielkość, o którą pytają, jako funkcję $x$. Zwykle wychodzi kwadratowa.',
+  'Ustalam dziedzinę: długości dodatnie, liczby sztuk całkowite.',
+  'Liczę wierzchołek $p=\dfrac{-b}{2a}$. $a<0$: w $p$ jest największa wartość, $a>0$: najmniejsza.',
+  'Odpowiadam na pytanie: czasem chodzi o $x$, czasem o wartość $f(p)$, czasem o drugi wymiar.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Prostokąt ma obwód $20$. Jakie wymiary ma prostokąt o największym polu i ile wynosi to pole?'
+steps = [
+  'Jeden bok $x$. Obwód: $2x+2y=20$, więc $y=10-x$.',
+  'Pole $P(x)=x(10-x)=-x^2+10x$, dziedzina $x\in(0; 10)$.',
+  '$a=-1<0$, więc największe pole w $p=\dfrac{-10}{-2}=5$.',
+  '$y=10-5=5$, $P(5)=25$.',
+]
+answer = 'kwadrat $5\times5$, pole $25$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Czytaj, o co pytają: o wymiar, o pole, czy o drugą liczbę. Wierzchołek $p$ to nie zawsze odpowiedź.',
+  'Sprawdź, czy $p$ należy do dziedziny. Jeśli nie, największa wartość jest na końcu przedziału.',
+  'Przy ogrodzeniu wzdłuż ściany płot ma tylko trzy boki, a nie cztery.',
+]
+
+[[exercises]]
+content = 'Suma dwóch liczb wynosi $12$. Jaki jest największy możliwy iloczyn tych liczb?'
+kind = "liczba"
+answer = '$36$'
+steps = [
+  'Liczby $x$ i $12-x$, iloczyn $f(x)=x(12-x)=-x^2+12x$.',
+  '$p=6$, $f(6)=36$.',
+]
+
+[[exercises]]
+content = 'Z płotu o długości $40$ m ogradzamy prostokątny wybieg przy ścianie budynku, więc płot stawiamy tylko z trzech stron. Jaka jest największa możliwa powierzchnia wybiegu w m$^2$?'
+kind = "liczba"
+answer = '$200$'
+trap = true
+steps = [
+  'Dwa boki prostopadłe do ściany po $x$, bok równoległy $40-2x$.',
+  '$P(x)=x(40-2x)=-2x^2+40x$, $p=\dfrac{-40}{-4}=10$.',
+  '$P(10)=10\cdot20=200$',
+]
+
+[[exercises]]
+content = 'Funkcja $f(x)=x^2-8x+20$ opisuje koszt produkcji. Dla jakiego $x$ koszt jest najmniejszy?'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  '$a=1>0$, więc najmniejsza wartość w wierzchołku.',
+  '$p=\dfrac{8}{2}=4$',
+]
+
+[[exercises]]
+content = 'Różnica dwóch liczb wynosi $6$. Jaki jest najmniejszy możliwy iloczyn tych liczb?'
+kind = "liczba"
+answer = '$-9$'
+steps = [
+  'Liczby $x$ i $x-6$, iloczyn $f(x)=x^2-6x$.',
+  '$a>0$, minimum w $p=3$: $f(3)=9-18=-9$.',
+]

@@ -1,0 +1,100 @@
+title = "Proporcjonalność odwrotna i funkcja wykładnicza"
+lead = 'Poza liniową i kwadratową na maturze podstawowej pojawiają się dwie funkcje: $y=\dfrac{a}{x}$ i $y=a^x$. W obu zadaniach najczęściej trzeba odczytać współczynnik z punktu, przez który przechodzi wykres.'
+
+[[sections]]
+title = "Dwie funkcje"
+short = "Funkcje"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["", '$y=\dfrac{a}{x}$', '$y=a^x$']
+rows = [
+  ["dziedzina", '$x\ne0$', "wszystkie liczby"],
+  ["zbiór wartości", '$y\ne0$', '$(0; +\infty)$'],
+  ["wykres", "hiperbola, dwie gałęzie", 'przechodzi przez $(0; 1)$'],
+  ["kiedy maleje", '$a>0$: na każdym z przedziałów $(-\infty; 0)$ i $(0; +\infty)$', '$0<a<1$'],
+  ["kiedy rośnie", '$a<0$: na każdym z tych przedziałów', '$a>1$'],
+]
+
+[[sections]]
+title = "Współczynnik z punktu"
+short = "Punkt"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Wstawiam współrzędne punktu do wzoru: $x$ w miejsce $x$, $y$ w miejsce $y$.',
+  'Dostaję równanie z jedną niewiadomą $a$.',
+  'Rozwiązuję je i wpisuję $a$ do wzoru.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Wykres funkcji $f(x)=\dfrac{a}{x}$ przechodzi przez punkt $(2; -3)$. Wyznacz $a$ i oblicz $f(6)$.'
+steps = [
+  '$-3=\dfrac{a}{2}$, więc $a=-6$.',
+  '$f(6)=\dfrac{-6}{6}=-1$.',
+]
+answer = '$a=-6$, $f(6)=-1$'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Proporcjonalność odwrotna w zadaniach z treścią: iloczyn dwóch wielkości jest stały. Gdy $4$ pracowników robi coś w $6$ dni, to $8$ zrobi w $3$ dni, bo $4\cdot6=8\cdot3$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Hiperbola $y=\dfrac{a}{x}$ przy $a>0$ maleje osobno na dwóch przedziałach, ale nie na całej dziedzinie.',
+  'Funkcja wykładnicza nie ma miejsc zerowych: $a^x$ jest zawsze dodatnie.',
+  '$2^{-1}=\dfrac12$: ujemny wykładnik nie daje liczby ujemnej.',
+]
+
+[[exercises]]
+content = 'Wykres funkcji $f(x)=\dfrac{a}{x}$ przechodzi przez punkt $(3; 4)$. Wyznacz $a$.'
+kind = "liczba"
+answer = '$12$'
+steps = [
+  '$4=\dfrac{a}{3}$',
+  '$a=12$',
+]
+
+[[exercises]]
+content = 'Wykres funkcji $f(x)=a^x$ przechodzi przez punkt $(2; 9)$. Wyznacz $a$.'
+kind = "liczba"
+answer = '$3$'
+trap = true
+steps = [
+  '$a^2=9$, więc $a=3$ albo $a=-3$.',
+  'Podstawa funkcji wykładniczej jest dodatnia, więc $a=3$.',
+]
+
+[[exercises]]
+content = 'Oblicz $f(-2)$ dla $f(x)=2^x$.'
+kind = "liczba"
+answer = '$\dfrac14$'
+steps = [
+  '$2^{-2}=\dfrac{1}{2^2}$',
+  '$\dfrac14$',
+]
+
+[[exercises]]
+content = 'Trzy koparki wykopią rów w $8$ godzin. W ile godzin wykopie go sześć takich koparek?'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Proporcjonalność odwrotna: $3\cdot8=6\cdot t$.',
+  '$t=4$',
+]
+
+[[exercises]]
+content = 'Podaj zbiór wartości funkcji $f(x)=3^x$.'
+kind = "przedzial"
+answer = '$(0; +\infty)$'
+steps = [
+  'Potęga liczby dodatniej jest zawsze dodatnia i może być dowolnie mała albo duża.',
+  '$(0; +\infty)$',
+]
