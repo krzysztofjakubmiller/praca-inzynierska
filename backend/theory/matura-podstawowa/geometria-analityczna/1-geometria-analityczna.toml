@@ -1,0 +1,92 @@
+title = "Geometria analityczna: punkty i proste"
+lead = 'W układzie współrzędnych każdy punkt to para liczb. Środek odcinka, długość odcinka i prosta przez dwa punkty to trzy wzory, z których składa się większość zadań.'
+
+[[sections]]
+title = "Wzory"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["co", "wzór", 'dla $A=(1; 2)$, $B=(5; 5)$']
+rows = [
+  ["środek odcinka", '$S=\left(\dfrac{x_A+x_B}{2}; \dfrac{y_A+y_B}{2}\right)$', '$S=(3; 3{,}5)$'],
+  ["długość odcinka", '$|AB|=\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}$', '$\sqrt{16+9}=5$'],
+  ["współczynnik kierunkowy", '$a=\dfrac{y_B-y_A}{x_B-x_A}$', '$a=\dfrac34$'],
+  ["okrąg", '$(x-a)^2+(y-b)^2=r^2$', 'środek $(a; b)$, promień $r$'],
+]
+
+[[sections]]
+title = "Rysunek najpierw"
+short = "Rysunek"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szkicuję punkty z treści na układzie współrzędnych, nawet niedokładnie.',
+  'Z rysunku widzę, czego szukam: środka, długości, prostej, wierzchołka figury.',
+  'Liczę wzorem i sprawdzam, czy wynik pasuje do rysunku.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Punkt $S=(2; 1)$ jest środkiem odcinka $AB$, a $A=(-1; 4)$. Wyznacz $B$.'
+steps = [
+  '$\dfrac{-1+x_B}{2}=2$, więc $x_B=5$.',
+  '$\dfrac{4+y_B}{2}=1$, więc $y_B=-2$.',
+]
+answer = '$B=(5; -2)$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'W okręgu $(x+3)^2+(y-1)^2=16$ środek to $(-3; 1)$, a promień $4$, nie $16$.',
+  'Przy długości odcinka różnice podnoszę do kwadratu, więc kolejność odejmowania nie ma znaczenia. Przy współczynniku $a$ ma.',
+  'Gdy szukam końca odcinka ze środka, nie liczę średniej, tylko rozwiązuję równanie.',
+]
+
+[[exercises]]
+content = 'Wyznacz środek odcinka o końcach $A=(-2; 3)$ i $B=(6; -1)$.'
+kind = "punkt"
+answer = '$(2; 1)$'
+steps = [
+  '$\dfrac{-2+6}{2}=2$, $\dfrac{3+(-1)}{2}=1$.',
+]
+
+[[exercises]]
+content = 'Oblicz długość odcinka o końcach $A=(1; -2)$ i $B=(7; 6)$.'
+kind = "liczba"
+answer = '$10$'
+steps = [
+  '$\sqrt{6^2+8^2}=\sqrt{100}$',
+  '$10$',
+]
+
+[[exercises]]
+content = 'Wyznacz wzór prostej przechodzącej przez punkty $(-1; 1)$ i $(1; 5)$.'
+kind = "rownanie"
+answer = '$y=2x+3$'
+steps = [
+  '$a=\dfrac{5-1}{1-(-1)}=2$.',
+  '$5=2\cdot1+b$, więc $b=3$.',
+]
+
+[[exercises]]
+content = 'Podaj promień okręgu $(x-2)^2+(y+5)^2=49$.'
+kind = "liczba"
+answer = '$7$'
+trap = true
+steps = [
+  'Po prawej stoi $r^2=49$.',
+  '$r=7$',
+]
+
+[[exercises]]
+content = 'Podaj środek okręgu $(x+4)^2+(y-3)^2=10$.'
+kind = "punkt"
+answer = '$(-4; 3)$'
+steps = [
+  '$x+4=x-(-4)$, więc $a=-4$; $b=3$.',
+]

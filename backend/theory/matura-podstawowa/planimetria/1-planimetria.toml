@@ -1,0 +1,109 @@
+title = "Planimetria: kąty, pola i Pitagoras"
+lead = 'W zadaniach z figur na płaszczyźnie najpierw szukaj trójkąta prostokątnego albo kątów, które znasz. Prawie zawsze tam jest brakująca długość.'
+
+[[sections]]
+title = "Kąty"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Suma kątów w trójkącie: $180^\circ$. W czworokącie: $360^\circ$.',
+  'Kąty przyległe dają razem $180^\circ$, kąty wierzchołkowe są równe.',
+  'Kąt wpisany w okrąg jest połową kąta środkowego opartego na tym samym łuku.',
+  'Kąt wpisany oparty na średnicy jest prosty.',
+]
+
+[[sections]]
+title = "Pola figur"
+short = "Pola"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["figura", "pole"]
+rows = [
+  ["trójkąt", '$P=\dfrac12a\cdot h$'],
+  ["trójkąt równoboczny", '$P=\dfrac{a^2\sqrt3}{4}$, wysokość $h=\dfrac{a\sqrt3}{2}$'],
+  ["równoległobok", '$P=a\cdot h$'],
+  ["romb", '$P=\dfrac{d_1\cdot d_2}{2}$'],
+  ["trapez", '$P=\dfrac{(a+b)\cdot h}{2}$'],
+  ["koło", '$P=\pi r^2$, obwód $2\pi r$'],
+]
+
+[[sections]]
+title = "Twierdzenie Pitagorasa"
+short = "Pitagoras"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukam trójkąta prostokątnego. Często powstaje po poprowadzeniu wysokości.',
+  'Ustalam przeciwprostokątną $c$: leży naprzeciw kąta prostego.',
+  '$a^2+b^2=c^2$. Szukam przyprostokątnej: $b^2=c^2-a^2$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Trapez równoramienny ma podstawy $10$ i $4$ oraz ramię $5$. Oblicz jego pole.'
+steps = [
+  'Wysokości z końców krótszej podstawy odcinają z dłuższej po $\dfrac{10-4}{2}=3$.',
+  'Trójkąt prostokątny: ramię $5$, odcinek $3$, wysokość $h=\sqrt{25-9}=4$.',
+  '$P=\dfrac{(10+4)\cdot4}{2}=28$',
+]
+answer = '$28$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Wysokość trójkąta to nie bok, chyba że trójkąt jest prostokątny.',
+  'W twierdzeniu Pitagorasa po prawej stoi zawsze przeciwprostokątna, najdłuższy bok.',
+  'W polu trapezu jest suma podstaw, a w polu rombu iloczyn przekątnych podzielony przez $2$.',
+]
+
+[[exercises]]
+content = 'Dwa kąty trójkąta mają miary $48^\circ$ i $67^\circ$. Oblicz miarę trzeciego kąta w stopniach.'
+kind = "liczba"
+answer = '$65$'
+steps = [
+  '$180-48-67=65$',
+]
+
+[[exercises]]
+content = 'Przeciwprostokątna trójkąta prostokątnego ma długość $13$, a jedna przyprostokątna $5$. Oblicz długość drugiej przyprostokątnej.'
+kind = "liczba"
+answer = '$12$'
+trap = true
+steps = [
+  'Szukam przyprostokątnej, więc odejmuję: $b^2=169-25=144$.',
+  '$b=12$',
+]
+
+[[exercises]]
+content = 'Oblicz pole trójkąta równobocznego o boku $6$.'
+kind = "liczba"
+answer = '$9\sqrt3$'
+steps = [
+  '$P=\dfrac{36\sqrt3}{4}$',
+  '$9\sqrt3$',
+]
+
+[[exercises]]
+content = 'Kąt środkowy oparty na łuku ma miarę $110^\circ$. Oblicz w stopniach miarę kąta wpisanego opartego na tym samym łuku.'
+kind = "liczba"
+answer = '$55$'
+steps = [
+  'Kąt wpisany to połowa środkowego.',
+  '$\dfrac{110}{2}=55$',
+]
+
+[[exercises]]
+content = 'Romb ma przekątne długości $6$ i $8$. Oblicz długość boku rombu.'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Przekątne rombu przecinają się pod kątem prostym i dzielą na połowy: $3$ i $4$.',
+  'Bok to przeciwprostokątna: $\sqrt{9+16}=5$.',
+]
