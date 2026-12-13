@@ -1,0 +1,133 @@
+title = "Trygonometria w trójkącie prostokątnym"
+lead = 'Sinus, cosinus i tangens to stosunki boków trójkąta prostokątnego. Zanim cokolwiek podzielisz, ustal, który bok leży naprzeciw kąta, który przy nim, a który jest przeciwprostokątną.'
+
+[[sections]]
+title = "Definicje"
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Trójkąt prostokątny: kąt $\alpha$ przy wierzchołku $A$, kąt prosty przy $C$.'
+
+[sections.blocks.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 3], C = [4, 0] }
+names = ["A", "B", "C"]
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "C", label = '$a$' },
+  { from = "C", to = "B", label = '$b$' },
+  { from = "A", to = "B", label = '$c$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+  { vertex = "A", from = "C", to = "B", label = '$\alpha$' },
+]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["funkcja", "wzór", "słowami"]
+rows = [
+  ['$\sin\alpha$', '$\dfrac{b}{c}$', "naprzeciw przez przeciwprostokątną"],
+  ['$\cos\alpha$', '$\dfrac{a}{c}$', "przy kącie przez przeciwprostokątną"],
+  ['$\operatorname{tg}\alpha$', '$\dfrac{b}{a}$', "naprzeciw przez przy kącie"],
+]
+
+[[sections]]
+title = "Szczególne trójkąty"
+short = "Trójkąty"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["trójkąt", "boki", "skąd"]
+rows = [
+  ['$45^\circ, 45^\circ, 90^\circ$', '$a$, $a$, $a\sqrt2$', "połowa kwadratu, przeciwprostokątna to przekątna"],
+  ['$30^\circ, 60^\circ, 90^\circ$', '$a$, $a\sqrt3$, $2a$', "połowa trójkąta równobocznego"],
+]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["", '$30^\circ$', '$45^\circ$', '$60^\circ$']
+rows = [
+  ['$\sin$', '$\dfrac12$', '$\dfrac{\sqrt2}{2}$', '$\dfrac{\sqrt3}{2}$'],
+  ['$\cos$', '$\dfrac{\sqrt3}{2}$', '$\dfrac{\sqrt2}{2}$', '$\dfrac12$'],
+  ['$\operatorname{tg}$', '$\dfrac{\sqrt3}{3}$', '$1$', '$\sqrt3$'],
+]
+
+[[sections]]
+title = "Jedna funkcja dana, reszta szukana"
+short = "Tożsamości"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Jedynka trygonometryczna: $\sin^2\alpha+\cos^2\alpha=1$. Z niej liczę brakującą funkcję.',
+  'Dla kąta ostrego sinus i cosinus są dodatnie, więc biorę dodatni pierwiastek.',
+  '$\operatorname{tg}\alpha=\dfrac{\sin\alpha}{\cos\alpha}$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Kąt $\alpha$ jest ostry i $\sin\alpha=\dfrac35$. Oblicz $\cos\alpha$ i $\operatorname{tg}\alpha$.'
+steps = [
+  '$\cos^2\alpha=1-\dfrac{9}{25}=\dfrac{16}{25}$, kąt ostry, więc $\cos\alpha=\dfrac45$.',
+  '$\operatorname{tg}\alpha=\dfrac35:\dfrac45=\dfrac34$.',
+]
+answer = '$\cos\alpha=\dfrac45$, $\operatorname{tg}\alpha=\dfrac34$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przeciwprostokątna leży naprzeciw kąta prostego i jest najdłuższa. Nigdy nie stoi w liczniku sinusa ani cosinusa.',
+  '„Przy kącie” i „naprzeciw” zależą od kąta: dla drugiego kąta ostrego zamieniają się miejscami.',
+  'W trójkącie $30^\circ, 60^\circ, 90^\circ$ najkrótszy bok $a$ leży naprzeciw kąta $30^\circ$.',
+]
+
+[[exercises]]
+content = 'W trójkącie prostokątnym przyprostokątne mają długości $6$ i $8$. Oblicz sinus kąta leżącego naprzeciw boku $6$.'
+kind = "liczba"
+answer = '$\dfrac35$'
+steps = [
+  'Przeciwprostokątna: $\sqrt{36+64}=10$.',
+  '$\sin\alpha=\dfrac{6}{10}=\dfrac35$',
+]
+
+[[exercises]]
+content = 'Kąt $\alpha$ jest ostry i $\cos\alpha=\dfrac{5}{13}$. Oblicz $\sin\alpha$.'
+kind = "liczba"
+answer = '$\dfrac{12}{13}$'
+steps = [
+  '$\sin^2\alpha=1-\dfrac{25}{169}=\dfrac{144}{169}$.',
+  'Kąt ostry: $\sin\alpha=\dfrac{12}{13}$.',
+]
+
+[[exercises]]
+content = 'Przeciwprostokątna trójkąta prostokątnego ma długość $10$, a jeden z kątów ostrych ma $30^\circ$. Oblicz długość przyprostokątnej leżącej naprzeciw tego kąta.'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Naprzeciw $30^\circ$ leży najkrótszy bok $a$, przeciwprostokątna to $2a$.',
+  '$2a=10$, więc $a=5$.',
+]
+
+[[exercises]]
+content = 'Przyprostokątna trójkąta prostokątnego równoramiennego ma długość $4$. Oblicz długość przeciwprostokątnej.'
+kind = "liczba"
+answer = '$4\sqrt2$'
+steps = [
+  'Trójkąt $45^\circ, 45^\circ, 90^\circ$: boki $a$, $a$, $a\sqrt2$.',
+  '$4\sqrt2$',
+]
+
+[[exercises]]
+content = 'W trójkącie prostokątnym przyprostokątne mają długości $3$ i $4$. Oblicz tangens kąta leżącego naprzeciw boku $4$.'
+kind = "liczba"
+answer = '$\dfrac43$'
+trap = true
+steps = [
+  'Tangens: naprzeciw przez przy kącie.',
+  'Naprzeciw jest $4$, przy kącie $3$: $\dfrac43$, a nie $\dfrac34$.',
+]

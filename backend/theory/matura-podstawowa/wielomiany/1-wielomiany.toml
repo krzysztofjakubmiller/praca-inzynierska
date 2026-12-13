@@ -1,0 +1,95 @@
+title = "Równania wielomianowe"
+lead = 'Równanie wielomianowe rozwiązujesz, rozkładając lewą stronę na czynniki. Iloczyn jest zerem, gdy któryś czynnik jest zerem, więc każdy nawias daje osobne, łatwe równanie.'
+
+[[sections]]
+title = "Jak rozłożyć"
+short = "Rozkład"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["sposób", "kiedy", "przykład"]
+rows = [
+  ['$x$ przed nawias', 'w każdym wyrazie jest $x$', '$x^3-4x=x(x^2-4)$'],
+  ["wzór skróconego mnożenia", 'różnica kwadratów', '$x^2-4=(x-2)(x+2)$'],
+  ["grupowanie", "cztery wyrazy, po dwa mają coś wspólnego", '$x^3+2x^2-9x-18=x^2(x+2)-9(x+2)$'],
+]
+
+[[sections]]
+title = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Przenoszę wszystko na lewo, po prawej $0$.',
+  'Wyciągam przed nawias wszystko, co się da: $x$, wspólną liczbę.',
+  'Rozkładam dalej: wzór, grupowanie, delta dla nawiasu kwadratowego.',
+  'Przyrównuję każdy czynnik do zera i zbieram wszystkie rozwiązania.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż równanie $x^3+2x^2-9x-18=0$.'
+steps = [
+  'Grupuję po dwa: $x^2(x+2)-9(x+2)=0$.',
+  'Wspólny nawias przed nawias: $(x+2)(x^2-9)=0$.',
+  'Różnica kwadratów: $(x+2)(x-3)(x+3)=0$.',
+]
+answer = '$x=-2$, $x=3$, $x=-3$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Nie dziel przez $x$: z $x^3=4x$ zgubisz rozwiązanie $x=0$.',
+  'Przy grupowaniu z minusem: $-9x-18=-9(x+2)$, oba znaki w nawiasie się zmieniają.',
+  '$x^2+4$ nie rozkłada się i nie ma pierwiastków: $x^2=-4$ nie ma rozwiązań.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^3-9x=0$.'
+kind = "wartosci"
+answer = '$x=0$, $x=3$, $x=-3$'
+steps = [
+  '$x(x^2-9)=0$',
+  '$x(x-3)(x+3)=0$, więc $x=0$, $x=3$ albo $x=-3$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $(x-1)(x+4)(2x-6)=0$.'
+kind = "wartosci"
+answer = '$x=1$, $x=-4$, $x=3$'
+steps = [
+  'Każdy nawias osobno: $x-1=0$, $x+4=0$, $2x-6=0$.',
+  '$x=1$, $x=-4$, $x=3$',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^3=4x^2$.'
+kind = "wartosci"
+answer = '$x=0$, $x=4$'
+trap = true
+steps = [
+  'Nie dzielę przez $x^2$. Przenoszę: $x^3-4x^2=0$.',
+  '$x^2(x-4)=0$, więc $x=0$ albo $x=4$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^3-x^2-4x+4=0$.'
+kind = "wartosci"
+answer = '$x=1$, $x=2$, $x=-2$'
+steps = [
+  'Grupuję: $x^2(x-1)-4(x-1)=0$.',
+  '$(x-1)(x^2-4)=0$, czyli $(x-1)(x-2)(x+2)=0$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x(x^2+1)=0$.'
+kind = "wartosci"
+answer = '$x=0$'
+steps = [
+  '$x=0$ albo $x^2+1=0$.',
+  '$x^2=-1$ nie ma rozwiązań, więc zostaje tylko $x=0$.',
+]
