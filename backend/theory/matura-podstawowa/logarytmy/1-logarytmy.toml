@@ -1,0 +1,101 @@
+title = "Logarytmy"
+lead = 'Logarytm to pytanie: do jakiej potęgi trzeba podnieść podstawę, żeby wyszła liczba? $\log_2 8=3$, bo $2^3=8$.'
+
+[[sections]]
+title = "Definicja"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Czytam $\log_a b$ jako: $a$ do jakiej potęgi daje $b$?',
+  'Zapisuję $b$ jako potęgę $a$: $81=3^4$, $\dfrac18=2^{-3}$, $\sqrt5=5^{\frac12}$.',
+  'Wykładnik tej potęgi to wynik: $\log_3 81=4$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Podstawa $a>0$ i $a\ne1$, liczba logarytmowana $b>0$. Zawsze $\log_a 1=0$ i $\log_a a=1$.'
+
+[[sections]]
+title = "Działania"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["działanie", "wzór", "słowami"]
+rows = [
+  ["dodawanie", '$\log_a x+\log_a y=\log_a(x\cdot y)$', "dodając logarytmy, mnożę środki"],
+  ["odejmowanie", '$\log_a x-\log_a y=\log_a\dfrac xy$', "odejmując, dzielę środki"],
+  ["liczba przed", '$k\cdot\log_a x=\log_a x^k$', "liczba przed logarytmem idzie do potęgi"],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Wzory działają tylko przy tej samej podstawie.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $\log_6 4+\log_6 9$.'
+steps = [
+  'Ta sama podstawa, dodawanie: mnożę środki. $\log_6(4\cdot9)=\log_6 36$.',
+  '$6$ do jakiej potęgi daje $36$? Do drugiej.',
+]
+answer = '$2$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$\log_2 8+\log_2 4$ to nie $\log_2 12$: przy dodawaniu mnożę, a nie dodaję środki. $\log_2 32=5$.',
+  '$\log_3\dfrac19=-2$: liczba mniejsza od $1$ daje logarytm ujemny.',
+  '$2\log_5 3=\log_5 9$, a nie $\log_5 6$: liczba idzie do potęgi.',
+  'Różne podstawy, np. $\log_2 8+\log_3 9$: każdy liczę osobno, $3+2=5$.',
+]
+
+[[exercises]]
+content = 'Oblicz $\log_5 125$.'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  '$125=5^3$.',
+  '$\log_5 125=3$',
+]
+
+[[exercises]]
+content = 'Oblicz $\log_2\dfrac{1}{16}$.'
+kind = "liczba"
+answer = '$-4$'
+steps = [
+  '$\dfrac1{16}=\dfrac1{2^4}=2^{-4}$.',
+  '$\log_2 2^{-4}=-4$',
+]
+
+[[exercises]]
+content = 'Oblicz $\log_3 54-\log_3 2$.'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  'Odejmowanie: dzielę środki. $\log_3\dfrac{54}{2}=\log_3 27$.',
+  '$27=3^3$, więc wynik to $3$.',
+]
+
+[[exercises]]
+content = 'Oblicz $\log_4 8+\log_4 2$.'
+kind = "liczba"
+answer = '$2$'
+trap = true
+steps = [
+  'Dodawanie: mnożę środki, a nie dodaję. $\log_4 16$.',
+  '$16=4^2$, więc $2$.',
+]
+
+[[exercises]]
+content = 'Oblicz $2\log_{10} 5+\log_{10} 4$.'
+kind = "liczba"
+answer = '$2$'
+steps = [
+  'Liczba przed logarytmem idzie do potęgi: $2\log_{10}5=\log_{10}25$.',
+  '$\log_{10}25+\log_{10}4=\log_{10}100=2$',
+]
