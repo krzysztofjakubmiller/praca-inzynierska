@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import PanelTemplatesView from '../PanelTemplatesView.vue'
 import { panelApi, type TaskSummary, type TopicTemplate } from '@/panel/api'
@@ -73,8 +73,14 @@ function button(wrapper: Awaited<ReturnType<typeof shown>>, text: string) {
   return wrapper.findAll('button').find((found) => found.text().startsWith(text))!
 }
 
+beforeEach(() => {
+  localStorage.setItem('haslo-dostepu', 'sekret')
+  localStorage.setItem('haslo-panelu', 'sekret')
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
+  localStorage.clear()
 })
 
 describe('PanelTemplatesView', () => {
@@ -117,5 +123,37 @@ describe('PanelTemplatesView', () => {
 
     expect(wrapper.text()).toContain('Maj 2025, formuła 2023 (37)')
     expect(tasks).toHaveBeenLastCalledWith(expect.objectContaining({ sheet: 'maj-2025-5-2023' }))
+  })
+
+  it('keeps the chosen filters in the address', async () => {
+    const wrapper = await shown()
+
+    await wrapper.findAll('select')[1]!.setValue('maj-2025-5-2023')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({
+      egzamin: 'matura-podstawowa',
+      arkusz: 'maj-2025-5-2023',
+      temat: 'ciagi',
+    })
+  })
+
+  it('starts with the filters from the address', async () => {
+    vi.spyOn(panelApi, 'options').mockResolvedValue([])
+    const tasks = vi.spyOn(panelApi, 'tasks').mockResolvedValue([TASK])
+    await router.push({
+      name: 'panel-templates',
+      query: { egzamin: 'matura-podstawowa', arkusz: 'maj-2025-5-2023' },
+    })
+
+    mount(PanelTemplatesView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    expect(tasks).toHaveBeenCalledWith({
+      exam: 'matura-podstawowa',
+      sheet: 'maj-2025-5-2023',
+      topic: '',
+      template: '',
+    })
   })
 })

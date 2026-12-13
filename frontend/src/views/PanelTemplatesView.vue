@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import TemplatePreviewList from '@/components/panel/TemplatePreviewList.vue'
 import MathText from '@/components/task/MathText.vue'
@@ -8,9 +9,22 @@ import { STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/for
 import '@/assets/panel.css'
 
 const { problems, run } = useProblems()
+const route = useRoute()
+const router = useRouter()
 
+function fromQuery(name: string) {
+  const value = route.query[name]
+  return typeof value === 'string' ? value : ''
+}
+
+// Filtry siedzą w adresie, żeby wybrany arkusz albo temat dało się zapisać w zakładkach.
 const exams = ref<ExamOptions[]>([])
-const filters = ref({ exam: '', sheet: '', topic: '', template: '' })
+const filters = ref({
+  exam: fromQuery('egzamin'),
+  sheet: fromQuery('arkusz'),
+  topic: fromQuery('temat'),
+  template: fromQuery('szablon'),
+})
 const tasks = ref<TaskSummary[]>([])
 // Podgląd wszystkich szablonów wybranego tematu albo arkusza; null, dopóki nikt go nie otworzy.
 const topicPreview = ref<TopicTemplate[] | null>(null)
@@ -27,17 +41,25 @@ const waiting = computed(
   () => tasks.value.filter((task) => task.template_status === 'do-sprawdzenia').length,
 )
 
+function filtersQuery() {
+  const { exam, sheet, topic, template } = filters.value
+  const query = { egzamin: exam, arkusz: sheet, temat: topic, szablon: template }
+  return Object.fromEntries(Object.entries(query).filter(([, value]) => value))
+}
+
 watch(
   filters,
-  () =>
-    run(async () => {
+  () => {
+    router.replace({ query: filtersQuery() })
+    return run(async () => {
       topicPreview.value = null
       notice.value = ''
       ;[tasks.value, exams.value] = await Promise.all([
         panelApi.tasks(filters.value),
         panelApi.options(),
       ])
-    }),
+    })
+  },
   { deep: true, immediate: true },
 )
 
