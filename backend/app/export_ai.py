@@ -18,6 +18,7 @@ COLUMNS = [
     "created_at",
     "account_id",
     "task_id",
+    "exercise_key",
     "solution_id",
     "kind",
     "model",

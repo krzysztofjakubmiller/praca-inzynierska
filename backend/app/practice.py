@@ -313,12 +313,11 @@ AI_UNAVAILABLE = "Usługi AI chwilowo nie działają. Możesz przejść dalej i 
 BOARD_VERSIONS = 2
 
 
-def task_for_ai(session: Session, task_id: int, account: Account) -> Task:
-    task = load_task(session, task_id)
+def check_ai_budget(session: Session, account: Account) -> None:
     unlimited = os.environ.get("AI_UNLIMITED_EMAILS", "").lower().split(",")
     unlimited = [email.strip() for email in unlimited]
     if account.email.lower() in unlimited:
-        return task
+        return
     spent = session.scalar(
         select(func.coalesce(func.sum(AiRequest.cost), 0)).where(
             AiRequest.account_id == account.id,
@@ -329,6 +328,11 @@ def task_for_ai(session: Session, task_id: int, account: Account) -> Task:
         raise HTTPException(
             status_code=429, detail=["Dzisiejszy limit pytań do AI się skończył. Wróć jutro."]
         )
+
+
+def task_for_ai(session: Session, task_id: int, account: Account) -> Task:
+    task = load_task(session, task_id)
+    check_ai_budget(session, account)
     return task
 
 
@@ -402,20 +406,23 @@ def task_for_model(task: Task) -> str:
     return text + f"\n\nPoprawna odpowiedź: {key}"
 
 
+# task albo exercise_key: zadanie z arkusza albo zadanie przykładowe z teorii.
 def save_ai_request(
     session: Session,
     account: Account,
-    task: Task,
+    task: Task | None,
     kind: str,
     reply: Reply,
     image: bytes | None = None,
     image_type: str | None = None,
     text: str | None = None,
     solution: Solution | None = None,
+    exercise_key: str | None = None,
 ) -> AiRequest:
     request = AiRequest(
         account_id=account.id,
-        task_id=task.id,
+        task_id=task.id if task else None,
+        exercise_key=exercise_key,
         solution_id=solution.id if solution else None,
         kind=kind,
         image=image,
@@ -538,11 +545,12 @@ def streamed_answer(
     parts: Iterator[str | Reply],
     session: Session,
     account: Account,
-    task: Task,
+    task: Task | None,
     kind: str,
     text: str | None = None,
     image: bytes | None = None,
     image_type: str | None = None,
+    exercise_key: str | None = None,
 ) -> StreamingResponse:
     try:
         first = next(parts)
@@ -555,7 +563,8 @@ def streamed_answer(
                 if isinstance(part, Reply):
                     # Wpis powstaje dopiero z pełną odpowiedzią; urwana nie zostawia śladu.
                     request = save_ai_request(
-                        session, account, task, kind, part, image, image_type, text
+                        session, account, task, kind, part, image, image_type, text,
+                        exercise_key=exercise_key,
                     )
                     session.commit()
                     yield sse("done", {"request_id": request.id})

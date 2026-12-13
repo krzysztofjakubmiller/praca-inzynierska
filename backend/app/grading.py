@@ -78,6 +78,9 @@ Zasady aplikacji: wynik końcowy wpisuje się raz i nie da się go poprawić. Pr
 
 Teraz możesz mówić o zasadach oceniania i punktach. Na pytanie o kryteria podaj je prostymi słowami. Na pytanie o punkty powiedz, ile według zasad CKE należy się za to, co widzisz w rozwiązaniu ucznia, i za co, np. „za obliczenie $r^2=12$ należy się 1 punkt”. Gdy uczeń uważa, że należy mu się więcej, niż dostał, a nie ma jeszcze oceny AI za to rozwiązanie, powiedz, że dostanie ją po wysłaniu zdjęcia kartki albo dopisaniu czegoś na tablicy. Nie każ poprawiać wpisanego wyniku."""
 
+# Zadanie przykładowe z teorii nie ma punktów ani jednej próby, więc zamiast AFTER_CHECK.
+EXERCISE_AFTER_CHECK = """To zadanie przykładowe do notatki z teorii, a nie zadanie z arkusza CKE: nie ma punktów ani zasad oceniania, a wynik można sprawdzać dowolnie wiele razy. Uczeń już wpisał poprawny wynik, więc możesz mówić o wyniku i pokazać brakujące kroki, jeśli o nie prosi."""
+
 # Teksty z dokumentu CKE wspólne dla całego arkusza, więc nie ma ich przy zadaniach.
 GENERAL_NOTES = """1. Akceptowane są wszystkie rozwiązania merytorycznie poprawne i spełniające warunki zadania.
 2. Jeżeli zdający poprawnie rozwiąże zadanie i otrzyma poprawny wynik, lecz w końcowym zapisie przekształca ten wynik i popełnia przy tym błąd, to może uzyskać maksymalną liczbę punktów.
@@ -396,6 +399,21 @@ def answer_question(
     strong: bool = False,
 ) -> Iterator[str | Reply]:
     return stream(tutor_system(task, checked), messages, image, image_type, previous, strong)
+
+
+# Dyżurny przy zadaniu przykładowym z teorii: te same zasady rozmowy, bez zasad oceniania.
+def answer_exercise_question(
+    task: str,
+    messages: list[dict],
+    checked: bool,
+    image: bytes | None = None,
+    image_type: str | None = None,
+    previous: list[tuple[bytes, str]] | None = None,
+    strong: bool = False,
+) -> Iterator[str | Reply]:
+    system = QUESTION_INSTRUCTIONS + "\n\n" + STYLE
+    system += "\n\n" + (EXERCISE_AFTER_CHECK if checked else HINT_ONLY)
+    return stream(system + "\n\n" + task, messages, image, image_type, previous, strong)
 
 
 # Ocena trudności po pomocy AI jako dalszy ciąg rozmowy z Dyżurnym: te same instrukcje i cała

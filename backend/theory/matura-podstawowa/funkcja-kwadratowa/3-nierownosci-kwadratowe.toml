@@ -1,0 +1,144 @@
+title = "Nierówności kwadratowe"
+lead = 'Liczysz prawie jak równanie: wszystko na lewo, $\Delta$, miejsca zerowe. Różnica jest jedna: na końcu robisz rysunek i z niego czytasz odpowiedź.'
+
+[[sections]]
+title = "Rysunek w 5 krokach"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Przenoszę wszystko na lewo, po prawej zostaje $0$.',
+  'Liczę $\Delta$ i miejsca zerowe $x_1$, $x_2$.',
+  'Rysuję oś $x$ i zaznaczam na niej $x_1$, $x_2$.',
+  '$a > 0$: parabola uśmiechnięta, ramiona w górę. $a < 0$: smutna, ramiona w dół.',
+  'Czytam z rysunku: $> 0$ to część nad osią, $< 0$ to część pod osią.',
+]
+
+[[sections]]
+title = "Kropka i nawias"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Znak nierówności mówi, czy miejsca zerowe należą do odpowiedzi. Przy nieskończoności nawias jest zawsze otwarty.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ["znak", "kropka", "nawias"]
+rows = [
+  ['$>$, $<$', "pusta", '$(2; 4)$'],
+  ['$\ge$, $\le$', "zamalowana", '$\langle 2; 4 \rangle$'],
+]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż nierówność $3x(x-1) \ge \dfrac{x+5}{2}$.'
+steps = [
+  'Mnożę obie strony przez $2$: $6x(x-1) \ge x+5$.',
+  'Wszystko na lewo: $6x^2-7x-5 \ge 0$.',
+  '$\Delta = 49+120 = 169$, $\sqrt{\Delta} = 13$.',
+  '$x_1 = \dfrac{7-13}{12} = -\dfrac12$, $x_2 = \dfrac{7+13}{12} = \dfrac53$.',
+  '$a = 6 > 0$, szukam $\ge 0$: biorę ramiona nad osią, kropki zamalowane.',
+]
+answer = '$x \in \left(-\infty; -\frac12\right\rangle \cup \left\langle \frac53; +\infty\right)$'
+
+[sections.blocks.sketch]
+a = 6
+b = -7
+c = -5
+sign = ">="
+labels = ['-1/2', '5/3']
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$\Delta = 0$: parabola tylko dotyka osi. $x^2-4x+4 > 0$ spełnia każdy $x$ oprócz $2$, a $x^2-4x+4 \le 0$ tylko $x = 2$.',
+  '$\Delta < 0$: parabola nie dotyka osi, więc odpowiedź to wszystkie liczby albo żadna.',
+  'Nie dziel obu stron przez $x$, bo nie wiesz, czy jest dodatni. Przenieś wszystko na lewo i wyciągnij $x$ przed nawias.',
+  'Mnożysz albo dzielisz przez liczbę ujemną? Odwróć znak nierówności.',
+]
+
+[[sections]]
+title = "4 przypadki"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["parabola", "szukam", "odpowiedź leży"]
+rows = [
+  ['$a > 0$', '$> 0$, $\ge 0$', "na zewnątrz miejsc zerowych"],
+  ['$a > 0$', '$< 0$, $\le 0$', "między miejscami zerowymi"],
+  ['$a < 0$', '$> 0$, $\ge 0$', "między miejscami zerowymi"],
+  ['$a < 0$', '$< 0$, $\le 0$', "na zewnątrz miejsc zerowych"],
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $x^2-10x+21 < 0$.'
+kind = "przedzial"
+answer = '$x \in (3; 7)$'
+steps = [
+  '$\Delta = 100-84 = 16$, $\sqrt{\Delta} = 4$.',
+  '$x_1 = \dfrac{10-4}{2} = 3$, $x_2 = \dfrac{10+4}{2} = 7$.',
+  '$a = 1 > 0$, szukam $< 0$: część pod osią, między miejscami zerowymi, kropki puste.',
+  '$x \in (3; 7)$',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $x^2-16 \le 0$.'
+kind = "przedzial"
+answer = '$x \in \langle -4; 4 \rangle$'
+steps = [
+  'Bez $\Delta$: $x^2 = 16$, więc $x_1 = -4$, $x_2 = 4$.',
+  '$a = 1 > 0$, szukam $\le 0$: między miejscami zerowymi, kropki zamalowane.',
+  '$x \in \langle -4; 4 \rangle$',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $x^2-5x \le 0$.'
+kind = "przedzial"
+answer = '$x \in \langle 0; 5 \rangle$'
+steps = [
+  'Wyciągam $x$ przed nawias: $x(x-5) \le 0$.',
+  'Miejsca zerowe: $x_1 = 0$, $x_2 = 5$.',
+  '$a = 1 > 0$, szukam $\le 0$: między miejscami zerowymi, kropki zamalowane.',
+  '$x \in \langle 0; 5 \rangle$',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $-x^2-2x+15 \le 0$.'
+kind = "przedzial"
+answer = '$x \in (-\infty; -5\rangle \cup \langle 3; +\infty)$'
+steps = [
+  '$\Delta = 4+60 = 64$, $\sqrt{\Delta} = 8$.',
+  '$x_1 = \dfrac{2-8}{-2} = 3$, $x_2 = \dfrac{2+8}{-2} = -5$.',
+  '$a = -1 < 0$, parabola smutna. Szukam $\le 0$: ramiona pod osią, na zewnątrz miejsc zerowych, kropki zamalowane.',
+  '$x \in (-\infty; -5\rangle \cup \langle 3; +\infty)$',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $\frac12 x^2+2x-6 \ge 0$.'
+kind = "przedzial"
+answer = '$x \in (-\infty; -6\rangle \cup \langle 2; +\infty)$'
+steps = [
+  'Mnożę przez $2$, żeby pozbyć się ułamka: $x^2+4x-12 \ge 0$. Liczba dodatnia nie zmienia znaku.',
+  '$\Delta = 16+48 = 64$, $\sqrt{\Delta} = 8$, $x_1 = -6$, $x_2 = 2$.',
+  '$a > 0$, szukam $\ge 0$: na zewnątrz miejsc zerowych, kropki zamalowane.',
+  '$x \in (-\infty; -6\rangle \cup \langle 2; +\infty)$',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $x^2-4x+4 > 0$.'
+kind = "przedzial"
+answer = '$x \in (-\infty; 2) \cup (2; +\infty)$'
+trap = true
+steps = [
+  '$\Delta = 16-16 = 0$, jedno miejsce zerowe $x = 2$.',
+  'Parabola uśmiechnięta dotyka osi tylko w $x = 2$, wszędzie indziej jest nad osią.',
+  'Szukam $> 0$, czyli wszystkie liczby oprócz $2$: $x \in (-\infty; 2) \cup (2; +\infty)$',
+]

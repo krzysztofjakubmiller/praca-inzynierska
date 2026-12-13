@@ -397,11 +397,17 @@ class AiRequest(Base):
             name="ai_request_feedback_valid",
         ),
         Index("ai_request_by_day", "account_id", "created_at"),
+        CheckConstraint(
+            "(task_id is null) <> (exercise_key is null)", name="ai_request_task_or_exercise"
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
-    task_id: Mapped[int] = mapped_column(ForeignKey("task.id", ondelete="CASCADE"))
+    # Zapytanie dotyczy zadania z arkusza albo zadania przykładowego z teorii (klucz jak
+    # w TheoryAnswer), nigdy obu naraz.
+    task_id: Mapped[int | None] = mapped_column(ForeignKey("task.id", ondelete="CASCADE"))
+    exercise_key: Mapped[str | None]
     # Rozwiązanie, którego dotyczy zapytanie: z punktami od AI przy ocenie, a przy pytaniach
     # i pokazanym rozwiązaniu to, przy którym uczeń ocenił trudność. Puste, dopóki go nie ma.
     solution_id: Mapped[int | None] = mapped_column(ForeignKey("solution.id", ondelete="SET NULL"))
@@ -496,3 +502,18 @@ class SurveyPodium(Base):
     device_id: Mapped[str] = mapped_column(primary_key=True)
     pages: Mapped[list] = mapped_column(JSONB)
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# Każde sprawdzenie wyniku zadania przykładowego z teorii. Zadania przykładowe leżą w plikach
+# notatek (theory.py), a nie w task, więc wskazuje je klucz: egzamin/temat/notatka/numer.
+# Nie trafiają do powtórek ani do postępu na mapie.
+class TheoryAnswer(Base):
+    __tablename__ = "theory_answer"
+    __table_args__ = (Index("theory_answer_by_account", "account_id", "exercise_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
+    exercise_key: Mapped[str]
+    answer: Mapped[str]
+    correct: Mapped[bool]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

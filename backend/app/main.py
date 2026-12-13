@@ -15,6 +15,7 @@ from app import (
     profile,
     sheets,
     survey,
+    theory,
 )
 from app.access import require_password
 from app.db import get_session
@@ -30,6 +31,7 @@ app.include_router(sheets.router)
 app.include_router(sheets.panel_router)
 app.include_router(survey.router)
 app.include_router(analysis.router)
+app.include_router(theory.router)
 
 # Na serwerze frontend i API mają różne adresy, więc przeglądarka przyjmie odpowiedzi API tylko
 # dla stron z tej listy. Lokalnie lista jest pusta, bo Vite przekazuje /api pod tym samym adresem.
