@@ -41,6 +41,7 @@ export const E8_LAYOUT: MapLayout<E8StationId> = {
     'dane-i-srednia': { x: 0, y: 8 },
   },
   labels: {
+    pierwiastki: { portrait: 'right' },
     'procenty-i-ceny': { portrait: 'right' },
     'liczenie-i-prawdopodobienstwo': { portrait: 'left' },
   },

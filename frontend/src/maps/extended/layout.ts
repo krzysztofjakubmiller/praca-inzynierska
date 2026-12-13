@@ -22,6 +22,7 @@ export const EXTENDED_LAYOUT: MapLayout<ExtendedStationId> = {
   },
   labels: {
     'wzory-vieta': { landscape: 'above' },
+    'funkcja-wykladnicza': { portrait: 'right' },
     'wartosc-bezwzgledna': { landscape: 'below' },
     'rachunek-prawdopodobienstwa': { portrait: 'right', landscape: 'right' },
     optymalizacja: { portrait: 'right', landscape: 'right' },
