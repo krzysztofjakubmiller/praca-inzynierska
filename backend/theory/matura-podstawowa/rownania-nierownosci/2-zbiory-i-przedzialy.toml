@@ -1,0 +1,96 @@
+title = "Zbiory i przedziały"
+lead = 'Przedział to kawałek osi liczbowej. Gdy masz dwa przedziały, narysuj je jeden nad drugim na tej samej osi: suma, część wspólna i różnica są wtedy widoczne gołym okiem.'
+
+[[sections]]
+title = "Kropka i nawias"
+short = "Nawiasy"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["na osi", "nawias", "liczba należy?"]
+rows = [
+  ["pełna kropka", '$\langle$ albo $\rangle$', "tak"],
+  ["pusta kropka", '$($ albo $)$', "nie"],
+  ['strzałka do $\pm\infty$', '$($ albo $)$', "nieskończoność nie jest liczbą"],
+]
+
+[[sections]]
+title = "Działania na przedziałach"
+short = "Działania"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["działanie", "znak", "biorę"]
+rows = [
+  ["suma", '$A\cup B$', "wszystko, co jest w $A$ albo w $B$"],
+  ["część wspólna", '$A\cap B$', "tylko to, co jest w obu naraz"],
+  ["różnica", '$A\setminus B$', "to, co jest w $A$, po wyrzuceniu $B$"],
+]
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Rysuję jedną oś i zaznaczam na niej wszystkie końce przedziałów, od najmniejszego.',
+  'Nad osią rysuję $A$, wyżej $B$, każdy ze swoimi kropkami.',
+  'Odczytuję wynik z rysunku: suma to cały zamalowany kawałek, część wspólna to miejsce, gdzie są obie kreski.',
+  'Na końcach sprawdzam kropki. W różnicy $A\setminus B$ kropka zmienia się na przeciwną tam, gdzie zaczyna się $B$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Wyznacz $A\cap B$ oraz $A\setminus B$ dla $A=\langle -2; 5)$ i $B=(1; 7\rangle$.'
+steps = [
+  'Na osi: $A$ od $-2$ (pełna) do $5$ (pusta), $B$ od $1$ (pusta) do $7$ (pełna).',
+  'Obie kreski są nad kawałkiem od $1$ do $5$; w $1$ i $5$ kropki puste. $A\cap B=(1; 5)$.',
+  'Z $A$ wyrzucam $B$: zostaje od $-2$ do $1$. Punkt $1$ nie należy do $B$, więc zostaje w wyniku. $A\setminus B=\langle -2; 1\rangle$.',
+]
+answer = '$A\cap B=(1; 5)$, $A\setminus B=\langle -2; 1\rangle$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przedział zapisuję od mniejszej liczby do większej: $(-3; 2)$, a nie $(2; -3)$.',
+  'W różnicy wyrzucony koniec zmienia kropkę: $\langle 0; 5\rangle\setminus\langle 3; 8\rangle=\langle 0; 3)$.',
+  'Gdy przedziały nie mają wspólnego kawałka, część wspólna jest pusta: $\varnothing$.',
+]
+
+[[exercises]]
+content = 'Wyznacz $A\cup B$ dla $A=(-4; 1\rangle$ i $B=\langle 0; 6)$.'
+kind = "przedzial"
+answer = '$(-4; 6)$'
+steps = [
+  'Przedziały zachodzą na siebie od $0$ do $1$, więc suma to jeden kawałek.',
+  'Od $-4$ (pusta kropka) do $6$ (pusta kropka).',
+]
+
+[[exercises]]
+content = 'Wyznacz $A\cap B$ dla $A=\langle -3; 4\rangle$ i $B=(2; +\infty)$.'
+kind = "przedzial"
+answer = '$(2; 4\rangle$'
+steps = [
+  'Obie kreski są nad kawałkiem od $2$ do $4$.',
+  'W $2$ kropka pusta (z $B$), w $4$ pełna (z $A$).',
+]
+
+[[exercises]]
+content = 'Wyznacz $A\setminus B$ dla $A=\langle 0; 5\rangle$ i $B=\langle 3; 8\rangle$.'
+kind = "przedzial"
+answer = '$\langle 0; 3)$'
+trap = true
+steps = [
+  'Z $A$ wyrzucam wszystko od $3$ w górę.',
+  '$3$ należy do $B$, więc wypada: kropka w $3$ pusta.',
+]
+
+[[exercises]]
+content = 'Wyznacz zbiór liczb spełniających jednocześnie $x>-1$ i $x\le 3$.'
+kind = "przedzial"
+answer = '$(-1; 3\rangle$'
+steps = [
+  '„Jednocześnie” to część wspólna.',
+  'Od $-1$ (pusta) do $3$ (pełna).',
+]

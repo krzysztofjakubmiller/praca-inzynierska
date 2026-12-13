@@ -1,0 +1,113 @@
+title = "Równania i nierówności pierwszego stopnia"
+lead = 'Cel jest zawsze ten sam: $x$ sam po jednej stronie. Zanim zaczniesz przenosić, pozbądź się ułamków, mnożąc obie strony przez wspólny mianownik.'
+
+[[sections]]
+title = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Ułamki: mnożę obie strony przez najmniejszy wspólny mianownik. Mnożę każdy wyraz, także ten bez ułamka.',
+  'Opuszczam nawiasy. Minus przed nawiasem zmienia znaki wszystkich wyrazów w środku.',
+  'Wyrazy z $x$ przenoszę na lewo, liczby na prawo. Przy przenoszeniu zmieniam znak.',
+  'Porządkuję obie strony i dzielę przez liczbę przy $x$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż równanie $\dfrac{x-1}{2}-\dfrac{x}{3}=1$.'
+steps = [
+  'Wspólny mianownik $6$. Mnożę każdy wyraz: $3(x-1)-2x=6$.',
+  'Nawias: $3x-3-2x=6$.',
+  '$x=6+3$',
+]
+answer = '$x=9$'
+
+[[sections]]
+title = "Nierówność: odwracam znak"
+short = "Znak"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Nierówność rozwiązuje się tak samo jak równanie, z jedną różnicą: gdy mnożę albo dzielę obie strony przez liczbę ujemną, odwracam znak nierówności.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż nierówność $5-2x\ge 11$.'
+steps = [
+  'Przenoszę $5$: $-2x\ge 6$.',
+  'Dzielę przez $-2$, liczbę ujemną, więc $\ge$ zmienia się na $\le$: $x\le -3$.',
+  'Kropka przy $-3$ pełna, bo znak ma kreskę.',
+]
+answer = '$x\in(-\infty; -3\rangle$'
+
+[[sections.blocks]]
+type = "tabela"
+head = ["znak", "przedział", "na osi"]
+rows = [
+  ['$x>a$', '$(a; +\infty)$', 'pusta kropka, w prawo'],
+  ['$x\ge a$', '$\langle a; +\infty)$', 'pełna kropka, w prawo'],
+  ['$x<a$', '$(-\infty; a)$', 'pusta kropka, w lewo'],
+  ['$x\le a$', '$(-\infty; a\rangle$', 'pełna kropka, w lewo'],
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Mnożąc przez wspólny mianownik, mnożę każdy wyraz: z $\dfrac x2+1=3$ jest $x+2=6$, a nie $x+1=6$.',
+  'Licznik ułamka to jeden nawias: $-\dfrac{x-1}{2}$ po pomnożeniu przez $2$ daje $-(x-1)=-x+1$.',
+  'Dzielenie przez liczbę ujemną odwraca znak nierówności, a dzielenie przez dodatnią nie.',
+  'Przy nieskończoności zawsze nawias okrągły.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $3(x-2)=x+4$.'
+kind = "wartosci"
+answer = '$x=5$'
+steps = [
+  '$3x-6=x+4$',
+  '$3x-x=4+6$, czyli $2x=10$.',
+  '$x=5$',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $\dfrac{x}{2}+\dfrac{x}{3}=5$.'
+kind = "wartosci"
+answer = '$x=6$'
+steps = [
+  'Mnożę przez $6$: $3x+2x=30$.',
+  '$5x=30$, więc $x=6$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $2x-7<3$.'
+kind = "przedzial"
+answer = '$x\in(-\infty; 5)$'
+steps = [
+  '$2x<10$',
+  '$x<5$, kropka pusta.',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $4-3x\le 1$.'
+kind = "przedzial"
+answer = '$x\in\langle 1; +\infty)$'
+trap = true
+steps = [
+  '$-3x\le -3$',
+  'Dzielę przez $-3$, więc odwracam znak: $x\ge 1$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż nierówność $\dfrac{x+1}{2}-\dfrac{x-1}{4}>1$.'
+kind = "przedzial"
+answer = '$x\in(1; +\infty)$'
+steps = [
+  'Mnożę przez $4$: $2(x+1)-(x-1)>4$.',
+  'Minus przed nawiasem zmienia oba znaki: $2x+2-x+1>4$.',
+  '$x+3>4$, więc $x>1$.',
+]
