@@ -1,0 +1,113 @@
+title = "Równania kwadratowe"
+lead = 'Zanim policzysz $\Delta$, zobacz, których liter brakuje. Gdy nie ma $b$ albo $c$, równanie rozwiązuje się szybciej i bez $\Delta$.'
+
+[[sections]]
+title = "Cztery rodzaje równań"
+short = "Rodzaje"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["są", "równanie", "jak rozwiązać"]
+rows = [
+  ['$a, b, c$', '$ax^2+bx+c=0$', 'liczę $\Delta$'],
+  ['$a, b$', '$ax^2+bx=0$', '$x$ przed nawias'],
+  ['$a, c$', '$ax^2+c=0$', '$x^2$ na jedną stronę, pierwiastek'],
+  ['$a$', '$ax^2=0$', 'od razu $x=0$'],
+]
+
+[[sections]]
+title = "Delta krok po kroku"
+short = "Delta"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Przenoszę wszystko na lewo, po prawej zostaje $0$.',
+  'Odczytuję $a$, $b$, $c$ razem ze znakami.',
+  'Liczę $\Delta = b^2-4ac$.',
+  '$\Delta>0$: dwa rozwiązania. $\Delta=0$: jedno. $\Delta<0$: brak.',
+  '$x_1=\dfrac{-b-\sqrt{\Delta}}{2a}$, $x_2=\dfrac{-b+\sqrt{\Delta}}{2a}$',
+]
+
+[[sections]]
+title = "Przykłady bez delty"
+short = "Bez delty"
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż równanie $2x^2+6x=0$.'
+steps = [
+  'Nie ma $c$, więc wyciągam $x$ przed nawias: $x(2x+6)=0$.',
+  'Iloczyn jest zerem, gdy któryś czynnik jest zerem: $x=0$ albo $2x+6=0$.',
+  '$2x=-6$, więc $x=-3$.',
+]
+answer = '$x=0$ lub $x=-3$'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż równanie $x^2-4=0$.'
+steps = [
+  'Nie ma $b$, więc przenoszę: $x^2=4$.',
+  'Pierwiastkuję i pamiętam o dwóch wynikach, bo potęga jest parzysta: $x=2$ albo $x=-2$.',
+]
+answer = '$x=2$ lub $x=-2$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Nie dziel przez $x$: z $2x^2+6x=0$ zgubisz rozwiązanie $x=0$.',
+  '$x^2=4$ ma dwa rozwiązania, $2$ i $-2$, a $x^2=-4$ nie ma żadnego.',
+  'Przy $b$ ujemnym $-b$ jest dodatnie: dla $x^2-5x+6=0$ jest $-b=5$.',
+  'Przy $\Delta$ podnosisz do kwadratu całe $b$ ze znakiem: $(-5)^2=25$, nie $-25$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^2-5x+6=0$.'
+kind = "wartosci"
+answer = '$x=2$, $x=3$'
+steps = [
+  '$a=1$, $b=-5$, $c=6$.',
+  '$\Delta=25-24=1$, $\sqrt{\Delta}=1$.',
+  '$x_1=\dfrac{5-1}{2}=2$, $x_2=\dfrac{5+1}{2}=3$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $3x^2-12x=0$.'
+kind = "wartosci"
+answer = '$x=0$, $x=4$'
+steps = [
+  'Nie ma $c$: $3x(x-4)=0$.',
+  '$x=0$ albo $x-4=0$, czyli $x=4$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $2x^2-18=0$.'
+kind = "wartosci"
+answer = '$x=-3$, $x=3$'
+steps = [
+  'Nie ma $b$: $2x^2=18$, więc $x^2=9$.',
+  '$x=3$ albo $x=-3$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^2+6x+9=0$.'
+kind = "wartosci"
+answer = '$x=-3$'
+steps = [
+  '$\Delta=36-36=0$, więc jedno rozwiązanie.',
+  '$x=\dfrac{-6}{2}=-3$. Można też zauważyć wzór $(x+3)^2=0$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $x^2=5x$.'
+kind = "wartosci"
+answer = '$x=0$, $x=5$'
+trap = true
+steps = [
+  'Nie dzielę przez $x$. Przenoszę na lewo: $x^2-5x=0$.',
+  '$x(x-5)=0$, więc $x=0$ albo $x=5$.',
+]

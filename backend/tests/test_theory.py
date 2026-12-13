@@ -23,9 +23,7 @@ def test_topic_lists_its_notes_with_done_exercises(client, account, session):
 
     notes = client.get("/api/theory/matura-podstawowa/funkcja-kwadratowa", headers=COOKIE).json()
 
-    assert {"slug": "nierownosci-kwadratowe", "done": 1} == {
-        key: notes[0][key] for key in ("slug", "done")
-    }
+    assert {note["slug"]: note["done"] for note in notes}["nierownosci-kwadratowe"] == 1
     assert client.get("/api/theory/matura-podstawowa/brak", headers=COOKIE).json() == []
 
 
