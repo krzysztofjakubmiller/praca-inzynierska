@@ -58,11 +58,18 @@ const drawing = computed(() => {
     .map(({ start, end }) => ({ x1: X(start), x2: X(end) }))
 
   const filled = sign.includes('=')
-  const labelY = a > 0 && top < 0 ? axis - 12 : axis + 22
-  const dots = roots.map((root, index) => ({
-    x: X(root),
-    label: props.sketch.labels?.[index] ?? '',
-  }))
+  // Podpisy stoją na zewnątrz miejsc zerowych, po tej stronie osi, gdzie nie ma ramion: dla
+  // a > 0 ramiona za miejscami zerowymi idą w górę, więc podpis pod osią, dla a < 0 nad nią.
+  const labelY = a > 0 ? axis + 22 : axis - 12
+  const dots = roots.map((root, index) => {
+    const side = roots.length === 1 ? 0 : index === 0 ? -1 : 1
+    return {
+      x: X(root),
+      labelX: X(root) + side * 8,
+      anchor: side < 0 ? 'end' : side > 0 ? 'start' : 'middle',
+      label: props.sketch.labels?.[index] ?? '',
+    }
+  })
   return { path, axis, solution, filled, labelY, dots }
 })
 </script>
@@ -107,7 +114,14 @@ const drawing = computed(() => {
         class="theory-sketch__dot"
         :class="{ 'theory-sketch__dot--filled': drawing.filled }"
       />
-      <text :x="dot.x" :y="drawing.labelY" class="theory-sketch__label">{{ dot.label }}</text>
+      <text
+        :x="dot.labelX"
+        :y="drawing.labelY"
+        :text-anchor="dot.anchor"
+        class="theory-sketch__label"
+      >
+        {{ dot.label }}
+      </text>
     </g>
   </svg>
 </template>
@@ -166,7 +180,6 @@ const drawing = computed(() => {
 .theory-sketch__label {
   font-size: 13px;
   font-weight: 650;
-  text-anchor: middle;
   fill: var(--ink);
 }
 </style>
