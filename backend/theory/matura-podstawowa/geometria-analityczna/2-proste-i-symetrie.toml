@@ -1,0 +1,108 @@
+title = "Proste prostopadłe, równoległe i symetrie"
+lead = 'Dwie proste porównujesz po współczynniku $a$: równe znaczy równoległe, iloczyn $-1$ znaczy prostopadłe. Symetria punktu to zmiana znaku jednej albo obu współrzędnych.'
+
+[[sections]]
+title = "Proste"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["położenie", "warunek", "przykład do $y=2x+1$"]
+rows = [
+  ["równoległe", '$a_1=a_2$', '$y=2x-4$'],
+  ["prostopadłe", '$a_1\cdot a_2=-1$', '$y=-\dfrac12x+3$'],
+]
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Z warunku ustalam $a$ szukanej prostej.',
+  'Wstawiam punkt, przez który ma przechodzić, do $y=ax+b$.',
+  'Liczę $b$ i zapisuję wzór.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Wyznacz prostą prostopadłą do $y=3x-2$, przechodzącą przez punkt $(3; 1)$.'
+steps = [
+  '$a=-\dfrac13$, bo $3\cdot\left(-\dfrac13\right)=-1$.',
+  '$1=-\dfrac13\cdot3+b$, więc $b=2$.',
+]
+answer = '$y=-\dfrac13x+2$'
+
+[[sections]]
+title = "Symetrie punktu"
+short = "Symetrie"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["względem", "punkt $(x; y)$ przechodzi na", 'dla $(2; -5)$']
+rows = [
+  ['osi $x$', '$(x; -y)$', '$(2; 5)$'],
+  ['osi $y$', '$(-x; y)$', '$(-2; -5)$'],
+  ["początku układu", '$(-x; -y)$', '$(-2; 5)$'],
+]
+
+[[sections]]
+title = "Punkt przecięcia prostych"
+short = "Przecięcie"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Punkt wspólny dwóch prostych to rozwiązanie układu ich równań. Przy $y=2x+1$ i $y=-x+7$ przyrównuję prawe strony: $2x+1=-x+7$, $x=2$, $y=5$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Prostopadła ma $a$ odwrócone i z przeciwnym znakiem. Samo odwrócenie albo sama zmiana znaku to błąd.',
+  'Względem osi $x$ zmienia się $y$, a nie $x$: punkt odbija się w górę albo w dół.',
+  'Prosta pozioma $y=3$ i pionowa $x=2$ są prostopadłe, choć pionowa nie ma $a$.',
+]
+
+[[exercises]]
+content = 'Wyznacz prostą równoległą do $y=-2x+5$, przechodzącą przez punkt $(1; 4)$.'
+kind = "rownanie"
+answer = '$y=-2x+6$'
+steps = [
+  'Równoległa: $a=-2$.',
+  '$4=-2+b$, więc $b=6$.',
+]
+
+[[exercises]]
+content = 'Wyznacz prostą prostopadłą do $y=\dfrac12x$, przechodzącą przez punkt $(2; 3)$.'
+kind = "rownanie"
+answer = '$y=-2x+7$'
+trap = true
+steps = [
+  'Odwracam i zmieniam znak: $a=-2$.',
+  '$3=-4+b$, więc $b=7$.',
+]
+
+[[exercises]]
+content = 'Podaj punkt symetryczny do $(-3; 4)$ względem osi $x$.'
+kind = "punkt"
+answer = '$(-3; -4)$'
+steps = [
+  'Względem osi $x$ zmieniam znak $y$.',
+]
+
+[[exercises]]
+content = 'Wyznacz punkt przecięcia prostych $y=3x-1$ i $y=x+5$.'
+kind = "punkt"
+answer = '$(3; 8)$'
+steps = [
+  '$3x-1=x+5$, więc $x=3$.',
+  '$y=3+5=8$',
+]
+
+[[exercises]]
+content = 'Dla jakiego $m$ proste $y=(m+1)x+2$ i $y=4x-3$ są równoległe?'
+kind = "wartosci"
+answer = '$m=3$'
+steps = [
+  'Równe współczynniki: $m+1=4$.',
+  '$m=3$',
+]

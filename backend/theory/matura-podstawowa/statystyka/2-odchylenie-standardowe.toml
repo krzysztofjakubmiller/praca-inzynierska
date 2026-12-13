@@ -1,0 +1,88 @@
+title = "Wariancja i odchylenie standardowe"
+lead = 'Średnia mówi, gdzie są dane, a odchylenie standardowe, jak bardzo są rozrzucone wokół niej. Małe odchylenie to wyniki blisko średniej, duże to wyniki rozstrzelone.'
+
+[[sections]]
+title = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Liczę średnią $\bar x$.',
+  'Od każdej danej odejmuję średnią i podnoszę wynik do kwadratu.',
+  'Średnia tych kwadratów to wariancja $\sigma^2$.',
+  'Odchylenie standardowe to pierwiastek z wariancji: $\sigma=\sqrt{\sigma^2}$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz odchylenie standardowe danych $2, 4, 4, 6$.'
+steps = [
+  'Średnia: $\dfrac{16}{4}=4$.',
+  'Kwadraty różnic: $(2-4)^2=4$, $0$, $0$, $(6-4)^2=4$.',
+  'Wariancja: $\dfrac{4+0+0+4}{4}=2$.',
+  '$\sigma=\sqrt2$',
+]
+answer = '$\sigma=\sqrt2$'
+
+[[sections]]
+title = "Co się dzieje przy zmianie danych"
+short = "Zmiany"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["zmiana każdej danej", "średnia", "odchylenie"]
+rows = [
+  ['dodaję $5$', 'rośnie o $5$', "bez zmian"],
+  ['mnożę przez $3$', 'razy $3$', 'razy $3$'],
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Różnice podnoszę do kwadratu przed dodaniem. Bez tego suma różnic zawsze wychodzi zero.',
+  'Na koniec pierwiastek: wariancja i odchylenie to co innego.',
+  'Dzielę przez liczbę danych, a nie przez liczbę różnych wartości.',
+]
+
+[[exercises]]
+content = 'Oblicz wariancję danych $1, 3, 5, 7$.'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Średnia: $4$.',
+  'Kwadraty różnic: $9, 1, 1, 9$, suma $20$.',
+  '$\dfrac{20}{4}=5$',
+]
+
+[[exercises]]
+content = 'Oblicz odchylenie standardowe danych $3, 3, 3, 3$.'
+kind = "liczba"
+answer = '$0$'
+steps = [
+  'Wszystkie dane równe średniej: różnice są zerami.',
+  '$\sigma=0$',
+]
+
+[[exercises]]
+content = 'Oblicz odchylenie standardowe danych $5, 7, 9$.'
+kind = "liczba"
+answer = '$\dfrac{2\sqrt6}{3}$'
+trap = true
+steps = [
+  'Średnia: $7$. Kwadraty różnic: $4, 0, 4$.',
+  'Wariancja: $\dfrac83$. To jeszcze nie odchylenie.',
+  '$\sigma=\sqrt{\dfrac83}=\dfrac{2\sqrt2}{\sqrt3}=\dfrac{2\sqrt6}{3}$',
+]
+
+[[exercises]]
+content = 'Odchylenie standardowe pewnych danych wynosi $2$. Do każdej danej dodano $10$. Ile wynosi odchylenie standardowe nowych danych?'
+kind = "liczba"
+answer = '$2$'
+steps = [
+  'Dodanie tej samej liczby przesuwa dane, ale nie zmienia rozrzutu.',
+  'Odchylenie zostaje $2$.',
+]

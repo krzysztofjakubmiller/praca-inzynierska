@@ -1,0 +1,109 @@
+title = "Kąty rozwarte i tożsamości"
+lead = 'Kąt rozwarty sprowadzasz do ostrego wzorem $180^\circ-\alpha$. Sinus zostaje ten sam, a cosinus i tangens zmieniają znak na ujemny.'
+
+[[sections]]
+title = "Kąt rozwarty"
+short = "Rozwarty"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["funkcja", 'dla $180^\circ-\alpha$', 'przykład dla $150^\circ$']
+rows = [
+  ['$\sin$', '$\sin(180^\circ-\alpha)=\sin\alpha$', '$\sin150^\circ=\sin30^\circ=\dfrac12$'],
+  ['$\cos$', '$\cos(180^\circ-\alpha)=-\cos\alpha$', '$\cos150^\circ=-\dfrac{\sqrt3}{2}$'],
+  ['$\operatorname{tg}$', '$\operatorname{tg}(180^\circ-\alpha)=-\operatorname{tg}\alpha$', '$\operatorname{tg}150^\circ=-\dfrac{\sqrt3}{3}$'],
+]
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Odejmuję kąt rozwarty od $180^\circ$ i dostaję kąt ostry: $180^\circ-120^\circ=60^\circ$.',
+  'Liczę funkcję kąta ostrego z tabeli.',
+  'Sinus zostawiam, przy cosinusie i tangensie dopisuję minus.',
+]
+
+[[sections]]
+title = "Tożsamości"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$\sin^2\alpha+\cos^2\alpha=1$ dla każdego kąta.',
+  '$\operatorname{tg}\alpha=\dfrac{\sin\alpha}{\cos\alpha}$, gdy $\cos\alpha\ne0$.',
+  '$\sin(90^\circ-\alpha)=\cos\alpha$: sinus kąta to cosinus drugiego kąta ostrego w trójkącie prostokątnym.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Kąt $\alpha$ jest rozwarty i $\sin\alpha=\dfrac45$. Oblicz $\cos\alpha$.'
+steps = [
+  '$\cos^2\alpha=1-\dfrac{16}{25}=\dfrac{9}{25}$.',
+  'Kąt rozwarty, więc cosinus ujemny.',
+]
+answer = '$\cos\alpha=-\dfrac35$'
+
+[[sections]]
+title = "Kąt nachylenia prostej"
+short = "Prosta"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Prosta $y=ax+b$ tworzy z osią $x$ kąt $\alpha$, dla którego $\operatorname{tg}\alpha=a$. Prosta $y=x+2$ jest nachylona pod kątem $45^\circ$, bo $\operatorname{tg}45^\circ=1$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Z jedynki trygonometrycznej wychodzą dwa znaki. Znak wybieram po tym, czy kąt jest ostry, czy rozwarty.',
+  'Sinus kąta rozwartego jest dodatni, ujemny jest tylko cosinus i tangens.',
+  '$\sin^2\alpha$ to $(\sin\alpha)^2$, a nie $\sin(\alpha^2)$.',
+]
+
+[[exercises]]
+content = 'Oblicz $\cos120^\circ$.'
+kind = "liczba"
+answer = '$-\dfrac12$'
+steps = [
+  '$180^\circ-120^\circ=60^\circ$, $\cos60^\circ=\dfrac12$.',
+  'Kąt rozwarty, więc $-\dfrac12$.',
+]
+
+[[exercises]]
+content = 'Oblicz $\sin135^\circ$.'
+kind = "liczba"
+answer = '$\dfrac{\sqrt2}{2}$'
+trap = true
+steps = [
+  '$180^\circ-135^\circ=45^\circ$.',
+  'Sinus nie zmienia znaku: $\dfrac{\sqrt2}{2}$.',
+]
+
+[[exercises]]
+content = 'Kąt $\alpha$ jest rozwarty i $\cos\alpha=-\dfrac{12}{13}$. Oblicz $\sin\alpha$.'
+kind = "liczba"
+answer = '$\dfrac{5}{13}$'
+steps = [
+  '$\sin^2\alpha=1-\dfrac{144}{169}=\dfrac{25}{169}$.',
+  'Sinus kąta rozwartego jest dodatni: $\dfrac5{13}$.',
+]
+
+[[exercises]]
+content = 'Prosta $y=\sqrt3x-1$ tworzy z osią $x$ kąt ostry $\alpha$. Podaj miarę $\alpha$ w stopniach.'
+kind = "liczba"
+answer = '$60$'
+steps = [
+  '$\operatorname{tg}\alpha=\sqrt3$.',
+  'Z tabeli: $\alpha=60^\circ$.',
+]
+
+[[exercises]]
+content = 'Kąt $\alpha$ jest ostry i $\operatorname{tg}\alpha=2$. Oblicz $\dfrac{\sin\alpha}{\cos\alpha}+1$.'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  '$\dfrac{\sin\alpha}{\cos\alpha}=\operatorname{tg}\alpha=2$.',
+  '$2+1=3$',
+]
