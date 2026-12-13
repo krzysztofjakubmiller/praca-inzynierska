@@ -1,0 +1,102 @@
+title = "Średnia, mediana i dominanta"
+lead = 'Trzy liczby opisują cały zestaw danych. Średnia liczy wszystko, mediana patrzy na środek, a dominanta na to, co powtarza się najczęściej.'
+
+[[sections]]
+title = "Trzy miary"
+short = "Miary"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["miara", "jak liczę", "dla $2, 3, 3, 5, 7$"]
+rows = [
+  ["średnia", "suma wszystkich przez ich liczbę", '$\dfrac{20}{5}=4$'],
+  ["mediana", "środkowa po ustawieniu od najmniejszej", '$3$'],
+  ["dominanta", "wartość, która występuje najczęściej", '$3$'],
+]
+
+[[sections]]
+title = "Mediana krok po kroku"
+short = "Mediana"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Ustawiam dane od najmniejszej do największej.',
+  'Nieparzysta liczba danych: mediana to wartość dokładnie w środku.',
+  'Parzysta liczba danych: mediana to średnia dwóch środkowych.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz medianę danych $8, 1, 6, 3, 10, 4$.'
+steps = [
+  'Po kolei: $1, 3, 4, 6, 8, 10$.',
+  'Sześć danych, środkowe to $4$ i $6$.',
+  '$\dfrac{4+6}{2}=5$',
+]
+answer = '$5$'
+
+[[sections]]
+title = "Dane w tabeli"
+short = "Tabela"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Gdy dane są w tabeli liczebności, każdą wartość mnożę przez liczbę jej wystąpień. Oceny $5$ (dwie osoby), $4$ (trzy osoby), $3$ (pięć osób): średnia $\dfrac{5\cdot2+4\cdot3+3\cdot5}{2+3+5}=\dfrac{37}{10}=3{,}7$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przed medianą zawsze ustawiam dane po kolei.',
+  'Przy średniej z tabeli dzielę przez liczbę osób, a nie przez liczbę różnych wartości.',
+  'Dominant może być kilka, gdy kilka wartości występuje równie często.',
+]
+
+[[exercises]]
+content = 'Oblicz średnią arytmetyczną liczb $4, 7, 9, 12, 8$.'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'Suma: $40$.',
+  '$\dfrac{40}{5}=8$',
+]
+
+[[exercises]]
+content = 'Oblicz medianę liczb $9, 2, 7, 4, 5, 11$.'
+kind = "liczba"
+answer = '$6$'
+trap = true
+steps = [
+  'Po kolei: $2, 4, 5, 7, 9, 11$.',
+  'Środkowe $5$ i $7$, mediana $6$.',
+]
+
+[[exercises]]
+content = 'Podaj dominantę danych $3, 5, 5, 2, 8, 5, 3$.'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  '$5$ występuje trzy razy, częściej niż inne.',
+]
+
+[[exercises]]
+content = 'Średnia czterech liczb wynosi $6$. Trzy z nich to $3$, $5$ i $8$. Oblicz czwartą liczbę.'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'Suma czterech liczb: $4\cdot6=24$.',
+  '$24-3-5-8=8$',
+]
+
+[[exercises]]
+content = 'W klasie $4$ osoby dostały ocenę $5$, a $6$ osób ocenę $2$. Oblicz średnią ocen.'
+kind = "liczba"
+answer = '$3{,}2$'
+steps = [
+  '$\dfrac{4\cdot5+6\cdot2}{10}=\dfrac{32}{10}$',
+  '$3{,}2$',
+]
