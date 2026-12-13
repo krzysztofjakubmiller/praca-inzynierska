@@ -1,0 +1,105 @@
+title = "Odczyt z wykresu"
+lead = 'Na wykresie $x$ czytasz w poziomie, a $y$ w pionie. Prawie każde pytanie o wykres to pytanie, które $x$ albo które $y$ mają jakąś cechę.'
+
+[[sections]]
+title = "Pojęcia na jednym wykresie"
+short = "Pojęcia"
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Wykres funkcji $f$: pełna kropka należy do wykresu, pusta nie.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-4, 8]
+y = [-3, 3]
+graphs = [
+  { kind = "liniowa", through = [[-3, 2], [1, -2]], from = -3, to = 1, from_closed = true },
+  { kind = "liniowa", through = [[1, -2], [3, -2]], from = 1, to = 3 },
+  { kind = "liniowa", through = [[3, -2], [5, 2]], from = 3, to = 5 },
+  { kind = "liniowa", through = [[5, 2], [7, 1]], from = 5, to = 7, to_closed = false },
+]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["pojęcie", "czytam", "dla tego wykresu"]
+rows = [
+  ["dziedzina", 'wszystkie $x$ wykresu, od lewej do prawej', '$\langle -3; 7)$'],
+  ["zbiór wartości", 'wszystkie $y$ wykresu, od dołu do góry', '$\langle -2; 2\rangle$'],
+  ["miejsca zerowe", 'gdzie wykres przecina oś $x$', '$-1$ i $4$'],
+  ["wartości dodatnie", '$x$, dla których wykres jest nad osią', '$\langle -3; -1) \cup (4; 7)$'],
+  ["funkcja rośnie", 'wykres idzie w górę, patrząc w prawo', '$\langle 3; 5\rangle$'],
+  ["funkcja maleje", 'wykres idzie w dół', '$\langle -3; 1\rangle$ i $\langle 5; 7)$'],
+  ["największa wartość", 'najwyższy punkt, podaję jego $y$', '$2$'],
+]
+
+[[sections]]
+title = "Jak czytać"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Pytanie o $x$ (dziedzina, miejsca zerowe, gdzie rośnie): patrzę wzdłuż osi $x$.',
+  'Pytanie o $y$ (zbiór wartości, największa wartość): patrzę wzdłuż osi $y$.',
+  'Sprawdzam kropki na końcach: pełna to nawias ostry, pusta to okrągły.',
+  'Zapisuję przedział od mniejszej liczby do większej.',
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Zbiór wartości to igreki, a nie iksy. Największa wartość to liczba $y$, a nie punkt.',
+  'Pusta kropka na końcu: ta liczba nie należy do dziedziny, więc nawias okrągły.',
+  'Odcinek poziomy to funkcja stała: nie rośnie i nie maleje.',
+  'Przedziały monotoniczności podajesz w iksach, nawet jeśli pytanie brzmi „gdzie rośnie”.',
+]
+
+[[exercises]]
+content = 'Odczytaj z wykresu w notatce dziedzinę funkcji $f$.'
+kind = "przedzial"
+answer = '$\langle -3; 7)$'
+steps = [
+  'Najbardziej na lewo jest $x=-3$ z pełną kropką: nawias ostry.',
+  'Najbardziej na prawo jest $x=7$ z pustą kropką: nawias okrągły.',
+]
+
+[[exercises]]
+content = 'Odczytaj z wykresu w notatce zbiór wartości funkcji $f$.'
+kind = "przedzial"
+answer = '$\langle -2; 2\rangle$'
+trap = true
+steps = [
+  'Patrzę na igreki, nie na iksy.',
+  'Najniżej wykres jest na wysokości $-2$, najwyżej $2$ (w $x=-3$ i $x=5$).',
+]
+
+[[exercises]]
+content = 'Odczytaj z wykresu w notatce miejsca zerowe funkcji $f$.'
+kind = "wartosci"
+answer = '$x=-1$, $x=4$'
+steps = [
+  'Szukam, gdzie wykres przecina oś $x$: w $-1$ i w $4$.',
+]
+
+[[exercises]]
+content = 'Odczytaj z wykresu w notatce, dla jakich $x$ funkcja $f$ przyjmuje wartości ujemne.'
+kind = "przedzial"
+answer = '$(-1; 4)$'
+steps = [
+  'Wartości ujemne: wykres pod osią $x$.',
+  'Pod osią jest między miejscami zerowymi $-1$ i $4$, bez nich.',
+]
+
+[[exercises]]
+content = 'Funkcja $f(x)=2x-6$. Oblicz $f(5)$.'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Wstawiam $5$ w miejsce $x$: $f(5)=2\cdot 5-6$.',
+  '$10-6=4$.',
+]
