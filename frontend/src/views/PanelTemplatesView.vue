@@ -24,6 +24,7 @@ const filters = ref({
   sheet: fromQuery('arkusz'),
   topic: fromQuery('temat'),
   template: fromQuery('szablon'),
+  commented: fromQuery('komentarze'),
 })
 const tasks = ref<TaskSummary[]>([])
 // Podgląd wszystkich szablonów wybranego tematu albo arkusza; null, dopóki nikt go nie otworzy.
@@ -42,8 +43,14 @@ const waiting = computed(
 )
 
 function filtersQuery() {
-  const { exam, sheet, topic, template } = filters.value
-  const query = { egzamin: exam, arkusz: sheet, temat: topic, szablon: template }
+  const { exam, sheet, topic, template, commented } = filters.value
+  const query = {
+    egzamin: exam,
+    arkusz: sheet,
+    temat: topic,
+    szablon: template,
+    komentarze: commented,
+  }
   return Object.fromEntries(Object.entries(query).filter(([, value]) => value))
 }
 
@@ -148,6 +155,13 @@ watch(
             </option>
           </select>
         </label>
+        <label>
+          Komentarze
+          <select v-model="filters.commented">
+            <option value="">wszystkie</option>
+            <option value="true">do poprawki</option>
+          </select>
+        </label>
       </div>
 
       <div v-if="filters.exam && (filters.topic || filters.sheet)" class="templates__actions">
@@ -177,7 +191,12 @@ watch(
             </span>
             {{ item.check_result.passed ? 'przeszedł sprawdzanie' : 'nie przeszedł sprawdzania' }}
           </p>
-          <TemplatePreviewList :items="item.preview" />
+          <TemplatePreviewList
+            :task-id="item.task_id"
+            :items="item.preview"
+            :comments="item.comments"
+            @comments="item.comments = $event"
+          />
         </li>
       </ol>
 
@@ -199,6 +218,9 @@ watch(
               {{ STATUS_LABELS[task.template_status] }}
             </span>
             <span v-else class="templates__none">bez szablonu</span>
+            <span v-if="task.open_comments" class="templates__comments">
+              komentarze: {{ task.open_comments }}
+            </span>
             <MathText class="templates__content" :text="task.content" />
           </RouterLink>
         </li>
@@ -219,6 +241,11 @@ watch(
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* Napis przycisku akceptacji jest długi i na telefonie wychodziłby poza ekran. */
+.templates__actions .button {
+  white-space: normal;
 }
 
 .templates__topic {
@@ -266,6 +293,13 @@ watch(
 
 .templates__none {
   color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.templates__comments {
+  grid-column: 2;
+  justify-self: end;
   font-size: 0.8rem;
   font-weight: 650;
 }

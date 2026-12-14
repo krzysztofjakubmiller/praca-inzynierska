@@ -171,3 +171,45 @@ def test_sheet_preview_lists_templates_of_that_sheet_only(client, session):
 
     assert [item["task_id"] for item in listed] == [task.id]
     assert without_choice.status_code == 422
+
+
+def test_comment_on_variant_is_listed_under_template(client, session):
+    task = make_task(session, **POWERS)
+    client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})
+
+    comments = client.post(
+        f"/api/panel/tasks/{task.id}/template/comments",
+        json={"variant": {"a": 3, "b": 5, "c": 8}, "text": "  odpowiedź D się powtarza  "},
+    ).json()
+
+    assert [(item["variant"], item["text"], item["done"]) for item in comments] == [
+        ({"a": 3, "b": 5, "c": 8}, "odpowiedź D się powtarza", False)
+    ]
+    assert client.get(f"/api/panel/tasks/{task.id}/template").json()["comments"] == comments
+
+
+def test_empty_comment_is_rejected(client, session):
+    task = make_task(session, **POWERS)
+    client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})
+
+    response = client.post(f"/api/panel/tasks/{task.id}/template/comments", json={"text": " "})
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == ["Komentarz jest pusty."]
+
+
+def test_task_list_counts_and_filters_open_comments(client, session):
+    commented = make_task(session, **POWERS)
+    fixed = make_task(session, **POWERS, number=6)
+    for task in (commented, fixed):
+        client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})
+        client.post(f"/api/panel/tasks/{task.id}/template/comments", json={"text": "za duże liczby"})
+    [comment] = client.get(f"/api/panel/tasks/{fixed.id}/template").json()["comments"]
+
+    marked = client.patch(f"/api/panel/template-comments/{comment['id']}", json={"done": True})
+
+    assert marked.json()[0]["done"] is True
+    counts = {item["id"]: item["open_comments"] for item in client.get("/api/panel/tasks").json()}
+    assert (counts[commented.id], counts[fixed.id]) == (1, 0)
+    listed = client.get("/api/panel/tasks", params={"commented": True}).json()
+    assert [item["id"] for item in listed] == [commented.id]

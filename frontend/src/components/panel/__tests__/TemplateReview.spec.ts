@@ -21,6 +21,7 @@ function details(changes: Partial<TemplateDetails> = {}): TemplateDetails {
     review_status: 'do-sprawdzenia',
     check_result: { passed: true, problems: [], successful: 180, draws: 200, distinct: 40 },
     preview: [ORIGINAL, { ...ORIGINAL, variant: { a: 3 }, content: 'Liczba $3^{3}$' }],
+    comments: [],
     ...changes,
   }
 }
@@ -109,5 +110,35 @@ describe('TemplateReview', () => {
     const wrapper = await shown(details({ ai_body: { params: {} } }))
 
     expect(wrapper.find('details summary').text()).toBe('Szablon od AI przed poprawkami')
+  })
+
+  it('saves a comment on one variant and lists it under the template', async () => {
+    const wrapper = await shown(details())
+    const comment = {
+      id: 7,
+      variant: { a: 3 },
+      text: 'za mało różni się od oryginału',
+      done: false,
+      created_at: '2026-12-14T10:30:00Z',
+    }
+    const add = vi.spyOn(panelApi, 'addTemplateComment').mockResolvedValue([comment])
+    const mark = vi
+      .spyOn(panelApi, 'markTemplateComment')
+      .mockResolvedValue([{ ...comment, done: true }])
+
+    await wrapper.findAll('.preview > li')[1]!.find('button').trigger('click')
+    await wrapper.find('.preview__comment textarea').setValue('za mało różni się od oryginału')
+    await wrapper.find('.preview__comment').trigger('submit')
+    await flushPromises()
+
+    expect(add).toHaveBeenCalledWith(30, { a: 3 }, 'za mało różni się od oryginału')
+    expect(wrapper.find('.preview__comment').exists()).toBe(false)
+    expect(wrapper.find('.comments').text()).toContain('a = 3')
+
+    await wrapper.find('.comments input').setValue(true)
+    await flushPromises()
+
+    expect(mark).toHaveBeenCalledWith(7, true)
+    expect(wrapper.find('.comments__done').exists()).toBe(true)
   })
 })

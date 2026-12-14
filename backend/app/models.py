@@ -209,6 +209,20 @@ class TaskTemplate(Base):
     reviewed_at: Mapped[datetime | None]
 
 
+# Uwagi właściciela do szablonu z panelu. Osobna tabela, bo publikacja nadpisuje task_template
+# danymi z bazy lokalnej, a komentarze wpisane na produkcji mają to przetrwać.
+class TemplateComment(Base):
+    __tablename__ = "template_comment"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("task.id", ondelete="CASCADE"), index=True)
+    # Liczby wariantu, którego dotyczy uwaga; None to oryginał albo szablon w ogóle.
+    variant: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    text: Mapped[str]
+    done: Mapped[bool] = mapped_column(default=False, server_default="false")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class Account(Base):
     __tablename__ = "account"
 

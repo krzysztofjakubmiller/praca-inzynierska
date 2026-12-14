@@ -16,6 +16,7 @@ const TASK: TaskSummary = {
   content: 'Ciąg $(a_n)$ jest określony wzorem $a_n = 3n - 2$.',
   review_status: 'sprawdzone',
   template_status: 'do-sprawdzenia',
+  open_comments: 2,
 }
 
 const PREVIEW: TopicTemplate = {
@@ -45,6 +46,7 @@ const PREVIEW: TopicTemplate = {
       scoring: null,
     },
   ],
+  comments: [],
 }
 
 async function shown() {
@@ -154,6 +156,20 @@ describe('PanelTemplatesView', () => {
       sheet: 'maj-2025-5-2023',
       topic: '',
       template: '',
+      commented: '',
     })
+  })
+
+  it('counts open comments and filters tasks that have them', async () => {
+    const wrapper = await shown()
+    const tasks = vi.spyOn(panelApi, 'tasks').mockResolvedValue([TASK])
+
+    expect(wrapper.find('.templates__comments').text()).toBe('komentarze: 2')
+
+    await wrapper.findAll('select')[4]!.setValue('true')
+    await flushPromises()
+
+    expect(tasks).toHaveBeenLastCalledWith(expect.objectContaining({ commented: 'true' }))
+    expect(router.currentRoute.value.query.komentarze).toBe('true')
   })
 })

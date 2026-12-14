@@ -34,6 +34,8 @@ export interface TaskSummary {
   review_status: ReviewStatus
   /** null, gdy zadanie nie ma szablonu wariantów. */
   template_status: ReviewStatus | null
+  /** Komentarze do szablonu, których nikt jeszcze nie odhaczył jako poprawione. */
+  open_comments: number
 }
 
 /** Zasady oceniania zadania otwartego: wyniki dla programu, zasady i uwagi CKE dla AI. */
@@ -99,6 +101,15 @@ export interface TemplatePreview {
   scoring: Record<string, unknown> | null
 }
 
+/** Uwaga do szablonu; variant null to oryginał albo szablon w ogóle. */
+export interface TemplateComment {
+  id: number
+  variant: Record<string, number | string> | null
+  text: string
+  done: boolean
+  created_at: string
+}
+
 export interface TemplateDetails {
   body: Record<string, unknown>
   ai_body: Record<string, unknown> | null
@@ -107,6 +118,7 @@ export interface TemplateDetails {
   review_status: ReviewStatus
   check_result: TemplateCheck
   preview: TemplatePreview[]
+  comments: TemplateComment[]
 }
 
 /** Szablon na stronie całego tematu: źródło zadania, stan i podgląd wariantów. */
@@ -120,6 +132,7 @@ export interface TopicTemplate {
   review_status: ReviewStatus
   check_result: TemplateCheck
   preview: TemplatePreview[]
+  comments: TemplateComment[]
 }
 
 export interface TaskFilters {
@@ -133,6 +146,8 @@ export interface TaskFilters {
   /** Status szablonu wariantów albo 'brak'. */
   template?: string
   sheet?: string
+  /** 'true': tylko zadania z nieodhaczonymi komentarzami do szablonu. */
+  commented?: string
 }
 
 /** Temat albo arkusz, którego szablony panel pokazuje i akceptuje naraz. */
@@ -220,6 +235,10 @@ export const panelApi = {
   // Backend sprawdza każdy szablon od nowa i akceptuje tylko te, które przeszły.
   acceptGroupTemplates: (group: TemplateGroup) =>
     request<{ accepted: number[]; failed: number[] }>('/templates/accept', json('POST', group)),
+  addTemplateComment: (id: number, variant: TemplateComment['variant'], text: string) =>
+    request<TemplateComment[]>(`/tasks/${id}/template/comments`, json('POST', { variant, text })),
+  markTemplateComment: (commentId: number, done: boolean) =>
+    request<TemplateComment[]>(`/template-comments/${commentId}`, json('PATCH', { done })),
   aiGrades: () => request<AiGrade[]>('/ai/grades'),
   setTutorPoints: (id: number, points: number) =>
     request<void>(`/ai/grades/${id}/tutor-points`, json('PUT', { points })),

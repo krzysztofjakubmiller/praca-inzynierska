@@ -22,7 +22,7 @@ from app.import_tasks import (
     solutions_json,
     task_problems,
 )
-from app.models import Exam, SourceKind, Task, TaskTemplate, Topic
+from app.models import Exam, SourceKind, Task, TaskTemplate, TemplateComment, Topic
 from app.sheets import sheet_key
 
 router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_panel_password)])
@@ -172,10 +172,25 @@ def list_tasks(
     # Status szablonu wariantów albo „brak” dla zadań bez szablonu.
     template: str | None = None,
     sheet: str | None = None,
+    # Tylko zadania z nieodhaczonymi komentarzami do szablonu.
+    commented: bool = False,
     session: Session = Depends(get_session),
 ):
+    open_comments = (
+        select(func.count())
+        .where(TemplateComment.task_id == Task.id, TemplateComment.done.is_(False))
+        .correlate(Task)
+        .scalar_subquery()
+    )
     query = (
-        select(Task, Exam.code, Topic.name, SourceKind.name, TaskTemplate.review_status)
+        select(
+            Task,
+            Exam.code,
+            Topic.name,
+            SourceKind.name,
+            TaskTemplate.review_status,
+            open_comments,
+        )
         .join(Exam, Task.exam_id == Exam.id)
         .join(Topic, Task.topic_id == Topic.id)
         .join(SourceKind, Task.source_kind_id == SourceKind.id)
@@ -200,6 +215,8 @@ def list_tasks(
         # Zadania arkusza w kolejności z arkusza, a nie w kolejności dodania do bazy.
         query = query.where(*sheet_conditions(sheet)).order_by(None)
         query = query.order_by(Task.number, Task.subnumber)
+    if commented:
+        query = query.where(open_comments > 0)
 
     return [
         {
@@ -214,8 +231,11 @@ def list_tasks(
             "content": task.content,
             "review_status": task.review_status,
             "template_status": template_status,
+            "open_comments": comments,
         }
-        for task, exam_code, topic_name, source_name, template_status in session.execute(query)
+        for task, exam_code, topic_name, source_name, template_status, comments in session.execute(
+            query
+        )
     ]
 
 

@@ -148,7 +148,13 @@ function remove() {
       <pre>{{ JSON.stringify(details?.ai_body, null, 2) }}</pre>
     </details>
 
-    <TemplatePreviewList v-if="details?.preview.length" :items="details.preview" />
+    <TemplatePreviewList
+      v-if="details?.preview.length"
+      :task-id="taskId"
+      :items="details.preview"
+      :comments="details.comments"
+      @comments="details.comments = $event"
+    />
   </section>
 </template>
 

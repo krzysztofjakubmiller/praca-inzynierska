@@ -1,17 +1,51 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import MathText from '@/components/task/MathText.vue'
 import TaskFigure from '@/components/figures/TaskFigure.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
-import type { TemplatePreview } from '@/panel/api'
+import { panelApi, type TemplateComment, type TemplatePreview } from '@/panel/api'
+import { useProblems } from '@/panel/format'
 
-// Oryginał i warianty obok siebie, tak jak zobaczy je uczeń.
-defineProps<{ items: TemplatePreview[] }>()
+// Oryginał i warianty obok siebie, tak jak zobaczy je uczeń, z uwagami właściciela pod spodem.
+const props = defineProps<{ taskId: number; items: TemplatePreview[]; comments: TemplateComment[] }>()
+const emit = defineEmits<{ comments: [comments: TemplateComment[]] }>()
+const { problems, run } = useProblems()
 
-function title(item: TemplatePreview): string {
-  if (!item.variant) return 'Oryginał'
-  return Object.entries(item.variant)
+// Tytuł wariantu, przy którym otwarte jest pole komentarza.
+const writingAt = ref<string | null>(null)
+const text = ref('')
+const saving = ref(false)
+
+function title(variant: TemplatePreview['variant']): string {
+  if (!variant) return 'Oryginał'
+  return Object.entries(variant)
     .map(([name, value]) => `${name} = ${value}`)
     .join(', ')
+}
+
+function startComment(item: TemplatePreview) {
+  writingAt.value = title(item.variant)
+  text.value = ''
+}
+
+function saveComment(item: TemplatePreview) {
+  saving.value = true
+  return run(async () => {
+    emit('comments', await panelApi.addTemplateComment(props.taskId, item.variant, text.value))
+    writingAt.value = null
+  }).finally(() => {
+    saving.value = false
+  })
+}
+
+function markDone(comment: TemplateComment, done: boolean) {
+  return run(async () => {
+    emit('comments', await panelApi.markTemplateComment(comment.id, done))
+  })
+}
+
+function when(date: string): string {
+  return new Date(date).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
 }
 
 function figuresOf(item: TemplatePreview) {
@@ -22,8 +56,8 @@ function figuresOf(item: TemplatePreview) {
 
 <template>
   <ol class="preview">
-    <li v-for="item in items" :key="title(item)">
-      <h3>{{ title(item) }}</h3>
+    <li v-for="item in items" :key="title(item.variant)">
+      <h3>{{ title(item.variant) }}</h3>
       <MathText :text="item.content" />
       <TaskFigure
         v-if="item.figures?.content"
@@ -41,11 +75,95 @@ function figuresOf(item: TemplatePreview) {
         </li>
       </ol>
       <p>Klucz: <MathText :text="item.answer" /></p>
+      <form
+        v-if="writingAt === title(item.variant)"
+        class="preview__comment"
+        @submit.prevent="saveComment(item)"
+      >
+        <textarea v-model="text" rows="3" aria-label="Komentarz" />
+        <div class="preview__buttons">
+          <button type="submit" class="button" :disabled="saving || !text.trim()">
+            {{ saving ? 'Zapisuję…' : 'Zapisz' }}
+          </button>
+          <button type="button" class="button button--quiet" @click="writingAt = null">
+            Anuluj
+          </button>
+        </div>
+      </form>
+      <button v-else type="button" class="button button--quiet" @click="startComment(item)">
+        Komentarz
+      </button>
     </li>
   </ol>
+
+  <ul v-if="problems.length" class="panel__problems">
+    <li v-for="problem in problems" :key="problem">{{ problem }}</li>
+  </ul>
+
+  <ul v-if="comments.length" class="comments">
+    <li v-for="comment in comments" :key="comment.id" :class="{ 'comments__done': comment.done }">
+      <p class="comments__meta">{{ when(comment.created_at) }} · {{ title(comment.variant) }}</p>
+      <p class="comments__text">{{ comment.text }}</p>
+      <label class="comments__toggle">
+        <input
+          type="checkbox"
+          :checked="comment.done"
+          @change="markDone(comment, ($event.target as HTMLInputElement).checked)"
+        />
+        poprawione
+      </label>
+    </li>
+  </ul>
 </template>
 
 <style scoped>
+.preview__comment,
+.preview__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.preview__comment textarea {
+  flex-basis: 100%;
+  font: inherit;
+}
+
+.comments {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.comments > li {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--ink-soft);
+  background: var(--ground);
+}
+
+.comments__done {
+  opacity: 0.6;
+}
+
+.comments__meta {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.comments__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.comments__text {
+  margin: 0.25rem 0;
+  white-space: pre-wrap;
+}
+
 .preview {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
