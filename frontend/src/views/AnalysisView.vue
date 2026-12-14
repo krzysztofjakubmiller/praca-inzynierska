@@ -60,6 +60,9 @@ const olderYears = computed(() =>
 )
 const kindName = (code: string) => kindsInData.value.find((kind) => kind.code === code)?.name ?? code
 
+const unchecked = computed(
+  () => analysis.value?.tasks.filter((task) => !task.checked).length ?? 0,
+)
 const tasks = computed(() =>
   (analysis.value?.tasks ?? []).filter(
     (task) => kinds.value.has(task.kind) && years.value.has(task.year),
@@ -141,6 +144,10 @@ function toggle<T>(set: Set<T>, value: T) {
       <p v-else-if="!analysis.tasks.length" class="analysis__message">Brak zadań tego egzaminu.</p>
 
       <template v-else>
+        <p v-if="unchecked" class="analysis__unchecked">
+          {{ unchecked }} z {{ analysis.tasks.length }} zadań nie jest jeszcze sprawdzonych, więc
+          tematy części zadań mogą się zmienić.
+        </p>
         <section class="analysis__filters" aria-label="Filtry">
           <div class="analysis__filter">
             <span class="analysis__filter-name">Arkusze</span>
@@ -434,6 +441,13 @@ function toggle<T>(set: Set<T>, value: T) {
 .analysis__card-title {
   font-size: 1.0625rem;
   font-weight: 700;
+}
+
+.analysis__unchecked {
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--map-last) 14%, transparent);
+  font-size: 0.875rem;
 }
 
 .analysis__card-note {

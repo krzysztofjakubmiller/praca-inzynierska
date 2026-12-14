@@ -34,6 +34,8 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
     kinds = session.execute(
         select(SourceKind.code, SourceKind.name).where(SourceKind.exam_id == exam_id)
     ).all()
+    # Niesprawdzone zadania też wchodzą: analiza bierze z nich tylko temat, punkty i arkusz,
+    # a te pochodzą z importu i przy sprawdzaniu rzadko się zmieniają.
     # Kilkaset wierszy, więc przeglądarka dostaje wszystkie zadania i sama je grupuje.
     tasks = session.execute(
         select(
@@ -46,11 +48,11 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
             Task.subnumber,
             Task.max_points,
             Task.answer_format,
+            Task.review_status,
         )
         .join(SourceKind, SourceKind.id == Task.source_kind_id)
         .where(
             Task.exam_id == exam_id,
-            Task.review_status == "sprawdzone",
             Task.year >= FIRST_YEAR,
         )
     ).all()
@@ -69,6 +71,7 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
                 "subnumber": task.subnumber,
                 "points": task.max_points,
                 "closed": task.answer_format in CLOSED_FORMATS,
+                "checked": task.review_status == "sprawdzone",
             }
             for task in tasks
         ],

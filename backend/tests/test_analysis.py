@@ -18,14 +18,17 @@ def test_checked_tasks_are_listed(client, session):
     tasks = client.get("/api/analiza/matura-podstawowa").json()["tasks"]
 
     assert {"id": task.id, "topic_id": ciagi, "kind": "probny", "year": 2026, "month": 3,
-            "number": 7, "subnumber": None, "points": 2, "closed": False} in tasks
+            "number": 7, "subnumber": None, "points": 2, "closed": False,
+            "checked": True} in tasks
     assert [item["closed"] for item in tasks if item["number"] == 8] == [True]
 
 
-def test_unchecked_tasks_are_left_out(client, session):
+def test_unchecked_tasks_are_listed_as_unchecked(client, session):
     make_task(session, review_status="do-sprawdzenia")
 
-    assert client.get("/api/analiza/matura-podstawowa").json()["tasks"] == []
+    tasks = client.get("/api/analiza/matura-podstawowa").json()["tasks"]
+
+    assert [task["checked"] for task in tasks] == [False]
 
 
 def test_sheets_before_2023_are_left_out(client, session):

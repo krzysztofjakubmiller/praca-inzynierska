@@ -45,6 +45,7 @@ function sampleAnalysis(): Analysis {
         subnumber: null,
         points: points[column]!,
         closed: true,
+        checked: true,
       })),
     ),
     params: {

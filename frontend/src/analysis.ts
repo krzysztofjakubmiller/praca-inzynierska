@@ -11,6 +11,7 @@ export interface AnalysisTask {
   subnumber: number | null
   points: number
   closed: boolean
+  checked: boolean
 }
 
 export interface Analysis {
