@@ -386,8 +386,15 @@ def variant_problems(rendered: dict) -> list[str]:
     return problems
 
 
+# Wariant, który uczeń zobaczy dokładnie jak oryginał, nie jest wariantem: w powtórce byłby
+# tym samym zadaniem z napisem „wariant”, a w podglądzie nic by nie pokazał.
+def seen_by_student(rendered: dict) -> str:
+    return json.dumps([rendered["content"], rendered["figures"], rendered["choices"]], sort_keys=True)
+
+
 def draw_values(template: Template, seed: int) -> dict | None:
     rng = random.Random(seed)
+    original = seen_by_student(render(template, template.original))
     for _ in range(MAX_DRAWS):
         params = draw_params(template, rng)
         try:
@@ -395,6 +402,8 @@ def draw_values(template: Template, seed: int) -> dict | None:
                 continue
             rendered = render(template, params)
         except Unreadable:
+            continue
+        if seen_by_student(rendered) == original:
             continue
         if not has_equal_choices(rendered) and not variant_problems(rendered):
             return params
@@ -498,6 +507,10 @@ def check_template(task: Task, data) -> dict:
         return result
 
     problems = original_problems(task, template)
+    try:
+        original = seen_by_student(render(template, template.original))
+    except Unreadable:
+        original = None
     seen = set()
     for seed in range(CHECK_DRAWS):
         params = draw_params(template, random.Random(seed))
@@ -518,7 +531,7 @@ def check_template(task: Task, data) -> dict:
             data = [rendered["content"], rendered["figures"]]
             if task.answer_format == "prawda-falsz":
                 data.append(rendered["choices"])
-            if not found:
+            if not found and seen_by_student(rendered) != original:
                 seen.add(json.dumps(data, sort_keys=True))
         for problem in found:
             # Ten sam błąd w wielu losowaniach to jeden problem, z przykładem liczb.

@@ -163,8 +163,17 @@ def test_same_data_in_every_draw_fails():
     template = powers_template(content=POWERS["content"], choices=POWERS["choices"])
 
     assert check_template(Task(**POWERS), template)["problems"] == [
-        "warianty z różnymi danymi: 1, potrzeba co najmniej 5"
+        "warianty z różnymi danymi: 0, potrzeba co najmniej 5"
     ]
+
+
+def test_variant_seen_like_the_original_is_not_a_variant():
+    params = {"a": {"one_of": [2]}, "b": {"one_of": [3, 4]}, "c": {"one_of": [3, 4]}}
+    template = powers_template(params=params)
+
+    assert check_template(Task(**POWERS), template)["distinct"] == 1
+    for seed in range(10):
+        assert draw_values(Template.model_validate(template), seed) == {"a": 2, "b": 4, "c": 3}
 
 
 @pytest.mark.parametrize(

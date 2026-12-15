@@ -438,6 +438,53 @@ def coordinate_plane_problems(figure: CoordinatePlane) -> list[str]:
     for angle in figure.angles:
         if angle.from_ == angle.vertex or angle.to == angle.vertex:
             problems.append("ramię kąta zaczyna się i kończy w wierzchołku")
+    return problems + graph_end_problems(figure)
+
+
+# Koniec fragmentu wykresu z kółkiem. Wartość liczona z tych samych punktów, przez które
+# frontend rysuje wykres.
+def graph_ends(graph) -> list[tuple[Point, bool]]:
+    if isinstance(graph, FormulaGraph):
+        points = formula_points(graph.formula, graph.from_, graph.to)
+        ends = [(points[0], graph.from_closed), (points[-1], graph.to_closed)]
+    else:
+        ends = [
+            ((x, value_at(graph.through, x)), closed)
+            for x, closed in ((graph.from_, graph.from_closed), (graph.to, graph.to_closed))
+            if x is not None
+        ]
+    return [(point, closed) for point, closed in ends if closed is not None]
+
+
+def value_at(through, x: Number) -> float:
+    # Wielomian Lagrange'a przez dwa punkty (prosta) albo trzy (parabola).
+    total = 0.0
+    for i, (xi, yi) in enumerate(through):
+        term = yi
+        for j, (xj, _) in enumerate(through):
+            if j != i:
+                term *= (x - xj) / (xi - xj)
+        total += term
+    return total
+
+
+# Kółka pilnują, czy koniec należy do wykresu; przy liczbach wariantu łatwo o dwa błędy,
+# których nie widać w treści ani w kluczu. Puste kółko narysowane na pełnym zakrywa je, więc
+# z rysunku wartość funkcji w tym punkcie znika (maj 2026 zad. 12, wariant bez skoku). Koniec
+# poza kratką ucina kawałek wykresu, z którego uczeń miał odczytać wynik.
+def graph_end_problems(figure: CoordinatePlane) -> list[str]:
+    try:
+        ends = [end for graph in figure.graphs for end in graph_ends(graph)]
+    except (ValueError, ZeroDivisionError):
+        return []
+    problems = []
+    for (x, y), closed in ends:
+        if not (figure.x[0] <= x <= figure.x[1] and figure.y[0] <= y <= figure.y[1]):
+            problems.append(f"koniec wykresu ({x:g}, {y:g}) poza kratką")
+    for index, ((x, y), closed) in enumerate(ends):
+        for (other_x, other_y), other_closed in ends[index + 1 :]:
+            if closed != other_closed and abs(x - other_x) < 1e-6 and abs(y - other_y) < 1e-6:
+                problems.append(f"puste i pełne kółko w tym samym punkcie ({x:g}, {y:g})")
     return problems
 
 

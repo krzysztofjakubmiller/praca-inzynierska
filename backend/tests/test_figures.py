@@ -23,7 +23,7 @@ def test_coordinate_plane_keeps_its_json():
         graphs=[
             {"kind": "liniowa", "through": [[-2, 0], [0, -4]]},
             {"kind": "kwadratowa", "through": [[-1, 9], [0, 8], [2, 0]], "from": 0, "to": 2.5},
-            {"kind": "liniowa", "through": [[1, 5], [2, 5]], "from": 1, "to": 2, "from_closed": False},
+            {"kind": "liniowa", "through": [[1, 3], [2, 3]], "from": 1, "to": 2, "from_closed": False},
         ],
         points=[[0, 4]],
         angles=[{"vertex": [-2, 0], "from": [1, 0], "to": [-3, 2], "radius": 1.5}],
@@ -63,6 +63,19 @@ def test_coordinate_plane_keeps_its_json():
         (
             {"angles": [{"vertex": [0, 0], "from": [0, 0], "to": [1, 1]}]},
             "ramię kąta zaczyna się i kończy w wierzchołku",
+        ),
+        (
+            {
+                "graphs": [
+                    {"kind": "liniowa", "through": [[-4, -1], [0, 3]], "from": -4, "to": 0, "to_closed": True},
+                    {"kind": "liniowa", "through": [[0, 3], [3, 0]], "from": 0, "to": 3, "from_closed": False},
+                ]
+            },
+            "puste i pełne kółko w tym samym punkcie (0, 3)",
+        ),
+        (
+            {"graphs": [{"kind": "kwadratowa", "through": [[-1, 1], [0, 0], [1, 1]], "from": 0, "to": 3, "to_closed": True}]},
+            "koniec wykresu (3, 9) poza kratką",
         ),
     ],
 )
