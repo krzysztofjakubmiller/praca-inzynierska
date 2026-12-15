@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.access import require_panel_password
@@ -125,10 +125,21 @@ def accept_template(task_id: int, session: Session = Depends(get_session)):
     if not row.check_result["passed"]:
         session.commit()
         raise HTTPException(status_code=422, detail=row.check_result["problems"])
-    row.review_status = "sprawdzone"
-    row.reviewed_at = datetime.now(UTC)
+    accept(session, row)
     session.commit()
     return template_details(session, row)
+
+
+# Akceptacja to decyzja, że uwagi do szablonu są załatwione, więc nieodhaczone komentarze
+# przestają się liczyć na liście zadań.
+def accept(session: Session, row: TaskTemplate):
+    row.review_status = "sprawdzone"
+    row.reviewed_at = datetime.now(UTC)
+    session.execute(
+        update(TemplateComment)
+        .where(TemplateComment.task_id == row.task_id, TemplateComment.done.is_(False))
+        .values(done=True)
+    )
 
 
 # Zadanie zostaje w oryginale w powtórkach i w arkuszu sprawdzającym, a szablon zostaje w bazie,
@@ -202,8 +213,7 @@ def accept_group(choice: TemplateGroup, session: Session = Depends(get_session))
             continue
         row.check_result = check_template(task, row.body)
         if row.check_result["passed"]:
-            row.review_status = "sprawdzone"
-            row.reviewed_at = datetime.now(UTC)
+            accept(session, row)
             accepted.append(task.id)
         else:
             failed.append(task.id)

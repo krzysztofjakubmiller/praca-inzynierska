@@ -69,6 +69,29 @@ def test_accept_marks_template_as_checked(client, session):
     assert session.get(TaskTemplate, task.id).reviewed_at is not None
 
 
+def test_accept_marks_open_comments_as_done(client, session):
+    task = make_task(session, **POWERS)
+    other = make_task(session, number=6, **POWERS)
+    for item in (task, other):
+        client.put(f"/api/panel/tasks/{item.id}/template", json={"body": powers_template()})
+        client.post(
+            f"/api/panel/tasks/{item.id}/template/comments",
+            json={"whole_template": True, "text": "za mało wariantów"},
+        )
+
+    client.post(f"/api/panel/tasks/{task.id}/template/accept")
+    comments = client.get(f"/api/panel/tasks/{task.id}/template").json()["comments"]
+    other_comments = client.get(f"/api/panel/tasks/{other.id}/template").json()["comments"]
+
+    assert [item["done"] for item in comments] == [True]
+    assert [item["done"] for item in other_comments] == [False]
+
+    client.post("/api/panel/templates/accept", json={"exam": "matura-podstawowa", "topic": "logarytmy"})
+    other_comments = client.get(f"/api/panel/tasks/{other.id}/template").json()["comments"]
+
+    assert [item["done"] for item in other_comments] == [True]
+
+
 def test_failing_template_cannot_be_accepted(client, session):
     task = make_task(session, **POWERS)
     client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template(answer="B")})
