@@ -45,7 +45,10 @@ export interface SheetResultTask {
   subnumber: number | null
   answer_format: AnswerFormat
   max_points: number
+  /** Punkty programu albo konduktora. */
   points: number
+  /** Punkty wpisane przez ucznia po sprawdzeniu; wygrywają w wyniku. */
+  manual_points: number | null
   answer: string | null
   answers: string[] | null
   key: string
@@ -156,12 +159,16 @@ export interface ScoreGroup {
   topics: TopicScore[]
 }
 
+export function finalPoints(task: SheetResultTask): number {
+  return task.manual_points ?? task.points
+}
+
 // Najsłabsze tematy na górze, bo od nich warto zacząć naukę po arkuszu.
 function topicScores(tasks: SheetResultTask[]): TopicScore[] {
   const scores = new Map<string, TopicScore>()
   for (const task of tasks) {
     const score = scores.get(task.topic) ?? { name: task.topic_name, points: 0, max_points: 0 }
-    score.points += task.points
+    score.points += finalPoints(task)
     score.max_points += task.max_points
     scores.set(task.topic, score)
   }
@@ -181,7 +188,7 @@ export function scoreGroups(tasks: SheetResultTask[]): ScoreGroup[] {
       : [['Wynik w tematach', tasks]]
   return parts.map(([title, part]) => ({
     title,
-    points: part.reduce((sum, task) => sum + task.points, 0),
+    points: part.reduce((sum, task) => sum + finalPoints(task), 0),
     max_points: part.reduce((sum, task) => sum + task.max_points, 0),
     topics: topicScores(part),
   }))
@@ -321,10 +328,13 @@ export function dropProgress(exam: string, key: string) {
   localStorage.removeItem(storageKey(exam, key))
 }
 
-async function request<T>(path: string, body?: object): Promise<T> {
+// Bez send to zwykłe GET.
+async function request<T>(
+  path: string,
+  send?: { method: 'POST' | 'PUT'; body: object },
+): Promise<T> {
   const response = await fetch(`${API_URL}/api/sheets${path}`, {
-    method: body ? 'POST' : 'GET',
-    body: body ? JSON.stringify(body) : undefined,
+    ...(send && { method: send.method, body: JSON.stringify(send.body) }),
     credentials: 'include',
     headers: { ...authorization('access'), 'Content-Type': 'application/json' },
   })
@@ -354,9 +364,21 @@ export function handIn(
   key: string,
   body: ReturnType<typeof handInBody>,
 ): Promise<{ id: number }> {
-  return request(`/${exam}/${key}`, body)
+  return request(`/${exam}/${key}`, { method: 'POST', body })
 }
 
 export function loadResult(id: number): Promise<SheetResult> {
   return request(`/attempts/${id}`)
+}
+
+/** null usuwa ręczne punkty, więc w wyniku wracają punkty programu albo konduktora. */
+export function saveManualPoints(
+  attemptId: number,
+  taskId: number,
+  points: number | null,
+): Promise<SheetResult> {
+  return request(`/attempts/${attemptId}/tasks/${taskId}/points`, {
+    method: 'PUT',
+    body: { points },
+  })
 }

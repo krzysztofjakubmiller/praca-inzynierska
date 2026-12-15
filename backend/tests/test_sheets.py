@@ -135,6 +135,60 @@ def test_result_marks_tasks_from_studied_topics(client, account, sheet, session)
     assert [task["studied"] for task in result["tasks"]] == [False, True, False]
 
 
+def set_points(client, attempt_id, task_id, points):
+    return client.put(
+        f"/api/sheets/attempts/{attempt_id}/tasks/{task_id}/points",
+        json={"points": points},
+        headers=COOKIE,
+    )
+
+
+# Zamknięte dobrze (1 pkt), otwarte źle (0 z 2), reszta bez odpowiedzi (0 z 47).
+def test_manual_points_win_and_keep_automatic_ones(client, account, sheet, session):
+    closed, open_task, rest = sheet
+    attempt_id = hand_in(
+        client,
+        [
+            {"task_id": closed.id, "answer": "C", "seconds": 90},
+            {"task_id": open_task.id, "answers": ["5"], "seconds": 400},
+        ],
+    ).json()["id"]
+
+    set_points(client, attempt_id, open_task.id, 1)
+    result = set_points(client, attempt_id, rest.id, 40).json()
+
+    assert [(task["points"], task["manual_points"]) for task in result["tasks"]] == [
+        (1, None),
+        (0, 1),
+        (0, 40),
+    ]
+    assert result["points"] == 42
+    listed = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+    assert listed[0]["last"]["points"] == 42
+    assert client.get("/api/panel/sheets", headers=PANEL).json()[0]["points"] == 42
+
+    cleared = set_points(client, attempt_id, rest.id, None).json()
+    assert (cleared["points"], cleared["tasks"][2]["manual_points"]) == (2, None)
+
+
+def test_manual_points_stay_within_the_task(client, account, sheet, session):
+    closed, open_task, _ = sheet
+    attempt_id = hand_in(client, [{"task_id": closed.id, "answer": "C", "seconds": 9}]).json()["id"]
+    other_task = make_task(session, year=2020, number=1)
+
+    assert set_points(client, attempt_id, open_task.id, 3).status_code == 422
+    assert set_points(client, attempt_id, open_task.id, -1).status_code == 422
+    assert set_points(client, attempt_id, other_task.id, 1).status_code == 404
+
+
+def test_only_the_student_sets_manual_points(client, account, sheet, session):
+    attempt_id = hand_in(client, []).json()["id"]
+    session.get(SheetAttempt, attempt_id).account_id = other_student(session, "ewa@example.com").id
+    session.flush()
+
+    assert set_points(client, attempt_id, sheet[0].id, 1).status_code == 404
+
+
 def test_hand_in_scores_answered_tasks_and_saves_times(client, account, sheet, session):
     closed, open_task, rest = sheet
 

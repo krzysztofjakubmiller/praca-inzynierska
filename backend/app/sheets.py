@@ -59,6 +59,27 @@ class SheetIn(BaseModel):
     answers: list[SheetAnswer]
 
 
+# Puste punkty wracają zadanie do oceny programu albo konduktora.
+class ManualPoints(BaseModel):
+    points: int | None = Field(default=None, ge=0)
+
+
+# Wynik podejścia: punkty wpisane przez ucznia wygrywają z punktami rozwiązania, a przy zadaniu
+# bez odpowiedzi po prostu dochodzą.
+def final_points(session: Session, attempts: list[SheetAttempt]) -> dict[int, int]:
+    solved = session.execute(
+        select(Solution.sheet_attempt_id, Solution.task_id, Solution.points).where(
+            Solution.sheet_attempt_id.in_([attempt.id for attempt in attempts])
+        )
+    ).all()
+    totals = {}
+    for attempt in attempts:
+        points = {task_id: value for owner, task_id, value in solved if owner == attempt.id}
+        manual = {int(task_id): value for task_id, value in attempt.manual_points.items()}
+        totals[attempt.id] = sum((points | manual).values())
+    return totals
+
+
 # Arkusz w adresie, np. „maj-2025-5-2023”: rodzaj źródła, rok, miesiąc i formuła, czyli to,
 # co odróżnia jeden arkusz od drugiego.
 def sheet_key(source: str, year: int, month: int, formula: int) -> str:
@@ -138,9 +159,43 @@ def sheet_result(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
+    return attempt_result(session, own_attempt(session, attempt_id, account))
+
+
+def own_attempt(session: Session, attempt_id: int, account: Account) -> SheetAttempt:
     attempt = session.get(SheetAttempt, attempt_id)
     if attempt is None or attempt.account_id != account.id:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    return attempt
+
+
+@router.put("/attempts/{attempt_id}/tasks/{task_id}/points")
+def set_manual_points(
+    attempt_id: int,
+    task_id: int,
+    body: ManualPoints,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    attempt = own_attempt(session, attempt_id, account)
+    solved = session.scalar(
+        select(Solution.id).where(
+            Solution.sheet_attempt_id == attempt.id, Solution.task_id == task_id
+        )
+    )
+    if solved is None and str(task_id) not in attempt.skipped_seconds:
+        raise HTTPException(status_code=404, detail=["Tego zadania nie ma w arkuszu."])
+    max_points = session.get(Task, task_id).max_points
+    if body.points is not None and body.points > max_points:
+        raise HTTPException(
+            status_code=422, detail=[f"Za to zadanie można dostać od 0 do {max_points} pkt."]
+        )
+    # Nowy słownik zamiast zmiany w miejscu, bo SQLAlchemy nie widzi zmian wewnątrz JSONB.
+    manual = {key: value for key, value in attempt.manual_points.items() if key != str(task_id)}
+    if body.points is not None:
+        manual[str(task_id)] = body.points
+    attempt.manual_points = manual
+    session.commit()
     return attempt_result(session, attempt)
 
 
@@ -169,22 +224,20 @@ def list_sheets(
         .group_by(SourceKind.id, Task.year, Task.month, Task.formula)
         .order_by(Task.year.desc(), Task.month.desc(), Task.formula.desc())
     ).all()
-    attempts = session.execute(
-        select(
-            SheetAttempt.id,
-            SheetAttempt.source_kind_id,
-            SheetAttempt.year,
-            SheetAttempt.month,
-            SheetAttempt.formula,
-            func.coalesce(func.sum(Solution.points), 0),
-        )
-        .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
+    attempts = session.scalars(
+        select(SheetAttempt)
         .where(SheetAttempt.account_id == account.id, SheetAttempt.check_sheet.is_(None))
-        .group_by(SheetAttempt.id)
         .order_by(SheetAttempt.finished_at)
     ).all()
+    totals = final_points(session, attempts)
     # Późniejsze podejście nadpisuje wcześniejsze, więc zostaje ostatnie.
-    last = {tuple(row[1:5]): {"id": row[0], "points": row[5]} for row in attempts}
+    last = {
+        (attempt.source_kind_id, attempt.year, attempt.month, attempt.formula): {
+            "id": attempt.id,
+            "points": totals[attempt.id],
+        }
+        for attempt in attempts
+    }
     return [
         {
             "key": sheet_key(code, year, month, formula),
@@ -210,14 +263,16 @@ def list_check_sheets(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    attempts = session.execute(
-        select(SheetAttempt.id, SheetAttempt.check_sheet, func.coalesce(func.sum(Solution.points), 0))
-        .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
+    attempts = session.scalars(
+        select(SheetAttempt)
         .where(SheetAttempt.account_id == account.id, SheetAttempt.check_sheet.is_not(None))
-        .group_by(SheetAttempt.id)
         .order_by(SheetAttempt.finished_at)
     ).all()
-    last = {number: {"id": attempt_id, "points": points} for attempt_id, number, points in attempts}
+    totals = final_points(session, attempts)
+    last = {
+        attempt.check_sheet: {"id": attempt.id, "points": totals[attempt.id]}
+        for attempt in attempts
+    }
     sheets = []
     for number in CHECK_SHEETS.get(exam, {}):
         key = f"{CHECK_PREFIX}{number}"
@@ -366,6 +421,7 @@ def used_seconds(attempt: SheetAttempt) -> int:
 # dla korepetytora ucznia.
 def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     skipped = {int(task_id): seconds for task_id, seconds in attempt.skipped_seconds.items()}
+    manual = {int(task_id): points for task_id, points in attempt.manual_points.items()}
     rows = session.execute(
         select(Solution, Task, Topic)
         .select_from(Task)
@@ -427,7 +483,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "check": attempt.check_sheet,
         "finished_at": attempt.finished_at.isoformat(),
         "used_seconds": used_seconds(attempt),
-        "points": sum(solution.points for solution, _, _ in rows if solution),
+        "points": final_points(session, [attempt])[attempt.id],
         "max_points": max_points,
         "tasks": [
             {
@@ -441,7 +497,9 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "subnumber": task.subnumber,
                 "answer_format": task.answer_format,
                 "max_points": task.max_points,
+                # Punkty programu albo konduktora; ręczne osobno, żeby dało się je porównać.
                 "points": solution.points if solution else 0,
+                "manual_points": manual.get(task.id),
                 "answer": solution.answer if solution else None,
                 "answers": (
                     solution.open_answer["answers"] if solution and solution.open_answer else None
@@ -468,15 +526,13 @@ def panel_attempts(session: Session = Depends(get_session)):
             Account.email,
             Exam.code,
             SourceKind.name,
-            func.coalesce(func.sum(Solution.points), 0),
         )
         .join(Account, Account.id == SheetAttempt.account_id)
         .join(Exam, Exam.id == SheetAttempt.exam_id)
         .join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id)
-        .outerjoin(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
-        .group_by(SheetAttempt.id, Account.email, Exam.code, SourceKind.name)
         .order_by(SheetAttempt.finished_at.desc())
     ).all()
+    totals = final_points(session, [row[0] for row in rows])
     sheet_points = {
         tuple(row[:5]): row[5]
         for row in session.execute(
@@ -502,7 +558,7 @@ def panel_attempts(session: Session = Depends(get_session)):
             "check": attempt.check_sheet,
             "finished_at": attempt.finished_at.isoformat(),
             "used_seconds": used_seconds(attempt),
-            "points": points,
+            "points": totals[attempt.id],
             "max_points": sheet_points[
                 (
                     attempt.exam_id,
@@ -513,7 +569,7 @@ def panel_attempts(session: Session = Depends(get_session)):
                 )
             ],
         }
-        for attempt, email, exam, source, points in rows
+        for attempt, email, exam, source in rows
     ]
 
 

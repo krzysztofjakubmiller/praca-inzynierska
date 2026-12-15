@@ -183,6 +183,7 @@ describe('scoreGroups', () => {
       answer_format: 'otwarte',
       max_points: max,
       points,
+      manual_points: null,
       answer: null,
       answers: null,
       key: '',
@@ -218,6 +219,12 @@ describe('scoreGroups', () => {
         topics: [{ name: 'planimetria', points: 1, max_points: 4 }],
       },
     ])
+  })
+
+  it('liczy ręczne punkty zamiast automatycznych', () => {
+    const task = { ...done('ciagi', 0, 2, false), manual_points: 2 }
+
+    expect(scoreGroups([task])[0]!.points).toBe(2)
   })
 
   it('bez zaznaczonych tematów pokazuje jeden wykres', () => {

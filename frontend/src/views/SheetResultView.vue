@@ -8,7 +8,9 @@ import SheetReport from '@/components/sheet/SheetReport.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import { RATINGS, rateSolution, Rejected, type Graded, type Rating } from '@/practice'
 import {
+  finalPoints,
   loadResult,
+  saveManualPoints,
   sheetsPage,
   sheetTitle,
   taskNumber,
@@ -58,9 +60,29 @@ async function askTutor(task: SheetResultTask) {
 }
 
 function onGraded(graded: Graded) {
-  const task = tutorTask.value!
-  result.value!.points += graded.points - task.points
-  task.points = graded.points
+  tutorTask.value!.points = graded.points
+}
+
+// Uczeń wpisuje punkty po sprawdzeniu z kluczem, np. razem z korepetytorem. Pusta wartość
+// przywraca punkty programu albo konduktora.
+const savingPoints = ref<number | null>(null)
+const pointsProblem = ref<number | null>(null)
+
+async function setManualPoints(task: SheetResultTask, value: string) {
+  savingPoints.value = task.task_id
+  pointsProblem.value = null
+  try {
+    const saved = await saveManualPoints(
+      result.value!.id,
+      task.task_id,
+      value ? Number(value) : null,
+    )
+    task.manual_points = saved.tasks.find((item) => item.task_id === task.task_id)!.manual_points
+  } catch {
+    pointsProblem.value = task.task_id
+  } finally {
+    savingPoints.value = null
+  }
 }
 
 async function noBoard() {
@@ -112,6 +134,23 @@ onMounted(load)
             Wyślij rozwiązanie konduktorowi
           </button>
 
+          <label class="result__manual">
+            Punkty po sprawdzeniu
+            <select
+              :value="task.manual_points ?? ''"
+              :disabled="savingPoints === task.task_id"
+              @change="setManualPoints(task, ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="">Bez zmian ({{ task.points }} pkt)</option>
+              <option v-for="value in task.max_points + 1" :key="value" :value="value - 1">
+                {{ value - 1 }} pkt
+              </option>
+            </select>
+          </label>
+          <p v-if="pointsProblem === task.task_id" class="result__problem" role="alert">
+            Nie udało się zapisać punktów. Spróbuj jeszcze raz.
+          </p>
+
           <fieldset v-if="task.solution_id !== null && !task.rating" class="result__rating">
             <legend class="result__hint">Do powtórek: jak trudne było to zadanie?</legend>
             <div class="result__ratings">
@@ -121,7 +160,8 @@ onMounted(load)
                 type="button"
                 class="button button--quiet result__rate"
                 :disabled="
-                  rating !== null || (option.rating === 'latwy' && task.points < task.max_points)
+                  rating !== null ||
+                  (option.rating === 'latwy' && finalPoints(task) < task.max_points)
                 "
                 @click="rate(task, option.rating)"
               >
@@ -219,6 +259,25 @@ onMounted(load)
 
 .result__tutor {
   justify-self: start;
+}
+
+.result__manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.result__manual select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
 }
 
 .result__rating {

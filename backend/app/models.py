@@ -398,6 +398,9 @@ class SheetAttempt(Base):
     # Numer arkusza sprawdzającego (CHECK_SHEETS w sheets.py), czyli arkusza CKE z liczbami
     # wariantów; pusty przy arkuszu CKE.
     check_sheet: Mapped[int | None] = mapped_column(SmallInteger)
+    # Punkty wpisane przez ucznia po sprawdzeniu arkusza, pod id zadania. Wygrywają w wyniku
+    # z punktami programu i konduktora, które zostają w rozwiązaniach do porównania.
+    manual_points: Mapped[dict[str, int]] = mapped_column(JSONB, server_default="{}")
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy

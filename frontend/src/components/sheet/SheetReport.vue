@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import MathText from '@/components/task/MathText.vue'
 import {
+  finalPoints,
   formatTime,
   scoreGroups,
   sheetTitle,
@@ -25,7 +26,8 @@ const scale = computed(() =>
     ]),
   ),
 )
-// Liczone z zadań na bieżąco, bo ocena konduktora po oddaniu zmienia punkty zadania.
+// Liczone z zadań na bieżąco, bo ocena konduktora i ręczne punkty zmieniają wynik po oddaniu.
+const points = computed(() => props.result.tasks.reduce((sum, task) => sum + finalPoints(task), 0))
 const groups = computed(() => scoreGroups(props.result.tasks))
 // Zadania, przy których uczeń najbardziej przekroczył plan: tam warto ćwiczyć tempo.
 const slowest = computed(() =>
@@ -58,8 +60,8 @@ function percent(part: number, whole: number): string {
 
     <section class="report__card">
       <p class="report__score">
-        <strong>{{ result.points }}</strong> z {{ result.max_points }} pkt
-        <span>{{ percent(result.points, result.max_points) }}</span>
+        <strong>{{ points }}</strong> z {{ result.max_points }} pkt
+        <span>{{ percent(points, result.max_points) }}</span>
       </p>
       <p>Czas: {{ formatTime(result.used_seconds) }} z {{ formatTime(result.minutes * 60) }}</p>
       <p v-if="slowest.length" class="report__hint">
@@ -108,14 +110,17 @@ function percent(part: number, whole: number): string {
           <span
             class="report__points"
             :class="{
-              'report__points--full': task.points === task.max_points,
-              'report__points--none': task.points === 0,
+              'report__points--full': finalPoints(task) === task.max_points,
+              'report__points--none': finalPoints(task) === 0,
             }"
           >
-            {{ task.points }}/{{ task.max_points }} pkt
+            {{ finalPoints(task) }}/{{ task.max_points }} pkt
           </span>
         </div>
         <p class="report__hint">{{ task.topic_name }}</p>
+        <p v-if="task.manual_points !== null" class="report__hint">
+          Punkty wpisane ręcznie. Automatycznie: {{ task.points }} pkt.
+        </p>
         <p>
           {{ mine ? 'Twoja odpowiedź' : 'Odpowiedź ucznia' }}: <MathText :text="given(task)" />
           <template v-if="task.points < task.max_points">
