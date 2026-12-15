@@ -390,6 +390,9 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             # Szablon poprawiony po oddaniu arkusza nie zna już tych liczb; zostaje klucz oryginału.
             pass
     max_points = sum(task.max_points for _, task, _ in rows)
+    profile = session.get(Profile, attempt.account_id)
+    exam = session.get(Exam, attempt.exam_id).code
+    studied = set(profile.studied_topics.get(exam, [])) if profile else set()
     # Plan: czas egzaminu rozłożony na zadania według punktów.
     seconds_per_point = attempt.minutes * 60 / max_points
     averages = dict(
@@ -409,7 +412,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     )
     return {
         "id": attempt.id,
-        "exam": session.get(Exam, attempt.exam_id).code,
+        "exam": exam,
         "key": sheet_key(
             session.get(SourceKind, attempt.source_kind_id).code,
             attempt.year,
@@ -433,6 +436,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "task_id": task.id,
                 "topic": topic.code,
                 "topic_name": topic.name,
+                "studied": topic.code in studied,
                 "number": task.number,
                 "subnumber": task.subnumber,
                 "answer_format": task.answer_format,

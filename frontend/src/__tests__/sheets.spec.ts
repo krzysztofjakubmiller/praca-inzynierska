@@ -9,10 +9,12 @@ import {
   pause,
   planLead,
   resume,
+  scoreGroups,
   sheetNumbers,
   sheetTitle,
   startProgress,
   type Sheet,
+  type SheetResultTask,
 } from '@/sheets'
 
 function task(id: number, changes: Partial<PracticeTask> = {}): PracticeTask {
@@ -165,5 +167,62 @@ describe('wybór odpowiedzi', () => {
     expect(withChoice(' ', 'dwa-wybory', 'D')).toBe(' D')
     expect(withChoice('B', 'wielokrotny-wybor', 'C')).toBe('C')
     expect(withMatching('A2', 'B')).toBe('B2')
+  })
+})
+
+describe('scoreGroups', () => {
+  function done(topic: string, points: number, max: number, studied: boolean): SheetResultTask {
+    return {
+      solution_id: 1,
+      task_id: 1,
+      topic,
+      topic_name: topic,
+      studied,
+      number: 1,
+      subnumber: null,
+      answer_format: 'otwarte',
+      max_points: max,
+      points,
+      answer: null,
+      answers: null,
+      key: '',
+      seconds: 0,
+      plan_seconds: 0,
+      average_seconds: null,
+      rating: null,
+    }
+  }
+
+  it('dzieli tematy na przerabiane i nieprzerabiane, najsłabsze na górze', () => {
+    const groups = scoreGroups([
+      done('ciagi', 2, 2, true),
+      done('potegi', 0, 1, true),
+      done('ciagi', 1, 2, true),
+      done('planimetria', 1, 4, false),
+    ])
+
+    expect(groups).toEqual([
+      {
+        title: 'Tematy już przerabiane',
+        points: 3,
+        max_points: 5,
+        topics: [
+          { name: 'potegi', points: 0, max_points: 1 },
+          { name: 'ciagi', points: 3, max_points: 4 },
+        ],
+      },
+      {
+        title: 'Tematy jeszcze nieprzerabiane',
+        points: 1,
+        max_points: 4,
+        topics: [{ name: 'planimetria', points: 1, max_points: 4 }],
+      },
+    ])
+  })
+
+  it('bez zaznaczonych tematów pokazuje jeden wykres', () => {
+    expect(scoreGroups([done('ciagi', 1, 2, false)]).map((group) => group.title)).toEqual([
+      'Wynik w tematach',
+    ])
   })
 })

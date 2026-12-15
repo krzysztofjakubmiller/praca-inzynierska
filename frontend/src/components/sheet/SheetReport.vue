@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import MathText from '@/components/task/MathText.vue'
 import {
   formatTime,
+  scoreGroups,
   sheetTitle,
   taskNumber,
   type SheetResult,
@@ -24,6 +25,8 @@ const scale = computed(() =>
     ]),
   ),
 )
+// Liczone z zadań na bieżąco, bo ocena konduktora po oddaniu zmienia punkty zadania.
+const groups = computed(() => scoreGroups(props.result.tasks))
 // Zadania, przy których uczeń najbardziej przekroczył plan: tam warto ćwiczyć tempo.
 const slowest = computed(() =>
   [...props.result.tasks]
@@ -76,6 +79,28 @@ function percent(part: number, whole: number): string {
       </p>
     </section>
 
+    <section v-for="group in groups" :key="group.title" class="report__card">
+      <div class="report__head">
+        <h2 class="report__name">{{ group.title }}</h2>
+        <span class="report__points">
+          {{ group.points }}/{{ group.max_points }} pkt ·
+          {{ percent(group.points, group.max_points) }}
+        </span>
+      </div>
+      <ul class="report__topics">
+        <li v-for="topic in group.topics" :key="topic.name" class="report__topic">
+          <span>{{ topic.name }}</span>
+          <span class="report__bar" aria-hidden="true">
+            <span
+              class="report__used"
+              :style="{ width: percent(topic.points, topic.max_points) }"
+            />
+          </span>
+          <span class="report__points">{{ topic.points }}/{{ topic.max_points }}</span>
+        </li>
+      </ul>
+    </section>
+
     <ol class="report__tasks">
       <li v-for="task in result.tasks" :key="task.task_id" class="report__card">
         <div class="report__head">
@@ -119,8 +144,11 @@ function percent(part: number, whole: number): string {
 </template>
 
 <style scoped>
+/* Kolumny nie szersze niż ekran, żeby długi wzór w kluczu przewijał się w bok, a nie rozpychał
+   całego wyniku na telefonie. */
 .report {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -134,6 +162,7 @@ function percent(part: number, whole: number): string {
 
 .report__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
   padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   border-radius: 1.25rem;
@@ -188,6 +217,7 @@ function percent(part: number, whole: number): string {
 .report__points {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .report__points--full {
@@ -202,6 +232,43 @@ function percent(part: number, whole: number): string {
   display: grid;
   gap: 0.35rem;
   font-variant-numeric: tabular-nums;
+}
+
+.report__topics {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Na telefonie nazwa tematu nad paskiem, na szerszym ekranie w jednym wierszu. */
+.report__topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.report__topic .report__bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+@media (min-width: 40rem) {
+  .report__topic {
+    grid-template-columns: 12rem minmax(0, 1fr) 3rem;
+  }
+
+  .report__topic .report__bar {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .report__topic .report__points {
+    text-align: right;
+  }
 }
 
 /* Pasek to czas przy zadaniu, kreska to plan, w jednej skali dla całego arkusza. */

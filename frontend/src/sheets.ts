@@ -39,6 +39,8 @@ export interface SheetResultTask {
   task_id: number
   topic: string
   topic_name: string
+  /** Temat zaznaczony uczniowi jako już przerabiany (tylko matury). */
+  studied: boolean
   number: number
   subnumber: number | null
   answer_format: AnswerFormat
@@ -139,6 +141,50 @@ export function sheetNumbers(sheet: {
     ...sheet.missing.map((number) => ({ number, label: `${number}`, index: null })),
   ]
   return items.sort((a, b) => a.number - b.number).map(({ label, index }) => ({ label, index }))
+}
+
+export interface TopicScore {
+  name: string
+  points: number
+  max_points: number
+}
+
+export interface ScoreGroup {
+  title: string
+  points: number
+  max_points: number
+  topics: TopicScore[]
+}
+
+// Najsłabsze tematy na górze, bo od nich warto zacząć naukę po arkuszu.
+function topicScores(tasks: SheetResultTask[]): TopicScore[] {
+  const scores = new Map<string, TopicScore>()
+  for (const task of tasks) {
+    const score = scores.get(task.topic) ?? { name: task.topic_name, points: 0, max_points: 0 }
+    score.points += task.points
+    score.max_points += task.max_points
+    scores.set(task.topic, score)
+  }
+  return [...scores.values()].sort((a, b) => a.points / a.max_points - b.points / b.max_points)
+}
+
+/** Wynik w tematach: osobno przerabiane i nieprzerabiane, gdy są obie grupy, inaczej razem. */
+export function scoreGroups(tasks: SheetResultTask[]): ScoreGroup[] {
+  const studied = tasks.filter((task) => task.studied)
+  const other = tasks.filter((task) => !task.studied)
+  const parts: [string, SheetResultTask[]][] =
+    studied.length && other.length
+      ? [
+          ['Tematy już przerabiane', studied],
+          ['Tematy jeszcze nieprzerabiane', other],
+        ]
+      : [['Wynik w tematach', tasks]]
+  return parts.map(([title, part]) => ({
+    title,
+    points: part.reduce((sum, task) => sum + task.points, 0),
+    max_points: part.reduce((sum, task) => sum + task.max_points, 0),
+    topics: topicScores(part),
+  }))
 }
 
 /** 75 → „1:15”, 3725 → „1:02:05”. */

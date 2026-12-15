@@ -120,6 +120,21 @@ def test_tasks_from_studied_topics_are_marked(client, account, sheet, session):
     assert [task["studied"] for task in data["tasks"]] == [True, False, True]
 
 
+def test_result_marks_tasks_from_studied_topics(client, account, sheet, session):
+    sheet[1].topic_id = row_id(session, Topic, "matura-podstawowa", "ciagi")
+    session.flush()
+    client.put(
+        f"/api/panel/students/{account.id}/topics",
+        json={"topics": {"matura-podstawowa": ["ciagi"]}},
+        headers=PANEL,
+    )
+    attempt_id = hand_in(client, []).json()["id"]
+
+    result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+
+    assert [task["studied"] for task in result["tasks"]] == [False, True, False]
+
+
 def test_hand_in_scores_answered_tasks_and_saves_times(client, account, sheet, session):
     closed, open_task, rest = sheet
 
