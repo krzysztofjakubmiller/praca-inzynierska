@@ -262,10 +262,22 @@ def fill_json(data, values: dict):
     return int(value) if value.is_integer else float(value)
 
 
+# Kolejność kluczy w computed nie musi być kolejnością liczenia: JSONB w Postgresie zapisuje
+# krótsze klucze najpierw, więc o = d2 + d3 może przyjść przed d2. Wartość liczy się, gdy
+# wszystkie nazwy, których używa, są już policzone.
 def all_values(template: Template, params: dict) -> dict:
     values = {name: Rational(str(value)) for name, value in params.items()}
-    for name, expression in template.computed.items():
-        values[name] = evaluate(expression, values)
+    waiting = dict(template.computed)
+    while waiting:
+        ready = [
+            name
+            for name, expression in waiting.items()
+            if not set(re.findall(r"[A-Za-z][A-Za-z0-9]*", expression)) & set(waiting)
+        ]
+        if not ready:
+            raise Unreadable(f"computed {', '.join(sorted(waiting))} zależą od siebie nawzajem")
+        for name in ready:
+            values[name] = evaluate(waiting.pop(name), values)
     return values
 
 

@@ -7,6 +7,7 @@ from app.models import Task, TaskTemplate
 from app.variants import (
     CHECK_DRAWS,
     Template,
+    all_values,
     check_template,
     has_equal_choices,
     draw_values,
@@ -75,6 +76,22 @@ def test_true_false_template_keeps_the_key_of_the_original():
 
     assert result["problems"] == []
     assert result["distinct"] >= 5
+
+
+# Tak klucze zwraca JSONB: krótsze najpierw, więc o przychodzi przed d2 i d3, z których korzysta.
+def test_computed_values_do_not_depend_on_key_order():
+    template = Template.model_validate(
+        powers_template(computed={"o": "d2 + d3", "d2": "2*a", "d3": "d2 + 1"})
+    )
+
+    assert all_values(template, {"a": 2, "b": 3, "c": 4})["o"] == 9
+
+
+def test_computed_values_that_need_each_other_are_an_error():
+    template = Template.model_validate(powers_template(computed={"x": "y + 1", "y": "x - 1"}))
+
+    with pytest.raises(Unreadable, match="zależą od siebie"):
+        all_values(template, {"a": 2, "b": 3, "c": 4})
 
 
 def test_template_must_give_the_original_back():
