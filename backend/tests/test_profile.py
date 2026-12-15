@@ -229,3 +229,54 @@ def test_stats_without_solutions_have_no_score(client, account):
 
     assert sum(stats["days"]) == 0
     assert stats["recent_score"] is None
+
+
+PANEL = {"Authorization": "Bearer haslo-panelu"}
+
+
+def put_studied(client, account, topics):
+    return client.put(
+        f"/api/panel/students/{account.id}/topics", json={"topics": topics}, headers=PANEL
+    )
+
+
+def test_owner_marks_studied_topics_before_the_student_saves_a_profile(client, account, session):
+    response = put_studied(
+        client,
+        account,
+        {"matura-podstawowa": ["logarytmy", "ciagi", "ciagi"], "matura-rozszerzona": []},
+    )
+
+    assert response.status_code == 200
+    assert session.get(Profile, account.id).studied_topics == {
+        "matura-podstawowa": ["ciagi", "logarytmy"]
+    }
+    assert get_profile(client).json()["level"] == "podstawowa"
+    students = client.get("/api/panel/students", headers=PANEL).json()
+    assert students == [
+        {
+            "id": account.id,
+            "email": "ola@example.com",
+            "studied_topics": {"matura-podstawowa": ["ciagi", "logarytmy"]},
+        }
+    ]
+
+
+def test_studied_topics_are_only_matura_topics(client, account):
+    assert put_studied(client, account, {"e8": ["procenty"]}).status_code == 422
+    assert put_studied(client, account, {"matura-podstawowa": ["nie-ma"]}).status_code == 422
+
+
+def test_student_saving_profile_keeps_studied_topics(client, account, session):
+    put_studied(client, account, {"matura-podstawowa": ["logarytmy"]})
+
+    put_profile(client, theme="light")
+
+    session.expire_all()
+    assert session.get(Profile, account.id).studied_topics == {"matura-podstawowa": ["logarytmy"]}
+
+
+def test_studied_topics_need_panel_password(client, account):
+    response = client.put(f"/api/panel/students/{account.id}/topics", json={"topics": {}})
+
+    assert response.status_code == 401

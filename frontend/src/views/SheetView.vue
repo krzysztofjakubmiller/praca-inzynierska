@@ -210,7 +210,10 @@ onBeforeUnmount(() => {
           </p>
 
           <section class="sheet__card">
-            <p class="sheet__meta">Zadanie {{ taskNumber(task) }} · {{ task.max_points }} pkt</p>
+            <p class="sheet__meta">
+              Zadanie {{ taskNumber(task) }} · {{ task.max_points }} pkt
+              <span v-if="task.studied" class="sheet__studied">★ temat już przerabiany</span>
+            </p>
             <SheetTask
               :key="task.id"
               :given="progress.given[task.id]!"
@@ -253,6 +256,7 @@ onBeforeUnmount(() => {
                 type="button"
                 class="sheet__number"
                 :class="{
+                  'sheet__number--studied': sheet.tasks[item.index]!.studied,
                   'sheet__number--done': isAnswered(
                     sheet.tasks[item.index]!,
                     progress.given[sheet.tasks[item.index]!.id]!,
@@ -267,6 +271,9 @@ onBeforeUnmount(() => {
           </nav>
           <p v-if="sheet.missing.length" class="sheet__hint">
             Szare numery to zadania wycięte z arkusza.
+          </p>
+          <p v-if="sheet.tasks.some((item) => item.studied)" class="sheet__hint">
+            Gwiazdka to zadanie z tematu już przerabianego.
           </p>
 
           <section class="sheet__finish">
@@ -441,6 +448,12 @@ onBeforeUnmount(() => {
   font-weight: 650;
 }
 
+.sheet__studied {
+  margin-left: 0.35rem;
+  color: var(--exam);
+  white-space: nowrap;
+}
+
 .sheet__steps {
   display: flex;
   flex-wrap: wrap;
@@ -472,6 +485,13 @@ onBeforeUnmount(() => {
   background: var(--track);
   color: var(--ink-soft);
   cursor: not-allowed;
+}
+
+.sheet__number--studied::after {
+  content: '★';
+  margin-left: 0.1em;
+  font-size: 0.75em;
+  vertical-align: super;
 }
 
 .sheet__number--done {

@@ -29,7 +29,8 @@ export interface Sheet {
   /** Numery zadań wyciętych z arkusza. */
   missing: number[]
   check: number | null
-  tasks: PracticeTask[]
+  /** studied: temat zaznaczony jako już przerabiany (tylko matury). */
+  tasks: (PracticeTask & { studied: boolean })[]
 }
 
 export interface SheetResultTask {
@@ -129,9 +130,10 @@ export function taskNumber(task: { number: number; subnumber: number | null }): 
  * Numery do przeskakiwania między zadaniami, a między nimi numery wyciętych zadań bez indeksu.
  * Zadania przychodzą już w kolejności, a sortowanie w JS jest stabilne, więc 12.1 zostaje przed 12.2.
  */
-export function sheetNumbers(
-  sheet: Pick<Sheet, 'tasks' | 'missing'>,
-): { label: string; index: number | null }[] {
+export function sheetNumbers(sheet: {
+  tasks: PracticeTask[]
+  missing: number[]
+}): { label: string; index: number | null }[] {
   const items = [
     ...sheet.tasks.map((task, index) => ({ number: task.number, label: taskNumber(task), index })),
     ...sheet.missing.map((number) => ({ number, label: `${number}`, index: null })),

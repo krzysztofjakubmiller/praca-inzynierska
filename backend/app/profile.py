@@ -5,12 +5,15 @@ from pydantic import BaseModel
 from sqlalchemy import Date, cast, func, select
 from sqlalchemy.orm import Session
 
-from app.access import require_password
+from app.access import require_panel_password, require_password
 from app.accounts import current_account
 from app.db import get_session
-from app.models import Account, Exam, Profile, ReviewCard, Solution, Task
+from app.models import Account, Exam, Profile, ReviewCard, Solution, Task, Topic
 
 router = APIRouter(prefix="/api/profile", dependencies=[Depends(require_password)])
+panel_router = APIRouter(
+    prefix="/api/panel/students", dependencies=[Depends(require_panel_password)]
+)
 
 # Terminy z harmonogramu CKE, dopisywane co roku po komunikacie dyrektora CKE. Poziom „e8” to
 # egzamin ósmoklasisty, a dzień to dzień egzaminu z matematyki.
@@ -82,21 +85,25 @@ def response(data: ProfileData) -> dict:
     }
 
 
+def default_profile() -> ProfileData:
+    return ProfileData(
+        level="podstawowa",
+        exam_year=default_exam_year(date.today()),
+        target_percent=None,
+        theme="light",
+        dark_shade="navy",
+        daily_reviews="srednio",
+        learning_difficulties="brak",
+    )
+
+
 @router.get("")
 def read_profile(
     account: Account = Depends(current_account), session: Session = Depends(get_session)
 ):
     profile = session.get(Profile, account.id)
     if profile is None:
-        data = ProfileData(
-            level="podstawowa",
-            exam_year=default_exam_year(date.today()),
-            target_percent=None,
-            theme="light",
-            dark_shade="navy",
-            daily_reviews="srednio",
-            learning_difficulties="brak",
-        )
+        data = default_profile()
     else:
         data = ProfileData.model_validate(profile, from_attributes=True)
     return response(data)
@@ -200,3 +207,51 @@ def read_stats(
         ],
         "overdue": overdue,
     }
+
+
+# Tematy uczone tylko na maturach: uczeń mógł je przerobić wcześniej z innej książki, więc
+# zaznacza je właściciel, a nie program na podstawie rozwiązań.
+STUDIED_EXAMS = ("matura-podstawowa", "matura-rozszerzona")
+
+
+class StudiedTopics(BaseModel):
+    topics: dict[str, list[str]]
+
+
+@panel_router.get("")
+def students(session: Session = Depends(get_session)):
+    rows = session.execute(
+        select(Account.id, Account.email, Profile.studied_topics)
+        .outerjoin(Profile, Profile.account_id == Account.id)
+        .order_by(Account.email)
+    ).all()
+    return [
+        {"id": account_id, "email": email, "studied_topics": topics or {}}
+        for account_id, email, topics in rows
+    ]
+
+
+@panel_router.put("/{account_id}/topics")
+def save_studied_topics(
+    account_id: int, body: StudiedTopics, session: Session = Depends(get_session)
+):
+    if session.get(Account, account_id) is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego ucznia."])
+    known = set(
+        session.execute(
+            select(Exam.code, Topic.code)
+            .join(Topic, Topic.exam_id == Exam.id)
+            .where(Exam.code.in_(STUDIED_EXAMS))
+        ).all()
+    )
+    if any((exam, code) not in known for exam, codes in body.topics.items() for code in codes):
+        raise HTTPException(status_code=422, detail=["Nie ma takiego tematu na maturze."])
+    profile = session.get(Profile, account_id)
+    if profile is None:
+        profile = Profile(account_id=account_id, **default_profile().model_dump())
+        session.add(profile)
+    profile.studied_topics = {
+        exam: sorted(set(codes)) for exam, codes in body.topics.items() if codes
+    }
+    session.commit()
+    return {"studied_topics": profile.studied_topics}

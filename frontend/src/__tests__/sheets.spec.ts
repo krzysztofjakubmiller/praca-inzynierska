@@ -56,7 +56,7 @@ const sheet: Sheet = {
   full_points: 50,
   missing: [],
   check: null,
-  tasks: [task(1), open],
+  tasks: [task(1), open].map((item) => ({ ...item, studied: false })),
 }
 
 const SECOND = 1000

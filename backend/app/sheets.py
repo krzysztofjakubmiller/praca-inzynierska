@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.access import require_panel_password, require_password
 from app.accounts import current_account
 from app.db import get_session
-from app.models import Account, Exam, SheetAttempt, Solution, SourceKind, Task, Topic
+from app.models import Account, Exam, Profile, SheetAttempt, Solution, SourceKind, Task, Topic
 from app.practice import (
     CLOSED_FORMATS,
     READY_FOR_STUDENT,
@@ -252,6 +252,8 @@ def get_sheet(
     source, tasks, variants = sheet_for_student(session, exam, key)
     points = sum(task.max_points for task in tasks)
     numbers = {task.number for task in tasks}
+    profile = session.get(Profile, account.id)
+    studied = set(profile.studied_topics.get(exam, [])) if profile else set()
     return {
         "key": key,
         "source": source.name,
@@ -264,7 +266,13 @@ def get_sheet(
         # Numery wyciętych zadań. Za ostatnim zadaniem w bazie braków nie widać.
         "missing": [number for number in range(1, max(numbers)) if number not in numbers],
         "check": check_number(key),
-        "tasks": [task_for_student(session, task, variants.get(task.id)) for task in tasks],
+        "tasks": [
+            {
+                **task_for_student(session, task, variants.get(task.id)),
+                "studied": session.get(Topic, task.topic_id).code in studied,
+            }
+            for task in tasks
+        ],
     }
 
 

@@ -4,11 +4,11 @@ import pytest
 from sqlalchemy import select
 
 from app import sheets
-from app.models import Account, SheetAttempt, Solution, TaskTemplate
+from app.models import Account, SheetAttempt, Solution, TaskTemplate, Topic
 from app.variants import pick_variant, variant_of
 # account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc wystarczy import.
 from tests.test_practice import COOKIE, account, client  # noqa: F401
-from tests.test_task import make_task
+from tests.test_task import make_task, row_id
 from tests.test_variants import POWERS, powers_template
 
 KEY_2025 = "maj-2025-5-2023"
@@ -103,6 +103,21 @@ def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
     assert (data["minutes"], data["missing"]) == (180, [])
     assert [task["number"] for task in data["tasks"]] == [1, 2, 3]
     assert "answer" not in data["tasks"][0]
+
+
+def test_tasks_from_studied_topics_are_marked(client, account, sheet, session):
+    sheet[1].topic_id = row_id(session, Topic, "matura-podstawowa", "ciagi")
+    session.flush()
+    saved = client.put(
+        f"/api/panel/students/{account.id}/topics",
+        json={"topics": {"matura-podstawowa": ["logarytmy"]}},
+        headers=PANEL,
+    )
+
+    data = client.get(f"/api/sheets/matura-podstawowa/{KEY_2025}", headers=COOKIE).json()
+
+    assert saved.status_code == 200
+    assert [task["studied"] for task in data["tasks"]] == [True, False, True]
 
 
 def test_hand_in_scores_answered_tasks_and_saves_times(client, account, sheet, session):

@@ -246,6 +246,16 @@ export const panelApi = {
   survey: () => request<SurveyResults>('/survey'),
   sheetAttempts: () => request<SheetAttempt[]>('/sheets'),
   sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
+  students: () => request<Student[]>('/students'),
+  saveStudiedTopics: (id: number, topics: Record<string, string[]>) =>
+    request<Pick<Student, 'studied_topics'>>(`/students/${id}/topics`, json('PUT', { topics })),
+}
+
+export interface Student {
+  id: number
+  email: string
+  /** Kody tematów według egzaminu, np. { 'matura-podstawowa': ['ciagi'] }. */
+  studied_topics: Record<string, string[]>
 }
 
 /** Podejście ucznia do całego arkusza, do listy w panelu. */
