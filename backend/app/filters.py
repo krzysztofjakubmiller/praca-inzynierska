@@ -4,8 +4,8 @@
 # Kolejność filtrów w słowniku to kolejność przycisków.
 #
 # Bez filtrów zostają tematy z mniej niż ok. 10 zadaniami (podstawa: procenty, wielomiany,
-# wartość bezwzględna, inne funkcje; rozszerzenie: funkcja wykładnicza, kombinatoryka, ciągi,
-# granice) i tematy, w których wszystkie zadania są jednego rodzaju (podstawa: logarytmy,
+# wartość bezwzględna, inne funkcje; rozszerzenie: funkcja wykładnicza, kombinatoryka, granice)
+# i tematy, w których wszystkie zadania są jednego rodzaju (podstawa: logarytmy,
 # kombinatoryka, dowody podzielności).
 FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
     "matura-podstawowa": {
@@ -90,6 +90,7 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [344, 347, 350, 351, 354, 355, 358, 360, 363, 364, 367, 368, 372, 376, 377, 379,
                  382, 383],
             ),
+            "rekurencyjne": ("Ciągi rekurencyjne", [363, 364, 377, 382, 383]),
         },
         "trygonometria": {
             "trojkat": ("Trójkąt prostokątny", [396, 397, 398, 401, 402, 404, 408, 409, 411]),
@@ -205,6 +206,9 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
             ),
             "warunkowe": ("Prawdopodobieństwo warunkowe", [910, 953, 1053, 1144, 1214]),
             "zliczanie": ("Zliczanie zdarzeń", [895, 953, 1130, 1144, 1172]),
+        },
+        "ciagi": {
+            "rekurencyjne": ("Ciągi rekurencyjne", [871, 1177]),
         },
         "nieskonczonosc-w-ciagach": {
             "szereg": (
