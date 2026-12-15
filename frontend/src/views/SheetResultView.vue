@@ -50,7 +50,7 @@ async function rate(task: SheetResultTask, value: Rating) {
   }
 }
 
-// Zły wynik zadania otwartego i dowód ocenia Dyżurny ze zdjęcia rozwiązania, jak w ćwiczeniach.
+// Zły wynik zadania otwartego i dowód ocenia Konduktor ze zdjęcia rozwiązania, jak w ćwiczeniach.
 async function askTutor(task: SheetResultTask) {
   tutorTask.value = task
   await nextTick()
@@ -109,7 +109,7 @@ onMounted(load)
             class="button button--quiet result__tutor"
             @click="askTutor(task)"
           >
-            Wyślij rozwiązanie dyżurnemu
+            Wyślij rozwiązanie konduktorowi
           </button>
 
           <fieldset v-if="task.solution_id !== null && !task.rating" class="result__rating">

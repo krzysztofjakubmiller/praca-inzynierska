@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Who } from '@/landing3/content'
 
-/** Znak wykonawcy: człowiek, program, Dyżurny (tarcza sygnałowa dyżurnego ruchu) albo arkusz. */
+/** Znak wykonawcy: człowiek, program, Konduktor (tarcza sygnałowa do odjazdu) albo arkusz. */
 defineProps<{ who: Who }>()
 </script>
 

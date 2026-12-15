@@ -22,7 +22,7 @@ import { plural } from '@/utils/plural'
 import { formatPrice, type TicketKind } from '@/utils/tickets'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FounderSlot from '@/components/landing2/FounderSlot.vue'
 import OpinionList from '@/components/landing2/OpinionList.vue'
 import SolidFigure from '@/components/landing2/SolidFigure.vue'
@@ -54,7 +54,7 @@ const DEMOS = [
   },
   {
     name: 'Ekran zadania',
-    text: 'Zadanie z arkusza, odpowiedź i pomoc Dyżurnego.',
+    text: 'Zadanie z arkusza, odpowiedź i pomoc Konduktora.',
     to: '/wizytowka3/a/zadanie',
   },
   { name: 'Teoria', text: 'Krótkie wyjaśnienie tematu przed zadaniami.', to: '/wkrotce' },
@@ -65,8 +65,8 @@ const TALK = [
     name: 'Klawiatura naukowa',
     text: 'Ułamki, potęgi i pierwiastki wpisujesz jednym przyciskiem.',
   },
-  { name: 'Tablica', text: 'Liczysz i rysujesz na tablicy, a Dyżurny czyta to, co na niej jest.' },
-  { name: 'Zdjęcie zeszytu', text: 'Robisz zdjęcie rozwiązania w zeszycie i wysyłasz je Dyżurnemu.' },
+  { name: 'Tablica', text: 'Liczysz i rysujesz na tablicy, a Konduktor czyta to, co na niej jest.' },
+  { name: 'Zdjęcie zeszytu', text: 'Robisz zdjęcie rozwiązania w zeszycie i wysyłasz je Konduktorowi.' },
 ]
 const BOARD_NOTICE = 'Typy zadań z egzaminu · nowe liczby w każdej powtórce'
 
@@ -218,7 +218,7 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
               </div>
             </li>
           </ul>
-          <h3 class="va-talk__title">Jak rozmawiać z Dyżurnym</h3>
+          <h3 class="va-talk__title">Jak rozmawiać z Konduktorem</h3>
           <ul class="va-talk">
             <li v-for="way in TALK" :key="way.name" class="va-talk__way">
               <strong>{{ way.name }}</strong>
@@ -227,7 +227,7 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
           </ul>
         </div>
         <div v-reveal class="va-crew__chat">
-          <DutyChat />
+          <ConductorChat />
         </div>
       </section>
 
@@ -313,7 +313,7 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
 <style scoped>
 .va {
   --navy: #16224f;
-  --duty: #2a66d6;
+  --conductor: #2a66d6;
   --radius: 1.25rem;
   --card-shadow: 0 1px 1px rgb(22 34 79 / 0.06), 0 12px 24px -8px rgb(22 34 79 / 0.14);
   --display-stretch: 88%;
@@ -724,8 +724,8 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
   background: #168344;
 }
 
-.va-role--duty .va-role__icon {
-  background: var(--duty);
+.va-role--conductor .va-role__icon {
+  background: var(--conductor);
 }
 
 .va-role__what {
@@ -751,8 +751,8 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
   color: #126b38;
 }
 
-.va-role--duty .va-role__who {
-  color: var(--duty);
+.va-role--conductor .va-role__who {
+  color: var(--conductor);
 }
 
 .va-role__body p {
@@ -795,7 +795,7 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
 }
 
 .va-talk__way strong {
-  color: var(--duty);
+  color: var(--conductor);
   font-weight: 780;
 }
 

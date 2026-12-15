@@ -1,4 +1,4 @@
-<!-- Znak Dyżurnego: głowa narysowana jak stacja na mapie, w czapce dyżurnego ruchu. Denko jest
+<!-- Znak Konduktora: głowa narysowana jak stacja na mapie, w czapce konduktora. Denko jest
      w tuszu, bo czerwień należy do matury rozszerzonej. -->
 <template>
   <svg class="ai-tutor-avatar" viewBox="0 0 24 24" aria-hidden="true">

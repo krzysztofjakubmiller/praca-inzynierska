@@ -4,7 +4,7 @@ import 'mathlive/fonts.css'
 import AppIcon from '@/components/AppIcon.vue'
 import { loadMathLive } from '@/mathKeyboard'
 
-// Wiadomość do Dyżurnego w jednym polu: tekst z klawiatury telefonu, a wzory z klawiatury
+// Wiadomość do Konduktora w jednym polu: tekst z klawiatury telefonu, a wzory z klawiatury
 // matematycznej, każdy w osobnym wierszu. Na zewnątrz jeden tekst ze wzorami w $...$,
 // wiersze rozdzielone pojedynczym enterem.
 defineProps<{ placeholder: string }>()

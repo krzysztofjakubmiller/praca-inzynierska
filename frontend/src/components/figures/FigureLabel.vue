@@ -5,7 +5,7 @@ defineProps<{ at: [number, number]; text: string }>()
 
 // SVG nie składa wzorów, więc napis to HTML z KaTeX wstawiony w foreignObject. Pole jest
 // szersze niż napis, a sam napis jest wyśrodkowany na punkcie at. data-tex czyta tablica, gdy
-// przerabia rysunek na obraz dla Dyżurnego.
+// przerabia rysunek na obraz dla Konduktora.
 const WIDTH = 240
 const HEIGHT = 40
 </script>

@@ -20,7 +20,7 @@ import {
   type TaskVariant,
 } from '@/practice'
 
-// Rozmowa z Dyżurnym w arkuszu wysuwanym od dołu. Arkusz jest zamykany, a nie usuwany, więc
+// Rozmowa z Konduktorem w arkuszu wysuwanym od dołu. Arkusz jest zamykany, a nie usuwany, więc
 // rozmowa przetrwa zamknięcie i ponowne otwarcie. Żyje tylko na tej stronie; backend dostaje ją
 // całą przy każdym pytaniu. Przed sprawdzeniem odpowiedzi AI tylko podpowiada.
 // board: obraz tablicy, jeśli od ostatniego wysłania coś się na niej zmieniło.
@@ -32,7 +32,7 @@ const props = defineProps<{
   about: string
   board: () => Promise<Picture | null>
   grading: { solutionId: number | null; mode: SolutionMode; answers: string[] } | null
-  // Liczby wariantu z powtórki, żeby Dyżurny mówił o tym, co uczeń widzi.
+  // Liczby wariantu z powtórki, żeby Konduktor mówił o tym, co uczeń widzi.
   variant?: TaskVariant | null
 }>()
 
@@ -40,7 +40,7 @@ const emit = defineEmits<{ graded: [result: Graded] }>()
 
 // preview to miniatura zdjęcia; przy obrazie tablicy jej nie ma.
 type Attachment = { picture: Picture; preview: string | null }
-// grade: napis z oceną na początku odpowiedzi Dyżurnego, żeby ponowne pytanie nie oceniało
+// grade: napis z oceną na początku odpowiedzi Konduktora, żeby ponowne pytanie nie oceniało
 // tego samego obrazu jeszcze raz.
 type Shown = ChatMessage & { attachment?: Attachment; grade?: string }
 
@@ -150,7 +150,7 @@ async function addPhoto(file: File) {
 }
 
 // Obraz idzie tylko z pytaniem, przy którym go dołączono. W historii zostaje o nim
-// wzmianka, bo bez niej Dyżurny przy następnym pytaniu uznawał, że żadnego obrazu nie było.
+// wzmianka, bo bez niej Konduktor przy następnym pytaniu uznawał, że żadnego obrazu nie było.
 function history(list: Shown[]): ChatMessage[] {
   return list.map(({ role, content, attachment }) => {
     if (!attachment) return { role, content }
@@ -159,7 +159,7 @@ function history(list: Shown[]): ChatMessage[] {
   })
 }
 
-// Ocena idzie przed odpowiedzią i trafia na początek tej samej wiadomości Dyżurnego, żeby
+// Ocena idzie przed odpowiedzią i trafia na początek tej samej wiadomości Konduktora, żeby
 // w historii po pytaniu ucznia była zawsze jedna odpowiedź. grade: ocena tego obrazu, jeśli już
 // jest (pusty napis, gdy obraz nie szedł do oceny); null znaczy, że trzeba ocenić.
 async function send(question: Shown, grade: string | null = null) {
@@ -205,7 +205,7 @@ async function send(question: Shown, grade: string | null = null) {
     messages.value = [...messages.value, question, answer]
     pending.value = null
   } catch (error) {
-    current.problem = aiProblem(error, 'Połączenie się urwało, zanim Dyżurny skończył odpowiadać.')
+    current.problem = aiProblem(error, 'Połączenie się urwało, zanim Konduktor skończył odpowiadać.')
   }
   // Pod odpowiedzią dochodzi przypomnienie o ocenie albo przycisk ponowienia.
   scrollToEnd()
@@ -224,7 +224,7 @@ async function ask() {
     const board = await props.board()
     if (board) attachment = { picture: board, preview: null }
   }
-  // Samo zdjęcie bez pytania przy ocenie wystarcza; poza oceną Dyżurny dostaje prośbę, żeby
+  // Samo zdjęcie bez pytania przy ocenie wystarcza; poza oceną Konduktor dostaje prośbę, żeby
   // na nie spojrzał.
   const text = content || (props.grading ? '' : 'Spójrz na to zdjęcie.')
   send({ role: 'user', content: text, attachment: attachment ?? undefined })
@@ -255,7 +255,7 @@ defineExpose({ open })
     >
       <AiTutorAvatar class="ai-tutor__avatar" />
       <div class="ai-tutor__who">
-        <h2 id="ai-tutor-title" class="ai-tutor__title">Dyżurny</h2>
+        <h2 id="ai-tutor-title" class="ai-tutor__title">Konduktor</h2>
         <p class="ai-tutor__about">{{ about }}</p>
       </div>
       <button type="button" class="icon-button" aria-label="Zamknij rozmowę" @click="close">
@@ -312,7 +312,7 @@ defineExpose({ open })
         <!-- Trzy stacje zapalają się po kolei, dopóki nie przyjdzie pierwszy kawałek odpowiedzi. -->
         <div v-else class="ai-tutor__message ai-tutor__message--assistant ai-tutor__typing" role="status">
           <span class="ai-tutor__stop" /><span class="ai-tutor__stop" /><span class="ai-tutor__stop" />
-          <span class="ai-tutor__spoken">Dyżurny pisze</span>
+          <span class="ai-tutor__spoken">Konduktor pisze</span>
         </div>
       </template>
       <p v-if="canReread" class="ai-tutor__reminder">
@@ -328,7 +328,7 @@ defineExpose({ open })
 
     <p v-if="lastRequest" class="ai-tutor__survey">
       <button v-if="survey === 'link'" type="button" class="ai-tutor__link" @click="survey = 'pytanie'">
-        Jak poszło Dyżurnemu?
+        Jak poszło Konduktorowi?
       </button>
       <template v-else-if="survey === 'pytanie'">
         Czy pomógł?

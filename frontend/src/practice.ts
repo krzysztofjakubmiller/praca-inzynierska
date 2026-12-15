@@ -274,7 +274,7 @@ export function sendFeedback(requestId: number, feedback: Feedback, comment = ''
   return request(`/ai-requests/${requestId}/feedback`, { feedback, comment })
 }
 
-/** Zdjęcie kartki albo obraz tablicy w base64, wysyłane do Dyżurnego. */
+/** Zdjęcie kartki albo obraz tablicy w base64, wysyłane do Konduktora. */
 export interface Picture {
   image: string
   image_type: 'image/jpeg' | 'image/png'
@@ -341,7 +341,7 @@ export function showAiSolution(
     matura-podstawowa/funkcja-kwadratowa/nierownosci-kwadratowe/1. */
 export type TaskRef = number | string
 
-/** Rozmowa z Dyżurnym: cała rozmowa, ostatnia wiadomość to nowe pytanie ucznia, czasem
+/** Rozmowa z Konduktorem: cała rozmowa, ostatnia wiadomość to nowe pytanie ucznia, czasem
     ze zdjęciem albo tablicą. strong: odpowiada mocniejszy model, który lepiej odczytuje obraz. */
 export function askAboutTask(
   id: TaskRef,

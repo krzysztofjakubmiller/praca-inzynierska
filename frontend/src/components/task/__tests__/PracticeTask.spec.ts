@@ -269,7 +269,7 @@ describe('PracticeTask', () => {
     expect(sentBody(fetch, 0)).toEqual({ kind: 'liczba', text: '4' })
     expect(sentBody(fetch, 1)).toEqual({ mode: 'cwiczenie', answers: ['4'] })
     expect(wrapper.find('.practice-task__result').text()).toContain('0 z 2 pkt. Poprawny wynik:')
-    expect(wrapper.text()).toContain('Wyślij je dyżurnemu')
+    expect(wrapper.text()).toContain('Wyślij je konduktorowi')
     expect(wrapper.find('math-field').attributes('disabled')).toBeDefined()
     expect(button(wrapper, 'Łatwe').attributes('disabled')).toBeDefined()
   })
@@ -327,7 +327,7 @@ describe('PracticeTask', () => {
       props: { task, mode: 'cwiczenie' },
     })
 
-    expect(wrapper.text()).toContain('Oddaj dowód dyżurnemu')
+    expect(wrapper.text()).toContain('Oddaj dowód konduktorowi')
     expect(wrapper.text()).not.toContain('Oceń rozwiązanie')
   })
 

@@ -65,11 +65,11 @@ describe('TaskWhiteboard', () => {
   })
 
   it('shows the chat bubble only when asked and passes the click on', async () => {
-    expect(render().find('button[aria-label="Zapytaj Dyżurnego"]').exists()).toBe(false)
+    expect(render().find('button[aria-label="Zapytaj Konduktora"]').exists()).toBe(false)
     vi.stubGlobal('ResizeObserver', NoResize)
     const board = mount(TaskWhiteboard, { props: { chat: true } })
 
-    await board.find('button[aria-label="Zapytaj Dyżurnego"]').trigger('click')
+    await board.find('button[aria-label="Zapytaj Konduktora"]').trigger('click')
     expect(board.emitted('ask')).toHaveLength(1)
   })
 

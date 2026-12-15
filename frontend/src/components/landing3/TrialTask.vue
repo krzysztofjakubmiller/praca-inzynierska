@@ -136,11 +136,11 @@ function again() {
           </span>
         </p>
         <p v-else-if="state === 'wrong'" class="trial__verdict">
-          <WhoIcon who="duty" />
+          <WhoIcon who="conductor" />
           <span>
             <strong>Jeszcze nie.</strong> <MathText :text="hint" />
             <span class="trial__aside">
-              To przykładowa podpowiedź. W aplikacji Dyżurny odpowiada na twoje pytania.
+              To przykładowa podpowiedź. W aplikacji Konduktor odpowiada na twoje pytania.
             </span>
           </span>
         </p>
@@ -281,7 +281,7 @@ function again() {
 }
 
 .trial--wrong .trial__verdict .who {
-  color: var(--duty, var(--ink));
+  color: var(--conductor, var(--ink));
 }
 
 .trial__verdict--quiet {

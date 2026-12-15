@@ -13,7 +13,7 @@ import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { plural } from '@/utils/plural'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FounderSlot from '@/components/landing2/FounderSlot.vue'
 import OpinionList from '@/components/landing2/OpinionList.vue'
 import FaqList from '@/components/landing3/FaqList.vue'
@@ -23,7 +23,7 @@ import WhoIcon from '@/components/landing3/WhoIcon.vue'
 import MetroMap from '@/components/map/MetroMap.vue'
 
 // Strona prowadzi przez aplikację ekran po ekranie: w ramkach telefonu są prawdziwa mapa,
-// zadanie do policzenia i rozmowa z Dyżurnym.
+// zadanie do policzenia i rozmowa z Konduktorem.
 const router = useRouter()
 const { today, year } = useOffer()
 
@@ -107,17 +107,17 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
         </div>
       </section>
 
-      <section class="ph-step ph-step--peach ph-step--flip" aria-labelledby="ph-duty-title">
+      <section class="ph-step ph-step--peach ph-step--flip" aria-labelledby="ph-conductor-title">
         <div class="ph-step__body">
-          <h2 id="ph-duty-title" class="ph-h2">Utkniesz? Pytasz Dyżurnego</h2>
+          <h2 id="ph-conductor-title" class="ph-h2">Utkniesz? Pytasz Konduktora</h2>
           <p class="ph-lead">
-            Dyżurny to AI, które podpowiada następny krok. Wynik zawsze sprawdza program.
+            Konduktor to AI, które podpowiada następny krok. Wynik zawsze sprawdza program.
           </p>
         </div>
         <div v-reveal class="ph-phone ph-phone--tall">
-          <p class="ph-phone__bar">Dyżurny</p>
+          <p class="ph-phone__bar">Konduktor</p>
           <div class="ph-phone__screen ph-phone__screen--scroll">
-            <DutyChat class="ph-embed" />
+            <ConductorChat class="ph-embed" />
           </div>
         </div>
       </section>
@@ -212,7 +212,7 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
   --sky: #dbe7fb;
   --peach: #fde3d3;
   --lemon: #fbf0c4;
-  --duty: #2a66d6;
+  --conductor: #2a66d6;
   --sign: var(--ink);
   --radius: 1.5rem;
   --card-shadow: 0 1px 1px rgb(23 24 26 / 0.06), 0 14px 26px -14px rgb(23 24 26 / 0.25);

@@ -17,10 +17,10 @@ import {
 
 // Brudnopis do zadania: palcem, rysikiem albo myszą. Pisze się w osobnym widoku na cały ekran,
 // bo płótno w treści strony przejmowało przeciągnięcia i strony nie dało się przewinąć. Na
-// stronie zostaje podgląd. Nic nie zapisuje; image() daje obraz tablicy dla Dyżurnego, a
+// stronie zostaje podgląd. Nic nie zapisuje; image() daje obraz tablicy dla Konduktora, a
 // version() mówi, czy od ostatniego wysłania coś się zmieniło. Treść zadania przychodzi
 // w slocie task, a rysunek z zadania w slocie figure i leży na początku tablicy, żeby dało się
-// na nim pisać. chat pokazuje w rogu dymek Dyżurnego.
+// na nim pisać. chat pokazuje w rogu dymek Konduktora.
 defineProps<{ chat?: boolean }>()
 const emit = defineEmits<{ ask: [] }>()
 
@@ -138,7 +138,7 @@ function selectionBox() {
   }
 }
 
-// Kreski, a na nich obrys lassa i ramka zaznaczenia. Ramka nie trafia do obrazu dla Dyżurnego.
+// Kreski, a na nich obrys lassa i ramka zaznaczenia. Ramka nie trafia do obrazu dla Konduktora.
 function paint(context: CanvasRenderingContext2D) {
   drawStrokes(context, strokes, themeColor('--ink', '#000'))
   const box = selectionBox()
@@ -541,7 +541,7 @@ function packed(figureBox: Box | null): {
   }
 }
 
-// Rysunek trafia do obrazu, gdy uczeń coś na nim napisał; bez tego Dyżurny widziałby kreski
+// Rysunek trafia do obrazu, gdy uczeń coś na nim napisał; bez tego Konduktor widziałby kreski
 // i podpisy oderwane od figury.
 function writtenFigure(): Box | null {
   if (!figureParts.length) return null
@@ -873,8 +873,8 @@ watch(theme, () => nextTick(redraw))
           v-if="chat"
           type="button"
           class="whiteboard__chat"
-          title="Zapytaj Dyżurnego"
-          aria-label="Zapytaj Dyżurnego"
+          title="Zapytaj Konduktora"
+          aria-label="Zapytaj Konduktora"
           @click="emit('ask')"
         >
           <AiTutorAvatar />
@@ -922,7 +922,7 @@ watch(theme, () => nextTick(redraw))
   color: var(--ink-soft);
 }
 
-/* Podgląd na białym tle jak obraz dla Dyżurnego, niezależnie od motywu. */
+/* Podgląd na białym tle jak obraz dla Konduktora, niezależnie od motywu. */
 .whiteboard__preview {
   justify-self: start;
   max-width: calc(100% - 2rem);
@@ -1087,7 +1087,7 @@ watch(theme, () => nextTick(redraw))
 }
 
 /* Kratka co pół centymetra jak w zeszycie jest tłem pod płótnem, więc nie trafia do obrazu dla
-   Dyżurnego; przesuwa się i rośnie razem z widokiem tablicy. */
+   Konduktora; przesuwa się i rośnie razem z widokiem tablicy. */
 .whiteboard__area {
   --grid: color-mix(in srgb, var(--ink) 9%, transparent);
 
@@ -1148,7 +1148,7 @@ watch(theme, () => nextTick(redraw))
   accent-color: var(--ink);
 }
 
-/* Dymek czatu jak w komunikatorach: okrągły znak Dyżurnego w prawym dolnym rogu. */
+/* Dymek czatu jak w komunikatorach: okrągły znak Konduktora w prawym dolnym rogu. */
 .whiteboard__chat {
   position: absolute;
   right: 0.75rem;

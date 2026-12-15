@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { PRODUCT_NAME } from '@/config/product'
 import { usePageGround } from '@/landing2/pageGround'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FlapText from '@/components/landing2/FlapText.vue'
 import MathText from '@/components/landing2/MathText.vue'
 import './board.css'
@@ -76,7 +76,7 @@ function check() {
           <button v-if="state !== 'right'" class="button bt-cta" type="submit">Sprawdź</button>
           <button v-else class="button bt-cta" type="button">Następne zadanie</button>
           <button class="button button--quiet" type="button" @click="helpOpen = !helpOpen">
-            {{ helpOpen ? 'Schowaj Dyżurnego' : 'Zapytaj Dyżurnego' }}
+            {{ helpOpen ? 'Schowaj Konduktora' : 'Zapytaj Konduktora' }}
           </button>
         </div>
 
@@ -84,7 +84,7 @@ function check() {
           Dobrze. Wynik sprawdził program.
         </p>
         <p v-else-if="state === 'wrong'" class="task__verdict task__verdict--wrong" role="status">
-          Jeszcze nie. Sprawdź pierwszy logarytm albo zapytaj Dyżurnego.
+          Jeszcze nie. Sprawdź pierwszy logarytm albo zapytaj Konduktora.
         </p>
 
         <fieldset v-if="state === 'right'" class="task__rating">
@@ -102,7 +102,7 @@ function check() {
         </fieldset>
       </form>
 
-      <DutyChat v-if="helpOpen" class="task__help" />
+      <ConductorChat v-if="helpOpen" class="task__help" />
     </main>
   </div>
 </template>

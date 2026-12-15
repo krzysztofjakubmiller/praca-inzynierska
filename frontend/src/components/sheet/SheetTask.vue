@@ -122,7 +122,7 @@ function label(index: number): string {
     </div>
     <p v-else class="sheet-task__hint">
       To zadanie na dowodzenie. Rozwiąż je na kartce. Po oddaniu arkusza wyślesz zdjęcie
-      rozwiązania dyżurnemu, który przyzna punkty.
+      rozwiązania konduktorowi, który przyzna punkty.
     </p>
   </article>
 </template>

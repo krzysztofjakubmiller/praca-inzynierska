@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FlapText from '@/components/landing3/FlapText.vue'
 import MathText from '@/components/landing2/MathText.vue'
 import type { Look } from '../AppScreen.vue'
@@ -76,7 +76,7 @@ function check() {
           <button v-if="state !== 'right'" class="button as-cta" type="submit">Sprawdź</button>
           <button v-else class="button as-cta" type="button">Następne zadanie</button>
           <button class="button button--quiet" type="button" @click="helpOpen = !helpOpen">
-            {{ helpOpen ? 'Schowaj Dyżurnego' : 'Zapytaj Dyżurnego' }}
+            {{ helpOpen ? 'Schowaj Konduktora' : 'Zapytaj Konduktora' }}
           </button>
         </div>
 
@@ -84,7 +84,7 @@ function check() {
           Dobrze. Wynik sprawdził program.
         </p>
         <p v-else-if="state === 'wrong'" class="task__verdict task__verdict--wrong" role="status">
-          Jeszcze nie. Sprawdź pierwszy logarytm albo zapytaj Dyżurnego.
+          Jeszcze nie. Sprawdź pierwszy logarytm albo zapytaj Konduktora.
         </p>
 
         <fieldset v-if="state === 'right'" class="task__rating">
@@ -102,7 +102,7 @@ function check() {
         </fieldset>
       </form>
 
-      <DutyChat v-if="helpOpen" class="task__help" />
+      <ConductorChat v-if="helpOpen" class="task__help" />
     </main>
   </div>
 </template>
@@ -151,7 +151,7 @@ function check() {
 .task__track span {
   display: block;
   height: 100%;
-  background: var(--duty);
+  background: var(--conductor);
 }
 
 .task__main {
@@ -212,7 +212,7 @@ function check() {
   border-radius: 0.8rem;
   background: var(--ground);
   color: var(--ink);
-  caret-color: var(--duty);
+  caret-color: var(--conductor);
   font: inherit;
   font-size: 1.4rem;
   font-weight: 650;

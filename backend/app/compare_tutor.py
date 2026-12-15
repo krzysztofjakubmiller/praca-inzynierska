@@ -9,12 +9,12 @@ from app.grading import GradingUnavailable, ask, tutor_system
 from app.models import Task
 from app.practice import task_for_model
 
-# Porównanie modeli w roli Dyżurnego na stałym zestawie przypadków (cases.json i obrazy
-# w jednym folderze). Odpowiedzi zbiera się do porownanie-dyzurnego.csv w tym samym folderze
+# Porównanie modeli w roli Konduktora na stałym zestawie przypadków (cases.json i obrazy
+# w jednym folderze). Odpowiedzi zbiera się do porownanie-konduktora.csv w tym samym folderze
 # razem z kryteriami przypadku; ocenia je człowiek, a skrypt sprawdza tylko zasady stylu.
 # Użycie: python -m app.compare_tutor FOLDER model1,model2,... [powtórzenia]
 
-# Zasady stylu z instrukcji Dyżurnego, które da się sprawdzić bez czytania odpowiedzi.
+# Zasady stylu z instrukcji Konduktora, które da się sprawdzić bez czytania odpowiedzi.
 MARKDOWN = re.compile(r"\*\*|^#|^\s*[-*] ", re.MULTILINE)
 SECOND_PERSON_PAST = re.compile(r"\w+(łeś|łaś)\b", re.IGNORECASE)
 
@@ -36,7 +36,7 @@ def compare(folder: Path, models: list[str], repeats: int) -> dict:
     cases = json.loads((folder / "cases.json").read_text(encoding="utf-8"))
     summary = {model: {"cost": 0.0, "seconds": 0.0, "answers": 0} for model in models}
     with SessionLocal() as session, open(
-        folder / "porownanie-dyzurnego.csv", "w", newline="", encoding="utf-8-sig"
+        folder / "porownanie-konduktora.csv", "w", newline="", encoding="utf-8-sig"
     ) as file:
         writer = csv.writer(file, delimiter=";")
         writer.writerow(COLUMNS)

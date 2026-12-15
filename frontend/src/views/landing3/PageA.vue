@@ -23,7 +23,7 @@ import { plural } from '@/utils/plural'
 import { formatPrice } from '@/utils/tickets'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FounderSlot from '@/components/landing2/FounderSlot.vue'
 import OpinionList from '@/components/landing2/OpinionList.vue'
 import SolidFigure from '@/components/landing2/SolidFigure.vue'
@@ -160,7 +160,7 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
           </ul>
         </div>
         <div v-reveal class="va-crew__chat">
-          <DutyChat />
+          <ConductorChat />
         </div>
       </section>
 
@@ -228,7 +228,7 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
   /* Tyle miejsca u góry okna zajmuje stały nagłówek. */
   --fit-top: 4.5rem;
   --navy: #16224f;
-  --duty: #2a66d6;
+  --conductor: #2a66d6;
   --radius: 1.25rem;
   --card-shadow: 0 1px 1px rgb(22 34 79 / 0.06), 0 12px 24px -8px rgb(22 34 79 / 0.14);
   --display-stretch: 88%;
@@ -628,8 +628,8 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
   background: #168344;
 }
 
-.va-role--duty .va-role__icon {
-  background: var(--duty);
+.va-role--conductor .va-role__icon {
+  background: var(--conductor);
 }
 
 .va-role__what {
@@ -655,8 +655,8 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
   color: #126b38;
 }
 
-.va-role--duty .va-role__who {
-  color: var(--duty);
+.va-role--conductor .va-role__who {
+  color: var(--conductor);
 }
 
 .va-role__body p {

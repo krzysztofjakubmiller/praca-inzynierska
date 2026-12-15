@@ -104,7 +104,7 @@ class QuestionIn(BaseModel):
     # Uczeń kliknął, że odczyt obrazu się nie zgadza: od tej chwili rozmowa idzie do
     # mocniejszego modelu. Domyślnie tańszy, bo większość pytań to drobne dopytania.
     strong: bool = False
-    # Liczby wariantu, żeby Dyżurny mówił o tych samych liczbach, które widzi uczeń.
+    # Liczby wariantu, żeby Konduktor mówił o tych samych liczbach, które widzi uczeń.
     variant: dict | None = None
 
 
@@ -308,7 +308,7 @@ def save_solution(
 # w zmiennej środowiskowej, bo repozytorium jest publiczne) nie mają limitu.
 AI_DAILY_BUDGET = 0.10
 AI_UNAVAILABLE = "Usługi AI chwilowo nie działają. Możesz przejść dalej i ocenić trudność zadania."
-# Ile wersji tablicy dostaje Dyżurny, gdy przyszła nowa: obecną i poprzednie. W testach na
+# Ile wersji tablicy dostaje Konduktor, gdy przyszła nowa: obecną i poprzednie. W testach na
 # rozmowach z poprawianą tablicą więcej wersji nie poprawiło odpowiedzi.
 BOARD_VERSIONS = 2
 
@@ -581,7 +581,7 @@ def streamed_answer(
     )
 
 
-# Odpowiedź ucznia, wynik sprawdzenia i ocena AI, jeśli była: bez tego Dyżurny nie wie, do
+# Odpowiedź ucznia, wynik sprawdzenia i ocena AI, jeśli była: bez tego Konduktor nie wie, do
 # czego uczeń się odnosi, gdy pyta o swój wynik.
 def attempt_text(session: Session, task: Task, solution: Solution) -> str:
     if solution.answer is not None:
@@ -662,7 +662,7 @@ def ask_about_task(
 
 
 # Ostatnie obrazy tej próby zadania, z pytań i ocen, od najnowszego. Najnowszy idzie z każdym
-# pytaniem, żeby Dyżurny mógł spojrzeć na tablicę zawsze, a nie tylko po zmianie. Przy nowej
+# pytaniem, żeby Konduktor mógł spojrzeć na tablicę zawsze, a nie tylko po zmianie. Przy nowej
 # tablicy idą też poprzednie, żeby poprawkę ucznia odróżnił od swojej pomyłki. Próbę kończy
 # ocena trudności, która przypisuje pytania do rozwiązania.
 def recent_images(

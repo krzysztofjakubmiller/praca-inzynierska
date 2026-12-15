@@ -294,7 +294,7 @@ def check_exercise(
     return {"correct": correct, "answer": exercise.answer if correct else None}
 
 
-# Zadanie dla Dyżurnego z krokami z notatki jako ściągą i z wynikami, które uczeń już sprawdzał.
+# Zadanie dla Konduktora z krokami z notatki jako ściągą i z wynikami, które uczeń już sprawdzał.
 def exercise_for_model(note: Note, exercise: Exercise, answers: list[TheoryAnswer]) -> str:
     steps = "\n".join(f"{number}. {step}" for number, step in enumerate(exercise.steps, 1))
     text = (

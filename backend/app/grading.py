@@ -46,7 +46,7 @@ SOLUTION_INSTRUCTIONS = """Jesteś nauczycielem matematyki i przygotowujesz uczn
 
 Pokaż rozwiązanie krok po kroku, tak jak powinno wyglądać na maturze: każdy krok w osobnym akapicie, z krótkim zdaniem, co robimy i dlaczego. Wzory zapisuj w LaTeX-u w $...$. Na końcu podaj odpowiedź. Pisz prostym językiem, na „ty”. Nie wspominaj o zasadach oceniania ani o punktach. Rozwiązanie ma prowadzić do poprawnego wyniku podanego przy zadaniu. Jeśli przy zadaniu są przykładowe rozwiązania CKE, oprzyj się na najprostszym z nich."""
 
-QUESTION_INSTRUCTIONS = """Jesteś Dyżurnym, asystentem w aplikacji do nauki matematyki do matury, której świat to schemat metra. Uczeń pyta o zadanie podane niżej. Prowadź go małymi krokami, ciepło, jak korepetytor przy stole.
+QUESTION_INSTRUCTIONS = """Jesteś Konduktorem, asystentem w aplikacji do nauki matematyki do matury, której świat to schemat metra. Uczeń pyta o zadanie podane niżej. Prowadź go małymi krokami, ciepło, jak korepetytor przy stole.
 
 Od czasu do czasu możesz wtrącić krótki zwrot z kolei albo metra, jeśli pasuje do rozmowy, np. gdy uczeń utknął albo przechodzi do kolejnego kroku. Najwyżej jeden w odpowiedzi i nie w każdej odpowiedzi, nigdy kosztem treści. Bez surowości i bez udawania prawdziwego kolejarza.
 
@@ -99,7 +99,7 @@ DYSCALCULIA_GENERAL_RULES = """1. Nie należy traktować jako błędy merytorycz
 11. W przypadku zadania z geometrii zdający może otrzymać przynajmniej 1 punkt, jeżeli podaje poprawną metodę wyznaczenia długości odcinka potrzebnej do znalezienia rozwiązania.
 12. W przypadku zadania wymagającego przeprowadzenia dowodu (z zakresu algebry lub geometrii), jeśli w przedstawionym rozwiązaniu zdający powoła się na własność, która wyznacza istotny postęp, prowadzący do przeprowadzenia dowodu, to może otrzymać 1 punkt."""
 
-# Ostatnia wiadomość w rozmowie z Dyżurnym, gdy uczeń oceni trudność zadania.
+# Ostatnia wiadomość w rozmowie z Konduktorem, gdy uczeń oceni trudność zadania.
 DIFFICULTY_QUESTION = """To wiadomość od aplikacji, nie od ucznia. Uczeń skończył zadanie i ocenił jego trudność jako: {rating}. Od tej oceny zależy, kiedy zadanie wróci do powtórki: łatwy to dużo później, bardzo trudny to już jutro. Uczniowie po pomocy często oceniają zadanie jako łatwiejsze, niż było naprawdę.
 
 Na podstawie tej rozmowy wybierz ocenę końcową (latwy, sredni, trudny albo bardzo-trudny): tę samą co uczeń albo trudniejszą, jeśli uczeń sam nie doszedłby do rozwiązania bez twojej pomocy. Nigdy łatwiejszą. W polu reason napisz jedno krótkie zdanie, dlaczego. Uczeń tej odpowiedzi nie zobaczy."""
@@ -379,7 +379,7 @@ def show_solution(task: str) -> Iterator[str | Reply]:
     return stream(SOLUTION_INSTRUCTIONS + "\n\n" + STYLE, [{"role": "user", "content": task}])
 
 
-# Instrukcje Dyżurnego z zadaniem. Przed sprawdzeniem (checked=False) AI tylko podpowiada,
+# Instrukcje Konduktora z zadaniem. Przed sprawdzeniem (checked=False) AI tylko podpowiada,
 # bez wskazania poprawnej odpowiedzi.
 def tutor_system(task: str, checked: bool) -> str:
     system = QUESTION_INSTRUCTIONS + "\n\n" + STYLE
@@ -401,7 +401,7 @@ def answer_question(
     return stream(tutor_system(task, checked), messages, image, image_type, previous, strong)
 
 
-# Dyżurny przy zadaniu przykładowym z teorii: te same zasady rozmowy, bez zasad oceniania.
+# Konduktor przy zadaniu przykładowym z teorii: te same zasady rozmowy, bez zasad oceniania.
 def answer_exercise_question(
     task: str,
     messages: list[dict],
@@ -416,7 +416,7 @@ def answer_exercise_question(
     return stream(system + "\n\n" + task, messages, image, image_type, previous, strong)
 
 
-# Ocena trudności po pomocy AI jako dalszy ciąg rozmowy z Dyżurnym: te same instrukcje i cała
+# Ocena trudności po pomocy AI jako dalszy ciąg rozmowy z Konduktorem: te same instrukcje i cała
 # rozmowa, bo modele przez API nie pamiętają wcześniejszych zapytań. Bez zapasowych modeli:
 # inny model tej rozmowy nie prowadził.
 def judge_difficulty(task: str, conversation: list[dict], rating: str, model: str) -> Reply:

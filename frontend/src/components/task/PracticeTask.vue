@@ -65,7 +65,7 @@ const busy = ref(false)
 const problems = ref<string[]>([])
 const graded = ref<Graded | null>(null)
 const answers = ref<string[]>([])
-// Zmiana tablicy, którą Dyżurny już widział, i ta, którą już ocenił; nowa kreska to nowa zmiana.
+// Zmiana tablicy, którą Konduktor już widział, i ta, którą już ocenił; nowa kreska to nowa zmiana.
 let boardSent: number | null = null
 let boardGraded: number | null = null
 const whiteboard = useTemplateRef<InstanceType<typeof TaskWhiteboard>>('whiteboard')
@@ -120,7 +120,7 @@ async function send(action: () => Promise<void>) {
   }
 }
 
-// Tablica idzie do Dyżurnego, gdy coś się na niej zmieniło od ostatniego razu. Idzie też wtedy,
+// Tablica idzie do Konduktora, gdy coś się na niej zmieniło od ostatniego razu. Idzie też wtedy,
 // gdy może być oceniona, a tej wersji jeszcze nie oceniono: uczeń często pyta o tablicę przed
 // wysłaniem wyniku, a po złym wyniku tablica bez zmian nie szła już do oceny i zostawało 0 pkt.
 async function newBoard(): Promise<Picture | null> {
@@ -295,7 +295,7 @@ const keyText = computed(() => {
           Wyślij wynik
         </button>
         <button v-else-if="!demo" type="button" class="button" @click="tutor?.open()">
-          Oddaj dowód dyżurnemu
+          Oddaj dowód konduktorowi
         </button>
         <button
           v-if="!demo && !isProof"
@@ -303,7 +303,7 @@ const keyText = computed(() => {
           class="button button--quiet"
           @click="tutor?.open()"
         >
-          Zapytaj Dyżurnego
+          Zapytaj Konduktora
         </button>
         <slot name="actions" />
       </div>
@@ -325,7 +325,7 @@ const keyText = computed(() => {
         <p v-if="grading && !demo" class="practice-task__hint">
           Masz rozwiązanie na kartce albo tablicy?
           <button type="button" class="practice-task__link" @click="tutor?.open()">
-            Wyślij je dyżurnemu</button
+            Wyślij je konduktorowi</button
           >, a dostaniesz punkty za to, co jest dobrze.
         </p>
         <button
@@ -334,7 +334,7 @@ const keyText = computed(() => {
           class="button button--quiet practice-task__explain"
           @click="tutor?.open()"
         >
-          Zapytaj Dyżurnego
+          Zapytaj Konduktora
         </button>
 
         <template v-if="afterExam">

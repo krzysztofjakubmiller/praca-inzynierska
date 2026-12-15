@@ -105,13 +105,13 @@ describe('AiTutor', () => {
 
   it('keeps a broken answer out of the history and lets the student retry', async () => {
     const fetch = serverAnswers(
-      stream(['delta', { text: 'Zatrzymajmy' }], ['error', { message: 'Dyżurny przerwał.' }]),
+      stream(['delta', { text: 'Zatrzymajmy' }], ['error', { message: 'Konduktor przerwał.' }]),
       stream(['delta', { text: 'Pomyśl o potęgach dwójki.' }], ['done', { request_id: 3 }]),
     )
     const wrapper = mount(AiTutor, { props })
 
     await askQuestion(wrapper, 'Od czego zacząć?')
-    expect(wrapper.text()).toContain('Dyżurny przerwał.')
+    expect(wrapper.text()).toContain('Konduktor przerwał.')
     await wrapper.findAll('button').find((found) => found.text() === 'Spróbuj ponownie')!.trigger('click')
     await flushPromises()
 
@@ -142,7 +142,7 @@ describe('AiTutor', () => {
     await askQuestion(wrapper, 'Od czego zacząć?')
     await askQuestion(wrapper, 'A potem?')
     expect(wrapper.text()).not.toContain('Pomogło')
-    await wrapper.findAll('button').find((found) => found.text() === 'Jak poszło Dyżurnemu?')!.trigger('click')
+    await wrapper.findAll('button').find((found) => found.text() === 'Jak poszło Konduktorowi?')!.trigger('click')
     await wrapper.findAll('button').find((found) => found.text() === 'Tak')!.trigger('click')
     await flushPromises()
 

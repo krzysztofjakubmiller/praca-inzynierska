@@ -37,9 +37,9 @@ export const LINE_TEXT: Record<string, string> = {
 }
 
 /** Kto albo co stoi za daną częścią aplikacji; `sheet` to arkusze i zasady CKE. */
-export type Who = 'human' | 'program' | 'duty' | 'sheet'
+export type Who = 'human' | 'program' | 'conductor' | 'sheet'
 
-export const CREW_TITLE = 'Tworzą ją ludzie. Pomaga Dyżurny.'
+export const CREW_TITLE = 'Tworzą ją ludzie. Pomaga Konduktor.'
 
 export interface CrewRole {
   what: string
@@ -69,10 +69,10 @@ export const CREW: readonly CrewRole[] = [
   },
   {
     what: 'Pytania i podpowiedzi',
-    who: 'duty',
-    label: 'Dyżurny (AI)',
+    who: 'conductor',
+    label: 'Konduktor (AI)',
     text: tidy(
-      'Dyżurny odpowiada na pytania i podpowiada następny krok, gdy utkniesz. Rozwiązanie zostaje twoje.',
+      'Konduktor odpowiada na pytania i podpowiada następny krok, gdy utkniesz. Rozwiązanie zostaje twoje.',
     ),
   },
 ]
@@ -113,7 +113,7 @@ export const FAQ = [
   {
     question: 'Kto sprawdza moje odpowiedzi?',
     answer: tidy(
-      'Wynik porównuje z kluczem program, także gdy odpowiedzią jest wyrażenie. W zadaniu otwartym Dyżurny ocenia tok rozwiązania według zasad oceniania CKE.',
+      'Wynik porównuje z kluczem program, także gdy odpowiedzią jest wyrażenie. W zadaniu otwartym Konduktor ocenia tok rozwiązania według zasad oceniania CKE.',
     ),
   },
   {
@@ -128,4 +128,24 @@ export const FAQ = [
       'Bilet miesięczny przedłużasz co miesiąc. Roczny kupujesz raz i działa do końca sierpnia po egzaminie.',
     ),
   },
+]
+
+export const CONDUCTOR_TASK = 'Rozwiąż równanie 8^{x − 1} = 4.'
+
+export interface TalkMessage {
+  from: 'student' | 'conductor'
+  text: string
+}
+
+// Rozmowa pokazowa, nie zapis prawdziwej.
+export const CONDUCTOR_TALK: readonly TalkMessage[] = [
+  { from: 'student', text: 'Utknąłem. Nie wiem, od czego zacząć.' },
+  {
+    from: 'conductor',
+    text: tidy('Spróbuj zapisać 8 i 4 jako potęgi tej samej liczby. Jaka to liczba?'),
+  },
+  { from: 'student', text: '2. Czyli 2^{3(x − 1)} = 2^{2}?' },
+  { from: 'conductor', text: 'Tak. Podstawy są równe, więc porównaj same wykładniki.' },
+  { from: 'student', text: tidy('3x − 3 = 2, więc x = 5/3.') },
+  { from: 'conductor', text: 'Zgadza się, x = 5/3. Wynik sprawdził program, nie ja.' },
 ]

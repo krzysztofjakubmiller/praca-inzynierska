@@ -21,7 +21,7 @@ import {
 import { plural } from '@/utils/plural'
 import { formatPrice } from '@/utils/tickets'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FounderSlot from '@/components/landing2/FounderSlot.vue'
 import OpinionList from '@/components/landing2/OpinionList.vue'
 import SolidFigure from '@/components/landing2/SolidFigure.vue'
@@ -225,7 +225,7 @@ const NOTICE = 'Typy zadań z egzaminu · nowe liczby w każdej powtórce'
           </ul>
         </div>
         <div v-reveal class="vb-crew__chat">
-          <DutyChat />
+          <ConductorChat />
         </div>
       </section>
 
@@ -301,11 +301,11 @@ const NOTICE = 'Typy zadań z egzaminu · nowe liczby w każdej powtórce'
   --correct: #157a3a;
   --amber: #ffb224;
   --amber-deep: #8a5200;
-  --duty: var(--amber-deep);
+  --conductor: var(--amber-deep);
   --radius: 1rem;
   --card-shadow: 0 1px 1px rgb(28 26 23 / 0.06), 0 14px 26px -14px rgb(28 26 23 / 0.28);
   --chat-task: #ebe5d8;
-  --chat-duty: #ebe5d8;
+  --chat-conductor: #ebe5d8;
   --step-fill: var(--ground);
   --step-line: var(--ink);
   --sign: var(--ink);
@@ -704,7 +704,7 @@ const NOTICE = 'Typy zadań z egzaminu · nowe liczby w każdej powtórce'
   white-space: nowrap;
 }
 
-.vb-post--duty .vb-post__who {
+.vb-post--conductor .vb-post__who {
   background: var(--amber);
   color: #1b1400;
 }

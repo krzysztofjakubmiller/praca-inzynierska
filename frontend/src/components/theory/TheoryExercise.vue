@@ -10,7 +10,7 @@ import { Rejected, type Picture } from '@/practice'
 import { checkExercise, type Exercise } from '@/theory'
 
 // Zadanie przykładowe z notatki: wynik można sprawdzać wiele razy, kroki rozwiązania odsłania się
-// po jednym, a Dyżurny i tablica działają jak przy zadaniach z matur. Bez punktów i powtórek.
+// po jednym, a Konduktor i tablica działają jak przy zadaniach z matur. Bez punktów i powtórek.
 const props = defineProps<{ exercise: Exercise; number: number; about: string }>()
 
 const emit = defineEmits<{ done: [] }>()
@@ -49,7 +49,7 @@ async function check() {
   busy.value = false
 }
 
-// Tablica idzie do Dyżurnego tylko wtedy, gdy coś się na niej zmieniło od ostatniego razu.
+// Tablica idzie do Konduktora tylko wtedy, gdy coś się na niej zmieniło od ostatniego razu.
 let boardSent: number | null = null
 async function newBoard(): Promise<Picture | null> {
   const version = whiteboard.value?.version() ?? null
@@ -107,7 +107,7 @@ async function newBoard(): Promise<Picture | null> {
         {{ shownSteps ? 'Następny krok' : 'Pokaż krok po kroku' }}
       </button>
       <button type="button" class="button button--quiet" @click="tutor?.open()">
-        Zapytaj Dyżurnego
+        Zapytaj Konduktora
       </button>
     </div>
 

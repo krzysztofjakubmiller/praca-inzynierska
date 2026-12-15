@@ -39,14 +39,14 @@ describe('AiSolution', () => {
 
   it('drops a broken solution and offers a retry', async () => {
     serverAnswers(
-      stream(['delta', { text: 'Krok 1.' }], ['error', { message: 'Dyżurny przerwał.' }]),
+      stream(['delta', { text: 'Krok 1.' }], ['error', { message: 'Konduktor przerwał.' }]),
     )
     const wrapper = mount(AiSolution, { props: { taskId: 7 } })
 
     await wrapper.find('button').trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Dyżurny przerwał.')
+    expect(wrapper.text()).toContain('Konduktor przerwał.')
     expect(wrapper.text()).not.toContain('Krok 1.')
     expect(wrapper.find('button').text()).toBe('Spróbuj ponownie')
   })

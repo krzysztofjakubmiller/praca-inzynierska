@@ -27,7 +27,7 @@ function send() {
   emit('done', { answers: answers.value.map((answer) => answer.trim()) })
 }
 
-// Przycisk wysyłki stoi w rzędzie przycisków zadania, razem z „Zapytaj Dyżurnego”.
+// Przycisk wysyłki stoi w rzędzie przycisków zadania, razem z „Zapytaj Konduktora”.
 defineExpose({ ready, send })
 </script>
 
@@ -49,7 +49,7 @@ defineExpose({ ready, send })
     </template>
     <template v-else>
       <p class="open-answer__intro">
-        To zadanie na dowodzenie. Rozwiąż je w zeszycie albo na tablicy i oddaj dyżurnemu
+        To zadanie na dowodzenie. Rozwiąż je w zeszycie albo na tablicy i oddaj konduktorowi
         przyciskiem poniżej.
       </p>
     </template>

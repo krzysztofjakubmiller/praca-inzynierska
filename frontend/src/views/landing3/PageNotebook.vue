@@ -23,7 +23,7 @@ import {
 import { plural } from '@/utils/plural'
 import { formatPrice } from '@/utils/tickets'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
-import DutyChat from '@/components/landing2/DutyChat.vue'
+import ConductorChat from '@/components/landing3/ConductorChat.vue'
 import FounderSlot from '@/components/landing2/FounderSlot.vue'
 import OpinionList from '@/components/landing2/OpinionList.vue'
 import FaqList from '@/components/landing3/FaqList.vue'
@@ -140,7 +140,7 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
             </li>
           </ul>
         </div>
-        <DutyChat v-reveal class="nb-card" />
+        <ConductorChat v-reveal class="nb-card" />
       </section>
 
       <section class="nb-section nb-split" aria-labelledby="nb-steps-title">
@@ -203,14 +203,14 @@ function daysLeft(exam: (typeof EXAMS)[number]): string {
   --hairline: rgb(20 33 61 / 0.16);
   --pen: #1f4fae;
   --red: #d42f23;
-  --duty: var(--pen);
+  --conductor: var(--pen);
   --sign: var(--pen);
   --step-line: var(--pen);
   --step-fill: var(--ground);
   --radius: 0.5rem;
   --card-shadow: 0 1px 1px rgb(20 33 61 / 0.08), 0 12px 22px -14px rgb(20 33 61 / 0.3);
   --chat-task: #eef2fb;
-  --chat-duty: #eef2fb;
+  --chat-conductor: #eef2fb;
   --display-stretch: 92%;
   --display-weight: 800;
   --sketch-color: var(--pen);

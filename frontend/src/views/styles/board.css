@@ -11,10 +11,10 @@
   --danger: #ff8b7b;
   --correct: #4fd58d;
   --amber: #ffb224;
-  --duty: var(--amber);
+  --conductor: var(--amber);
   --radius: 1rem;
   --chat-task: #29261f;
-  --chat-duty: #29261f;
+  --chat-conductor: #29261f;
 
   /* Linie mapy w jaśniejszych odcieniach, tak jak w ciemnym motywie aplikacji. */
   --line-1: #dba840;
