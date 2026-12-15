@@ -5,6 +5,7 @@ import {
   formatTime,
   handInBody,
   isAnswered,
+  keyText,
   openTask,
   pause,
   planLead,
@@ -235,5 +236,12 @@ describe('scoreGroups', () => {
     expect(scoreGroups([done('ciagi', 1, 2, false)]).map((group) => group.title)).toEqual([
       'Wynik w tematach',
     ])
+  })
+})
+
+describe('keyText', () => {
+  it('przy zamkniętych rozdziela litery, a otwarte zostawia bez zmian', () => {
+    expect(keyText({ answer_format: 'prawda-falsz', key: 'PFP' })).toBe('P, F, P')
+    expect(keyText({ answer_format: 'otwarte', key: '$x = 3$' })).toBe('$x = 3$')
   })
 })

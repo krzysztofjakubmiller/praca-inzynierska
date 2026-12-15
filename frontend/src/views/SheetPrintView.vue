@@ -1,0 +1,437 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { useRouter } from 'vue-router'
+import AppIcon from '@/components/AppIcon.vue'
+import TaskFigure from '@/components/figures/TaskFigure.vue'
+import ServerProblem from '@/components/ServerProblem.vue'
+import MatchingTable from '@/components/task/MatchingTable.vue'
+import MathText from '@/components/task/MathText.vue'
+import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
+import { EXAMS } from '@/config/exams'
+import { coordinatePlaneSpan, numberLineRange } from '@/figures'
+import { Rejected, splitInstructions, type PracticeTask } from '@/practice'
+import {
+  keyText,
+  loadAnswers,
+  loadSheet,
+  sheetsPage,
+  sheetTitle,
+  taskNumber,
+  type Sheet,
+} from '@/sheets'
+
+// Arkusz do wydruku z przeglądarki (A4, także „Zapisz jako PDF”). Arkusz sprawdzający przychodzi
+// z serwera już z liczbami swojego wariantu, więc wydruk pokazuje to samo co ekran.
+const props = defineProps<{ exam: string; sheetKey: string }>()
+
+const router = useRouter()
+const sheet = ref<Sheet | null>(null)
+const answers = ref<Record<number, string>>({})
+const withKey = ref(false)
+const offline = ref(false)
+// Miejsce na rozwiązanie w milimetrach, według id zadania (fitToPages).
+const room = ref<Record<number, number>>({})
+const paper = useTemplateRef<HTMLElement>('paper')
+const examName = computed(() => EXAMS.find((item) => item.id === props.exam)!.name)
+
+async function load() {
+  offline.value = false
+  try {
+    const [loaded, keys] = await Promise.all([
+      loadSheet(props.exam, props.sheetKey),
+      loadAnswers(props.exam, props.sheetKey),
+    ])
+    sheet.value = loaded
+    answers.value = Object.fromEntries(keys.map((row) => [row.task_id, row.key]))
+    room.value = Object.fromEntries(loaded.tasks.map((task) => [task.id, wantedRoom(task)]))
+    await fitToPages()
+  } catch (error) {
+    if (error instanceof Rejected && error.status === 401) {
+      await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
+      return
+    }
+    offline.value = true
+  }
+}
+
+function choices(task: PracticeTask) {
+  return Object.entries(task.choices ?? {}).map(([label, text]) => ({ label, text }))
+}
+
+// Krótkie odpowiedzi bez rysunków w jednym wierszu, jak w arkuszu CKE.
+function inRow(task: PracticeTask): boolean {
+  return (
+    task.answer_format === 'wielokrotny-wybor' &&
+    !Object.keys(task.figures ?? {}).some((label) => label !== 'content') &&
+    choices(task).every((choice) => choice.text.length <= 18)
+  )
+}
+
+function figures(task: PracticeTask) {
+  const all = Object.values(task.figures ?? {})
+  return { range: numberLineRange(all), span: coordinatePlaneSpan(all) }
+}
+
+// Miejsce na rozwiązanie: przy zamkniętych na krótkie obliczenia, przy otwartych rośnie
+// z punktami.
+function wantedRoom(task: PracticeTask): number {
+  return task.answer_format === 'otwarte' ? Math.min(30 + task.max_points * 25, 155) : 20
+}
+
+// Strona A4 bez marginesów @page ma 269 mm, a zadanie nie może przejść na następną. Kartka na
+// ekranie ma szerokość wydruku, więc wysokość treści zmierzona tutaj będzie taka sama na
+// papierze. Gdy treść z pełnym miejscem się nie mieści, miejsce się skraca.
+async function fitToPages() {
+  await nextTick()
+  await document.fonts.ready
+  const millimetre = 96 / 25.4
+  const articles = paper.value!.querySelectorAll('.print-sheet__task')
+  sheet.value!.tasks.forEach((task, index) => {
+    const content =
+      articles[index]!.getBoundingClientRect().height / millimetre - room.value[task.id]!
+    room.value[task.id] = Math.max(20, Math.min(wantedRoom(task), 262 - content))
+  })
+}
+
+function print() {
+  window.print()
+}
+
+onMounted(load)
+</script>
+
+<template>
+  <div class="print-sheet">
+    <div class="print-sheet__controls no-print">
+      <RouterLink class="print-sheet__back" :to="sheetsPage(exam, sheet?.check ?? null)">
+        <AppIcon name="chevron-left" class="print-sheet__chevron" />
+        Arkusze
+      </RouterLink>
+      <label class="print-sheet__toggle">
+        <input v-model="withKey" type="checkbox" />
+        Klucz odpowiedzi na końcu
+      </label>
+      <button type="button" class="button" :disabled="!sheet" @click="print">Drukuj</button>
+    </div>
+    <p class="print-sheet__hint no-print">
+      W oknie druku jako drukarkę można wybrać „Zapisz jako PDF”.
+    </p>
+
+    <ServerProblem v-if="offline" class="no-print" @retry="load" />
+
+    <main v-else-if="sheet" ref="paper" class="print-sheet__paper">
+      <header class="print-sheet__header">
+        <p class="print-sheet__exam">{{ examName }}</p>
+        <h1 class="print-sheet__title">{{ sheetTitle(sheet) }}</h1>
+        <p>
+          Czas: {{ sheet.minutes }} min · {{ sheet.points }} pkt
+          <template v-if="sheet.missing.length">
+            · bez zadań nr {{ sheet.missing.join(', ') }}
+          </template>
+        </p>
+        <p class="print-sheet__name">Imię i nazwisko: <span /></p>
+      </header>
+
+      <article v-for="task in sheet.tasks" :key="task.id" class="print-sheet__task">
+        <h2 class="print-sheet__number">
+          Zadanie {{ taskNumber(task) }}. <span>({{ task.max_points }} pkt)</span>
+        </h2>
+        <MathText
+          v-for="(part, index) in splitInstructions(task.content)"
+          :key="index"
+          :text="part.text"
+          :class="{ 'print-sheet__instruction': part.instruction }"
+        />
+        <div v-if="task.figures?.content" class="print-sheet__figure">
+          <TaskFigure
+            :figure="task.figures.content"
+            :range="figures(task).range"
+            :span="figures(task).span"
+          />
+        </div>
+
+        <div
+          v-if="task.answer_format === 'wielokrotny-wybor' || task.answer_format === 'dwa-wybory'"
+          class="print-sheet__choices"
+          :class="{
+            'print-sheet__choices--pairs': task.answer_format === 'dwa-wybory',
+            'print-sheet__choices--row': inRow(task),
+          }"
+        >
+          <div v-for="choice in choices(task)" :key="choice.label" class="print-sheet__choice">
+            <strong>{{ choice.label }}.</strong>
+            <span>
+              <MathText :text="choice.text" />
+              <div v-if="task.figures?.[choice.label]" class="print-sheet__figure">
+                <TaskFigure
+                  :figure="task.figures[choice.label]!"
+                  :range="figures(task).range"
+                  :span="figures(task).span"
+                />
+              </div>
+            </span>
+          </div>
+        </div>
+        <TrueFalseTable
+          v-else-if="task.answer_format === 'prawda-falsz'"
+          :choices="choices(task)"
+        />
+        <MatchingTable
+          v-else-if="task.answer_format === 'dobieranie'"
+          :choices="choices(task)"
+          :connector="task.connector ?? ''"
+        />
+
+        <div
+          class="print-sheet__space"
+          :style="{ height: `${room[task.id]}mm` }"
+          aria-hidden="true"
+        />
+      </article>
+
+      <section v-if="withKey" class="print-sheet__key">
+        <h2 class="print-sheet__title">Klucz odpowiedzi</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Zadanie</th>
+              <th>Odpowiedź</th>
+              <th>Pkt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="task in sheet.tasks" :key="task.id">
+              <td>{{ taskNumber(task) }}</td>
+              <td>
+                <MathText
+                  :text="
+                    keyText({ answer_format: task.answer_format, key: answers[task.id] ?? '' })
+                  "
+                />
+              </td>
+              <td>{{ task.max_points }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+/* Zawsze jasna kartka, niezależnie od motywu: tak wygląda wydruk i tak wygląda podgląd. */
+.print-sheet {
+  --ground: #ffffff;
+  --surface: #ffffff;
+  --ink: #111111;
+  --ink-soft: #444444;
+  --hairline: #b5b5b5;
+
+  min-height: 100svh;
+  padding: 1rem var(--gutter) 3rem;
+  background: #e4e4e4;
+  color: var(--ink);
+  color-scheme: light;
+  page: sheet;
+}
+
+.print-sheet__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  max-width: 210mm;
+  margin-inline: auto;
+}
+
+.print-sheet__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-right: auto;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.print-sheet__chevron {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.print-sheet__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.print-sheet__toggle input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.print-sheet__hint {
+  max-width: 210mm;
+  margin: 0.25rem auto 1rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.print-sheet__paper {
+  max-width: 210mm;
+  margin-inline: auto;
+  padding: 14mm;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.15);
+  font-size: 11pt;
+  line-height: 1.5;
+}
+
+.print-sheet__header {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.print-sheet__exam {
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-sheet__title {
+  font-size: 18pt;
+  line-height: 1.2;
+}
+
+.print-sheet__name {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.print-sheet__name span {
+  flex: 1;
+  border-bottom: 1px solid var(--ink);
+}
+
+.print-sheet__task {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  break-inside: avoid;
+}
+
+.print-sheet__number {
+  font-size: 12pt;
+}
+
+.print-sheet__number span {
+  font-weight: 400;
+}
+
+.print-sheet__instruction {
+  color: var(--ink-soft);
+  font-size: 10pt;
+}
+
+.print-sheet__choices {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.print-sheet__choices--pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.print-sheet__choices--row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.print-sheet__choice {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+/* Rysunki na ekranie zajmują całą szerokość; na kartce tyle, ile w arkuszu CKE. */
+.print-sheet__figure {
+  width: min(100%, 85mm);
+}
+
+.print-sheet__figure :deep(svg) {
+  width: 100%;
+  height: auto;
+  max-height: 70mm;
+}
+
+/* Kratka 5 mm jak w zeszycie. print-color-adjust, bo bez niego przeglądarka pomija tła
+   przy druku. */
+.print-sheet__space {
+  border: 1px solid var(--hairline);
+  background-image:
+    linear-gradient(to right, #d4d4d4 1px, transparent 1px),
+    linear-gradient(to bottom, #d4d4d4 1px, transparent 1px);
+  background-size: 5mm 5mm;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.print-sheet__key {
+  break-before: page;
+  display: grid;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.print-sheet__key table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.print-sheet__key th,
+.print-sheet__key td {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .print-sheet__paper {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+</style>
+
+<style>
+@page sheet {
+  size: A4;
+  margin: 14mm;
+}
+
+/* Tło strony z motywu (np. ciemnego) nie może przejść na wydruk. */
+@media print {
+  html:has(.print-sheet),
+  html:has(.print-sheet) body {
+    background: #ffffff;
+  }
+}
+</style>

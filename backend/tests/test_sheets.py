@@ -105,6 +105,12 @@ def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
     assert "answer" not in data["tasks"][0]
 
 
+def test_answer_key_comes_separately_for_printing(client, account, sheet):
+    response = client.get(f"/api/sheets/matura-podstawowa/{KEY_2025}/answers", headers=COOKIE)
+
+    assert response.json() == [{"task_id": task.id, "key": task.answer} for task in sheet]
+
+
 def test_tasks_from_studied_topics_are_marked(client, account, sheet, session):
     sheet[1].topic_id = row_id(session, Topic, "matura-podstawowa", "ciagi")
     session.flush()
@@ -507,3 +513,19 @@ def test_check_sheet_has_the_same_variant_for_everyone(client, account, check_sh
         pick_variant(session, second, 1),
     ]
     assert cke[0]["last"] is None
+
+
+def test_check_sheet_key_has_the_numbers_of_its_variant(client, account, check_sheet, session):
+    first, second = check_sheet
+    session.get(TaskTemplate, second.id).review_status = "bez-wariantu"
+    session.flush()
+
+    response = client.get("/api/sheets/matura-podstawowa/sprawdzajacy-1/answers", headers=COOKIE)
+
+    assert response.json() == [
+        {
+            "task_id": first.id,
+            "key": variant_of(session, first, pick_variant(session, first, 1))["answer"],
+        },
+        {"task_id": second.id, "key": second.answer},
+    ]

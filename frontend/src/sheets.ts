@@ -132,6 +132,11 @@ export function sheetTitle(
   return `${sheet.source}${month} ${sheet.year}${formula}`
 }
 
+/** Klucz tak, jak pisze go CKE: przy zamkniętych litery po przecinku, np. „P, F, P”. */
+export function keyText(task: { answer_format: AnswerFormat; key: string }): string {
+  return task.answer_format === 'otwarte' ? task.key : task.key.split('').join(', ')
+}
+
 export function taskNumber(task: { number: number; subnumber: number | null }): string {
   return task.subnumber ? `${task.number}.${task.subnumber}` : `${task.number}`
 }
@@ -362,6 +367,13 @@ export function sheetsPage(exam: string, check: number | null) {
 
 export function loadSheet(exam: string, key: string): Promise<Sheet> {
   return request(`/${exam}/${key}`)
+}
+
+export function loadAnswers(
+  exam: string,
+  key: string,
+): Promise<{ task_id: number; key: string }[]> {
+  return request(`/${exam}/${key}/answers`)
 }
 
 export function handIn(

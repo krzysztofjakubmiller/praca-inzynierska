@@ -373,6 +373,22 @@ def get_sheet(
     }
 
 
+# Klucz do wydruku arkusza, osobno od samego arkusza, żeby nie przychodził przy rozwiązywaniu.
+# W arkuszu sprawdzającym z liczb wariantu, tych samych co na ekranie.
+@router.get("/{exam}/{key}/answers")
+def sheet_answers(
+    exam: ExamCode,
+    key: str,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    _, tasks, variants = sheet_for_student(session, exam, key)
+    return [
+        {"task_id": task.id, "key": answer_key(shown)}
+        for task, shown in zip(tasks, shown_tasks(session, tasks, variants), strict=True)
+    ]
+
+
 def answered(task: Task, given: SheetAnswer | None) -> bool:
     if given is None:
         return False

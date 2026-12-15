@@ -111,11 +111,17 @@ onMounted(load)
             <button
               v-if="started.includes(sheet.key)"
               type="button"
-              class="sheets__again"
+              class="sheets__link"
               @click="startOver(sheet.key)"
             >
               Zacznij od nowa
             </button>
+            <RouterLink
+              class="sheets__link"
+              :to="{ name: 'sheet-print', params: { exam, sheetKey: sheet.key } }"
+            >
+              Drukuj
+            </RouterLink>
           </div>
         </li>
       </ul>
@@ -222,7 +228,9 @@ onMounted(load)
   gap: 0.75rem;
 }
 
-.sheets__again {
+.sheets__link {
+  display: inline-flex;
+  align-items: center;
   min-height: 2.75rem;
   padding: 0;
   border: 0;

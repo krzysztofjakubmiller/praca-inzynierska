@@ -4,6 +4,7 @@ import MathText from '@/components/task/MathText.vue'
 import {
   finalPoints,
   formatTime,
+  keyText,
   scoreGroups,
   sheetTitle,
   taskNumber,
@@ -86,10 +87,6 @@ function given(task: SheetResultTask): string {
   return task.answer?.trim() ? task.answer.split('').join(', ') : 'brak'
 }
 
-function key(task: SheetResultTask): string {
-  return task.answer_format === 'otwarte' ? task.key : task.key.split('').join(', ')
-}
-
 function percent(part: number, whole: number): string {
   return `${Math.round((part / whole) * 100)}%`
 }
@@ -163,7 +160,7 @@ function percent(part: number, whole: number): string {
         <p>
           {{ mine ? 'Twoja odpowiedź' : 'Odpowiedź ucznia' }}: <MathText :text="given(task)" />
           <template v-if="task.points < task.max_points">
-            · poprawna: <MathText :text="key(task)" />
+            · poprawna: <MathText :text="keyText(task)" />
           </template>
         </p>
 
