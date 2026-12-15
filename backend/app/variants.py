@@ -111,10 +111,19 @@ class Param(Strict):
         return [low + index * step for index in range(int((high - low) / step) + 1)]
 
 
+# Fragment tekstu, który zależy od wylosowanej liczby, a nie da się go policzyć, np. suma
+# b składników: dla b = 3 „3^{[[n]]} + 3^{[[n]]} + 3^{[[n]]}”. Wstawiany jako [[nazwa]].
+class TextByParam(Strict):
+    by: Name
+    # Tekst dla każdej wartości parametru by, kluczem jest wartość zapisana jak w original.
+    values: dict[str, str]
+
+
 class Template(Strict):
     params: dict[Name, Param] = Field(min_length=1)
     # Wartości liczone z parametrów, w kolejności zapisu.
     computed: dict[Name, str] = {}
+    texts: dict[Name, TextByParam] = {}
     # Wyrażenia, które po podstawieniu liczb muszą być prawdą, np. "k != b".
     conditions: list[str] = []
     content: str
@@ -138,6 +147,15 @@ class Template(Strict):
             raise ValueError(f"nazwa {', '.join(sorted(reserved))} jest zajęta przez funkcję")
         if set(self.original) != set(self.params):
             raise ValueError("original ma mieć wartość każdego parametru i nic więcej")
+        for name, text in self.texts.items():
+            if name in self.params or name in self.computed or name in FUNCTIONS:
+                raise ValueError(f"nazwa tekstu {name} jest już zajęta")
+            if text.by not in self.params:
+                raise ValueError(f"tekst {name} zależy od {text.by}, a to nie jest parametr")
+            needed = {str(to_json(value)) for value in self.params[text.by].options()}
+            missing = ", ".join(sorted(needed - set(text.values)))
+            if missing:
+                raise ValueError(f"tekst {name} nie ma wersji dla {text.by} = {missing}")
         return self
 
 
@@ -261,17 +279,27 @@ def conditions_hold(template: Template, values: dict) -> bool:
     return True
 
 
+def with_texts(template: Template, values: dict, text: str) -> str:
+    for name, choice in template.texts.items():
+        text = text.replace(f"[[{name}]]", choice.values[str(to_json(values[choice.by]))])
+    return text
+
+
 def render(template: Template, params: dict) -> dict:
     values = all_values(template, params)
+
+    def filled(text: str) -> str:
+        return fill(with_texts(template, values, text), values)
+
     rendered = {
-        "content": fill(template.content, values),
+        "content": filled(template.content),
         "choices": None,
         "figures": None,
-        "answer": fill(template.answer, values),
+        "answer": filled(template.answer),
         "scoring": None,
     }
     if template.choices is not None:
-        rendered["choices"] = {label: fill(text, values) for label, text in template.choices.items()}
+        rendered["choices"] = {label: filled(text) for label, text in template.choices.items()}
     if template.figures is not None:
         try:
             figures = FIGURES.validate_python(fill_json(template.figures, values))

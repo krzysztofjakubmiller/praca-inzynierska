@@ -247,6 +247,58 @@ def test_word_format_like_cke():
         render(too_big, {"a": 3, "b": 2, "c": 5})
 
 
+SUM = dict(
+    content="Liczba $3^{5} + 3^{5} + 3^{5}$ jest równa",
+    answer_format="wielokrotny-wybor",
+    choices={"A": "$3^{15}$", "B": "$3^{6}$", "C": "$9^{5}$", "D": "$9^{15}$"},
+    answer="B",
+)
+
+
+def sum_template(**changes):
+    template = {
+        "params": {"b": {"one_of": [3, 4]}, "n": {"from": 5, "to": 20}},
+        "texts": {
+            "suma": {
+                "by": "b",
+                "values": {
+                    "3": "3^{[[n]]} + 3^{[[n]]} + 3^{[[n]]}",
+                    "4": "4^{[[n]]} + 4^{[[n]]} + 4^{[[n]]} + 4^{[[n]]}",
+                },
+            }
+        },
+        "content": "Liczba $[[suma]]$ jest równa",
+        "choices": {
+            "A": "$[[b]]^{[[b*n]]}$",
+            "B": "$[[b]]^{[[n + 1]]}$",
+            "C": "$[[b^2]]^{[[n]]}$",
+            "D": "$[[b^2]]^{[[b*n]]}$",
+        },
+        "answer": "B",
+        "original": {"b": 3, "n": 5},
+    }
+    template.update(changes)
+    return template
+
+
+def test_text_chosen_by_param_value():
+    template = Template.model_validate(sum_template())
+
+    assert render(template, {"b": 4, "n": 7})["content"] == (
+        "Liczba $4^{7} + 4^{7} + 4^{7} + 4^{7}$ jest równa"
+    )
+    assert check_template(Task(**SUM), sum_template())["passed"] is True
+
+
+def test_text_needs_a_version_for_every_value_of_its_param():
+    texts = {"suma": {"by": "b", "values": {"3": "3^{[[n]]} + 3^{[[n]]} + 3^{[[n]]}"}}}
+
+    result = check_template(Task(**SUM), sum_template(texts=texts))
+
+    assert result["passed"] is False
+    assert "nie ma wersji dla b = 4" in result["problems"][0]
+
+
 def test_decimal_format_needs_a_finite_decimal():
     template = Template.model_validate(powers_template(content="$[[a/3 | dziesietnie]]$"))
 
