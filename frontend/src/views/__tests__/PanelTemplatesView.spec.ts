@@ -160,7 +160,7 @@ describe('PanelTemplatesView', () => {
     })
   })
 
-  it('counts open comments and filters tasks that have them', async () => {
+  it('counts open comments and filters tasks with or without them', async () => {
     const wrapper = await shown()
     const tasks = vi.spyOn(panelApi, 'tasks').mockResolvedValue([TASK])
 
@@ -171,5 +171,11 @@ describe('PanelTemplatesView', () => {
 
     expect(tasks).toHaveBeenLastCalledWith(expect.objectContaining({ commented: 'true' }))
     expect(router.currentRoute.value.query.komentarze).toBe('true')
+
+    await wrapper.findAll('select')[4]!.setValue('false')
+    await flushPromises()
+
+    expect(tasks).toHaveBeenLastCalledWith(expect.objectContaining({ commented: 'false' }))
+    expect(router.currentRoute.value.query.komentarze).toBe('false')
   })
 })

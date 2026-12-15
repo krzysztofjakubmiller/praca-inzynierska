@@ -215,7 +215,7 @@ def test_empty_comment_is_rejected(client, session):
     assert response.json()["detail"] == ["Komentarz jest pusty."]
 
 
-def test_task_list_counts_and_filters_open_comments(client, session):
+def test_task_list_counts_and_filters_by_open_comments(client, session):
     commented = make_task(session, **POWERS)
     fixed = make_task(session, **POWERS, number=6)
     for task in (commented, fixed):
@@ -230,3 +230,5 @@ def test_task_list_counts_and_filters_open_comments(client, session):
     assert (counts[commented.id], counts[fixed.id]) == (1, 0)
     listed = client.get("/api/panel/tasks", params={"commented": True}).json()
     assert [item["id"] for item in listed] == [commented.id]
+    without = client.get("/api/panel/tasks", params={"commented": False}).json()
+    assert [item["id"] for item in without] == [fixed.id]

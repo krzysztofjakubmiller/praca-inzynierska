@@ -159,7 +159,8 @@ watch(
           Komentarze
           <select v-model="filters.commented">
             <option value="">wszystkie</option>
-            <option value="true">do poprawki</option>
+            <option value="true">z komentarzami</option>
+            <option value="false">bez komentarzy</option>
           </select>
         </label>
       </div>

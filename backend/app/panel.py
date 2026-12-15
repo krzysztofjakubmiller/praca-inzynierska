@@ -172,8 +172,8 @@ def list_tasks(
     # Status szablonu wariantów albo „brak” dla zadań bez szablonu.
     template: str | None = None,
     sheet: str | None = None,
-    # Tylko zadania z nieodhaczonymi komentarzami do szablonu.
-    commented: bool = False,
+    # Zadania z nieodhaczonymi komentarzami do szablonu (True) albo bez nich (False).
+    commented: bool | None = None,
     session: Session = Depends(get_session),
 ):
     open_comments = (
@@ -215,8 +215,8 @@ def list_tasks(
         # Zadania arkusza w kolejności z arkusza, a nie w kolejności dodania do bazy.
         query = query.where(*sheet_conditions(sheet)).order_by(None)
         query = query.order_by(Task.number, Task.subnumber)
-    if commented:
-        query = query.where(open_comments > 0)
+    if commented is not None:
+        query = query.where(open_comments > 0 if commented else open_comments == 0)
 
     return [
         {
