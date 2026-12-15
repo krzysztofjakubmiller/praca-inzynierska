@@ -105,10 +105,13 @@ def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
     assert "answer" not in data["tasks"][0]
 
 
-def test_answer_key_comes_separately_for_printing(client, account, sheet):
-    response = client.get(f"/api/sheets/matura-podstawowa/{KEY_2025}/answers", headers=COOKIE)
+def test_only_the_owner_gets_the_answer_key(client, account, sheet):
+    path = f"/api/panel/sheets/matura-podstawowa/{KEY_2025}/answers"
+
+    response = client.get(path, headers=PANEL)
 
     assert response.json() == [{"task_id": task.id, "key": task.answer} for task in sheet]
+    assert client.get(path, headers=COOKIE).status_code == 401
 
 
 def test_tasks_from_studied_topics_are_marked(client, account, sheet, session):
@@ -520,7 +523,9 @@ def test_check_sheet_key_has_the_numbers_of_its_variant(client, account, check_s
     session.get(TaskTemplate, second.id).review_status = "bez-wariantu"
     session.flush()
 
-    response = client.get("/api/sheets/matura-podstawowa/sprawdzajacy-1/answers", headers=COOKIE)
+    response = client.get(
+        "/api/panel/sheets/matura-podstawowa/sprawdzajacy-1/answers", headers=PANEL
+    )
 
     assert response.json() == [
         {

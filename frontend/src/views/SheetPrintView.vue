@@ -7,18 +7,12 @@ import ServerProblem from '@/components/ServerProblem.vue'
 import MatchingTable from '@/components/task/MatchingTable.vue'
 import MathText from '@/components/task/MathText.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
+import { savedPassword } from '@/access'
 import { EXAMS } from '@/config/exams'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
+import { panelApi } from '@/panel/api'
 import { Rejected, splitInstructions, type PracticeTask } from '@/practice'
-import {
-  keyText,
-  loadAnswers,
-  loadSheet,
-  sheetsPage,
-  sheetTitle,
-  taskNumber,
-  type Sheet,
-} from '@/sheets'
+import { keyText, loadSheet, sheetsPage, sheetTitle, taskNumber, type Sheet } from '@/sheets'
 
 // Arkusz do wydruku z przeglądarki (A4, także „Zapisz jako PDF”). Arkusz sprawdzający przychodzi
 // z serwera już z liczbami swojego wariantu, więc wydruk pokazuje to samo co ekran.
@@ -28,6 +22,8 @@ const router = useRouter()
 const sheet = ref<Sheet | null>(null)
 const answers = ref<Record<number, string>>({})
 const withKey = ref(false)
+// Klucz drukuje tylko właściciel; uczeń mógłby go pobrać w trakcie arkusza.
+const owner = savedPassword('panel') !== null
 const offline = ref(false)
 // Miejsce na rozwiązanie w milimetrach, według id zadania (fitToPages).
 const room = ref<Record<number, number>>({})
@@ -39,7 +35,7 @@ async function load() {
   try {
     const [loaded, keys] = await Promise.all([
       loadSheet(props.exam, props.sheetKey),
-      loadAnswers(props.exam, props.sheetKey),
+      owner ? panelApi.sheetAnswers(props.exam, props.sheetKey) : [],
     ])
     sheet.value = loaded
     answers.value = Object.fromEntries(keys.map((row) => [row.task_id, row.key]))
@@ -107,7 +103,7 @@ onMounted(load)
         <AppIcon name="chevron-left" class="print-sheet__chevron" />
         Arkusze
       </RouterLink>
-      <label class="print-sheet__toggle">
+      <label v-if="owner" class="print-sheet__toggle">
         <input v-model="withKey" type="checkbox" />
         Klucz odpowiedzi na końcu
       </label>

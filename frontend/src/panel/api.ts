@@ -253,6 +253,8 @@ export const panelApi = {
   survey: () => request<SurveyResults>('/survey'),
   sheetAttempts: () => request<SheetAttempt[]>('/sheets'),
   sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
+  sheetAnswers: (exam: string, key: string) =>
+    request<{ task_id: number; key: string }[]>(`/sheets/${exam}/${key}/answers`),
   // Ocena admina przy zadaniu otwartym; null ją usuwa.
   saveAdminPoints: (attemptId: number, taskId: number, points: number | null) =>
     request<SheetResult & { email: string }>(

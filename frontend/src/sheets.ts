@@ -369,13 +369,6 @@ export function loadSheet(exam: string, key: string): Promise<Sheet> {
   return request(`/${exam}/${key}`)
 }
 
-export function loadAnswers(
-  exam: string,
-  key: string,
-): Promise<{ task_id: number; key: string }[]> {
-  return request(`/${exam}/${key}/answers`)
-}
-
 export function handIn(
   exam: string,
   key: string,

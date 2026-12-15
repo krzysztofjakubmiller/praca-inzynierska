@@ -373,22 +373,6 @@ def get_sheet(
     }
 
 
-# Klucz do wydruku arkusza, osobno od samego arkusza, żeby nie przychodził przy rozwiązywaniu.
-# W arkuszu sprawdzającym z liczb wariantu, tych samych co na ekranie.
-@router.get("/{exam}/{key}/answers")
-def sheet_answers(
-    exam: ExamCode,
-    key: str,
-    account: Account = Depends(current_account),
-    session: Session = Depends(get_session),
-):
-    _, tasks, variants = sheet_for_student(session, exam, key)
-    return [
-        {"task_id": task.id, "key": answer_key(shown)}
-        for task, shown in zip(tasks, shown_tasks(session, tasks, variants), strict=True)
-    ]
-
-
 def answered(task: Task, given: SheetAnswer | None) -> bool:
     if given is None:
         return False
@@ -647,6 +631,17 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     email = session.get(Account, attempt.account_id).email
     return {**attempt_result(session, attempt), "email": email}
+
+
+# Klucz do wydruku arkusza tylko dla właściciela: uczeń mógłby go pobrać w trakcie arkusza.
+# W arkuszu sprawdzającym z liczb wariantu, tych samych co na ekranie.
+@panel_router.get("/{exam}/{key}/answers")
+def sheet_answers(exam: ExamCode, key: str, session: Session = Depends(get_session)):
+    _, tasks, variants = sheet_for_student(session, exam, key)
+    return [
+        {"task_id": task.id, "key": answer_key(shown)}
+        for task, shown in zip(tasks, shown_tasks(session, tasks, variants), strict=True)
+    ]
 
 
 @panel_router.put("/{attempt_id}/tasks/{task_id}/points")
