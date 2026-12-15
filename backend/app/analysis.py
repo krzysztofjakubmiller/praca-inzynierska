@@ -10,13 +10,14 @@ from app.practice import CLOSED_FORMATS
 # hasła dostępu.
 router = APIRouter(prefix="/api/analiza")
 
-# Parametry wag lat. Zestawienia liczy przeglądarka, bo zmieniają się razem
-# z filtrami i wagą, a stąd bierze tylko wartości początkowe.
-# Arkusze sprzed 2023 są pisane pod starą podstawę programową, więc nie wchodzą do analizy.
-FIRST_YEAR = 2023
-# Od 2025 matura ma nową formę i te arkusze liczą się w pełni. Starsze dostają wspólną wagę,
-# którą uczeń może zmienić suwakiem.
-FULL_WEIGHT_FROM = 2025
+# Progi lat ma tylko matura podstawowa. E8 i rozszerzenie biorą wszystkie arkusze, każdy
+# z pełną wagą. Zestawienia liczy przeglądarka, a stąd bierze tylko wartości początkowe.
+# Arkusze podstawy sprzed 2023 są pisane pod starą podstawę programową, więc nie wchodzą do
+# analizy.
+FIRST_YEAR = {"matura-podstawowa": 2023}
+# Od 2025 matura podstawowa ma nową formę i te arkusze liczą się w pełni. Starsze dostają
+# wspólną wagę, którą uczeń może zmienić suwakiem.
+FULL_WEIGHT_FROM = {"matura-podstawowa": 2025}
 OLDER_WEIGHT = 0.5
 
 
@@ -53,7 +54,7 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
         .join(SourceKind, SourceKind.id == Task.source_kind_id)
         .where(
             Task.exam_id == exam_id,
-            Task.year >= FIRST_YEAR,
+            Task.year >= FIRST_YEAR.get(exam_code, 0),
         )
     ).all()
 
@@ -76,7 +77,8 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
             for task in tasks
         ],
         "params": {
-            "full_weight_from": FULL_WEIGHT_FROM,
+            # 0, czyli każdy rok liczy się w pełni, a suwak wagi znika.
+            "full_weight_from": FULL_WEIGHT_FROM.get(exam_code, 0),
             "older_weight": OLDER_WEIGHT,
         },
     }

@@ -121,8 +121,10 @@ function toggle<T>(set: Set<T>, value: T) {
       <div class="analysis__intro">
         <h1 class="analysis__title">Analiza arkuszy</h1>
         <p class="analysis__lead">
-          Które tematy najbardziej opłaca się powtórzyć: punkty z arkuszy CKE, nowsze lata liczone
-          mocniej.
+          Które tematy najbardziej opłaca się powtórzyć: punkty z arkuszy CKE<template
+            v-if="olderYears.length"
+            >, nowsze lata liczone mocniej</template
+          >.
         </p>
       </div>
 

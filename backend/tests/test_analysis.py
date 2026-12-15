@@ -1,7 +1,8 @@
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.main import app
-from app.models import SourceKind, Topic
+from app.models import Exam, SourceKind, Topic
 from tests.test_task import make_task, row_id
 
 
@@ -38,6 +39,20 @@ def test_sheets_before_2023_are_left_out(client, session):
     tasks = client.get("/api/analiza/matura-podstawowa").json()["tasks"]
 
     assert [task["year"] for task in tasks] == [2023]
+
+
+def test_e8_takes_every_year_with_full_weight(client, session):
+    e8 = session.scalar(select(Exam.id).where(Exam.code == "e8"))
+    make_task(
+        session, exam_id=e8, year=2019, review_status="sprawdzone",
+        topic_id=session.scalar(select(Topic.id).where(Topic.exam_id == e8).limit(1)),
+        source_kind_id=session.scalar(select(SourceKind.id).where(SourceKind.exam_id == e8).limit(1)),
+    )
+
+    data = client.get("/api/analiza/e8").json()
+
+    assert [task["year"] for task in data["tasks"]] == [2019]
+    assert data["params"]["full_weight_from"] == 0
 
 
 def test_topics_without_tasks_are_listed(client):
