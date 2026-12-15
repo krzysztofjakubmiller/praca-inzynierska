@@ -6,7 +6,7 @@ from sqlalchemy import select
 from app import practice
 from app.grading import Grade
 from app.import_templates import import_templates
-from app.models import ReviewCard, Solution, Task, TaskTemplate
+from app.models import Solution, TaskTemplate, Topic
 from app.variants import Template, render, variant_of
 # account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc sam import wystarczy.
 from tests.test_practice import COOKIE, NOW, account, add_card, client, model_reply, solve  # noqa: F401
@@ -56,11 +56,19 @@ def test_review_without_checked_template_shows_the_original(client, account, ses
     assert shown["content"] == POWERS["content"]
 
 
-def test_open_task_gets_no_variant():
-    task = Task(id=1, answer_format="otwarte")
-    card = ReviewCard(due=NOW)
+def test_open_task_is_the_original_at_first_and_a_variant_in_review(client, account, session):
+    task = open_with_template(session)
+    topic = session.get(Topic, task.topic_id).code
+    first = client.get(
+        f"/api/practice/topic/matura-podstawowa/{topic}/next", headers=COOKIE
+    ).json()["task"]
+    add_card(session, account, task, NOW - timedelta(days=1))
 
-    assert practice.review_variant(None, None, task, card) is None
+    shown = next_review(client)["task"]
+
+    assert (first["id"], first["variant"]) == (task.id, None)
+    assert set(shown["variant"]) == set(open_template()["params"])
+    assert shown["content"] == variant_of(session, task, shown["variant"])["content"]
 
 
 def test_variant_answer_is_scored_against_the_variant_key(client, account, session):

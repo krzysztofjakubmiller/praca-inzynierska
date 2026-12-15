@@ -174,13 +174,11 @@ def shown_task(session: Session, task: Task, variant: dict | None) -> Task:
         raise HTTPException(status_code=422, detail=["Nie ma takiego wariantu zadania."]) from None
 
 
-# W powtórce zamiast oryginału wariant, gdy zadanie ma sprawdzony szablon. Na razie tylko
-# zamknięte: przy otwartych AI ocenia rozwiązanie według przykładów CKE z liczbami oryginału.
+# W powtórce zamiast oryginału wariant, gdy zadanie ma sprawdzony szablon; pierwsze podejście
+# jest zawsze oryginałem. Przy otwartych konduktor ocenia według treści i zasad wariantu.
 # Ziarno z ucznia, zadania i terminu karty: po odświeżeniu strony wariant zostaje ten sam,
 # a po ocenie trudności (nowy termin) przychodzi inny.
 def review_variant(session: Session, account: Account, task: Task, card: ReviewCard) -> dict | None:
-    if task.answer_format == "otwarte":
-        return None
     seed = zlib.crc32(f"{account.id}-{task.id}-{card.due.isoformat()}".encode())
     return pick_variant(session, task, seed)
 
