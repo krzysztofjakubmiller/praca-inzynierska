@@ -5,7 +5,7 @@ import PanelTabs from '@/components/panel/PanelTabs.vue'
 import TemplatePreviewList from '@/components/panel/TemplatePreviewList.vue'
 import MathText from '@/components/task/MathText.vue'
 import { panelApi, type ExamOptions, type TaskSummary, type TopicTemplate } from '@/panel/api'
-import { STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/format'
+import { TEMPLATE_STATUS_LABELS, formulaNote, taskNumber, useProblems } from '@/panel/format'
 import '@/assets/panel.css'
 
 const { problems, run } = useProblems()
@@ -150,7 +150,7 @@ watch(
           <select v-model="filters.template">
             <option value="">wszystkie</option>
             <option value="brak">bez szablonu</option>
-            <option v-for="(label, status) in STATUS_LABELS" :key="status" :value="status">
+            <option v-for="(label, status) in TEMPLATE_STATUS_LABELS" :key="status" :value="status">
               {{ label }}
             </option>
           </select>
@@ -167,7 +167,9 @@ watch(
 
       <div v-if="filters.exam && (filters.topic || filters.sheet)" class="templates__actions">
         <button type="button" class="button" :disabled="busy || !waiting" @click="acceptTopic">
-          {{ busy ? 'Sprawdzam…' : `Zaakceptuj wszystkie, które przeszły (${waiting} do sprawdzenia)` }}
+          {{
+            busy ? 'Sprawdzam…' : `Zaakceptuj wszystkie, które przeszły (${waiting} do sprawdzenia)`
+          }}
         </button>
         <button
           type="button"
@@ -188,7 +190,7 @@ watch(
               {{ taskNumber(item) }}
             </RouterLink>
             <span class="panel__status" :data-status="item.review_status">
-              {{ STATUS_LABELS[item.review_status] }}
+              {{ TEMPLATE_STATUS_LABELS[item.review_status] }}
             </span>
             {{ item.check_result.passed ? 'przeszedł sprawdzanie' : 'nie przeszedł sprawdzania' }}
           </p>
@@ -208,7 +210,8 @@ watch(
             :to="{ name: 'panel-template', params: { id: task.id } }"
           >
             <span class="templates__meta">
-              id {{ task.id }} · {{ task.source }} {{ task.year }}{{ formulaNote(task) }}, nr {{ taskNumber(task) }} ·
+              id {{ task.id }} · {{ task.source }} {{ task.year }}{{ formulaNote(task) }}, nr
+              {{ taskNumber(task) }} ·
               {{ task.topic }}
             </span>
             <span
@@ -216,7 +219,7 @@ watch(
               class="panel__status"
               :data-status="task.template_status"
             >
-              {{ STATUS_LABELS[task.template_status] }}
+              {{ TEMPLATE_STATUS_LABELS[task.template_status] }}
             </span>
             <span v-else class="templates__none">bez szablonu</span>
             <span v-if="task.open_comments" class="templates__comments">

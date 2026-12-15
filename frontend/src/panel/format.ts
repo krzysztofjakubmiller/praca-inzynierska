@@ -1,9 +1,14 @@
 import { ref } from 'vue'
-import { Rejected, type AnswerFormat, type ReviewStatus } from './api'
+import { Rejected, type AnswerFormat, type ReviewStatus, type TemplateStatus } from './api'
 
 export const STATUS_LABELS: Record<ReviewStatus, string> = {
   'do-sprawdzenia': 'do sprawdzenia',
   sprawdzone: 'sprawdzone',
+}
+
+export const TEMPLATE_STATUS_LABELS: Record<TemplateStatus, string> = {
+  ...STATUS_LABELS,
+  'bez-wariantu': 'bez wariantu',
 }
 
 export const ANSWER_FORMATS: Record<AnswerFormat, string> = {

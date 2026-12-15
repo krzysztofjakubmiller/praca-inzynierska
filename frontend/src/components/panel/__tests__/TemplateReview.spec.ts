@@ -80,6 +80,20 @@ describe('TemplateReview', () => {
     expect(button(wrapper, 'Zaakceptuj').attributes('disabled')).toBeDefined()
   })
 
+  it('leaves the task without a variant', async () => {
+    const wrapper = await shown(details())
+    const leave = vi
+      .spyOn(panelApi, 'templateWithoutVariant')
+      .mockResolvedValue(details({ review_status: 'bez-wariantu' }))
+
+    await button(wrapper, 'Bez wariantu').trigger('click')
+    await flushPromises()
+
+    expect(leave).toHaveBeenCalledWith(30)
+    expect(wrapper.find('.panel__status').text()).toBe('bez wariantu')
+    expect(button(wrapper, 'Bez wariantu').attributes('disabled')).toBeDefined()
+  })
+
   it('sends the edited JSON and rejects a broken one before sending', async () => {
     const wrapper = await shown(details())
     const save = vi.spyOn(panelApi, 'saveTemplate').mockResolvedValue(details())

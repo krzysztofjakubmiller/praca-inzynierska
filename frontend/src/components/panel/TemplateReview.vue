@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import TemplatePreviewList from '@/components/panel/TemplatePreviewList.vue'
 import { panelApi, Rejected, type TemplateDetails } from '@/panel/api'
-import { STATUS_LABELS, useProblems } from '@/panel/format'
+import { TEMPLATE_STATUS_LABELS, useProblems } from '@/panel/format'
 
 const props = defineProps<{ taskId: number; exam: string }>()
 const { problems, run } = useProblems()
@@ -78,6 +78,14 @@ function accept() {
   })
 }
 
+function leaveWithoutVariant() {
+  return run(async () => {
+    show(await panelApi.templateWithoutVariant(props.taskId))
+    notice.value =
+      'Zadanie zostaje bez wariantu: w powtórkach i w arkuszu sprawdzającym jest oryginał.'
+  })
+}
+
 function remove() {
   if (!window.confirm('Usunąć szablon tego zadania?')) return
   return run(async () => {
@@ -102,7 +110,7 @@ function remove() {
     <template v-else>
       <p class="template__meta">
         <span class="panel__status" :data-status="details.review_status">
-          {{ STATUS_LABELS[details.review_status] }}
+          {{ TEMPLATE_STATUS_LABELS[details.review_status] }}
         </span>
         {{ details.read_model ?? details.read_method }}
       </p>
@@ -133,6 +141,15 @@ function remove() {
         Zaakceptuj
       </button>
       <button type="button" class="button button--quiet" @click="save">Sprawdź i zapisz</button>
+      <button
+        v-if="details"
+        type="button"
+        class="button button--quiet"
+        :disabled="details.review_status === 'bez-wariantu'"
+        @click="leaveWithoutVariant"
+      >
+        Bez wariantu
+      </button>
       <button
         v-if="details"
         type="button"

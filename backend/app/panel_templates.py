@@ -131,6 +131,17 @@ def accept_template(task_id: int, session: Session = Depends(get_session)):
     return template_details(session, row)
 
 
+# Zadanie zostaje w oryginale w powtórkach i w arkuszu sprawdzającym, a szablon zostaje w bazie,
+# gdyby decyzja się zmieniła.
+@router.post("/tasks/{task_id}/template/without-variant")
+def template_without_variant(task_id: int, session: Session = Depends(get_session)):
+    row = load_template(session, task_id)
+    row.review_status = "bez-wariantu"
+    row.reviewed_at = datetime.now(UTC)
+    session.commit()
+    return template_details(session, row)
+
+
 @router.delete("/tasks/{task_id}/template", status_code=204)
 def delete_template(task_id: int, session: Session = Depends(get_session)):
     session.delete(load_template(session, task_id))
@@ -187,7 +198,7 @@ def group_preview(
 def accept_group(choice: TemplateGroup, session: Session = Depends(get_session)):
     accepted, failed = [], []
     for task, row in group_templates(session, choice):
-        if row.review_status == "sprawdzone":
+        if row.review_status != "do-sprawdzenia":
             continue
         row.check_result = check_template(task, row.body)
         if row.check_result["passed"]:

@@ -9,7 +9,17 @@ from sqlalchemy.orm import Session
 from app.access import require_panel_password, require_password
 from app.accounts import current_account
 from app.db import get_session
-from app.models import Account, Exam, Profile, SheetAttempt, Solution, SourceKind, Task, Topic
+from app.models import (
+    Account,
+    Exam,
+    Profile,
+    SheetAttempt,
+    Solution,
+    SourceKind,
+    Task,
+    TaskTemplate,
+    Topic,
+)
 from app.practice import (
     CLOSED_FORMATS,
     READY_FOR_STUDENT,
@@ -168,7 +178,8 @@ def check_number(key: str) -> int | None:
 
 
 # Zadania arkusza i liczby wariantów po id zadania (puste przy arkuszu CKE). Arkusz sprawdzający
-# czeka, aż każde zadanie będzie miało sprawdzony szablon; do tego czasu go nie ma.
+# czeka, aż każde zadanie będzie miało sprawdzony szablon albo decyzję, że zostaje bez wariantu;
+# do tego czasu go nie ma. Zadanie bez wariantu idzie w oryginale.
 def sheet_for_student(
     session: Session, exam: str, key: str
 ) -> tuple[SourceKind, list[Task], dict[int, dict]]:
@@ -181,9 +192,15 @@ def sheet_for_student(
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     source, tasks = sheet_tasks(session, exam, cke_key)
     # Ziarnem jest numer arkusza, więc liczby są stałe dla wszystkich i przy każdym wejściu.
-    variants = {task.id: pick_variant(session, task, number) for task in tasks}
-    if None in variants.values():
-        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    variants = {}
+    for task in tasks:
+        variant = pick_variant(session, task, number)
+        if variant is not None:
+            variants[task.id] = variant
+            continue
+        template = session.get(TaskTemplate, task.id)
+        if template is None or template.review_status != "bez-wariantu":
+            raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     return source, tasks, variants
 
 

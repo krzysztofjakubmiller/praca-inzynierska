@@ -5,6 +5,8 @@ import type { SheetResult } from '@/sheets'
 import router from '@/router'
 
 export type ReviewStatus = 'do-sprawdzenia' | 'sprawdzone'
+/** „bez-wariantu”: zadanie zostaje w oryginale, np. dowód, w którym każdy wariant to to samo. */
+export type TemplateStatus = ReviewStatus | 'bez-wariantu'
 export type AnswerFormat =
   'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' | 'dwa-wybory' | 'otwarte'
 
@@ -33,7 +35,7 @@ export interface TaskSummary {
   content: string
   review_status: ReviewStatus
   /** null, gdy zadanie nie ma szablonu wariantów. */
-  template_status: ReviewStatus | null
+  template_status: TemplateStatus | null
   /** Komentarze do szablonu, których nikt jeszcze nie odhaczył jako poprawione. */
   open_comments: number
 }
@@ -116,7 +118,7 @@ export interface TemplateDetails {
   ai_body: Record<string, unknown> | null
   read_method: string
   read_model: string | null
-  review_status: ReviewStatus
+  review_status: TemplateStatus
   check_result: TemplateCheck
   preview: TemplatePreview[]
   comments: TemplateComment[]
@@ -130,7 +132,7 @@ export interface TopicTemplate {
   formula: number
   number: number
   subnumber: number | null
-  review_status: ReviewStatus
+  review_status: TemplateStatus
   check_result: TemplateCheck
   preview: TemplatePreview[]
   comments: TemplateComment[]
@@ -230,6 +232,8 @@ export const panelApi = {
     request<TemplateDetails>(`/tasks/${id}/template`, json('PUT', { body })),
   acceptTemplate: (id: number) =>
     request<TemplateDetails>(`/tasks/${id}/template/accept`, { method: 'POST' }),
+  templateWithoutVariant: (id: number) =>
+    request<TemplateDetails>(`/tasks/${id}/template/without-variant`, { method: 'POST' }),
   removeTemplate: (id: number) => request<void>(`/tasks/${id}/template`, { method: 'DELETE' }),
   groupTemplates: (group: TemplateGroup) =>
     request<TopicTemplate[]>(`/templates/preview?${new URLSearchParams({ ...group })}`),

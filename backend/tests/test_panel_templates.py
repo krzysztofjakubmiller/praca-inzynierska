@@ -135,6 +135,20 @@ def test_topic_accept_takes_only_passing_templates(client, session):
     assert session.get(TaskTemplate, bad.id).review_status == "do-sprawdzenia"
 
 
+def test_task_left_without_variant_is_not_accepted_with_the_topic(client, session):
+    task = make_task(session, **POWERS)
+    client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})
+
+    details = client.post(f"/api/panel/tasks/{task.id}/template/without-variant").json()
+    result = client.post(
+        "/api/panel/templates/accept", json={"exam": "matura-podstawowa", "topic": "logarytmy"}
+    ).json()
+
+    assert details["review_status"] == "bez-wariantu"
+    assert result == {"accepted": [], "failed": []}
+    assert session.get(TaskTemplate, task.id).review_status == "bez-wariantu"
+
+
 def test_tasks_of_one_sheet_are_listed_in_sheet_order(client, session):
     later = make_task(session, number=7)
     earlier = make_task(session, number=3)

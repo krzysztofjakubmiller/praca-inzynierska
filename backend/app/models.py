@@ -181,12 +181,13 @@ class Task(Base):
 
 
 # Szablon wariantów zadania: to samo zadanie z innymi liczbami. Oryginał w task zostaje bez zmian.
-# Uczniowie dostają warianty tylko z szablonów sprawdzonych przez właściciela.
+# Uczniowie dostają warianty tylko z szablonów sprawdzonych przez właściciela. „bez-wariantu” to
+# decyzja, że zadanie zostaje w oryginale (np. dowód, w którym każdy wariant to to samo).
 class TaskTemplate(Base):
     __tablename__ = "task_template"
     __table_args__ = (
         CheckConstraint(
-            "review_status in ('do-sprawdzenia', 'sprawdzone')",
+            "review_status in ('do-sprawdzenia', 'sprawdzone', 'bez-wariantu')",
             name="task_template_review_status_valid",
         ),
         CheckConstraint(

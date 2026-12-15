@@ -447,6 +447,33 @@ def test_check_sheet_waits_for_every_checked_template(client, account, check_she
     assert response.status_code == 404
 
 
+def test_check_sheet_shows_a_task_without_variant_as_the_original(
+    client, account, check_sheet, session
+):
+    first, second = check_sheet
+    session.get(TaskTemplate, second.id).review_status = "bez-wariantu"
+    session.flush()
+
+    listed = client.get("/api/sheets/matura-podstawowa/sprawdzajace", headers=COOKIE).json()
+    shown = client.get("/api/sheets/matura-podstawowa/sprawdzajacy-1", headers=COOKIE).json()
+    attempt_id = client.post(
+        "/api/sheets/matura-podstawowa/sprawdzajacy-1",
+        json={
+            "started_at": datetime.now(UTC).isoformat(),
+            "paused_seconds": 0,
+            "answers": [{"task_id": second.id, "answer": second.answer, "seconds": 40}],
+        },
+        headers=COOKIE,
+    ).json()["id"]
+    result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+
+    assert [row["key"] for row in listed] == ["sprawdzajacy-1"]
+    assert shown["tasks"][0]["variant"] == pick_variant(session, first, 1)
+    assert (shown["tasks"][1]["variant"], shown["tasks"][1]["content"]) == (None, second.content)
+    assert result["points"] == 25
+    assert [row["variant"] for row in result["tasks"]] == [pick_variant(session, first, 1), None]
+
+
 def test_check_sheet_has_the_same_variant_for_everyone(client, account, check_sheet, session):
     first, second = check_sheet
     variant = pick_variant(session, first, 1)
