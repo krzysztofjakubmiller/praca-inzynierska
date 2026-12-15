@@ -474,4 +474,9 @@ def test_check_sheet_has_the_same_variant_for_everyone(client, account, check_sh
     assert session.scalar(select(Solution.variant).where(Solution.task_id == first.id)) == variant
     assert (result["check"], result["points"]) == (1, 25)
     assert result["tasks"][1]["key"] == variant_of(session, second, pick_variant(session, second, 1))["answer"]
+    # Konduktor na ekranie wyniku dostaje te same liczby, także przy zadaniu bez odpowiedzi.
+    assert [row["variant"] for row in result["tasks"]] == [
+        variant,
+        pick_variant(session, second, 1),
+    ]
     assert cke[0]["last"] is None

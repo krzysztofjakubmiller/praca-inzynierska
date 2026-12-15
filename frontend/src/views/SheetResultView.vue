@@ -162,6 +162,7 @@ onMounted(load)
       :key="tutorTask.task_id"
       ref="tutor"
       :task-id="tutorTask.task_id"
+      :variant="tutorTask.variant"
       :checked="true"
       :about="`${tutorTask.topic_name} · ${sheetTitle(result)}, zad. ${taskNumber(tutorTask)}`"
       :board="noBoard"

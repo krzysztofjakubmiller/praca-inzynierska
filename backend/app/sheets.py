@@ -460,13 +460,14 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     ).all()
     # Klucz z liczb, które uczeń widział. Zadanie bez odpowiedzi nie ma rozwiązania, więc jego
     # liczby losuje się jeszcze raz tym samym ziarnem co w arkuszu.
-    shown = {}
+    shown, variants = {}, {}
     for solution, task, _ in rows if attempt.check_sheet is not None else []:
         variant = solution.variant if solution else pick_variant(session, task, attempt.check_sheet)
         if variant is None:
             continue
         try:
             shown[task.id] = task_with_variant(session, task, variant)
+            variants[task.id] = variant
         except ValueError:
             # Szablon poprawiony po oddaniu arkusza nie zna już tych liczb; zostaje klucz oryginału.
             pass
@@ -536,6 +537,8 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                     solution.open_answer["answers"] if solution and solution.open_answer else None
                 ),
                 "key": answer_key(shown.get(task.id, task)),
+                # Liczby wariantu dla Konduktora przy pytaniach o zadanie; puste przy oryginale.
+                "variant": variants.get(task.id),
                 "seconds": solution.seconds if solution else skipped[task.id],
                 "plan_seconds": round(task.max_points * seconds_per_point),
                 "average_seconds": (

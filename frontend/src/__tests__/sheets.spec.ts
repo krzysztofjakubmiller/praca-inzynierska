@@ -189,6 +189,7 @@ describe('scoreGroups', () => {
       answer: null,
       answers: null,
       key: '',
+      variant: null,
       seconds: 0,
       plan_seconds: 0,
       average_seconds: null,

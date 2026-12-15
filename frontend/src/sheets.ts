@@ -1,5 +1,5 @@
 import { API_URL, authorization } from '@/access'
-import { failure, type AnswerFormat, type PracticeTask } from '@/practice'
+import { failure, type AnswerFormat, type PracticeTask, type TaskVariant } from '@/practice'
 
 export interface SheetSummary {
   key: string
@@ -55,6 +55,8 @@ export interface SheetResultTask {
   answer: string | null
   answers: string[] | null
   key: string
+  /** Liczby wariantu w arkuszu sprawdzającym; null przy oryginale. */
+  variant: TaskVariant | null
   seconds: number
   plan_seconds: number
   /** Średni czas innych uczniów; pusty, dopóki zadania nie zrobiło dość osób. */
