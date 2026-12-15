@@ -20,6 +20,78 @@ type = "tekst"
 text = '$P_p$ to pole podstawy, $P_b$ pole powierzchni bocznej, $H$ wysokość bryły, $l$ tworząca stożka. Ostrosłup i stożek mają $\dfrac13$, bo mieszczą się trzy razy w graniastosłupie i walcu o tej samej podstawie i wysokości.'
 
 [[sections]]
+title = "Prostopadłościan: trzy krawędzie z jednego wierzchołka"
+short = "Krawędzie"
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Z wierzchołka $A$ wychodzą trzy krawędzie: długość $a=8$, szerokość $b=6$ i wysokość $c=10$.'
+
+[sections.blocks.figure]
+type = "bryla"
+solid = "prostopadloscian"
+a = 8
+b = 6
+h = 10
+names = ["A", "B", "C", "D", "E", "F", "G", "H"]
+dots = ["A"]
+edge_labels = [
+  { from = "A", to = "B", label = '$8$' },
+  { from = "A", to = "D", label = '$6$' },
+  { from = "A", to = "E", label = '$10$' },
+]
+segments = [
+  { from = "A", to = "B", bold = true },
+  { from = "A", to = "D", bold = true },
+  { from = "A", to = "E", bold = true },
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Te trzy krawędzie wystarczą do wszystkiego. Pozostałe krawędzie są im równoległe i tak samo długie: prostopadłościan ma $12$ krawędzi, po $4$ każdej długości.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ["co liczę", "wzór"]
+rows = [
+  ["objętość", '$V=abc$'],
+  ["pole powierzchni", '$P_c=2(ab+bc+ca)$'],
+  ["przekątna bryły", '$D=\sqrt{a^2+b^2+c^2}$'],
+  ["suma wszystkich krawędzi", '$4(a+b+c)$'],
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz pole powierzchni prostopadłościanu o krawędziach $8$, $6$ i $10$.'
+steps = [
+  'Każda para krawędzi z wierzchołka $A$ daje jedną ścianę, a każda ściana jest dwa razy.',
+  '$ab=48$, $bc=60$, $ca=80$.',
+  '$P_c=2(48+60+80)=2\cdot188=376$',
+]
+answer = '$P_c=376$'
+
+[[sections]]
+title = "Podstawy graniastosłupów prawidłowych"
+short = "Podstawy"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Graniastosłup prawidłowy jest prosty, a w podstawie ma wielokąt foremny: wszystkie krawędzie podstawy są równe i każda ściana boczna jest taka sama.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ["graniastosłup", "podstawa", "pole podstawy", "ważne odcinki"]
+rows = [
+  ["trójkątny", "trójkąt równoboczny", '$P_p=\dfrac{a^2\sqrt3}{4}$', 'wysokość $h=\dfrac{a\sqrt3}{2}$'],
+  ["czworokątny", "kwadrat", '$P_p=a^2$', 'przekątna $d=a\sqrt2$'],
+  ["sześciokątny", "sześciokąt foremny", '$P_p=6\cdot\dfrac{a^2\sqrt3}{4}$', 'krótsza przekątna $d=a\sqrt3$, dłuższa $D=2a$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Sześciokąt foremny składa się z sześciu trójkątów równobocznych o boku $a$. Stąd jego pole i dłuższa przekątna: przechodzi przez środek, więc ma dwa boki trójkąta, czyli $2a$.'
+
+[[sections]]
 title = "Trójkąt prostokątny w bryle"
 short = "Trójkąt"
 
@@ -120,4 +192,23 @@ answer = '$36\pi$'
 steps = [
   '$P=4\pi r^2=4\pi\cdot9$',
   '$36\pi$',
+]
+
+[[exercises]]
+content = 'Krawędzie prostopadłościanu wychodzące z jednego wierzchołka mają długości $3$, $4$ i $5$. Oblicz sumę długości wszystkich krawędzi tego prostopadłościanu.'
+kind = "liczba"
+answer = '$48$'
+trap = true
+steps = [
+  'Prostopadłościan ma $12$ krawędzi, po $4$ każdej długości.',
+  '$4\cdot(3+4+5)=4\cdot12=48$',
+]
+
+[[exercises]]
+content = 'Oblicz długość dłuższej przekątnej sześciokąta foremnego o boku $5$.'
+kind = "liczba"
+answer = '$10$'
+steps = [
+  'Dłuższa przekątna przechodzi przez środek sześciokąta.',
+  '$D=2a=10$',
 ]

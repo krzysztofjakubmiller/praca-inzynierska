@@ -76,6 +76,7 @@ function print(grayscale: boolean) {
     :style="{
       '--theory-line': `var(--line-${lineColor})`,
       '--theory-line-soft': `color-mix(in srgb, var(--line-${lineColor}) 12%, transparent)`,
+      '--figure-color': `var(--line-${lineColor})`,
     }"
   >
     <header class="theory__top app-bar">
