@@ -109,8 +109,8 @@ function remove() {
       <p v-if="check" class="template__meta">
         {{ check.passed ? 'Przeszedł sprawdzanie' : 'Nie przeszedł sprawdzania' }}
         <template v-if="check.draws">
-          · losowania: {{ check.successful }}/{{ check.draws }} · warianty z różnymi danymi:
-          {{ check.distinct }}
+          · spełniło warunki: {{ check.successful }} z {{ check.draws }} losowań · różnych
+          wariantów: {{ check.distinct }}
         </template>
       </p>
       <ul v-if="check?.problems.length" class="panel__problems">
