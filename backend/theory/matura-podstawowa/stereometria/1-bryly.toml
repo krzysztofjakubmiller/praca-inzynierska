@@ -136,6 +136,43 @@ steps = [
 answer = '$D=5\sqrt2$'
 
 [[sections]]
+title = "Bryły podobne"
+short = "Podobne"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Bryła podobna to ta sama bryła powiększona albo pomniejszona: każdą krawędź mnożysz przez tę samą liczbę $k$, czyli skalę. To, ile razy zmienia się wielkość, zależy od liczby wymiarów.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ["wymiar", "co", "mnożę przez"]
+rows = [
+  ["1D", "krawędź, bok, obwód, wysokość", '$k$'],
+  ["2D", "pole podstawy, pole powierzchni", '$k^2$'],
+  ["3D", "objętość", '$k^3$'],
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Krawędź bryły I ma długość $2$, a odpowiadająca jej krawędź podobnej bryły II ma długość $10$. Pole powierzchni bryły I wynosi $10$, a objętość $4$. Oblicz pole powierzchni i objętość bryły II.'
+steps = [
+  'Skala z krawędzi: $k=\dfrac{10}{2}=5$.',
+  'Pole to 2D: $P_2=10\cdot5^2=10\cdot25=250$.',
+  'Objętość to 3D: $V_2=4\cdot5^3=4\cdot125=500$.',
+]
+answer = '$P_2=250$, $V_2=500$'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Pola powierzchni dwóch brył podobnych wynoszą $3$ i $48$. Objętość mniejszej bryły jest równa $21$. Oblicz objętość większej.'
+steps = [
+  'Pola to 2D, więc $k^2=\dfrac{48}{3}=16$ i $k=4$.',
+  'Objętość to 3D: $k^3=64$.',
+  '$V_2=21\cdot64=1344$',
+]
+answer = '$V_2=1344$'
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -146,6 +183,7 @@ items = [
   'Wysokość ostrosłupa to nie krawędź boczna: wysokość spada pionowo na środek podstawy.',
   'Pole walca ma dwie podstawy, a pole stożka jedną.',
   'Średnica to dwa promienie. We wzorach jest promień.',
+  'W bryłach podobnych objętość rośnie $k^3$ razy, a pole $k^2$ razy. Gdy dane są pola, skala to pierwiastek z ich ilorazu.',
 ]
 
 [[exercises]]
@@ -211,4 +249,24 @@ answer = '$10$'
 steps = [
   'Dłuższa przekątna przechodzi przez środek sześciokąta.',
   '$D=2a=10$',
+]
+
+[[exercises]]
+content = 'Dwie bryły są podobne w skali $k=3$. Objętość mniejszej wynosi $5$. Oblicz objętość większej.'
+kind = "liczba"
+answer = '$135$'
+steps = [
+  'Objętość to 3D: $k^3=27$.',
+  '$V=5\cdot27=135$',
+]
+
+[[exercises]]
+content = 'Pola powierzchni dwóch sześcianów wynoszą $6$ i $54$. Objętość mniejszego sześcianu jest równa $1$. Oblicz objętość większego.'
+kind = "liczba"
+answer = '$27$'
+trap = true
+steps = [
+  'Pola to 2D: $k^2=\dfrac{54}{6}=9$, więc $k=3$, a nie $9$.',
+  'Objętość to 3D: $k^3=27$.',
+  '$V=1\cdot27=27$',
 ]
