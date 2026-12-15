@@ -47,8 +47,11 @@ export interface SheetResultTask {
   max_points: number
   /** Punkty programu albo konduktora. */
   points: number
-  /** Punkty wpisane przez ucznia po sprawdzeniu; wygrywają w wyniku. */
-  manual_points: number | null
+  /** Czy points to ocena konduktora (zadanie otwarte ocenione ze zdjęcia). */
+  tutor_graded: boolean
+  /** Ręczne oceny zadania otwartego; w wyniku liczy się admin, potem uczeń, potem points. */
+  student_points: number | null
+  admin_points: number | null
   answer: string | null
   answers: string[] | null
   key: string
@@ -160,7 +163,7 @@ export interface ScoreGroup {
 }
 
 export function finalPoints(task: SheetResultTask): number {
-  return task.manual_points ?? task.points
+  return task.admin_points ?? task.student_points ?? task.points
 }
 
 // Najsłabsze tematy na górze, bo od nich warto zacząć naukę po arkuszu.
@@ -371,8 +374,8 @@ export function loadResult(id: number): Promise<SheetResult> {
   return request(`/attempts/${id}`)
 }
 
-/** null usuwa ręczne punkty, więc w wyniku wracają punkty programu albo konduktora. */
-export function saveManualPoints(
+/** Ocena ucznia przy zadaniu otwartym; null ją usuwa. */
+export function saveStudentPoints(
   attemptId: number,
   taskId: number,
   points: number | null,

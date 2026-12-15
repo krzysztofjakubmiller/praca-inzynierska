@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import MathText from '@/components/task/MathText.vue'
 import {
   finalPoints,
@@ -12,8 +12,49 @@ import {
 } from '@/sheets'
 
 // Wynik arkusza dla ucznia, dla właściciela w panelu i później dla korepetytora. Każdy z nich
-// dokłada pod zadaniem swoje przyciski przez slot task.
-const props = defineProps<{ result: SheetResult; mine: boolean }>()
+// dokłada pod zadaniem swoje przyciski przez slot task. Z savePoints przy zadaniach otwartych
+// jest pole na własną ocenę: ucznia (mine) albo admina.
+const props = defineProps<{
+  result: SheetResult
+  mine: boolean
+  savePoints?: (taskId: number, points: number | null) => Promise<SheetResult>
+}>()
+
+const savingPoints = ref<number | null>(null)
+const pointsProblem = ref<number | null>(null)
+
+function ownPoints(task: SheetResultTask): number | null {
+  return props.mine ? task.student_points : task.admin_points
+}
+
+async function setPoints(task: SheetResultTask, value: string) {
+  savingPoints.value = task.task_id
+  pointsProblem.value = null
+  try {
+    const saved = await props.savePoints!(task.task_id, value ? Number(value) : null)
+    const fresh = saved.tasks.find((item) => item.task_id === task.task_id)!
+    task.student_points = fresh.student_points
+    task.admin_points = fresh.admin_points
+  } catch {
+    pointsProblem.value = task.task_id
+  } finally {
+    savingPoints.value = null
+  }
+}
+
+// Wszystkie oceny zadania otwartego, żeby było widać, kto ile dał i czy konduktor w ogóle oceniał.
+function grades(task: SheetResultTask): string {
+  const parts = [
+    task.tutor_graded
+      ? `Konduktor: ${task.points} pkt`
+      : `Konduktor nie oceniał, program: ${task.points} pkt`,
+  ]
+  if (task.student_points !== null) {
+    parts.push(`${props.mine ? 'Ty' : 'Uczeń'}: ${task.student_points} pkt`)
+  }
+  if (task.admin_points !== null) parts.push(`Administrator: ${task.admin_points} pkt`)
+  return parts.join(' · ')
+}
 
 // Wspólna skala pasków czasu: najdłuższy czas, plan albo średnia w arkuszu.
 const scale = computed(() =>
@@ -118,9 +159,7 @@ function percent(part: number, whole: number): string {
           </span>
         </div>
         <p class="report__hint">{{ task.topic_name }}</p>
-        <p v-if="task.manual_points !== null" class="report__hint">
-          Punkty wpisane ręcznie. Automatycznie: {{ task.points }} pkt.
-        </p>
+        <p v-if="task.answer_format === 'otwarte'" class="report__hint">{{ grades(task) }}</p>
         <p>
           {{ mine ? 'Twoja odpowiedź' : 'Odpowiedź ucznia' }}: <MathText :text="given(task)" />
           <template v-if="task.points < task.max_points">
@@ -142,6 +181,25 @@ function percent(part: number, whole: number): string {
           </p>
         </div>
 
+        <template v-if="savePoints && task.answer_format === 'otwarte'">
+          <label class="report__grade">
+            {{ mine ? 'Twoja ocena' : 'Ocena administratora' }}
+            <select
+              :value="ownPoints(task) ?? ''"
+              :disabled="savingPoints === task.task_id"
+              @change="setPoints(task, ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="">Brak</option>
+              <option v-for="value in task.max_points + 1" :key="value" :value="value - 1">
+                {{ value - 1 }} pkt
+              </option>
+            </select>
+          </label>
+          <p v-if="pointsProblem === task.task_id" class="report__problem" role="alert">
+            Nie udało się zapisać punktów. Spróbuj jeszcze raz.
+          </p>
+        </template>
+
         <slot name="task" :task="task" />
       </li>
     </ol>
@@ -149,6 +207,30 @@ function percent(part: number, whole: number): string {
 </template>
 
 <style scoped>
+.report__grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.report__grade select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.report__problem {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 /* Kolumny nie szersze niż ekran, żeby długi wzór w kluczu przewijał się w bok, a nie rozpychał
    całego wyniku na telefonie. */
 .report {

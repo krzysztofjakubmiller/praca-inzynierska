@@ -246,6 +246,12 @@ export const panelApi = {
   survey: () => request<SurveyResults>('/survey'),
   sheetAttempts: () => request<SheetAttempt[]>('/sheets'),
   sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
+  // Ocena admina przy zadaniu otwartym; null ją usuwa.
+  saveAdminPoints: (attemptId: number, taskId: number, points: number | null) =>
+    request<SheetResult & { email: string }>(
+      `/sheets/${attemptId}/tasks/${taskId}/points`,
+      json('PUT', { points }),
+    ),
   students: () => request<Student[]>('/students'),
   saveStudiedTopics: (id: number, topics: Record<string, string[]>) =>
     request<Pick<Student, 'studied_topics'>>(`/students/${id}/topics`, json('PUT', { topics })),

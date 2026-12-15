@@ -17,6 +17,10 @@ onMounted(() =>
     result.value = await panelApi.sheetAttempt(Number(props.id))
   }),
 )
+
+function saveAdminPoints(taskId: number, points: number | null) {
+  return panelApi.saveAdminPoints(Number(props.id), taskId, points)
+}
 </script>
 
 <template>
@@ -32,7 +36,7 @@ onMounted(() =>
         <RouterLink :to="{ name: 'panel-sheets' }">Arkusze uczniów</RouterLink>
         · {{ result.email }}
       </p>
-      <SheetReport :result="result" :mine="false">
+      <SheetReport :result="result" :mine="false" :save-points="saveAdminPoints">
         <template #task="{ task }">
           <RouterLink
             class="attempt__link"

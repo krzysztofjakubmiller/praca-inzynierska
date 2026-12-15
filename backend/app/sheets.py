@@ -59,13 +59,16 @@ class SheetIn(BaseModel):
     answers: list[SheetAnswer]
 
 
-# Puste punkty wracają zadanie do oceny programu albo konduktora.
+# Puste punkty usuwają tę ocenę; zostają pozostałe.
 class ManualPoints(BaseModel):
     points: int | None = Field(default=None, ge=0)
 
 
-# Wynik podejścia: punkty wpisane przez ucznia wygrywają z punktami rozwiązania, a przy zadaniu
-# bez odpowiedzi po prostu dochodzą.
+# Pierwszeństwo ocen zadania: admin, potem uczeń, potem program albo konduktor.
+def task_points(points: int, manual: dict[str, int]) -> int:
+    return manual.get("admin", manual.get("uczen", points))
+
+
 def final_points(session: Session, attempts: list[SheetAttempt]) -> dict[int, int]:
     solved = session.execute(
         select(Solution.sheet_attempt_id, Solution.task_id, Solution.points).where(
@@ -75,9 +78,48 @@ def final_points(session: Session, attempts: list[SheetAttempt]) -> dict[int, in
     totals = {}
     for attempt in attempts:
         points = {task_id: value for owner, task_id, value in solved if owner == attempt.id}
-        manual = {int(task_id): value for task_id, value in attempt.manual_points.items()}
-        totals[attempt.id] = sum((points | manual).values())
+        manual = {int(task_id): grades for task_id, grades in attempt.manual_points.items()}
+        totals[attempt.id] = sum(
+            task_points(points.get(task_id, 0), manual.get(task_id, {}))
+            for task_id in points.keys() | manual.keys()
+        )
     return totals
+
+
+# Ocena ucznia albo admina przy zadaniu otwartym; zamknięte zawsze liczy program.
+def save_manual_points(
+    session: Session, attempt: SheetAttempt, task_id: int, who: str, points: int | None
+):
+    solved = session.scalar(
+        select(Solution.id).where(
+            Solution.sheet_attempt_id == attempt.id, Solution.task_id == task_id
+        )
+    )
+    if solved is None and str(task_id) not in attempt.skipped_seconds:
+        raise HTTPException(status_code=404, detail=["Tego zadania nie ma w arkuszu."])
+    task = session.get(Task, task_id)
+    if task.answer_format != "otwarte":
+        raise HTTPException(
+            status_code=422, detail=["Punkty wpisuje się tylko przy zadaniach otwartych."]
+        )
+    if points is not None and points > task.max_points:
+        raise HTTPException(
+            status_code=422,
+            detail=[f"Za to zadanie można dostać od 0 do {task.max_points} pkt."],
+        )
+    grades = {
+        key: value
+        for key, value in attempt.manual_points.get(str(task_id), {}).items()
+        if key != who
+    }
+    if points is not None:
+        grades[who] = points
+    # Nowy słownik zamiast zmiany w miejscu, bo SQLAlchemy nie widzi zmian wewnątrz JSONB.
+    manual = {key: value for key, value in attempt.manual_points.items() if key != str(task_id)}
+    if grades:
+        manual[str(task_id)] = grades
+    attempt.manual_points = manual
+    session.commit()
 
 
 # Arkusz w adresie, np. „maj-2025-5-2023”: rodzaj źródła, rok, miesiąc i formuła, czyli to,
@@ -178,24 +220,7 @@ def set_manual_points(
     session: Session = Depends(get_session),
 ):
     attempt = own_attempt(session, attempt_id, account)
-    solved = session.scalar(
-        select(Solution.id).where(
-            Solution.sheet_attempt_id == attempt.id, Solution.task_id == task_id
-        )
-    )
-    if solved is None and str(task_id) not in attempt.skipped_seconds:
-        raise HTTPException(status_code=404, detail=["Tego zadania nie ma w arkuszu."])
-    max_points = session.get(Task, task_id).max_points
-    if body.points is not None and body.points > max_points:
-        raise HTTPException(
-            status_code=422, detail=[f"Za to zadanie można dostać od 0 do {max_points} pkt."]
-        )
-    # Nowy słownik zamiast zmiany w miejscu, bo SQLAlchemy nie widzi zmian wewnątrz JSONB.
-    manual = {key: value for key, value in attempt.manual_points.items() if key != str(task_id)}
-    if body.points is not None:
-        manual[str(task_id)] = body.points
-    attempt.manual_points = manual
-    session.commit()
+    save_manual_points(session, attempt, task_id, "uczen", body.points)
     return attempt_result(session, attempt)
 
 
@@ -421,7 +446,7 @@ def used_seconds(attempt: SheetAttempt) -> int:
 # dla korepetytora ucznia.
 def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     skipped = {int(task_id): seconds for task_id, seconds in attempt.skipped_seconds.items()}
-    manual = {int(task_id): points for task_id, points in attempt.manual_points.items()}
+    manual = {int(task_id): grades for task_id, grades in attempt.manual_points.items()}
     rows = session.execute(
         select(Solution, Task, Topic)
         .select_from(Task)
@@ -499,7 +524,13 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "max_points": task.max_points,
                 # Punkty programu albo konduktora; ręczne osobno, żeby dało się je porównać.
                 "points": solution.points if solution else 0,
-                "manual_points": manual.get(task.id),
+                "tutor_graded": bool(
+                    solution
+                    and solution.open_answer
+                    and solution.open_answer.get("checked") == "ai"
+                ),
+                "student_points": manual.get(task.id, {}).get("uczen"),
+                "admin_points": manual.get(task.id, {}).get("admin"),
                 "answer": solution.answer if solution else None,
                 "answers": (
                     solution.open_answer["answers"] if solution and solution.open_answer else None
@@ -580,3 +611,14 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     email = session.get(Account, attempt.account_id).email
     return {**attempt_result(session, attempt), "email": email}
+
+
+@panel_router.put("/{attempt_id}/tasks/{task_id}/points")
+def set_admin_points(
+    attempt_id: int, task_id: int, body: ManualPoints, session: Session = Depends(get_session)
+):
+    attempt = session.get(SheetAttempt, attempt_id)
+    if attempt is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    save_manual_points(session, attempt, task_id, "admin", body.points)
+    return panel_attempt(attempt_id, session)

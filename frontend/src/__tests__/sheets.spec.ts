@@ -183,7 +183,9 @@ describe('scoreGroups', () => {
       answer_format: 'otwarte',
       max_points: max,
       points,
-      manual_points: null,
+      tutor_graded: false,
+      student_points: null,
+      admin_points: null,
       answer: null,
       answers: null,
       key: '',
@@ -221,10 +223,11 @@ describe('scoreGroups', () => {
     ])
   })
 
-  it('liczy ręczne punkty zamiast automatycznych', () => {
-    const task = { ...done('ciagi', 0, 2, false), manual_points: 2 }
+  it('liczy ocenę admina przed oceną ucznia, a ucznia przed automatyczną', () => {
+    const student = { ...done('ciagi', 0, 2, false), student_points: 1 }
+    const admin = { ...done('potegi', 0, 2, false), student_points: 1, admin_points: 2 }
 
-    expect(scoreGroups([task])[0]!.points).toBe(2)
+    expect(scoreGroups([student, admin])[0]!.points).toBe(3)
   })
 
   it('bez zaznaczonych tematów pokazuje jeden wykres', () => {
