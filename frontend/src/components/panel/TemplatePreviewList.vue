@@ -7,14 +7,20 @@ import { panelApi, type TemplateComment, type TemplatePreview } from '@/panel/ap
 import { useProblems } from '@/panel/format'
 
 // Oryginał i warianty obok siebie, tak jak zobaczy je uczeń, z uwagami właściciela pod spodem.
-const props = defineProps<{ taskId: number; items: TemplatePreview[]; comments: TemplateComment[] }>()
+const props = defineProps<{
+  taskId: number
+  items: TemplatePreview[]
+  comments: TemplateComment[]
+}>()
 const emit = defineEmits<{ comments: [comments: TemplateComment[]] }>()
 const { problems, run } = useProblems()
 
-// Tytuł wariantu, przy którym otwarte jest pole komentarza.
+// Tytuł wariantu, przy którym otwarte jest pole komentarza, albo WHOLE_TEMPLATE.
 const writingAt = ref<string | null>(null)
 const text = ref('')
 const saving = ref(false)
+
+const WHOLE_TEMPLATE = 'Cały szablon'
 
 function title(variant: TemplatePreview['variant']): string {
   if (!variant) return 'Oryginał'
@@ -23,15 +29,20 @@ function title(variant: TemplatePreview['variant']): string {
     .join(', ')
 }
 
-function startComment(item: TemplatePreview) {
-  writingAt.value = title(item.variant)
+function commentTitle(comment: TemplateComment): string {
+  return comment.whole_template ? WHOLE_TEMPLATE : title(comment.variant)
+}
+
+function startComment(at: string) {
+  writingAt.value = at
   text.value = ''
 }
 
-function saveComment(item: TemplatePreview) {
+function saveComment(variant: TemplatePreview['variant'], wholeTemplate: boolean) {
   saving.value = true
   return run(async () => {
-    emit('comments', await panelApi.addTemplateComment(props.taskId, item.variant, text.value))
+    const comment = { variant, whole_template: wholeTemplate, text: text.value }
+    emit('comments', await panelApi.addTemplateComment(props.taskId, comment))
     writingAt.value = null
   }).finally(() => {
     saving.value = false
@@ -55,6 +66,28 @@ function figuresOf(item: TemplatePreview) {
 </script>
 
 <template>
+  <form
+    v-if="writingAt === WHOLE_TEMPLATE"
+    class="preview__comment"
+    @submit.prevent="saveComment(null, true)"
+  >
+    <textarea v-model="text" rows="3" aria-label="Komentarz do szablonu" />
+    <div class="preview__buttons">
+      <button type="submit" class="button" :disabled="saving || !text.trim()">
+        {{ saving ? 'Zapisuję…' : 'Zapisz' }}
+      </button>
+      <button type="button" class="button button--quiet" @click="writingAt = null">Anuluj</button>
+    </div>
+  </form>
+  <button
+    v-else
+    type="button"
+    class="button button--quiet preview__whole"
+    @click="startComment(WHOLE_TEMPLATE)"
+  >
+    Komentarz do szablonu
+  </button>
+
   <ol class="preview">
     <li v-for="item in items" :key="title(item.variant)">
       <h3>{{ title(item.variant) }}</h3>
@@ -78,7 +111,7 @@ function figuresOf(item: TemplatePreview) {
       <form
         v-if="writingAt === title(item.variant)"
         class="preview__comment"
-        @submit.prevent="saveComment(item)"
+        @submit.prevent="saveComment(item.variant, false)"
       >
         <textarea v-model="text" rows="3" aria-label="Komentarz" />
         <div class="preview__buttons">
@@ -90,7 +123,12 @@ function figuresOf(item: TemplatePreview) {
           </button>
         </div>
       </form>
-      <button v-else type="button" class="button button--quiet" @click="startComment(item)">
+      <button
+        v-else
+        type="button"
+        class="button button--quiet"
+        @click="startComment(title(item.variant))"
+      >
         Komentarz
       </button>
     </li>
@@ -101,8 +139,8 @@ function figuresOf(item: TemplatePreview) {
   </ul>
 
   <ul v-if="comments.length" class="comments">
-    <li v-for="comment in comments" :key="comment.id" :class="{ 'comments__done': comment.done }">
-      <p class="comments__meta">{{ when(comment.created_at) }} · {{ title(comment.variant) }}</p>
+    <li v-for="comment in comments" :key="comment.id" :class="{ comments__done: comment.done }">
+      <p class="comments__meta">{{ when(comment.created_at) }} · {{ commentTitle(comment) }}</p>
       <p class="comments__text">{{ comment.text }}</p>
       <label class="comments__toggle">
         <input
@@ -122,6 +160,10 @@ function figuresOf(item: TemplatePreview) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.preview__whole {
+  width: fit-content;
 }
 
 .preview__comment textarea {
@@ -174,6 +216,7 @@ function figuresOf(item: TemplatePreview) {
 
 .preview > li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.5rem;
   padding: 1rem;

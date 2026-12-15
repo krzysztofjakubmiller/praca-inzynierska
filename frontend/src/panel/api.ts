@@ -105,6 +105,7 @@ export interface TemplatePreview {
 export interface TemplateComment {
   id: number
   variant: Record<string, number | string> | null
+  whole_template: boolean
   text: string
   done: boolean
   created_at: string
@@ -235,8 +236,10 @@ export const panelApi = {
   // Backend sprawdza każdy szablon od nowa i akceptuje tylko te, które przeszły.
   acceptGroupTemplates: (group: TemplateGroup) =>
     request<{ accepted: number[]; failed: number[] }>('/templates/accept', json('POST', group)),
-  addTemplateComment: (id: number, variant: TemplateComment['variant'], text: string) =>
-    request<TemplateComment[]>(`/tasks/${id}/template/comments`, json('POST', { variant, text })),
+  addTemplateComment: (
+    id: number,
+    comment: Pick<TemplateComment, 'variant' | 'whole_template' | 'text'>,
+  ) => request<TemplateComment[]>(`/tasks/${id}/template/comments`, json('POST', comment)),
   markTemplateComment: (commentId: number, done: boolean) =>
     request<TemplateComment[]>(`/template-comments/${commentId}`, json('PATCH', { done })),
   aiGrades: () => request<AiGrade[]>('/ai/grades'),

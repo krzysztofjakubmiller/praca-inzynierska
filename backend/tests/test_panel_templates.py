@@ -188,6 +188,23 @@ def test_comment_on_variant_is_listed_under_template(client, session):
     assert client.get(f"/api/panel/tasks/{task.id}/template").json()["comments"] == comments
 
 
+def test_comment_on_whole_template_is_told_apart_from_original(client, session):
+    task = make_task(session, **POWERS)
+    client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})
+    url = f"/api/panel/tasks/{task.id}/template/comments"
+
+    client.post(url, json={"text": "treść za długa"})
+    comments = client.post(
+        url, json={"variant": {"a": 3}, "whole_template": True, "text": "zawsze ta sama odpowiedź"}
+    ).json()
+
+    assert [(item["variant"], item["whole_template"]) for item in comments] == [
+        (None, False),
+        (None, True),
+    ]
+    assert client.get("/api/panel/tasks").json()[0]["open_comments"] == 2
+
+
 def test_empty_comment_is_rejected(client, session):
     task = make_task(session, **POWERS)
     client.put(f"/api/panel/tasks/{task.id}/template", json={"body": powers_template()})

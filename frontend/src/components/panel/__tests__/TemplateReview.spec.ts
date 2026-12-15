@@ -117,6 +117,7 @@ describe('TemplateReview', () => {
     const comment = {
       id: 7,
       variant: { a: 3 },
+      whole_template: false,
       text: 'za mało różni się od oryginału',
       done: false,
       created_at: '2026-12-14T10:30:00Z',
@@ -131,7 +132,11 @@ describe('TemplateReview', () => {
     await wrapper.find('.preview__comment').trigger('submit')
     await flushPromises()
 
-    expect(add).toHaveBeenCalledWith(30, { a: 3 }, 'za mało różni się od oryginału')
+    expect(add).toHaveBeenCalledWith(30, {
+      variant: { a: 3 },
+      whole_template: false,
+      text: 'za mało różni się od oryginału',
+    })
     expect(wrapper.find('.preview__comment').exists()).toBe(false)
     expect(wrapper.find('.comments').text()).toContain('a = 3')
 
@@ -140,5 +145,30 @@ describe('TemplateReview', () => {
 
     expect(mark).toHaveBeenCalledWith(7, true)
     expect(wrapper.find('.comments__done').exists()).toBe(true)
+  })
+
+  it('saves a comment on the whole template apart from the original', async () => {
+    const wrapper = await shown(details())
+    const comment = {
+      id: 8,
+      variant: null,
+      whole_template: true,
+      text: 'odpowiedź zawsze w tym samym miejscu',
+      done: false,
+      created_at: '2026-12-15T10:30:00Z',
+    }
+    const add = vi.spyOn(panelApi, 'addTemplateComment').mockResolvedValue([comment])
+
+    await button(wrapper, 'Komentarz do szablonu').trigger('click')
+    await wrapper.find('.preview__comment textarea').setValue(comment.text)
+    await wrapper.find('.preview__comment').trigger('submit')
+    await flushPromises()
+
+    expect(add).toHaveBeenCalledWith(30, {
+      variant: null,
+      whole_template: true,
+      text: comment.text,
+    })
+    expect(wrapper.find('.comments').text()).toContain('Cały szablon')
   })
 })

@@ -26,6 +26,7 @@ class TemplateBody(BaseModel):
 class CommentIn(BaseModel):
     # Liczby wariantu z podglądu; None przy oryginale.
     variant: dict | None = None
+    whole_template: bool = False
     text: str
 
 
@@ -65,6 +66,7 @@ def template_comments(session: Session, task_id: int) -> list[dict]:
         {
             "id": row.id,
             "variant": row.variant,
+            "whole_template": row.whole_template,
             "text": row.text,
             "done": row.done,
             "created_at": row.created_at,
@@ -204,7 +206,14 @@ def add_comment(task_id: int, data: CommentIn, session: Session = Depends(get_se
     text = data.text.strip()
     if not text:
         raise rejected(["Komentarz jest pusty."])
-    session.add(TemplateComment(task_id=row.task_id, variant=data.variant, text=text))
+    session.add(
+        TemplateComment(
+            task_id=row.task_id,
+            variant=None if data.whole_template else data.variant,
+            whole_template=data.whole_template,
+            text=text,
+        )
+    )
     session.commit()
     return template_comments(session, row.task_id)
 

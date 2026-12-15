@@ -250,6 +250,8 @@ watch(
 
 .templates__topic {
   display: grid;
+  /* Bez tego najszersze zadanie rozpycha kolumnę i na telefonie wszystkie wychodzą poza ekran. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   list-style: none;
   padding: 0;

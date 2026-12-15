@@ -216,8 +216,10 @@ class TemplateComment(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     task_id: Mapped[int] = mapped_column(ForeignKey("task.id", ondelete="CASCADE"), index=True)
-    # Liczby wariantu, którego dotyczy uwaga; None to oryginał albo szablon w ogóle.
+    # Liczby wariantu, którego dotyczy uwaga; None to oryginał.
     variant: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    # Uwaga do szablonu jako całości, a nie do jednej wersji zadania.
+    whole_template: Mapped[bool] = mapped_column(default=False, server_default="false")
     text: Mapped[str]
     done: Mapped[bool] = mapped_column(default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
