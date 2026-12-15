@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 
-// Strona tymczasowa na czas budowy aplikacji: szybkie przejście do każdej strony.
+// Strona tymczasowa na czas budowy aplikacji: szybkie przejście do każdej strony. Stare strony
+// są w archiwum, za hasłem panelu.
 const PAGES: { label: string; to: RouteLocationRaw }[] = [
-  { label: 'Wizytówka', to: { name: 'landing' } },
-  { label: 'Ankieta wizytówek', to: { name: 'survey' } },
-  { label: 'Style stron: wizytówka i jej podstrony', to: { name: 'styles' } },
-  { label: 'Wizytówka 3.0: nowe strony, mapy i bilety', to: { name: 'variants-3' } },
   { label: 'Matura podstawowa (mapa tematów)', to: { name: 'basic-matura' } },
   { label: 'Matura rozszerzona (mapa tematów)', to: { name: 'extended-matura' } },
   { label: 'Egzamin ósmoklasisty (mapa tematów)', to: { name: 'e8-exam' } },
@@ -14,12 +11,9 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
     label: 'Analiza arkuszy (statystyki tematów)',
     to: { name: 'analysis', params: { exam: 'matura-podstawowa' } },
   },
-  { label: 'Panel właściciela', to: { name: 'panel' } },
   { label: 'Logowanie', to: { name: 'login' } },
   { label: 'Rejestracja', to: { name: 'register' } },
   { label: 'Konto', to: { name: 'account' } },
-  { label: 'Wkrótce', to: { name: 'coming-soon' } },
-  { label: 'Strona 404', to: '/nie-ma-takiej-strony' },
 ]
 </script>
 
@@ -31,6 +25,14 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
         <RouterLink :to="page.to">{{ page.label }}</RouterLink>
       </li>
     </ul>
+
+    <section class="start__admin">
+      <p>Dostęp tylko po wpisaniu hasła administratora:</p>
+      <ul class="start__list">
+        <li><RouterLink :to="{ name: 'panel' }">Panel właściciela</RouterLink></li>
+        <li><RouterLink :to="{ name: 'archive' }">Archiwum</RouterLink></li>
+      </ul>
+    </section>
   </main>
 </template>
 
@@ -46,6 +48,18 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
 .start h1 {
   font-size: 2rem;
   font-weight: 800;
+}
+
+.start__admin {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.start__admin p {
+  color: var(--ink-soft);
 }
 
 .start__list {

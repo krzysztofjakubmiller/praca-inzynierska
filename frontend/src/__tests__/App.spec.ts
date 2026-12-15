@@ -39,7 +39,10 @@ describe('App', () => {
   it('shows links to all pages at /', async () => {
     const wrapper = await renderAt('/')
     expect(wrapper.find('h1').text()).toBe('Strony')
-    expect(wrapper.findAll('a').map((link) => link.text())).toContain('Panel właściciela')
+    const links = wrapper.findAll('a').map((link) => link.text())
+    expect(links).toContain('Panel właściciela')
+    expect(links).toContain('Archiwum')
+    expect(links).not.toContain('Wizytówka')
     expect(document.title).toBe(`Strony · ${PRODUCT_NAME}`)
   })
 
@@ -104,6 +107,13 @@ describe('App', () => {
     expect(wrapper.find('h1').text()).toBe('Panel właściciela')
     expect(router.currentRoute.value.name).toBe('panel-access')
     expect(router.currentRoute.value.query.dalej).toBe('/panel')
+  })
+
+  it('asks for the panel password before showing the archive', async () => {
+    await renderAt('/archiwum')
+
+    expect(router.currentRoute.value.name).toBe('panel-access')
+    expect(router.currentRoute.value.query.dalej).toBe('/archiwum')
   })
 
   it('shows the not found page for an unknown path', async () => {

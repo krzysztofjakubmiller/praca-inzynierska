@@ -30,6 +30,12 @@ const router = createRouter({
       meta: { title: 'Strony' },
     },
     {
+      path: '/archiwum',
+      name: 'archive',
+      component: () => import('@/views/ArchiveView.vue'),
+      meta: { title: 'Archiwum', panel: true },
+    },
+    {
       path: '/haslo',
       name: 'access',
       component: () => import('@/views/AccessView.vue'),
