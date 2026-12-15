@@ -86,6 +86,8 @@ class GradeIn(BaseModel):
     image: str | None = None
     image_type: Literal["image/jpeg", "image/png"] | None = None
     text: str | None = None
+    # Liczby wariantu, który uczeń rozwiązywał; przy solution_id liczą się te zapisane w bazie.
+    variant: dict | None = None
 
 
 class ChatMessage(BaseModel):
@@ -343,10 +345,21 @@ def scoring_text(task: Task) -> str:
     return scoring
 
 
-def solutions_text(task: Task) -> str:
-    return "".join(
+# Przy wariancie rozwiązania CKE mają liczby oryginału, ale pokazują metodę i sposób liczenia,
+# więc model je dostaje, z treścią oryginału i ostrzeżeniem, żeby wynik brał z wariantu.
+def solutions_text(task: Task, original: Task | None = None) -> str:
+    text = "".join(
         f"\n\nPrzykładowe rozwiązanie CKE ({solution['name']}):\n{solution['content']}"
         for solution in task.solutions or []
+    )
+    if not text or original is None:
+        return text
+    return (
+        "\n\nUwaga: uczeń rozwiązuje wariant zadania z innymi liczbami niż oryginał z arkusza. "
+        "Przykładowe rozwiązania CKE poniżej są do oryginału, więc ich liczby i wyniki są dla "
+        "tego wariantu nieaktualne. Korzystaj z nich tylko jako wzoru metody i zasad oceniania; "
+        "wyniki licz z danych wariantu podanych wyżej."
+        f"\n\nTreść oryginału, do którego są te rozwiązania:\n{original.content}" + text
     )
 
 
@@ -390,10 +403,11 @@ def grading_text(task: Task, difficulties: str) -> str:
 
 
 # Zadanie z poprawną odpowiedzią jako tekst dla modelu: otwarte z zasadami oceniania CKE,
-# zamknięte z odpowiedziami do wyboru (zasad oceniania nie mają).
-def task_for_model(task: Task) -> str:
+# zamknięte z odpowiedziami do wyboru (zasad oceniania nie mają). original tylko przy wariancie.
+def task_for_model(task: Task, original: Task | None = None) -> str:
     if task.answer_format == "otwarte":
-        return describe_task(task.content, scoring_text(task), task.answer, solutions_text(task))
+        solutions = solutions_text(task, original)
+        return describe_task(task.content, scoring_text(task), task.answer, solutions)
     choices = "\n".join(f"{label}. {text}" for label, text in task.choices.items())
     text = f"Treść zadania:\n{task.content}\n\nOdpowiedzi do wyboru:\n{choices}"
     if task.connector:
@@ -458,20 +472,23 @@ def grade_solution(
         raise HTTPException(status_code=422, detail=["Wyślij zdjęcie albo opis rozwiązania."])
     image = decoded_image(body.image)
     solution = None
+    variant = body.variant
     if body.solution_id is not None:
         solution = session.get(Solution, body.solution_id)
         if solution is None or solution.account_id != account.id or solution.task_id != task.id:
             raise HTTPException(status_code=404, detail=["Nie ma takiego rozwiązania."])
+        variant = solution.variant
+    shown = shown_task(session, task, variant)
     try:
         result = grade(
-            task.content,
-            grading_text(task, learning_difficulties(session, account)),
-            task.answer,
-            task.max_points,
+            shown.content,
+            grading_text(shown, learning_difficulties(session, account)),
+            shown.answer,
+            shown.max_points,
             image=image,
             image_type=body.image_type,
             text=body.text,
-            solutions=solutions_text(task),
+            solutions=solutions_text(shown, task if variant else None),
         )
     except GradingUnavailable:
         raise HTTPException(status_code=503, detail=[AI_UNAVAILABLE]) from None
@@ -499,6 +516,7 @@ def grade_solution(
             mode=body.mode,
             points=result.points,
             open_answer={"answers": body.answers or []},
+            variant=variant,
         )
         session.add(solution)
     # Uczeń może wytłumaczyć się i wysłać lepsze zdjęcie po złej ocenie tablicy, więc kolejna
@@ -616,8 +634,10 @@ def ai_solution(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    task = shown_task(session, task_for_ai(session, task_id, account), body and body.variant)
-    parts = show_solution(task_for_model(task))
+    variant = body and body.variant
+    original = task_for_ai(session, task_id, account)
+    task = shown_task(session, original, variant)
+    parts = show_solution(task_for_model(task, original if variant else None))
     return streamed_answer(parts, session, account, task, "rozwiazanie")
 
 
@@ -629,11 +649,12 @@ def ask_about_task(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    task = shown_task(session, task_for_ai(session, task_id, account), body.variant)
+    original = task_for_ai(session, task_id, account)
+    task = shown_task(session, original, body.variant)
     if body.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail=["Wpisz pytanie."])
     messages = [message.model_dump() for message in body.messages]
-    described = task_for_model(task)
+    described = task_for_model(task, original if body.variant else None)
     latest = session.scalar(
         select(Solution)
         .where(Solution.account_id == account.id, Solution.task_id == task.id)
@@ -910,7 +931,8 @@ def rate_solution(
             shown = task
         try:
             reply = judge_difficulty(
-                task_for_model(shown) + attempt_text(session, shown, solution),
+                task_for_model(shown, task if shown is not task else None)
+                + attempt_text(session, shown, solution),
                 conversation(help_requests),
                 body.rating,
                 help_requests[-1].model,

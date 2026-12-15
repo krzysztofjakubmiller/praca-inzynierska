@@ -288,8 +288,10 @@ export function gradeSolution(
   answers: string[],
   picture: Picture,
   solutionId: number | null,
+  variant?: TaskVariant | null,
 ): Promise<Graded> {
-  return request(`/tasks/${id}/grade`, { mode, answers, solution_id: solutionId, ...picture })
+  const body = { mode, answers, solution_id: solutionId, ...picture, ...withVariant(variant) }
+  return request(`/tasks/${id}/grade`, body)
 }
 
 export interface ChatMessage {

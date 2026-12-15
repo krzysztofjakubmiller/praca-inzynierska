@@ -200,6 +200,17 @@ describe('AiTutor', () => {
     expect(wrapper.text()).toContain('Ocena: 2 z 3 pkt. Brakuje sprawdzenia dziedziny.')
   })
 
+  it('grades a photo of a variant with the numbers the student saw', async () => {
+    const fetch = serverAnswers(new Response(JSON.stringify(GRADE), { status: 200 }))
+    const grading = { solutionId: null, mode: 'cwiczenie' as const, answers: [] }
+    const variant = { a: 4, b: 3 }
+    const wrapper = mount(AiTutor, { props: { ...props, checked: true, grading, variant } })
+
+    await sendPhoto(wrapper)
+
+    expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)).toMatchObject({ variant })
+  })
+
   it('sends a changed board with the question, without grading when nothing is graded', async () => {
     const fetch = serverAnswers(stream(['delta', { text: 'Widzę błąd w drugiej linii.' }], ['done', { request_id: 1 }]))
     const board = () => Promise.resolve({ image: 'dGFibGljYQ==', image_type: 'image/png' as const })

@@ -1,14 +1,17 @@
 from datetime import timedelta
 
 import pytest
+from sqlalchemy import select
 
 from app import practice
+from app.grading import Grade
+from app.import_templates import import_templates
 from app.models import ReviewCard, Solution, Task, TaskTemplate
 from app.variants import Template, render, variant_of
 # account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc sam import wystarczy.
 from tests.test_practice import COOKIE, NOW, account, add_card, client, model_reply, solve  # noqa: F401
 from tests.test_task import make_task
-from tests.test_variants import POWERS, powers_template
+from tests.test_variants import POWERS, open_task, open_template, powers_template
 
 
 def with_template(session, review_status="sprawdzone"):
@@ -108,3 +111,108 @@ def test_tutor_reads_the_numbers_the_student_sees(client, account, session, monk
     )
 
     assert shown["content"] in described[0]
+
+
+def open_with_template(session):
+    original = open_task()
+    task = make_task(
+        session,
+        number=2,
+        content=original.content,
+        answer_format="otwarte",
+        choices=None,
+        answer=original.answer,
+        scoring=original.scoring,
+        solutions=[{"name": "I sposób", "content": "$2x = 3$, więc $x = 1{,}5$."}],
+        review_status="sprawdzone",
+    )
+    entries = [{"task": task.id, "template": open_template()}]
+    import_templates(session, {"read_method": "recznie", "templates": entries})
+    session.get(TaskTemplate, task.id).review_status = "sprawdzone"
+    session.flush()
+    return task
+
+
+def graded_with(monkeypatch):
+    seen = {}
+
+    def fake_grade(content, scoring, answer, max_points, **details):
+        seen.update(content=content, scoring=scoring, answer=answer, solutions=details["solutions"])
+        return Grade(
+            points=1, explanation="", reading="", model="model", reply=model_reply('{"points": 1}')
+        )
+
+    monkeypatch.setattr(practice, "grade", fake_grade)
+    return seen
+
+
+def test_photo_of_a_variant_is_graded_with_the_variant_numbers(
+    client, account, session, monkeypatch
+):
+    task = open_with_template(session)
+    seen = graded_with(monkeypatch)
+
+    response = client.post(
+        f"/api/practice/tasks/{task.id}/grade",
+        json={"mode": "cwiczenie", "text": "x = 3/4", "variant": {"a": 4, "b": 3}},
+        headers=COOKIE,
+    )
+
+    assert response.status_code == 200
+    assert seen["content"] == "Rozwiąż równanie $4x = 3$."
+    assert seen["answer"] == "$x=\\frac{3}{4}$"
+    assert "2 pkt za $x=0{,}75$" in seen["scoring"]
+    # Rozwiązania CKE zostają, ale z ostrzeżeniem i treścią oryginału, do którego są.
+    assert "nieaktualne" in seen["solutions"]
+    assert "Rozwiąż równanie $2x = 3$." in seen["solutions"]
+    assert "$x = 1{,}5$" in seen["solutions"]
+    assert session.scalar(select(Solution.variant)) == {"a": 4, "b": 3}
+
+
+def test_saved_solution_is_graded_with_its_own_variant(client, account, session, monkeypatch):
+    task = open_with_template(session)
+    solution = Solution(
+        account_id=account.id,
+        task_id=task.id,
+        mode="cwiczenie",
+        points=0,
+        open_answer={"answers": ["1"]},
+        variant={"a": 5, "b": 2},
+    )
+    session.add(solution)
+    session.flush()
+    seen = graded_with(monkeypatch)
+
+    client.post(
+        f"/api/practice/tasks/{task.id}/grade",
+        json={"mode": "cwiczenie", "text": "x = 2/5", "solution_id": solution.id, "variant": None},
+        headers=COOKIE,
+    )
+
+    assert seen["content"] == "Rozwiąż równanie $5x = 2$."
+
+
+def test_original_gets_the_cke_solutions_without_a_warning(client, account, session, monkeypatch):
+    task = open_with_template(session)
+    seen = graded_with(monkeypatch)
+
+    client.post(
+        f"/api/practice/tasks/{task.id}/grade",
+        json={"mode": "cwiczenie", "text": "x = 1,5"},
+        headers=COOKIE,
+    )
+
+    assert seen["content"] == "Rozwiąż równanie $2x = 3$."
+    assert "nieaktualne" not in seen["solutions"]
+    assert "$x = 1{,}5$" in seen["solutions"]
+
+
+def test_tutor_text_of_a_variant_warns_about_numbers_of_the_cke_solutions(session):
+    task = open_with_template(session)
+    shown = practice.shown_task(session, task, {"a": 4, "b": 3})
+
+    described = practice.task_for_model(shown, task)
+
+    assert "Rozwiąż równanie $4x = 3$." in described
+    assert "nieaktualne" in described
+    assert "nieaktualne" not in practice.task_for_model(task)
