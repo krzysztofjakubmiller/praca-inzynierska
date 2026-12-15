@@ -1,0 +1,208 @@
+title = "Trójkąty o kątach 45°, 45°, 90° i 30°, 60°, 90°"
+lead = 'W tych dwóch trójkątach nie potrzebujesz sinusów ani Pitagorasa. Wystarczy jeden bok, żeby znać wszystkie trzy: każdy bok to $a$ razy stała liczba.'
+
+[[sections]]
+title = "Dwa trójkąty do zapamiętania"
+short = "Boki"
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Po lewej połowa kwadratu, po prawej połowa trójkąta równobocznego.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["45°, 45°, 90°", "30°, 60°, 90°"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [3, 0], C = [0, 3] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$a$' },
+  { from = "A", to = "C", label = '$a$' },
+  { from = "B", to = "C", bold = true, label = '$a\sqrt2$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$45^\circ$' },
+  { vertex = "C", from = "A", to = "B", label = '$45^\circ$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [3.46, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$a\sqrt3$' },
+  { from = "A", to = "C", label = '$a$' },
+  { from = "B", to = "C", bold = true, label = '$2a$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$30^\circ$' },
+  { vertex = "C", from = "A", to = "B", label = '$60^\circ$' },
+]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["kąty", "naprzeciw mniejszego kąta", "naprzeciw większego kąta", "naprzeciw kąta prostego"]
+rows = [
+  ['$45^\circ, 45^\circ, 90^\circ$', '$a$', '$a$', '$a\sqrt2$'],
+  ['$30^\circ, 60^\circ, 90^\circ$', '$a$', '$a\sqrt3$', '$2a$'],
+]
+
+[[sections]]
+title = "Jak liczyć bok z rysunku"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Patrzę na kąty i wybieram trójkąt: $45^\circ$ albo $30^\circ$ i $60^\circ$.',
+  'Każdemu bokowi dopisuję jego wzór. Pomaga to, co leży naprzeciw: naprzeciw $30^\circ$ jest $a$, naprzeciw $60^\circ$ jest $a\sqrt3$, naprzeciw kąta prostego $a\sqrt2$ albo $2a$.',
+  'Bok, który znam, przyrównuję do jego wzoru i liczę $a$.',
+  'Podstawiam $a$ do wzorów pozostałych boków.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'W trójkącie prostokątnym o kącie $60^\circ$ przyprostokątna leżąca naprzeciw tego kąta ma długość $6$. Oblicz pozostałe boki.'
+steps = [
+  'Naprzeciw $60^\circ$ leży $a\sqrt3$, więc $a\sqrt3=6$.',
+  '$a=\dfrac{6}{\sqrt3}=\dfrac{6\sqrt3}{3}=2\sqrt3$',
+  'Krótsza przyprostokątna $a=2\sqrt3$, przeciwprostokątna $2a=4\sqrt3$.',
+]
+answer = '$2\sqrt3$ i $4\sqrt3$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Gdy znasz przeciwprostokątną albo $a\sqrt3$, dzielisz, a nie mnożysz. Z $a\sqrt2=6$ wychodzi $a=3\sqrt2$, a nie $6\sqrt2$.',
+  'Najkrótszy bok leży naprzeciw $30^\circ$, a nie przy nim.',
+  'Trójkąt bywa obrócony na rysunku. Wzory zależą od kątów, a nie od tego, który bok stoi poziomo.',
+]
+
+[[exercises]]
+content = 'Oblicz długość boku $x$.'
+kind = "liczba"
+answer = '$5\sqrt2$'
+steps = [
+  'Trójkąt $45^\circ, 45^\circ, 90^\circ$, przyprostokątna $a=5$.',
+  'Przeciwprostokątna $x=a\sqrt2=5\sqrt2$.',
+]
+
+[exercises.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [4, 4] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$5$' },
+  { from = "A", to = "C", label = '$x$' },
+]
+angles = [
+  { vertex = "B", from = "A", to = "C", right = true },
+  { vertex = "A", from = "B", to = "C", label = '$45^\circ$' },
+]
+
+[[exercises]]
+content = 'Oblicz długość boku $x$.'
+kind = "liczba"
+answer = '$3\sqrt2$'
+trap = true
+steps = [
+  'Trójkąt $45^\circ, 45^\circ, 90^\circ$, przeciwprostokątna $a\sqrt2=6$.',
+  '$a=\dfrac{6}{\sqrt2}=\dfrac{6\sqrt2}{2}=3\sqrt2$',
+]
+
+[exercises.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [2, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$6$' },
+  { from = "A", to = "C", label = '$x$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$45^\circ$' },
+]
+
+[[exercises]]
+content = 'Oblicz długość boku $x$.'
+kind = "liczba"
+answer = '$4\sqrt3$'
+steps = [
+  'Trójkąt $30^\circ, 60^\circ, 90^\circ$, przeciwprostokątna $2a=8$, więc $a=4$.',
+  '$x$ leży naprzeciw $60^\circ$: $x=a\sqrt3=4\sqrt3$.',
+]
+
+[exercises.figure]
+type = "figura"
+points = { A = [0, 0], B = [3.46, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "B", to = "C", label = '$8$' },
+  { from = "A", to = "B", label = '$x$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$30^\circ$' },
+]
+
+[[exercises]]
+content = 'Oblicz długość boku $x$.'
+kind = "liczba"
+answer = '$2\sqrt3$'
+trap = true
+steps = [
+  'Trójkąt $30^\circ, 60^\circ, 90^\circ$. Bok $6$ leży naprzeciw $60^\circ$, więc $a\sqrt3=6$.',
+  '$x$ leży naprzeciw $30^\circ$: $x=a=\dfrac{6}{\sqrt3}=2\sqrt3$.',
+]
+
+[exercises.figure]
+type = "figura"
+points = { A = [0, 0], B = [0, 3.46], C = [2, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$6$' },
+  { from = "A", to = "C", label = '$x$' },
+]
+angles = [
+  { vertex = "A", from = "C", to = "B", right = true },
+  { vertex = "C", from = "A", to = "B", label = '$60^\circ$' },
+]
+
+[[exercises]]
+content = 'Oblicz obwód trójkąta.'
+kind = "liczba"
+answer = '$12+4\sqrt3$'
+steps = [
+  'Bok $4$ leży naprzeciw $30^\circ$, więc $a=4$.',
+  'Pozostałe boki: $a\sqrt3=4\sqrt3$ i $2a=8$.',
+  'Obwód: $4+4\sqrt3+8=12+4\sqrt3$.',
+]
+
+[exercises.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [3, 1.73] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "B", to = "C", label = '$4$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+  { vertex = "A", from = "B", to = "C", label = '$30^\circ$' },
+]
+
+[[exercises]]
+content = 'W trójkącie prostokątnym jeden z kątów ostrych ma $45^\circ$, a przeciwprostokątna ma długość $2$. Oblicz obwód tego trójkąta.'
+kind = "liczba"
+answer = '$2+2\sqrt2$'
+steps = [
+  '$a\sqrt2=2$, więc $a=\dfrac{2}{\sqrt2}=\sqrt2$.',
+  'Obwód: $\sqrt2+\sqrt2+2=2+2\sqrt2$.',
+]
