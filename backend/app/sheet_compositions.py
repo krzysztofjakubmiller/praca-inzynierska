@@ -276,22 +276,45 @@ def get_composition(session: Session, composition_id: int) -> SheetComposition:
     return entry
 
 
+def saved_selection(session: Session, entry: SheetComposition) -> CompositionIn:
+    body = CompositionIn.model_validate(entry.selection)
+    # Gotowe składy mogą trafić na serwer wcześniej niż zadania z danego terminu.
+    if "references" not in entry.selection:
+        return body
+    tasks = {}
+    for key, rows in source_rows(session, entry.exam).items():
+        for task, _, _ in rows:
+            part = f".{task.subnumber}" if task.subnumber else ""
+            tasks[key, f"{task.number}{part}"] = task
+    points = dict.fromkeys(body.sources, 0)
+    for source, number in entry.selection["references"]:
+        task = tasks.get((source, number))
+        if task is None:
+            raise HTTPException(422, detail=[f"Brak zadania {number} z arkusza {source}"])
+        points[source] += task.max_points
+        body.task_ids.append(task.id)
+    if set(points.values()) != {entry.selection["points_per_source"]}:
+        raise HTTPException(422, detail=["Punktacja zadań w arkuszu zmieniła się."])
+    return body
+
+
 @router.get("/{composition_id}")
 def composition_detail(composition_id: int, session: Session = Depends(get_session)):
     entry = get_composition(session, composition_id)
     problems = []
+    selection = saved_selection(session, entry)
     if not entry.approved_at:
-        editions, problems = prepare(session, CompositionIn.model_validate(entry.selection))
+        editions, problems = prepare(session, selection)
         if entry.editions != editions:
             problems.append("Dane zmieniły się od zapisu. Zapisz nową wersję składu.")
-    return composition_summary(entry) | {"selection": entry.selection, "problems": problems}
+    return composition_summary(entry) | {"selection": selection.model_dump(), "problems": problems}
 
 
 @router.post("/{composition_id}/approve")
 def approve(composition_id: int, session: Session = Depends(get_session)):
     entry = get_composition(session, composition_id)
     if entry.approved_at is None:
-        editions, problems = prepare(session, CompositionIn.model_validate(entry.selection))
+        editions, problems = prepare(session, saved_selection(session, entry))
         if problems:
             raise HTTPException(422, detail=problems)
         if entry.editions != editions:
@@ -365,7 +388,7 @@ def task_from_solution(session: Session, solution: Solution | None) -> Task | No
 def preview(composition_id: int, edition: Edition, session: Session = Depends(get_session)):
     entry = get_composition(session, composition_id)
     if edition == "dom" and entry.editions is None:
-        body = CompositionIn.model_validate(entry.selection)
+        body = saved_selection(session, entry)
         rows, problems = composition_rows(session, body)
         if problems or not rows:
             raise HTTPException(422, detail=problems or ["Brak zadań do wydruku."])

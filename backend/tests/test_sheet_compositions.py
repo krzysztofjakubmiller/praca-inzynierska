@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.models import SourceKind, TaskTemplate
+from app.models import SheetComposition, SourceKind, TaskTemplate
 from app.sheet_catalog import DECEMBER_2026, MAY_2026
 from tests.test_practice import COOKIE, account, client  # noqa: F401
 from tests.test_task import make_task, row_id
@@ -126,3 +126,27 @@ def test_saved_editions_keep_rendered_tasks_and_keys_after_template_change(clien
     ]
     listed = client.get(f"{SHEETS}/sprawdzajace", headers=COOKIE).json()
     assert listed[1]["last"]["points"] == 1
+
+
+def test_print_by_exam_number_after_import(client, session, account):
+    entry = SheetComposition(
+        exam="matura-podstawowa", title="Maj i grudzień",
+        selection={
+            "exam": "matura-podstawowa", "title": "Maj i grudzień", "seed": 1,
+            "sources": [MAY_2026, DECEMBER_2026], "points_per_source": 1,
+            "references": [[DECEMBER_2026, "1"], [MAY_2026, "1"]],
+        },
+    )
+    session.add(entry)
+    session.flush()
+    path = f"{COMPOSITIONS}/{entry.id}"
+    assert client.get(path + "/preview/dom", headers=PANEL).status_code == 422
+    may, december = sources(session, december_ready=False)
+    detail = client.get(path, headers=PANEL).json()
+    assert detail["selection"]["task_ids"] == [december.id, may.id]
+    data = client.get(path + "/preview/dom", headers=PANEL).json()
+    assert [task["id"] for task in data["sheet"]["tasks"]] == [december.id, may.id]
+    assert data["answers"] == []
+    december.max_points = 2
+    session.flush()
+    assert client.get(path + "/preview/dom", headers=PANEL).status_code == 422
