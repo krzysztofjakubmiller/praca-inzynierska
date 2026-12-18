@@ -71,7 +71,7 @@ it.each([true, false])('drukuje zestaw bez klucza (podgląd szkicu: %s)', async 
   const key = 'zestaw-1-dom'
   if (draft) localStorage.setItem('haslo-panelu', 'test')
   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(
-    draft ? { sheet, answers: [] } : sheet,
+    draft ? { sheet, answers: sheet.tasks.map(task => ({ task_id: task.id, key: 'B' })) } : sheet,
   )))
   vi.stubGlobal('fetch', fetcher)
   const print = vi.spyOn(window, 'print').mockImplementation(() => {})
@@ -85,7 +85,14 @@ it.each([true, false])('drukuje zestaw bez klucza (podgląd szkicu: %s)', async 
       draft ? '/api/panel/sheet-compositions/1/preview/dom' : '/api/sheets/matura-podstawowa/' + key,
     ])
     expect(wrapper.findAll('article')).toHaveLength(2)
-    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+    expect(wrapper.find('.print-sheet__key').exists()).toBe(false)
+    expect(wrapper.findAll('details.no-print')).toHaveLength(draft ? 2 : 0)
+    const toggle = wrapper.find('input[type="checkbox"]')
+    expect(toggle.exists()).toBe(draft)
+    if (draft) await toggle.setValue(true)
+    expect(wrapper.findAll('.print-sheet__key tbody tr')).toHaveLength(draft ? 2 : 0)
+    if (draft) await toggle.setValue(false)
+    expect(wrapper.find('.print-sheet__key').exists()).toBe(false)
     await wrapper.get('button').trigger('click')
     expect(print).toHaveBeenCalledOnce()
   } finally {

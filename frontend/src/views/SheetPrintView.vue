@@ -22,6 +22,8 @@ const router = useRouter()
 const sheet = ref<Sheet | null>(null)
 const answers = ref<Record<number, string>>({})
 const withKey = ref(false)
+const practice = computed(() => props.previewId && props.edition === 'dom' && props.exam === 'matura-podstawowa')
+const canShowKey = computed(() => owner && (!(props.previewId && props.edition === 'dom') || practice.value))
 // Klucz drukuje tylko właściciel; uczeń mógłby go pobrać w trakcie arkusza.
 const owner = savedPassword('panel') !== null
 const offline = ref(false)
@@ -111,7 +113,7 @@ onMounted(load)
         <AppIcon name="chevron-left" class="print-sheet__chevron" />
         Arkusze
       </RouterLink>
-      <label v-if="owner && !(previewId && edition === 'dom')" class="print-sheet__toggle">
+      <label v-if="canShowKey" class="print-sheet__toggle">
         <input v-model="withKey" type="checkbox" />
         Klucz odpowiedzi na końcu
       </label>
@@ -186,6 +188,11 @@ onMounted(load)
           :connector="task.connector ?? ''"
         />
 
+        <details v-if="practice && owner" class="no-print print-sheet__answer">
+          <summary>Odpowiedź do zadania {{ taskNumber(task) }}</summary>
+          <MathText v-if="answers[task.id]" :text="keyText({ answer_format: task.answer_format, key: answers[task.id]! })" />
+          <span v-else>Brak odpowiedzi w kluczu</span>
+        </details>
         <div
           class="print-sheet__space"
           :style="{ height: `${room[task.id]}mm` }"
@@ -193,7 +200,7 @@ onMounted(load)
         />
       </article>
 
-      <section v-if="withKey && !(previewId && edition === 'dom')" class="print-sheet__key">
+      <section v-if="withKey && canShowKey" class="print-sheet__key">
         <h2 class="print-sheet__title">Klucz odpowiedzi</h2>
         <table>
           <thead>
@@ -209,7 +216,7 @@ onMounted(load)
               <td>
                 <MathText
                   :text="
-                    keyText({ answer_format: task.answer_format, key: answers[task.id] ?? '' })
+                    answers[task.id] ? keyText({ answer_format: task.answer_format, key: answers[task.id]! }) : 'Brak odpowiedzi'
                   "
                 />
               </td>
@@ -415,6 +422,16 @@ onMounted(load)
   }
 }
 
+.print-sheet__answer {
+  margin: 0.6rem 0;
+  padding: 0.7rem;
+  background: #edf5f1;
+  border-radius: 0.5rem;
+}
+.print-sheet__answer summary {
+  cursor: pointer;
+  font-weight: 600;
+}
 @media print {
   .no-print {
     display: none !important;

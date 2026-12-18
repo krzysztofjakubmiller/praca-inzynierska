@@ -68,7 +68,7 @@ def test_catalog_draft_and_draw_report_missing_data(client, session, account):
     path = f'{COMPOSITIONS}/{draft["id"]}/preview'
     assert client.get(path + "/dom", headers=COOKIE).status_code == 401
     preview = client.get(path + "/dom", headers=PANEL).json()
-    assert preview["answers"] == []
+    assert preview["answers"] == [{"task_id": may.id, "key": may.answer}]
     assert [task["id"] for task in preview["sheet"]["tasks"]] == [may.id, december.id]
     assert all(not {"answer", "scoring", "key"} & task.keys() for task in preview["sheet"]["tasks"])
     assert client.get(path + "/lekcja", headers=PANEL).status_code == 422
@@ -87,6 +87,7 @@ def test_saved_editions_keep_rendered_tasks_and_keys_after_template_change(clien
     assert client.get(f"{SHEETS}/{key}", headers=COOKIE).status_code == 404
     assert client.get(f"{base}/preview/lekcja", headers=COOKIE).status_code == 401
     home = client.get(f"{base}/preview/dom", headers=PANEL).json()
+    assert [row["key"] for row in home["answers"]] == [may.answer, december.answer]
     lesson = client.get(f"{base}/preview/lekcja", headers=PANEL).json()
     assert [task["id"] for task in home["sheet"]["tasks"]] == [may.id, december.id]
     assert [task["id"] for task in lesson["sheet"]["tasks"]] == [december.id, may.id]
@@ -146,7 +147,7 @@ def test_print_by_exam_number_after_import(client, session, account):
     assert detail["selection"]["task_ids"] == [december.id, may.id]
     data = client.get(path + "/preview/dom", headers=PANEL).json()
     assert [task["id"] for task in data["sheet"]["tasks"]] == [december.id, may.id]
-    assert data["answers"] == []
+    assert data["answers"] == [{"task_id": may.id, "key": may.answer}]
     december.max_points = 2
     session.flush()
     assert client.get(path + "/preview/dom", headers=PANEL).status_code == 422

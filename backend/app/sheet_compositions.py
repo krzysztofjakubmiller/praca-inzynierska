@@ -387,6 +387,7 @@ def task_from_solution(session: Session, solution: Solution | None) -> Task | No
 @router.get("/{composition_id}/preview/{edition}")
 def preview(composition_id: int, edition: Edition, session: Session = Depends(get_session)):
     entry = get_composition(session, composition_id)
+    with_key = edition == "lekcja" or entry.exam == "matura-podstawowa"
     if edition == "dom" and entry.editions is None:
         body = saved_selection(session, entry)
         rows, problems = composition_rows(session, body)
@@ -407,11 +408,14 @@ def preview(composition_id: int, edition: Edition, session: Session = Depends(ge
                 "formula": first.formula, "check": None, "missing": [], "tasks": tasks,
                 "points": points, "full_points": points, "minutes": sheet_minutes(entry.exam, points),
             },
-            "answers": [],
+            "answers": [
+                {"task_id": task.id, "key": answer_key(task)}
+                for task, _, _ in rows if task.answer
+            ] if with_key else [],
         }
     if entry.editions is None:
         raise HTTPException(422, detail=["Wersje arkusza czekają na uzupełnienie braków."])
     return {
         "sheet": edition_view(entry, edition, set()),
-        "answers": [] if edition == "dom" else edition_keys(entry.editions[edition]),
+        "answers": edition_keys(entry.editions[edition]) if with_key else [],
     }
