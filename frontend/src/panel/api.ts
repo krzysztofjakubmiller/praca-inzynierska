@@ -1,7 +1,7 @@
 import { API_URL, authorization, forgetPassword } from '@/access'
 import type { Figures } from '@/figures'
 import type { Rating, ResultKind } from '@/practice'
-import type { SheetResult } from '@/sheets'
+import type { Sheet, SheetResult } from '@/sheets'
 import router from '@/router'
 
 export type ReviewStatus = 'do-sprawdzenia' | 'sprawdzone'
@@ -9,6 +9,40 @@ export type ReviewStatus = 'do-sprawdzenia' | 'sprawdzone'
 export type TemplateStatus = ReviewStatus | 'bez-wariantu'
 export type AnswerFormat =
   'wielokrotny-wybor' | 'prawda-falsz' | 'dobieranie' | 'dwa-wybory' | 'otwarte'
+
+export interface SheetSourceTask {
+  id: number
+  number: number
+  subnumber: number | null
+  topic: string
+  points: number
+  problems: string[]
+  without_variant: boolean
+}
+
+export interface SheetSource {
+  key: string
+  problems: string[]
+  tasks: SheetSourceTask[]
+}
+
+export interface CompositionSelection {
+  exam: string
+  title: string
+  sources: string[]
+  task_ids: number[]
+  whole: boolean
+  shuffle: boolean
+  seed: number
+}
+
+export interface CompositionSummary {
+  id: number
+  exam: string
+  title: string
+  frozen: boolean
+  approved: boolean
+}
 
 export interface Option {
   code: string
@@ -255,6 +289,22 @@ export const panelApi = {
   sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
   sheetAnswers: (exam: string, key: string) =>
     request<{ task_id: number; key: string }[]>(`/sheets/${exam}/${key}/answers`),
+  sheetSources: (exam: string) => request<SheetSource[]>(`/sheet-compositions/sources/${exam}`),
+  sheetCompositions: () => request<CompositionSummary[]>('/sheet-compositions'),
+  sheetComposition: (id: number) =>
+    request<CompositionSummary & { selection: CompositionSelection; problems: string[] }>(
+      `/sheet-compositions/${id}`,
+    ),
+  drawComposition: (data: Pick<CompositionSelection, 'exam' | 'sources' | 'seed'> & { points: number }) =>
+    request<{ task_ids: number[] }>('/sheet-compositions/draw', json('POST', data)),
+  saveComposition: (data: CompositionSelection) =>
+    request<CompositionSummary & { problems: string[] }>('/sheet-compositions', json('POST', data)),
+  approveComposition: (id: number) =>
+    request<CompositionSummary>(`/sheet-compositions/${id}/approve`, { method: 'POST' }),
+  compositionPreview: (id: string, edition: string) =>
+    request<{ sheet: Sheet; answers: { task_id: number; key: string }[] }>(
+      `/sheet-compositions/${id}/preview/${edition}`,
+    ),
   // Ocena admina przy zadaniu otwartym; null ją usuwa.
   saveAdminPoints: (attemptId: number, taskId: number, points: number | null) =>
     request<SheetResult & { email: string }>(

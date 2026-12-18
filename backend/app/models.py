@@ -376,6 +376,17 @@ class Solution(Base):
 
 # Jedno rozwiązanie całego arkusza z zegarem. Arkusz to zadania z jednego źródła, więc
 # podejście zapisuje źródło, a zadania i punkty są w rozwiązaniach z sheet_attempt_id.
+class SheetComposition(Base):
+    __tablename__ = "sheet_composition"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    exam: Mapped[str] = mapped_column(ForeignKey("exam.code"))
+    title: Mapped[str]
+    selection: Mapped[dict] = mapped_column(JSONB)
+    editions: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    approved_at: Mapped[datetime | None]
+
+
 class SheetAttempt(Base):
     __tablename__ = "sheet_attempt"
     __table_args__ = (
@@ -405,6 +416,7 @@ class SheetAttempt(Base):
     # programu albo konduktora zostaje w rozwiązaniu. W wyniku liczy się admin, potem uczeń,
     # potem rozwiązanie; żadna ocena nie nadpisuje innej, żeby dało się je porównać.
     manual_points: Mapped[dict[str, dict[str, int]]] = mapped_column(JSONB, server_default="{}")
+    composition_key: Mapped[str | None] = mapped_column(index=True)
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy

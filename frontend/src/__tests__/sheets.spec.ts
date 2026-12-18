@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import router from '@/router'
+import SheetPrintView from '@/views/SheetPrintView.vue'
 import { withChoice, withMatching, withTrueFalse, type PracticeTask } from '@/practice'
 import {
   elapsedSeconds,
@@ -63,6 +66,35 @@ const sheet: Sheet = {
 }
 
 const SECOND = 1000
+
+it.each([true, false])('drukuje zestaw bez klucza (podgląd szkicu: %s)', async (draft) => {
+  const key = 'zestaw-1-dom'
+  if (draft) localStorage.setItem('haslo-panelu', 'test')
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(
+    draft ? { sheet, answers: [] } : sheet,
+  )))
+  vi.stubGlobal('fetch', fetcher)
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  const wrapper = mount(SheetPrintView, {
+    props: { exam: 'matura-podstawowa', sheetKey: key, ...(draft ? { previewId: '1', edition: 'dom' } : {}) },
+    global: { plugins: [router], stubs: { MathText: true, RouterLink: true } },
+  })
+  try {
+    await flushPromises()
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      draft ? '/api/panel/sheet-compositions/1/preview/dom' : '/api/sheets/matura-podstawowa/' + key,
+    ])
+    expect(wrapper.findAll('article')).toHaveLength(2)
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+    await wrapper.get('button').trigger('click')
+    expect(print).toHaveBeenCalledOnce()
+  } finally {
+    wrapper.unmount()
+    print.mockRestore()
+    vi.unstubAllGlobals()
+    localStorage.removeItem('haslo-panelu')
+  }
+})
 
 describe('formatTime', () => {
   it('pisze minuty i sekundy, a od godziny także godziny', () => {

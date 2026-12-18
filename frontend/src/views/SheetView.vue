@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="sheet" :style="{ '--exam': `var(--exam-${exam})` }">
     <header class="sheet__top app-bar">
-      <RouterLink class="sheet__back" :to="sheetsPage(exam, sheet?.check ?? null)">
+      <RouterLink class="sheet__back" :to="sheetsPage(exam, sheet?.check ?? null, sheetKey)">
         <AppIcon name="chevron-left" class="sheet__chevron" />
         Arkusze
       </RouterLink>

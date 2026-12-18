@@ -353,12 +353,13 @@ export function askAboutTask(
   strong: boolean,
   onText: (text: string) => void,
   variant?: TaskVariant | null,
+  solutionId?: number | null,
 ): Promise<number> {
   const url =
     typeof id === 'number' ? `/api/practice/tasks/${id}` : `/api/theory/exercises/${id}`
   return readStream(
     `${url}/question`,
-    { messages, checked, strong, ...picture, ...withVariant(variant) },
+    { messages, checked, strong, ...picture, ...withVariant(variant), solution_id: solutionId ?? undefined },
     onText,
   )
 }

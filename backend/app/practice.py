@@ -108,6 +108,7 @@ class QuestionIn(BaseModel):
     strong: bool = False
     # Liczby wariantu, żeby Konduktor mówił o tych samych liczbach, które widzi uczeń.
     variant: dict | None = None
+    solution_id: int | None = None
 
 
 class FeedbackIn(BaseModel):
@@ -212,7 +213,7 @@ def task_for_student(session: Session, task: Task, variant: dict | None = None) 
     if task.answer_format == "otwarte":
         shown["results"] = [
             {key: value for key, value in result.items() if key not in ("expected", "unit_required")}
-            for result in task.scoring["results"]
+            for result in (task.scoring or {}).get("results", [])
         ]
     return shown
 
@@ -463,20 +464,25 @@ def grade_solution(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    task = task_for_ai(session, task_id, account)
-    if task.answer_format != "otwarte":
-        raise HTTPException(status_code=422, detail=["AI ocenia tylko zadania otwarte."])
-    if (body.image is None) == (body.text is None):
-        raise HTTPException(status_code=422, detail=["Wyślij zdjęcie albo opis rozwiązania."])
-    image = decoded_image(body.image)
+    from app.sheet_compositions import task_from_solution
+
     solution = None
     variant = body.variant
     if body.solution_id is not None:
         solution = session.get(Solution, body.solution_id)
-        if solution is None or solution.account_id != account.id or solution.task_id != task.id:
+        if solution is None or solution.account_id != account.id or solution.task_id != task_id:
             raise HTTPException(status_code=404, detail=["Nie ma takiego rozwiązania."])
         variant = solution.variant
-    shown = shown_task(session, task, variant)
+    stored = task_from_solution(session, solution)
+    task = task_for_ai(session, task_id, account) if stored is None else stored
+    if stored is not None:
+        check_ai_budget(session, account)
+    shown = stored if stored is not None else shown_task(session, task, variant)
+    if shown.answer_format != "otwarte":
+        raise HTTPException(status_code=422, detail=["AI ocenia tylko zadania otwarte."])
+    if (body.image is None) == (body.text is None):
+        raise HTTPException(status_code=422, detail=["Wyślij zdjęcie albo opis rozwiązania."])
+    image = decoded_image(body.image)
     try:
         result = grade(
             shown.content,
@@ -486,7 +492,7 @@ def grade_solution(
             image=image,
             image_type=body.image_type,
             text=body.text,
-            solutions=solutions_text(shown, task if variant else None),
+            solutions=solutions_text(shown, task if variant and stored is None else None),
         )
     except GradingUnavailable:
         raise HTTPException(status_code=503, detail=[AI_UNAVAILABLE]) from None
@@ -647,18 +653,30 @@ def ask_about_task(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    original = task_for_ai(session, task_id, account)
-    task = shown_task(session, original, body.variant)
+    from app.sheet_compositions import task_from_solution
+
+    latest = None
+    if body.solution_id is not None:
+        latest = session.get(Solution, body.solution_id)
+        if latest is None or latest.account_id != account.id or latest.task_id != task_id:
+            raise HTTPException(status_code=404, detail=["Nie ma takiego rozwiązania."])
+    stored = task_from_solution(session, latest)
+    original = task_for_ai(session, task_id, account) if stored is None else stored
+    if stored is not None:
+        check_ai_budget(session, account)
+    variant = latest.variant if latest is not None else body.variant
+    task = stored if stored is not None else shown_task(session, original, variant)
     if body.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail=["Wpisz pytanie."])
     messages = [message.model_dump() for message in body.messages]
-    described = task_for_model(task, original if body.variant else None)
-    latest = session.scalar(
-        select(Solution)
-        .where(Solution.account_id == account.id, Solution.task_id == task.id)
-        .order_by(Solution.id.desc())
-        .limit(1)
-    )
+    described = task_for_model(task, original if variant and stored is None else None)
+    if latest is None:
+        latest = session.scalar(
+            select(Solution)
+            .where(Solution.account_id == account.id, Solution.task_id == task.id)
+            .order_by(Solution.id.desc())
+            .limit(1)
+        )
     if body.checked and latest:
         described += attempt_text(session, task, latest)
     attached = decoded_image(body.image)

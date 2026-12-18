@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -14,6 +13,7 @@ from app.models import (
     Exam,
     Profile,
     SheetAttempt,
+    SheetComposition,
     Solution,
     SourceKind,
     Task,
@@ -27,6 +27,10 @@ from app.practice import (
     scored_points,
     task_for_student,
 )
+from app.sheet_catalog import FULL_POINTS, ExamCode, sheet_key, sheet_minutes
+from app.sheet_compositions import (
+    EDITIONS, edition_info, edition_keys, edition_view, load_edition, stored_task,
+)
 from app.variants import pick_variant, task_with_variant
 
 router = APIRouter(prefix="/api/sheets", dependencies=[Depends(require_password)])
@@ -34,16 +38,6 @@ panel_router = APIRouter(
     prefix="/api/panel/sheets", dependencies=[Depends(require_panel_password)]
 )
 
-ExamCode = Literal["matura-podstawowa", "matura-rozszerzona", "e8"]
-
-# Jeden czas na egzamin, taki jak dziś, także przy starszych arkuszach, bo uczeń ćwiczy pod
-# tegoroczny egzamin. Wcześniej E8 trwał 100 minut (do 2024), a podstawa formuły 2015
-# 170 minut.
-MINUTES = {"matura-podstawowa": 180, "matura-rozszerzona": 180, "e8": 125}
-# Tyle punktów ma cały arkusz. Arkusz z mniejszą sumą ma w bazie tylko część zadań. Uczeń
-# dostaje go, gdy zostało co najmniej pół punktów, z czasem skróconym w tej samej proporcji,
-# żeby na punkt przypadało tyle czasu co na egzaminie.
-FULL_POINTS = {"matura-podstawowa": 50, "matura-rozszerzona": 50, "e8": 30}
 # Średni czas innych uczniów dopiero od tylu osób; z jednej czy dwóch nic nie wynika.
 MIN_STUDENTS = 3
 # Arkusze sprawdzające: numer i arkusz CKE, z którego powstają. Każde zadanie dostaje liczby
@@ -107,7 +101,12 @@ def save_manual_points(
     )
     if solved is None and str(task_id) not in attempt.skipped_seconds:
         raise HTTPException(status_code=404, detail=["Tego zadania nie ma w arkuszu."])
-    task = session.get(Task, task_id)
+    if attempt.composition_key:
+        exam = session.get(Exam, attempt.exam_id).code
+        _, _, items = load_edition(session, exam, attempt.composition_key)
+        task = stored_task(next(item for item in items if item["task"]["id"] == task_id))
+    else:
+        task = session.get(Task, task_id)
     if task.answer_format != "otwarte":
         raise HTTPException(
             status_code=422, detail=["Punkty wpisuje się tylko przy zadaniach otwartych."]
@@ -132,18 +131,8 @@ def save_manual_points(
     session.commit()
 
 
-# Arkusz w adresie, np. „maj-2025-5-2023”: rodzaj źródła, rok, miesiąc i formuła, czyli to,
-# co odróżnia jeden arkusz od drugiego.
-def sheet_key(source: str, year: int, month: int, formula: int) -> str:
-    return f"{source}-{year}-{month}-{formula}"
-
-
 def enough_points(exam: str, points: int) -> bool:
     return points * 2 >= FULL_POINTS[exam]
-
-
-def sheet_minutes(exam: str, points: int) -> int:
-    return round(MINUTES[exam] * points / FULL_POINTS[exam])
 
 
 def sheet_tasks(session: Session, exam: str, key: str) -> tuple[SourceKind, list[Task]]:
@@ -268,7 +257,11 @@ def list_sheets(
     ).all()
     attempts = session.scalars(
         select(SheetAttempt)
-        .where(SheetAttempt.account_id == account.id, SheetAttempt.check_sheet.is_(None))
+        .where(
+            SheetAttempt.account_id == account.id,
+            SheetAttempt.check_sheet.is_(None),
+            SheetAttempt.composition_key.is_(None),
+        )
         .order_by(SheetAttempt.finished_at)
     ).all()
     totals = final_points(session, attempts)
@@ -307,12 +300,19 @@ def list_check_sheets(
 ):
     attempts = session.scalars(
         select(SheetAttempt)
-        .where(SheetAttempt.account_id == account.id, SheetAttempt.check_sheet.is_not(None))
+        .join(Exam, Exam.id == SheetAttempt.exam_id)
+        .where(
+            SheetAttempt.account_id == account.id,
+            Exam.code == exam,
+            or_(SheetAttempt.check_sheet.is_not(None), SheetAttempt.composition_key.is_not(None)),
+        )
         .order_by(SheetAttempt.finished_at)
     ).all()
     totals = final_points(session, attempts)
     last = {
-        attempt.check_sheet: {"id": attempt.id, "points": totals[attempt.id]}
+        attempt.composition_key or attempt.check_sheet: {
+            "id": attempt.id, "points": totals[attempt.id],
+        }
         for attempt in attempts
     }
     sheets = []
@@ -336,6 +336,17 @@ def list_check_sheets(
                 "last": last.get(number),
             }
         )
+    entries = session.scalars(
+        select(SheetComposition)
+        .where(SheetComposition.exam == exam, SheetComposition.approved_at.is_not(None))
+        .order_by(SheetComposition.id.desc())
+    )
+    for entry in entries:
+        for edition in EDITIONS:
+            view = edition_view(entry, edition, set())
+            view["tasks"] = len(view["tasks"])
+            view["last"] = last.get(view["key"])
+            sheets.append(view)
     return sheets
 
 
@@ -346,11 +357,14 @@ def get_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
+    profile = session.get(Profile, account.id)
+    studied = set(profile.studied_topics.get(exam, [])) if profile else set()
+    if key.startswith("zestaw-"):
+        entry, edition, _ = load_edition(session, exam, key)
+        return edition_view(entry, edition, studied)
     source, tasks, variants = sheet_for_student(session, exam, key)
     points = sum(task.max_points for task in tasks)
     numbers = {task.number for task in tasks}
-    profile = session.get(Profile, account.id)
-    studied = set(profile.studied_topics.get(exam, [])) if profile else set()
     return {
         "key": key,
         "source": source.name,
@@ -400,8 +414,19 @@ def hand_in_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    source, tasks, variants = sheet_for_student(session, exam, key)
-    tasks = shown_tasks(session, tasks, variants)
+    composition_key = None
+    if key.startswith("zestaw-"):
+        _, _, items = load_edition(session, exam, key)
+        tasks = [stored_task(item) for item in items]
+        variants = {item["task"]["id"]: item["task"]["variant"] for item in items}
+        source = session.get(SourceKind, tasks[0].source_kind_id)
+        composition_key = key
+        current_ids = set(session.scalars(select(Task.id).where(Task.id.in_([t.id for t in tasks]))))
+        if current_ids != {task.id for task in tasks}:
+            raise HTTPException(409, detail=["Usunięto zadanie z tego zestawu."])
+    else:
+        source, tasks, variants = sheet_for_student(session, exam, key)
+        tasks = shown_tasks(session, tasks, variants)
     given = {answer.task_id: answer for answer in body.answers}
     if not given.keys() <= {task.id for task in tasks}:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
@@ -416,6 +441,7 @@ def hand_in_sheet(
         started_at=body.started_at,
         paused_seconds=body.paused_seconds,
         check_sheet=check_number(key),
+        composition_key=composition_key,
         skipped_seconds={
             str(task.id): given[task.id].seconds if task.id in given else 0
             for task in tasks
@@ -464,17 +490,36 @@ def used_seconds(attempt: SheetAttempt) -> int:
 def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     skipped = {int(task_id): seconds for task_id, seconds in attempt.skipped_seconds.items()}
     manual = {int(task_id): grades for task_id, grades in attempt.manual_points.items()}
-    rows = session.execute(
-        select(Solution, Task, Topic)
-        .select_from(Task)
-        .join(Topic, Topic.id == Task.topic_id)
-        .outerjoin(
-            Solution,
-            and_(Solution.task_id == Task.id, Solution.sheet_attempt_id == attempt.id),
-        )
-        .where(or_(Solution.id.is_not(None), Task.id.in_(skipped)))
-        .order_by(Task.number, Task.subnumber)
-    ).all()
+    exam = session.get(Exam, attempt.exam_id).code
+    info, positions = {}, {}
+    if attempt.composition_key:
+        entry, edition, items = load_edition(session, exam, attempt.composition_key)
+        info = edition_info(entry, edition)
+        solutions = {
+            solution.task_id: solution for solution in session.scalars(
+                select(Solution).where(Solution.sheet_attempt_id == attempt.id)
+            )
+        }
+        rows = []
+        for item in items:
+            view = item["task"]
+            positions[view["id"]] = view
+            rows.append((
+                solutions.get(view["id"]), stored_task(item),
+                Topic(code=view["topic"], name=view["topic_name"]),
+            ))
+    else:
+        rows = session.execute(
+            select(Solution, Task, Topic)
+            .select_from(Task)
+            .join(Topic, Topic.id == Task.topic_id)
+            .outerjoin(
+                Solution,
+                and_(Solution.task_id == Task.id, Solution.sheet_attempt_id == attempt.id),
+            )
+            .where(or_(Solution.id.is_not(None), Task.id.in_(skipped)))
+            .order_by(Task.number, Task.subnumber)
+        ).all()
     # Klucz z liczb, które uczeń widział. Zadanie bez odpowiedzi nie ma rozwiązania, więc jego
     # liczby losuje się jeszcze raz tym samym ziarnem co w arkuszu.
     shown, variants = {}, {}
@@ -490,7 +535,6 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             pass
     max_points = sum(task.max_points for _, task, _ in rows)
     profile = session.get(Profile, attempt.account_id)
-    exam = session.get(Exam, attempt.exam_id).code
     studied = set(profile.studied_topics.get(exam, [])) if profile else set()
     # Plan: czas egzaminu rozłożony na zadania według punktów.
     seconds_per_point = attempt.minutes * 60 / max_points
@@ -501,6 +545,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             .where(
                 # Inne liczby to inne zadanie, więc średnia osobno dla CKE i każdego sprawdzającego.
                 SheetAttempt.check_sheet.is_not_distinct_from(attempt.check_sheet),
+                SheetAttempt.composition_key.is_not_distinct_from(attempt.composition_key),
                 Solution.task_id.in_([task.id for _, task, _ in rows]),
                 Solution.account_id != attempt.account_id,
                 Solution.seconds > 0,
@@ -524,6 +569,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "formula": attempt.formula,
         "minutes": attempt.minutes,
         "check": attempt.check_sheet,
+        **info,
         "finished_at": attempt.finished_at.isoformat(),
         "used_seconds": used_seconds(attempt),
         "points": final_points(session, [attempt])[attempt.id],
@@ -536,8 +582,8 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "topic": topic.code,
                 "topic_name": topic.name,
                 "studied": topic.code in studied,
-                "number": task.number,
-                "subnumber": task.subnumber,
+                "number": positions[task.id]["number"] if positions else task.number,
+                "subnumber": positions[task.id]["subnumber"] if positions else task.subnumber,
                 "answer_format": task.answer_format,
                 "max_points": task.max_points,
                 # Punkty programu albo konduktora; ręczne osobno, żeby dało się je porównać.
@@ -555,7 +601,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 ),
                 "key": answer_key(shown.get(task.id, task)),
                 # Liczby wariantu dla Konduktora przy pytaniach o zadanie; puste przy oryginale.
-                "variant": variants.get(task.id),
+                "variant": positions[task.id]["variant"] if positions else variants.get(task.id),
                 "seconds": solution.seconds if solution else skipped[task.id],
                 "plan_seconds": round(task.max_points * seconds_per_point),
                 "average_seconds": (
@@ -597,8 +643,9 @@ def panel_attempts(session: Session = Depends(get_session)):
             ).group_by(Task.exam_id, Task.source_kind_id, Task.year, Task.month, Task.formula)
         )
     }
-    return [
-        {
+    result = []
+    for attempt, email, exam, source in rows:
+        row = {
             "id": attempt.id,
             "email": email,
             "exam": exam,
@@ -610,7 +657,13 @@ def panel_attempts(session: Session = Depends(get_session)):
             "finished_at": attempt.finished_at.isoformat(),
             "used_seconds": used_seconds(attempt),
             "points": totals[attempt.id],
-            "max_points": sheet_points[
+        }
+        if attempt.composition_key:
+            entry, edition, items = load_edition(session, exam, attempt.composition_key)
+            row.update(edition_info(entry, edition))
+            row["max_points"] = sum(item["task"]["max_points"] for item in items)
+        else:
+            row["max_points"] = sheet_points[
                 (
                     attempt.exam_id,
                     attempt.source_kind_id,
@@ -618,10 +671,9 @@ def panel_attempts(session: Session = Depends(get_session)):
                     attempt.month,
                     attempt.formula,
                 )
-            ],
-        }
-        for attempt, email, exam, source in rows
-    ]
+            ]
+        result.append(row)
+    return result
 
 
 @panel_router.get("/{attempt_id}")
@@ -637,6 +689,9 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
 # W arkuszu sprawdzającym z liczb wariantu, tych samych co na ekranie.
 @panel_router.get("/{exam}/{key}/answers")
 def sheet_answers(exam: ExamCode, key: str, session: Session = Depends(get_session)):
+    if key.startswith("zestaw-"):
+        _, _, items = load_edition(session, exam, key)
+        return edition_keys(items)
     _, tasks, variants = sheet_for_student(session, exam, key)
     return [
         {"task_id": task.id, "key": answer_key(shown)}

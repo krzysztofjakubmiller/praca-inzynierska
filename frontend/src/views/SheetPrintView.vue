@@ -16,7 +16,7 @@ import { keyText, loadSheet, sheetsPage, sheetTitle, taskNumber, type Sheet } fr
 
 // Arkusz do wydruku z przeglądarki (A4, także „Zapisz jako PDF”). Arkusz sprawdzający przychodzi
 // z serwera już z liczbami swojego wariantu, więc wydruk pokazuje to samo co ekran.
-const props = defineProps<{ exam: string; sheetKey: string }>()
+const props = defineProps<{ exam: string; sheetKey: string; previewId?: string; edition?: string }>()
 
 const router = useRouter()
 const sheet = ref<Sheet | null>(null)
@@ -33,14 +33,19 @@ const examName = computed(() => EXAMS.find((item) => item.id === props.exam)!.na
 async function load() {
   offline.value = false
   try {
-    const [loaded, keys] = await Promise.all([
-      loadSheet(props.exam, props.sheetKey),
-      owner ? panelApi.sheetAnswers(props.exam, props.sheetKey) : [],
-    ])
+    const [loaded, keys] = props.previewId && props.edition
+      ? await panelApi.compositionPreview(props.previewId, props.edition)
+          .then(({ sheet, answers }) => [sheet, answers] as const)
+      : await Promise.all([
+          loadSheet(props.exam, props.sheetKey),
+          owner ? panelApi.sheetAnswers(props.exam, props.sheetKey) : [],
+        ])
     sheet.value = loaded
     answers.value = Object.fromEntries(keys.map((row) => [row.task_id, row.key]))
     room.value = Object.fromEntries(loaded.tasks.map((task) => [task.id, wantedRoom(task)]))
     await fitToPages()
+    const anchor = router.currentRoute.value.hash.slice(1)
+    if (anchor) document.getElementById(anchor)?.scrollIntoView()
   } catch (error) {
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
@@ -79,7 +84,7 @@ function wantedRoom(task: PracticeTask): number {
 // papierze. Gdy treść z pełnym miejscem się nie mieści, miejsce się skraca.
 async function fitToPages() {
   await nextTick()
-  await document.fonts.ready
+  await document.fonts?.ready
   const millimetre = 96 / 25.4
   const articles = paper.value!.querySelectorAll('.print-sheet__task')
   sheet.value!.tasks.forEach((task, index) => {
@@ -99,11 +104,14 @@ onMounted(load)
 <template>
   <div class="print-sheet">
     <div class="print-sheet__controls no-print">
-      <RouterLink class="print-sheet__back" :to="sheetsPage(exam, sheet?.check ?? null)">
+      <RouterLink
+        class="print-sheet__back"
+        :to="previewId ? { name: 'panel-sheet-compositions', query: { sklad: previewId } } : sheetsPage(exam, sheet?.check ?? null, sheetKey)"
+      >
         <AppIcon name="chevron-left" class="print-sheet__chevron" />
         Arkusze
       </RouterLink>
-      <label v-if="owner" class="print-sheet__toggle">
+      <label v-if="owner && !(previewId && edition === 'dom')" class="print-sheet__toggle">
         <input v-model="withKey" type="checkbox" />
         Klucz odpowiedzi na końcu
       </label>
@@ -128,7 +136,7 @@ onMounted(load)
         <p class="print-sheet__name">Imię i nazwisko: <span /></p>
       </header>
 
-      <article v-for="task in sheet.tasks" :key="task.id" class="print-sheet__task">
+      <article v-for="task in sheet.tasks" :id="`zadanie-${task.id}`" :key="task.id" class="print-sheet__task">
         <h2 class="print-sheet__number">
           Zadanie {{ taskNumber(task) }}. <span>({{ task.max_points }} pkt)</span>
         </h2>
@@ -185,7 +193,7 @@ onMounted(load)
         />
       </article>
 
-      <section v-if="withKey" class="print-sheet__key">
+      <section v-if="withKey && !(previewId && edition === 'dom')" class="print-sheet__key">
         <h2 class="print-sheet__title">Klucz odpowiedzi</h2>
         <table>
           <thead>
@@ -396,6 +404,15 @@ onMounted(load)
   border: 1px solid var(--hairline);
   text-align: left;
   vertical-align: top;
+}
+
+@media screen and (max-width: 600px) {
+  .print-sheet__paper {
+    padding: 1rem;
+  }
+  .print-sheet__choices--row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media print {

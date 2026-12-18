@@ -292,6 +292,19 @@ const router = createRouter({
       meta: { title: 'Arkusze', panel: true },
     },
     {
+      path: '/panel/arkusze/sklad',
+      name: 'panel-sheet-compositions',
+      component: () => import('@/views/PanelSheetCompositionsView.vue'),
+      meta: { title: 'Składanie arkuszy', panel: true },
+    },
+    {
+      path: '/panel/arkusze/sklad/:previewId(\\d+)/:exam(matura-podstawowa|matura-rozszerzona|e8)/:edition(dom|lekcja)',
+      name: 'panel-composition-preview',
+      component: () => import('@/views/SheetPrintView.vue'),
+      props: (route) => ({ ...route.params, sheetKey: '' }),
+      meta: { title: 'Podgląd arkusza', panel: true },
+    },
+    {
       path: '/panel/arkusze/:id(\\d+)',
       name: 'panel-sheet',
       component: () => import('@/views/PanelSheetView.vue'),

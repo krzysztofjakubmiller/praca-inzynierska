@@ -94,7 +94,7 @@ onMounted(load)
 <template>
   <div class="result">
     <header class="result__top app-bar">
-      <RouterLink class="result__back" :to="sheetsPage(exam, result?.check ?? null)">
+      <RouterLink class="result__back" :to="sheetsPage(exam, result?.check ?? null, result?.key)">
         <AppIcon name="chevron-left" class="result__chevron" />
         Arkusze
       </RouterLink>
@@ -146,10 +146,18 @@ onMounted(load)
 
           <RouterLink
             class="result__link"
-            :to="{
-              name: 'practice-task',
-              params: { exam, topic: task.topic, taskId: task.task_id },
-            }"
+            :to="
+              result.title
+                ? {
+                    name: 'sheet-print',
+                    params: { exam, sheetKey: result.key },
+                    hash: `#zadanie-${task.task_id}`,
+                  }
+                : {
+                    name: 'practice-task',
+                    params: { exam, topic: task.topic, taskId: task.task_id },
+                  }
+            "
           >
             Zobacz zadanie
           </RouterLink>

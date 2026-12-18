@@ -205,6 +205,7 @@ async function send(question: Shown, grade: string | null = null) {
           scrollToEnd()
         },
         props.variant,
+        props.grading?.solutionId,
       )
     }
     const answer: Shown = { role: 'assistant', content: current.answer }

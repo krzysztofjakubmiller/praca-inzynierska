@@ -5,6 +5,8 @@ import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
+import { savedPassword } from '@/access'
+import { panelApi, type CompositionSummary } from '@/panel/api'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
@@ -23,6 +25,19 @@ const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
 const sheets = ref<SheetSummary[] | null>(null)
 const offline = ref(false)
+const needsLogin = ref(false)
+const drafts = ref<CompositionSummary[]>([])
+const owner = savedPassword('panel') !== null
+
+async function loadDrafts() {
+  if (props.check && owner) {
+    try {
+      drafts.value = (await panelApi.sheetCompositions()).filter((row) => row.exam === props.exam && !row.approved)
+    } catch {
+      drafts.value = []
+    }
+  }
+}
 // Arkusze zaczęte w tej przeglądarce i jeszcze nieoddane.
 const started = ref<string[]>([])
 
@@ -35,6 +50,10 @@ async function load() {
       .map((sheet) => sheet.key)
   } catch (error) {
     if (error instanceof Rejected && error.status === 401) {
+      if (props.check) {
+        needsLogin.value = true
+        return
+      }
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
       return
     }
@@ -47,7 +66,7 @@ function startOver(key: string) {
   started.value = started.value.filter((item) => item !== key)
 }
 
-onMounted(load)
+onMounted(() => { void loadDrafts(); void load() })
 </script>
 
 <template>
@@ -62,10 +81,18 @@ onMounted(load)
 
     <main class="sheets__main">
       <h1 class="sheets__title">{{ check ? 'Arkusze sprawdzające' : 'Arkusze CKE' }}</h1>
+      <section v-if="check" class="sheets__list">
+        <RouterLink class="sheets__link" :to="{ name: 'panel-sheet-compositions' }">
+          Panel właściciela · zapisane składy
+        </RouterLink>
+        <RouterLink v-for="draft in drafts" :key="draft.id" class="button button--quiet"
+          :to="{ name: 'panel-composition-preview', params: { previewId: draft.id, exam, edition: 'dom' } }">
+          Drukuj oryginał · {{ draft.title }} (nr {{ draft.id }})
+        </RouterLink>
+      </section>
       <p class="sheets__hint">
         <template v-if="check">
-          Arkusz CKE z innymi liczbami, takimi samymi dla wszystkich uczniów. Zegar i punktacja jak
-          na egzaminie.
+          Arkusze z wariantami zadań CKE oraz zestawy przygotowane na zajęcia i do domu.
         </template>
         <template v-else>
           Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego
@@ -74,10 +101,13 @@ onMounted(load)
       </p>
 
       <ServerProblem v-if="offline" @retry="load" />
+      <RouterLink v-else-if="needsLogin" class="button"
+        :to="{ name: 'login', query: { dalej: router.currentRoute.value.fullPath } }">
+        Zaloguj się, aby rozwiązać arkusz
+      </RouterLink>
       <p v-else-if="sheets && !sheets.length" class="sheets__hint">
         <template v-if="check">
-          Nie ma jeszcze arkuszy sprawdzających. Arkusz pojawi się, gdy wszystkie jego zadania będą
-          miały sprawdzone warianty.
+          Nie ma jeszcze dostępnych arkuszy sprawdzających.
         </template>
         <template v-else>Nie ma jeszcze pełnych arkuszy tego egzaminu.</template>
       </p>

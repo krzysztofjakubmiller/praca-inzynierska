@@ -3,6 +3,7 @@ import { failure, type AnswerFormat, type PracticeTask, type TaskVariant } from 
 
 export interface SheetSummary {
   key: string
+  title?: string
   source: string
   year: number
   month: number
@@ -19,6 +20,7 @@ export interface SheetSummary {
 
 export interface Sheet {
   key: string
+  title?: string
   source: string
   year: number
   month: number
@@ -68,6 +70,7 @@ export interface SheetResult {
   id: number
   exam: string
   key: string
+  title?: string
   source: string
   year: number
   month: number
@@ -124,8 +127,9 @@ const MONTHS = [
  * ma sam numer, bez arkusza CKE, z którego powstał.
  */
 export function sheetTitle(
-  sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula'> & { check?: number | null },
+  sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula' | 'title'> & { check?: number | null },
 ): string {
+  if (sheet.title) return sheet.title
   if (sheet.check) return `Arkusz sprawdzający ${sheet.check}`
   const month = sheet.source === 'Próbny' ? ` ${MONTHS[sheet.month - 1]}` : ''
   const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
@@ -361,8 +365,8 @@ export function listCheckSheets(exam: string): Promise<SheetSummary[]> {
 }
 
 /** Lista, do której wraca arkusz i jego wynik. */
-export function sheetsPage(exam: string, check: number | null) {
-  return { name: check ? 'check-sheets' : 'sheets', params: { exam } }
+export function sheetsPage(exam: string, check: number | null, key?: string) {
+  return { name: check || key?.startsWith('zestaw-') ? 'check-sheets' : 'sheets', params: { exam } }
 }
 
 export function loadSheet(exam: string, key: string): Promise<Sheet> {

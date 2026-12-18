@@ -30,6 +30,12 @@ function when(moment: string) {
   <main class="panel">
     <PanelTabs />
 
+    <div>
+      <RouterLink class="button" :to="{ name: 'panel-sheet-compositions' }">
+        Składaj arkusze
+      </RouterLink>
+    </div>
+
     <ul v-if="problems.length" class="panel__problems">
       <li v-for="problem in problems" :key="problem">{{ problem }}</li>
     </ul>
