@@ -53,6 +53,39 @@ def test_good_template_passes():
     assert result["distinct"] >= 5
 
 
+def test_two_choices_compare_answers_within_each_question():
+    task = Task(
+        answer_format="dwa-wybory",
+        content="Dane są liczby $2$ oraz $8$.",
+        choices={"A": "$2$", "B": "$3$", "C": "$8$", "D": "$2$"},
+        answer="AC",
+    )
+    template = {
+        "params": {"a": {"from": 2, "to": 9}},
+        "content": "Dane są liczby $[[a]]$ oraz $8$.",
+        "choices": {"A": "$[[a]]$", "B": "$[[a+1]]$", "C": "$8$", "D": "$[[a]]$"},
+        "answer": "AC",
+        "original": {"a": 2},
+    }
+
+    check = check_template(task, template)
+    assert check["passed"], check["problems"]
+    variant = draw_values(Template.model_validate(template), 1, task.answer_format)
+    assert variant is not None
+    rendered = render(Template.model_validate(template), variant)
+    assert rendered["choices"]["A"] == rendered["choices"]["D"]
+    assert not has_equal_choices(rendered, task.answer_format)
+
+    rendered["choices"]["B"] = rendered["choices"]["A"]
+    assert has_equal_choices(rendered, task.answer_format)
+
+    template["answer"] = task.answer = "AB"
+    assert not check_template(task, template)["passed"]
+    template["answer"] = task.answer = "AC"
+    del template["choices"]["D"], task.choices["D"]
+    assert not check_template(task, template)["passed"]
+
+
 def test_true_false_template_keeps_the_key_of_the_original():
     task = Task(
         content="Oceń prawdziwość stwierdzeń.",

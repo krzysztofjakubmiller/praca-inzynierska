@@ -70,9 +70,8 @@ TEMPLATE_TEXT = re.compile(r"[0-9A-Za-z+\-*/^().,<>=!\s]+")
 # \sqrt[[[k]]]{a} dało stopień pierwiastka k, a nie wyrażenie "[k".
 PLACEHOLDER = re.compile(r"\[\[(?!\[)(.+?)\]\]")
 
-# Przy prawda/fałsz klucz („PF”) jest stały, więc warunki szablonu muszą trzymać prawdziwość
-# stwierdzeń taką jak w oryginale.
-SUPPORTED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "otwarte")
+# W prawda/fałsz klucz może zależeć od wylosowanych danych.
+SUPPORTED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dwa-wybory", "otwarte")
 MAX_OPTIONS = 1000
 # Tyle prób losowania dla ucznia, zanim zostanie oryginał.
 MAX_DRAWS = 1000
@@ -342,38 +341,52 @@ def rendered_texts(rendered: dict) -> list[str]:
 
 # Takie losowanie generator po cichu odrzuca i losuje dalej; to nie jest błąd szablonu.
 # Równe są też odpowiedzi zapisane inaczej, np. 4^{6} i 2^{12}: pytanie miałoby dwie dobre.
-def has_equal_choices(rendered: dict) -> bool:
+def has_equal_choices(rendered: dict, answer_format: str = "") -> bool:
     # Gdy odpowiedzią jest rysunek, tekst odpowiedzi jest pusty i różnią się same rysunki.
     figures = rendered.get("figures") or {}
-    choices = [
-        normalized(text) + json.dumps(figures.get(label), sort_keys=True)
-        for label, text in (rendered["choices"] or {}).items()
-    ]
-    if len(set(choices)) < len(choices):
-        return True
-    values = []
-    for label, text in (rendered["choices"] or {}).items():
-        try:
-            values.append((label, read(text, "wyrazenie")))
-        except Unreadable:
-            continue
+    choices = rendered["choices"] or {}
     answer = rendered.get("answer") or ""
 
+    def same_question(first_label: str, second_label: str) -> bool:
+        # W zadaniu z dwoma wyborami A/B i C/D odpowiadają na osobne pytania.
+        return answer_format != "dwa-wybory" or (first_label in "AB") == (second_label in "AB")
+
+    written = {
+        label: normalized(text) + json.dumps(figures.get(label), sort_keys=True)
+        for label, text in choices.items()
+    }
+    if any(written[a] == written[b] and same_question(a, b) for a, b in combinations(choices, 2)):
+        return True
+
     def clash(first_label: str, second_label: str) -> bool:
+        if answer_format == "dwa-wybory":
+            return same_question(first_label, second_label)
         # Przy dwóch dobrych odpowiedziach CKE daje celowo dwa zapisy tego samego wzoru
         # (dobre albo złe, np. -(x-3)^2 i -x^2+6x-9); zła jest tylko dobra równa złej.
         if len(answer) > 1:
             return (first_label in answer) != (second_label in answer)
         return True
 
+    values = []
+    for label, text in choices.items():
+        try:
+            values.append((label, read(text, "wyrazenie")))
+        except Unreadable:
+            continue
     return any(
-        same_number(first, second) and clash(first_label, second_label)
+        clash(first_label, second_label) and same_number(first, second)
         for (first_label, first), (second_label, second) in combinations(values, 2)
     )
 
 
-def variant_problems(rendered: dict) -> list[str]:
+def variant_problems(rendered: dict, answer_format: str = "") -> list[str]:
     problems = []
+    if answer_format == "dwa-wybory":
+        if set(rendered["choices"] or {}) != set("ABCD"):
+            problems.append("przy dwóch wyborach potrzebne są odpowiedzi A, B, C i D")
+        answer = rendered["answer"]
+        if len(answer) != 2 or answer[0] not in "AB" or answer[1] not in "CD":
+            problems.append("przy dwóch wyborach klucz to A albo B, potem C albo D")
     for text in rendered_texts(rendered):
         problems += text_problems(text)
     for place, figure in FIGURES.validate_python(rendered["figures"] or {}).items():
@@ -392,7 +405,7 @@ def seen_by_student(rendered: dict) -> str:
     return json.dumps([rendered["content"], rendered["figures"], rendered["choices"]], sort_keys=True)
 
 
-def draw_values(template: Template, seed: int) -> dict | None:
+def draw_values(template: Template, seed: int, answer_format: str = "") -> dict | None:
     rng = random.Random(seed)
     original = seen_by_student(render(template, template.original))
     for _ in range(MAX_DRAWS):
@@ -405,7 +418,7 @@ def draw_values(template: Template, seed: int) -> dict | None:
             continue
         if seen_by_student(rendered) == original:
             continue
-        if not has_equal_choices(rendered) and not variant_problems(rendered):
+        if not has_equal_choices(rendered, answer_format) and not variant_problems(rendered, answer_format):
             return params
     return None
 
@@ -521,10 +534,10 @@ def check_template(task: Task, data) -> dict:
         except Unreadable as error:
             found = [str(error)]
         else:
-            if has_equal_choices(rendered):
+            if has_equal_choices(rendered, task.answer_format):
                 continue
             result["successful"] += 1
-            found = variant_problems(rendered)
+            found = variant_problems(rendered, task.answer_format)
             # Różne warianty to różne dane w treści albo na rysunku (np. proste na wykresie przy
             # stałej treści); ten sam wynik przy innych danych jest dobry. Przy prawda/fałsz
             # dane są też w samych stwierdzeniach.
@@ -558,7 +571,7 @@ def checked_template(session: Session, task: Task) -> Template | None:
 
 def pick_variant(session: Session, task: Task, seed: int) -> dict | None:
     template = checked_template(session, task)
-    return draw_values(template, seed) if template else None
+    return draw_values(template, seed, task.answer_format) if template else None
 
 
 def is_variant(template: Template, variant: dict) -> bool:

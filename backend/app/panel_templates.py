@@ -41,7 +41,7 @@ class TemplateGroup(BaseModel):
     sheet: str = ""
 
 
-def preview(body: dict) -> list[dict]:
+def preview(body: dict, answer_format: str = "") -> list[dict]:
     # Oryginał i kilka wariantów tak, jak zobaczy je uczeń, razem z tasowaniem A–D.
     try:
         template = Template.model_validate(body)
@@ -49,7 +49,7 @@ def preview(body: dict) -> list[dict]:
     except (ValueError, Unreadable):
         return []
     for seed in PREVIEW_SEEDS:
-        variant = draw_values(template, seed)
+        variant = draw_values(template, seed, answer_format)
         if variant and all(item["variant"] != variant for item in shown):
             shown.append({"variant": variant, **shuffled(render(template, variant), variant)})
     # Uczeń dostaje wykresy ze wzoru z punktami, więc podgląd też.
@@ -83,7 +83,7 @@ def template_details(session: Session, row: TaskTemplate) -> dict:
         "read_model": row.read_model,
         "review_status": row.review_status,
         "check_result": row.check_result,
-        "preview": preview(row.body),
+        "preview": preview(row.body, session.get(Task, row.task_id).answer_format),
         "comments": template_comments(session, row.task_id),
     }
 
@@ -196,7 +196,7 @@ def group_preview(
             "subnumber": task.subnumber,
             "review_status": row.review_status,
             "check_result": row.check_result,
-            "preview": preview(row.body),
+            "preview": preview(row.body, task.answer_format),
             "comments": template_comments(session, task.id),
         }
         for task, row in group_templates(session, group)
