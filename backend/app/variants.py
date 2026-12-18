@@ -520,6 +520,10 @@ def check_template(task: Task, data) -> dict:
         return result
 
     problems = original_problems(task, template)
+    # [[a]]2 przy a = 1 daje 12 jak w oryginale, a przy a = 4 daje 42 zamiast przeliczonej liczby.
+    glued = re.search(r"\[\[[^\[\]]+\]\]\d", json.dumps(data, ensure_ascii=False))
+    if glued:
+        problems.append(f"cyfra dopisana do parametru: {glued[0]}")
     try:
         original = seen_by_student(render(template, template.original))
     except Unreadable:

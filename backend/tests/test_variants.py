@@ -455,6 +455,14 @@ def test_import_stores_every_template_with_its_result(session):
     assert summary(results)[-1] == "Przeszło 1 z 3 szablonów, pominięte: 1."
 
 
+def test_digit_glued_to_a_parameter_is_a_problem():
+    # Dla oryginału a = 2 wychodzi poprawne 20, więc samo porównanie z zadaniem tego nie widzi.
+    content = "Liczba $[[a]]^{[[b]]} \\cdot [[a]]^{[[c]]}$ jest równa, gdzie $20 = [[a]]0$"
+    task = Task(**(POWERS | {"content": content.replace("[[a]]", "2").replace("[[b]]", "3").replace("[[c]]", "4")}))
+    problems = check_template(task, powers_template(content=content))["problems"]
+    assert problems == ["cyfra dopisana do parametru: [[a]]0"]
+
+
 def test_manual_fix_keeps_the_ai_copy(session):
     task = make_task(session, number=1, **POWERS)
     from_ai = powers_template(conditions=[])
