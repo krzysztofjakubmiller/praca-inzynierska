@@ -34,6 +34,8 @@ class CompositionIn(BaseModel):
     task_ids: list[int] = Field(default_factory=list, max_length=100)
     whole: bool = False
     shuffle: bool = False
+    # Bez wersji na lekcję skład nie potrzebuje szablonów wariantów.
+    lesson: bool = True
     seed: Seed
 
 
@@ -67,7 +69,7 @@ def source_rows(session: Session, exam: str):
     return groups
 
 
-def task_problems(task: Task, template: str | None) -> list[str]:
+def task_problems(task: Task, template: str | None, lesson: bool = True) -> list[str]:
     problems = []
     if task.review_status != "sprawdzone":
         problems.append("Zadanie czeka na sprawdzenie")
@@ -75,7 +77,7 @@ def task_problems(task: Task, template: str | None) -> list[str]:
         problems.append("Brak klucza odpowiedzi")
     if task.answer_format == "otwarte" and task.scoring is None:
         problems.append("Brak zasad oceniania")
-    if template not in ("sprawdzone", "bez-wariantu"):
+    if lesson and template not in ("sprawdzone", "bez-wariantu"):
         problems.append("Szablon czeka na sprawdzenie" if template else "Brak szablonu wariantu")
     return problems
 
@@ -205,11 +207,18 @@ def prepare(session: Session, body: CompositionIn) -> tuple[dict | None, list[st
         ref = f"{task.year}/{task.month:02d} zad. {task.number}"
         if task.subnumber is not None:
             ref += f".{task.subnumber}"
-        problems.extend(f"{ref} · {problem}" for problem in task_problems(task, template))
+        problems.extend(f"{ref} · {problem}" for problem in task_problems(task, template, body.lesson))
     if problems:
         return None, problems
 
     original = [task for task, _, _ in rows]
+    home_items = [
+        edition_item(session, task, None, None if body.whole else index)
+        for index, task in enumerate(original, start=1)
+    ]
+    if not body.lesson:
+        return {"dom": home_items}, []
+
     lesson = original[:]
     if body.shuffle:
         Random(body.seed).shuffle(lesson)
@@ -234,17 +243,14 @@ def prepare(session: Session, body: CompositionIn) -> tuple[dict | None, list[st
             )
     if problems:
         return None, problems
-    home_items = [
-        edition_item(session, task, None, None if body.whole else index)
-        for index, task in enumerate(original, start=1)
-    ]
     return {"dom": home_items, "lekcja": lesson_items}, []
 
 
 def composition_summary(entry: SheetComposition) -> dict:
     return {
         "id": entry.id, "exam": entry.exam, "title": entry.title,
-        "frozen": entry.editions is not None, "approved": entry.approved_at is not None,
+        "frozen": entry.editions is not None, "editions": list(entry.editions or []),
+        "approved": entry.approved_at is not None,
     }
 
 
@@ -335,7 +341,9 @@ def load_edition(
     if not match or int(match[1]) > 2**31 - 1:
         raise HTTPException(404, detail=["Nie ma takiego arkusza."])
     entry = session.get(SheetComposition, int(match[1]))
-    if entry is None or entry.exam != exam or entry.approved_at is None or entry.editions is None:
+    if entry is None or entry.exam != exam or entry.approved_at is None:
+        raise HTTPException(404, detail=["Nie ma takiego arkusza."])
+    if match[2] not in entry.editions:
         raise HTTPException(404, detail=["Nie ma takiego arkusza."])
     return entry, match[2], entry.editions[match[2]]
 
@@ -344,7 +352,7 @@ def edition_info(entry: SheetComposition, edition: str) -> dict:
     first = entry.editions[edition][0]
     return {
         "key": edition_key(entry, edition),
-        "title": f"{entry.title} · {EDITIONS[edition]}",
+        "title": f"{entry.title} · {EDITIONS[edition]}" if len(entry.editions) > 1 else entry.title,
         "source": first["task"]["source"],
         "year": first["grading"]["year"],
         "month": first["grading"]["month"],
@@ -413,7 +421,7 @@ def preview(composition_id: int, edition: Edition, session: Session = Depends(ge
                 for task, _, _ in rows if task.answer
             ] if with_key else [],
         }
-    if entry.editions is None:
+    if entry.editions is None or edition not in entry.editions:
         raise HTTPException(422, detail=["Wersje arkusza czekają na uzupełnienie braków."])
     return {
         "sheet": edition_view(entry, edition, set()),

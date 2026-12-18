@@ -151,3 +151,24 @@ def test_print_by_exam_number_after_import(client, session, account):
     december.max_points = 2
     session.flush()
     assert client.get(path + "/preview/dom", headers=PANEL).status_code == 422
+
+
+def test_original_only_composition_needs_no_templates(client, session, account):
+    may, december = sources(session, december_ready=True)
+    for task in (may, december):
+        session.delete(session.get(TaskTemplate, task.id))
+    session.flush()
+    body = selection(may, december) | {"lesson": False}
+    saved = client.post(COMPOSITIONS, json=body, headers=PANEL).json()
+    assert (saved["editions"], saved["problems"]) == (["dom"], [])
+    base = f'{COMPOSITIONS}/{saved["id"]}'
+    assert client.post(f"{base}/approve", headers=PANEL).status_code == 200
+    assert client.get(f"{base}/preview/lekcja", headers=PANEL).status_code == 422
+
+    listed = client.get(f"{SHEETS}/sprawdzajace", headers=COOKIE).json()
+    key = f'zestaw-{saved["id"]}-dom'
+    assert [(sheet["key"], sheet["title"]) for sheet in listed] == [(key, "Maj i grudzień")]
+    assert client.get(f'{SHEETS}/zestaw-{saved["id"]}-lekcja', headers=COOKIE).status_code == 404
+
+    tasks = client.get(f"{SHEETS}/{key}", headers=COOKIE).json()["tasks"]
+    assert [task["id"] for task in tasks] == [may.id, december.id]

@@ -36,6 +36,7 @@ const form = reactive<CompositionSelection>({
   task_ids: [],
   whole: false,
   shuffle: false,
+  lesson: true,
   seed: 0,
 })
 
@@ -324,6 +325,10 @@ onMounted(() => load(Number(route.query.sklad) || undefined))
           <button type="button" class="button button--quiet" @click="newSeed">Nowe ziarno</button>
         </div>
         <label class="composition__check">
+          <input v-model="form.lesson" type="checkbox" />
+          Dodaj wersję na lekcję z innymi liczbami (wymaga sprawdzonych szablonów)
+        </label>
+        <label v-if="form.lesson" class="composition__check">
           <input v-model="form.shuffle" type="checkbox" />
           Pomieszaj kolejność w wersji na lekcję
         </label>
@@ -363,7 +368,7 @@ onMounted(() => load(Number(route.query.sklad) || undefined))
         </ul>
         <div class="composition__actions">
           <RouterLink
-            v-for="edition in active.frozen ? ['dom', 'lekcja'] : ['dom']"
+            v-for="edition in active.frozen ? active.editions : ['dom']"
             :key="edition"
             class="button button--quiet"
             :to="{
@@ -371,14 +376,14 @@ onMounted(() => load(Number(route.query.sklad) || undefined))
               params: { previewId: active.id, exam: active.exam, edition },
             }"
           >
-            {{ edition === 'dom' ? 'Podgląd do domu' : 'Podgląd na lekcję' }}
+            {{ edition === 'dom' ? 'Podgląd oryginału' : 'Podgląd na lekcję' }}
           </RouterLink>
         </div>
         <div v-if="active.frozen && !active.approved && !active.problems.length">
           <button class="button" type="button" :disabled="busy" @click="approve(active.id)">
-            Zatwierdź i udostępnij uczniom obie wersje
+            Zatwierdź i udostępnij uczniom
           </button>
-          <p>Obie wersje pojawią się w „Arkuszach sprawdzających” tego egzaminu.</p>
+          <p>Arkusz pojawi się w „Arkuszach sprawdzających” tego egzaminu.</p>
         </div>
       </div>
     </section>

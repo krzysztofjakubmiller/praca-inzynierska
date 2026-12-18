@@ -29,7 +29,7 @@ from app.practice import (
 )
 from app.sheet_catalog import FULL_POINTS, ExamCode, sheet_key, sheet_minutes
 from app.sheet_compositions import (
-    EDITIONS, edition_info, edition_keys, edition_view, load_edition, stored_task,
+    edition_info, edition_keys, edition_view, load_edition, stored_task,
 )
 from app.variants import pick_variant, task_with_variant
 
@@ -342,7 +342,7 @@ def list_check_sheets(
         .order_by(SheetComposition.id.desc())
     )
     for entry in entries:
-        for edition in EDITIONS:
+        for edition in entry.editions:
             view = edition_view(entry, edition, set())
             view["tasks"] = len(view["tasks"])
             view["last"] = last.get(view["key"])

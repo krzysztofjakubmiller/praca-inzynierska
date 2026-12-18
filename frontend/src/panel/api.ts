@@ -33,6 +33,8 @@ export interface CompositionSelection {
   task_ids: number[]
   whole: boolean
   shuffle: boolean
+  /** Wersja na lekcję ma inne liczby, więc każde zadanie musi mieć sprawdzony szablon. */
+  lesson: boolean
   seed: number
 }
 
@@ -41,6 +43,7 @@ export interface CompositionSummary {
   exam: string
   title: string
   frozen: boolean
+  editions: string[]
   approved: boolean
 }
 
