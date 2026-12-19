@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 
 from app import sheets
-from app.models import Account, SheetAttempt, Solution, TaskTemplate, Topic
+from app.models import Account, SheetAttempt, SheetVariant, Solution, TaskTemplate, Topic
 from app.variants import pick_variant, variant_of
 # account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc wystarczy import.
 from tests.test_practice import COOKIE, account, client  # noqa: F401
@@ -534,3 +534,121 @@ def test_check_sheet_key_has_the_numbers_of_its_variant(client, account, check_s
         },
         {"task_id": second.id, "key": second.answer},
     ]
+
+
+# Arkusz CKE z dwóch zadań za 50 pkt: pierwsze z szablonem, drugie zostaje bez wariantu.
+@pytest.fixture
+def cke_with_variant(session, check_sheet):
+    first, second = check_sheet
+    session.get(TaskTemplate, second.id).review_status = "bez-wariantu"
+    session.flush()
+    return first, second
+
+
+def new_variant(client, key=KEY_2025):
+    response = client.post(f"/api/sheets/matura-podstawowa/{key}/warianty", headers=COOKIE)
+    assert response.status_code == 200
+    return response.json()["key"]
+
+
+def listed_sheets(client):
+    rows = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+    return [(row["key"], row["variant_number"], row["variant_tasks"]) for row in rows]
+
+
+def test_variant_keeps_order_and_original_tasks(client, account, cke_with_variant, session):
+    first, second = cke_with_variant
+    key = new_variant(client)
+    saved = session.scalar(select(SheetVariant))
+
+    shown = client.get(f"/api/sheets/matura-podstawowa/{key}", headers=COOKIE).json()
+    again = client.get(f"/api/sheets/matura-podstawowa/{key}", headers=COOKIE).json()
+
+    assert shown == again
+    assert (shown["variant_number"], shown["check"], shown["year"]) == (1, None, 2025)
+    assert [task["id"] for task in shown["tasks"]] == [first.id, second.id]
+    assert shown["tasks"][0]["variant"] == saved.params[str(first.id)]
+    assert (shown["tasks"][1]["variant"], shown["tasks"][1]["content"]) == (None, second.content)
+
+
+def test_deleting_a_variant_renumbers_the_next_one(client, account, cke_with_variant):
+    one, two = new_variant(client), new_variant(client)
+    assert listed_sheets(client) == [(KEY_2025, None, 1), (one, 1, 1), (two, 2, 1)]
+
+    response = client.delete(f"/api/sheets/matura-podstawowa/{one}", headers=COOKIE)
+
+    assert response.status_code == 204
+    assert listed_sheets(client) == [(KEY_2025, None, 1), (two, 1, 1)]
+    assert client.get(f"/api/sheets/matura-podstawowa/{one}", headers=COOKIE).status_code == 404
+    assert client.delete(
+        f"/api/sheets/matura-podstawowa/{KEY_2025}", headers=COOKIE
+    ).status_code == 404
+
+
+def test_variant_result_is_separate_and_survives_deletion(
+    client, account, cke_with_variant, session
+):
+    first, second = cke_with_variant
+    key = new_variant(client)
+    params = session.scalar(select(SheetVariant)).params[str(first.id)]
+    answer = variant_of(session, first, params)["answer"]
+    attempt_id = client.post(
+        f"/api/sheets/matura-podstawowa/{key}",
+        json={
+            "started_at": datetime.now(UTC).isoformat(),
+            "paused_seconds": 0,
+            "answers": [{"task_id": second.id, "answer": second.answer, "seconds": 40}],
+        },
+        headers=COOKIE,
+    ).json()["id"]
+
+    rows = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+    result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+    client.delete(f"/api/sheets/matura-podstawowa/{key}", headers=COOKIE)
+    after = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+    panel = client.get("/api/panel/sheets", headers=PANEL).json()
+
+    assert [row["last"] for row in rows] == [None, {"id": attempt_id, "points": 25}]
+    assert (result["key"], result["variant_number"], result["points"]) == (key, 1, 25)
+    # Zadanie bez odpowiedzi też ma klucz z liczb, które uczeń widział.
+    assert (result["tasks"][0]["key"], result["tasks"][0]["variant"]) == (answer, params)
+    assert after == {**result, "variant_number": 0}
+    assert panel[0]["variant_number"] == 0
+
+
+def test_variant_task_returns_to_the_original_when_the_template_changes(
+    client, account, cke_with_variant, session
+):
+    first, _ = cke_with_variant
+    key = new_variant(client)
+    session.get(TaskTemplate, first.id).review_status = "do-sprawdzenia"
+    session.flush()
+
+    shown = client.get(f"/api/sheets/matura-podstawowa/{key}", headers=COOKIE).json()
+
+    assert (shown["tasks"][0]["variant"], shown["tasks"][0]["content"]) == (None, first.content)
+
+
+def test_someone_elses_variant_is_hidden(client, account, cke_with_variant, session):
+    other = Account(email="inny@example.com", password_hash="skrot")
+    session.add(other)
+    session.flush()
+    saved = SheetVariant(
+        account_id=other.id, exam="matura-podstawowa", sheet_key=KEY_2025, params={}
+    )
+    session.add(saved)
+    session.flush()
+    path = f"/api/sheets/matura-podstawowa/wariant-{saved.id}"
+
+    assert client.get(path, headers=COOKIE).status_code == 404
+    assert client.delete(path, headers=COOKIE).status_code == 404
+    assert listed_sheets(client) == [(KEY_2025, None, 1)]
+
+
+def test_sheet_without_templates_has_no_variant(client, account, sheet):
+    response = client.post(
+        f"/api/sheets/matura-podstawowa/{KEY_2025}/warianty", headers=COOKIE
+    )
+
+    assert response.status_code == 409
+    assert listed_sheets(client) == [(KEY_2025, None, 0)]

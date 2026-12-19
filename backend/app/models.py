@@ -387,6 +387,24 @@ class SheetComposition(Base):
     approved_at: Mapped[datetime | None]
 
 
+# Arkusz CKE z liczbami wylosowanymi dla jednego ucznia. Usunięty zostaje w bazie, bo oddane
+# podejście potrzebuje jego liczb do klucza.
+class SheetVariant(Base):
+    __tablename__ = "sheet_variant"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    exam: Mapped[str] = mapped_column(ForeignKey("exam.code"))
+    # Klucz arkusza CKE, np. „maj-2026-5-2023”.
+    sheet_key: Mapped[str]
+    # Liczby pod id zadania. Zadania, którego tu nie ma, uczeń dostaje w oryginale.
+    params: Mapped[dict[str, dict]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    deleted_at: Mapped[datetime | None]
+
+
 class SheetAttempt(Base):
     __tablename__ = "sheet_attempt"
     __table_args__ = (
@@ -417,6 +435,10 @@ class SheetAttempt(Base):
     # potem rozwiązanie; żadna ocena nie nadpisuje innej, żeby dało się je porównać.
     manual_points: Mapped[dict[str, dict[str, int]]] = mapped_column(JSONB, server_default="{}")
     composition_key: Mapped[str | None] = mapped_column(index=True)
+    # Wariant arkusza CKE, który uczeń rozwiązał; pusty przy oryginale.
+    sheet_variant_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sheet_variant.id", ondelete="CASCADE")
+    )
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy
