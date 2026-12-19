@@ -3,7 +3,14 @@ import re
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from app.figures import Figure, figure_problems, figures_json, figures_with_points
+from app.figures import (
+    Figure,
+    figure_problems,
+    figures_json,
+    figures_text,
+    figures_with_points,
+    without_hidden_names,
+)
 
 FIGURE = TypeAdapter(Figure)
 
@@ -314,3 +321,44 @@ def test_side_by_side_checks_each_figure_and_adds_formula_points():
     ]
     sent = figures_with_points({"content": data})["content"]["figures"][1]
     assert sent["graphs"][0]["points"][-1] == (1, 1)
+
+
+def test_figures_text_names_the_place_of_every_drawing():
+    table = {"type": "tabela", "rows": [["$4$", "$3$"]]}
+
+    text = figures_text({"content": table, "A": table})
+
+    assert "Rysunek do treści" in text and "Rysunek przy odpowiedzi A" in text
+    assert '[["$4$", "$3$"]]' in text
+    assert figures_text(None) == ""
+
+
+def test_figures_text_hides_names_the_student_does_not_see():
+    figure = {
+        "type": "figura",
+        "points": {"A": [0, 0], "p1": [4, 0], "m": [2, 0]},
+        "names": ["A"],
+        "segments": [{"from": "A", "to": "p1", "label": "m"}],
+        "dots": ["m"],
+    }
+
+    shown = without_hidden_names(figure)
+
+    assert shown["points"] == {"A": [0, 0], "bez podpisu 1": [4, 0], "bez podpisu 2": [2, 0]}
+    assert shown["segments"] == [{"from": "A", "to": "bez podpisu 1", "label": "m"}]
+    assert shown["dots"] == ["bez podpisu 2"]
+    assert shown["names"] == ["A"]
+
+
+def test_solid_hides_only_lowercase_names():
+    solid = {
+        "type": "bryla",
+        "solid": "ostroslup",
+        "names": ["p1", "B"],
+        "points": {"P": {"midpoint": ["p1", "B"]}, "o": {"midpoint": ["p1", "B"]}},
+    }
+
+    shown = without_hidden_names(solid)
+
+    assert shown["names"] == ["bez podpisu 1", "B"]
+    assert list(shown["points"]) == ["P", "bez podpisu 2"]

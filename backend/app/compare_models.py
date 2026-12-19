@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
+from app.figures import figures_text
 from app.grading import GradingUnavailable, UnreadableSolution, grade
 from app.models import Task
 from app.practice import scoring_text
@@ -44,7 +45,7 @@ def compare(session: Session, folder: Path, models: list[str]) -> int:
             for model in models:
                 try:
                     result = grade(
-                        task.content,
+                        task.content + figures_text(task.figures),
                         scoring_text(task),
                         task.answer,
                         task.max_points,

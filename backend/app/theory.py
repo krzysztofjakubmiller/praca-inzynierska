@@ -13,7 +13,13 @@ from app.access import require_password
 from app.accounts import current_account
 from app.db import get_session
 from app.equivalence import KINDS, equivalent
-from app.figures import Figure, figure_problems, figures_with_points
+from app.figures import (
+    Figure,
+    figure_problems,
+    figures_json,
+    figures_text,
+    figures_with_points,
+)
 from app.grading import answer_exercise_question
 from app.models import Account, AiRequest, TheoryAnswer
 from app.practice import (
@@ -297,8 +303,11 @@ def check_exercise(
 # Zadanie dla Konduktora z krokami z notatki jako ściągą i z wynikami, które uczeń już sprawdzał.
 def exercise_for_model(note: Note, exercise: Exercise, answers: list[TheoryAnswer]) -> str:
     steps = "\n".join(f"{number}. {step}" for number, step in enumerate(exercise.steps, 1))
+    content = exercise.content
+    if exercise.figure:
+        content += figures_text(figures_json({"content": exercise.figure}))
     text = (
-        f"Zadanie przykładowe do notatki „{note.title}”.\n\nTreść zadania:\n{exercise.content}"
+        f"Zadanie przykładowe do notatki „{note.title}”.\n\nTreść zadania:\n{content}"
         f"\n\nRozwiązanie z notatki krok po kroku. To Twoje notatki: sprawdzaj według nich kroki "
         f"ucznia i naprowadzaj, ale nie przepisuj ich uczniowi.\n{steps}"
         f"\n\nPoprawny wynik: {exercise.answer}"

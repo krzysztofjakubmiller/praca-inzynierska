@@ -19,7 +19,7 @@ from app.access import require_password
 from app.accounts import current_account
 from app.db import get_session
 from app.equivalence import KINDS, equivalent, read_latex, same_with_unit
-from app.figures import figures_with_points
+from app.figures import figures_text, figures_with_points
 from app.formula_card import formula_card
 from app.grading import (
     DYSCALCULIA_GENERAL_RULES,
@@ -412,11 +412,12 @@ def grading_text(task: Task, difficulties: str) -> str:
 # Zadanie z poprawną odpowiedzią jako tekst dla modelu: otwarte z zasadami oceniania CKE,
 # zamknięte z odpowiedziami do wyboru (zasad oceniania nie mają). original tylko przy wariancie.
 def task_for_model(task: Task, original: Task | None = None) -> str:
+    content = task.content + figures_text(task.figures)
     if task.answer_format == "otwarte":
         solutions = solutions_text(task, original)
-        return describe_task(task.content, scoring_text(task), task.answer, solutions)
+        return describe_task(content, scoring_text(task), task.answer, solutions)
     choices = "\n".join(f"{label}. {text}" for label, text in task.choices.items())
-    text = f"Treść zadania:\n{task.content}\n\nOdpowiedzi do wyboru:\n{choices}"
+    text = f"Treść zadania:\n{content}\n\nOdpowiedzi do wyboru:\n{choices}"
     if task.connector:
         text += f"\n\nTekst między kolumnami do dobrania: {task.connector}"
     key = answer_key(task)
@@ -493,7 +494,7 @@ def grade_solution(
     image = decoded_image(body.image)
     try:
         result = grade(
-            shown.content,
+            shown.content + figures_text(shown.figures),
             grading_text(shown, learning_difficulties(session, account)),
             shown.answer,
             shown.max_points,

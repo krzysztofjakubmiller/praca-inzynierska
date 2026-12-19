@@ -1,3 +1,4 @@
+import json
 from functools import cache
 from typing import Annotated, Literal
 
@@ -647,6 +648,48 @@ def figures_json(figures: dict[str, Figure] | None) -> dict | None:
         place: figure.model_dump(mode="json", by_alias=True, exclude_unset=True)
         for place, figure in figures.items()
     }
+
+
+FIGURE_INSTRUCTIONS = """Rysunek z zadania, zapisany jako dane, z których aplikacja go rysuje. Uczeń widzi gotowy rysunek: mów o nim tak, jakbyś go widział, i nie wspominaj o danych ani o nazwach pól. W figurach i bryłach współrzędne i wymiary służą tylko do narysowania i mogą nie zachowywać skali, więc długości i miary kątów bierz wyłącznie z treści zadania i z podpisów na rysunku. To samo dotyczy położenia: że punkt leży w środku odcinka albo że odcinki są równe, mów tylko wtedy, gdy wynika to z treści zadania albo z oznaczeń. Punkty „bez podpisu” nie mają na rysunku nazwy, więc opisuj je słowami, np. „wierzchołek podstawy”."""
+
+
+# Punkty pomocnicze nie mają na rysunku podpisu. Model mimo zakazu używał ich nazw w rozmowie,
+# a uczeń nie wiedział, o którym punkcie mowa, więc w danych dla modelu nazw nie ma.
+def without_hidden_names(figure: dict) -> dict:
+    if figure["type"] == "obok":
+        return figure | {"figures": [without_hidden_names(inner) for inner in figure["figures"]]}
+    if figure["type"] not in ("figura", "bryla"):
+        return figure
+    names = figure.get("names", [])
+    if figure["type"] == "figura":
+        hidden = [name for name in figure["points"] if name not in names]
+    else:
+        hidden = [name for name in [*names, *figure.get("points", {})] if name[0].islower()]
+    new = {name: f"bez podpisu {number}" for number, name in enumerate(hidden, 1)}
+
+    def renamed(value, key=None):
+        if isinstance(value, dict):
+            return {new.get(name, name) if key == "points" else name: renamed(inner, name)
+                    for name, inner in value.items()}
+        if isinstance(value, list):
+            return [renamed(inner) for inner in value]
+        if isinstance(value, str) and key not in ("label", "text", "type", "solid"):
+            return new.get(value, value)
+        return value
+
+    return renamed(figure)
+
+
+# Rysunki zadania jako tekst dla modelu. Dane są dokładniejsze niż obraz: liczb z tabeli
+# i punktów wykresu model nie musi odczytywać.
+def figures_text(figures: dict | None) -> str:
+    if not figures:
+        return ""
+    lines = [FIGURE_INSTRUCTIONS]
+    for place, figure in figures.items():
+        title = "Rysunek do treści" if place == "content" else f"Rysunek przy odpowiedzi {place}"
+        lines.append(f"{title}: {json.dumps(without_hidden_names(figure), ensure_ascii=False)}")
+    return "\n\n" + "\n".join(lines)
 
 
 # Rysunki z bazy w postaci dla przeglądarki: wykres ze wzoru dostaje łamaną do narysowania.

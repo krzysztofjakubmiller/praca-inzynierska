@@ -498,8 +498,8 @@ function boxOf(stroke: Stroke): Box {
   }
 }
 
-// Kreski w nowych miejscach: bez marginesów i pustych pasów. Rysunek z zadania, jeśli idzie
-// do obrazu, przesuwa się razem ze swoim pasem, żeby kreski dalej na nim leżały.
+// Kreski w nowych miejscach: bez marginesów i pustych pasów. Rysunek z zadania przesuwa się
+// razem ze swoim pasem, żeby kreski dalej na nim leżały.
 function packed(figureBox: Box | null): {
   strokes: Stroke[]
   width: number
@@ -541,26 +541,16 @@ function packed(figureBox: Box | null): {
   }
 }
 
-// Rysunek trafia do obrazu, gdy uczeń coś na nim napisał; bez tego Konduktor widziałby kreski
-// i podpisy oderwane od figury.
-function writtenFigure(): Box | null {
+// Rysunek trafia do obrazu zawsze, także bez kresek na nim: uczeń może pisać obok figury
+// i wskazywać ją strzałką, a Konduktor ma widzieć to samo co on.
+function figureArea(): Box | null {
   if (!figureParts.length) return null
-  const box = {
+  return {
     left: Math.min(...figureParts.map((part) => part.x)),
     right: Math.max(...figureParts.map((part) => part.x + part.width)),
     top: Math.min(...figureParts.map((part) => part.y)),
     bottom: Math.max(...figureParts.map((part) => part.y + part.height)),
   }
-  const onFigure = strokes.some((stroke) =>
-    stroke.points.some(
-      (point) =>
-        point.x >= box.left &&
-        point.x <= box.right &&
-        point.y >= box.top &&
-        point.y <= box.bottom,
-    ),
-  )
-  return onFigure ? box : null
 }
 
 /**
@@ -569,7 +559,7 @@ function writtenFigure(): Box | null {
  */
 async function image(): Promise<Blob | null> {
   if (!strokes.length) return null
-  const figureBox = writtenFigure()
+  const figureBox = figureArea()
   const board = packed(figureBox)
   const scale = Math.min(2, LONGEST / Math.max(board.width, board.height))
   const width = Math.ceil(board.width * scale)

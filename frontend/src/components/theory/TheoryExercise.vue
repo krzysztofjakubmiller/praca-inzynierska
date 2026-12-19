@@ -78,6 +78,9 @@ async function newBoard(): Promise<Picture | null> {
         <template #task>
           <MathText :text="exercise.content" />
         </template>
+        <template v-if="exercise.figure" #figure>
+          <TaskFigure :figure="exercise.figure" quiet />
+        </template>
       </TaskWhiteboard>
       <div class="theory-exercise__answer no-print">
         <AnswerInput v-model="answer" v-model:readable="readable" :kind="exercise.kind" label="Twój wynik" />
