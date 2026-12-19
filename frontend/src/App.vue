@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { refreshProfile } from '@/profile'
+import { checkViewportSoon } from '@/stuckViewport'
 import { darkShade, theme } from '@/theme'
 
 const route = useRoute()
@@ -47,7 +48,11 @@ watchEffect(() => {
     ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--ground').trim())
 })
 
+router.afterEach(checkViewportSoon)
+
 onMounted(() => {
+  document.addEventListener('focusout', checkViewportSoon)
+  document.addEventListener('touchend', checkViewportSoon, { passive: true })
   refreshProfile().catch(() => {
     // Bez serwera zostaje motyw zapamiętany w przeglądarce.
   })
