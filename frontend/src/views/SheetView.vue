@@ -8,6 +8,7 @@ import SheetTask from '@/components/sheet/SheetTask.vue'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
+  checkedResult,
   checksTasks,
   checkTask,
   dropProgress,
@@ -51,6 +52,14 @@ const lead = computed(() =>
   sheet.value && progress.value ? planLead(sheet.value, progress.value, now.value) : 0,
 )
 const numbers = computed(() => (sheet.value ? sheetNumbers(sheet.value) : []))
+const studied = computed(() => sheet.value?.tasks.filter((item) => item.studied).length ?? 0)
+const RESULTS = { right: 'dobrze', partial: 'częściowo dobrze', wrong: 'źle' }
+
+function numberResult(index: number) {
+  const item = sheet.value!.tasks[index]!
+  return checkedResult(item, progress.value!.given[item.id]!)
+}
+
 const checking = computed(() => checksTasks(props.sheetKey))
 const unanswered = computed(() =>
   sheet.value && progress.value
@@ -210,6 +219,10 @@ onBeforeUnmount(() => {
             Zegar możesz zatrzymać, a wyjście ze strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem
             i z innymi uczniami.
           </p>
+          <p v-if="studied" class="sheet__hint">
+            ★ {{ studied }} {{ plural(studied, TASK_FORMS) }} z tematów już przerabianych,
+            {{ sheet.tasks.length - studied }} z nowych.
+          </p>
           <button type="button" class="button" @click="start">Zacznij arkusz</button>
         </section>
 
@@ -289,13 +302,17 @@ onBeforeUnmount(() => {
                 v-else
                 type="button"
                 class="sheet__number"
-                :class="{
-                  'sheet__number--studied': sheet.tasks[item.index]!.studied,
-                  'sheet__number--done': isAnswered(
-                    sheet.tasks[item.index]!,
-                    progress.given[sheet.tasks[item.index]!.id]!,
-                  ),
-                }"
+                :class="[
+                  numberResult(item.index) && `sheet__number--${numberResult(item.index)}`,
+                  {
+                    'sheet__number--studied': sheet.tasks[item.index]!.studied,
+                    'sheet__number--done': isAnswered(
+                      sheet.tasks[item.index]!,
+                      progress.given[sheet.tasks[item.index]!.id]!,
+                    ),
+                  },
+                ]"
+                :title="numberResult(item.index) ? RESULTS[numberResult(item.index)!] : undefined"
                 :aria-current="item.index === progress.current ? 'step' : undefined"
                 @click="go(item.index)"
               >
@@ -306,8 +323,12 @@ onBeforeUnmount(() => {
           <p v-if="sheet.missing.length" class="sheet__hint">
             Szare numery to zadania wycięte z arkusza.
           </p>
-          <p v-if="sheet.tasks.some((item) => item.studied)" class="sheet__hint">
-            Gwiazdka to zadanie z tematu już przerabianego.
+          <p v-if="checking" class="sheet__hint">
+            Zielony numer: dobrze, czerwony: źle, dwa kolory: część punktów.
+          </p>
+          <p v-if="studied" class="sheet__hint">
+            ★ {{ studied }} {{ plural(studied, TASK_FORMS) }} z tematów już przerabianych,
+            {{ sheet.tasks.length - studied }} z nowych.
           </p>
 
           <section class="sheet__finish">
@@ -501,6 +522,7 @@ onBeforeUnmount(() => {
 }
 
 .sheet__number {
+  position: relative;
   min-width: 2.75rem;
   min-height: 2.75rem;
   padding: 0 0.5rem;
@@ -521,17 +543,51 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 
+/* Znaki leżą w rogach, żeby wszystkie numery miały tę samą szerokość. */
+.sheet__number::before,
+.sheet__number::after {
+  position: absolute;
+  right: 0.15rem;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
 .sheet__number--studied::after {
   content: '★';
-  margin-left: 0.1em;
-  font-size: 0.75em;
-  vertical-align: super;
+  top: 0.1rem;
 }
 
 .sheet__number--done {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--surface);
+}
+
+.sheet__number--right,
+.sheet__number--partial,
+.sheet__number--wrong {
+  border-color: transparent;
+  background: var(--correct) border-box;
+  color: var(--surface);
+}
+
+.sheet__number--wrong {
+  background: var(--danger) border-box;
+}
+
+.sheet__number--partial {
+  background: linear-gradient(135deg, var(--correct) 50%, var(--danger) 50%) border-box;
+}
+
+/* Sam kolor nie wystarczy osobie, która nie odróżnia czerwonego od zielonego. */
+.sheet__number--right::before {
+  content: '✓';
+  bottom: 0.1rem;
+}
+
+.sheet__number--wrong::before {
+  content: '✗';
+  bottom: 0.1rem;
 }
 
 .sheet__number[aria-current='step'] {

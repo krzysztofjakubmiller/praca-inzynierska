@@ -107,6 +107,10 @@ it('sprawdza zadanie i blokuje jego odpowiedź, także po powrocie do arkusza', 
   expect(sent[0]!.url).toBe(`/api/sheets/${EXAM}/${KEY}/sprawdz`)
   expect(sent[0]!.body).toMatchObject({ answer: { task_id: 1, answer: 'A' } })
   expect(view.text()).toContain('Źle. Poprawna odpowiedź: B')
+  expect(view.findAll('.sheet__number').map((item) => item.attributes('title'))).toEqual([
+    'źle',
+    undefined,
+  ])
   expect(choices().every((item) => item.attributes('disabled') !== undefined)).toBe(true)
   expect(button('Sprawdź odpowiedź')).toBeUndefined()
   view.unmount()
@@ -130,6 +134,8 @@ it('dowód idzie do oceny konduktora, a jego punkty zostają przy zadaniu', asyn
   expect(sent[0]!.body).toMatchObject({ attempt_id: 9, answer: { task_id: 2 } })
   expect(tutor.props('grading')).toMatchObject({ solutionId: 22, mode: 'arkusz' })
   expect(view.text()).not.toContain('0 z 2 pkt')
+  const number = () => view.findAll('.sheet__number')[1]!.attributes('title')
+  expect(number()).toBeUndefined()
 
   tutor.vm.$emit('graded', {
     id: 22,
@@ -142,6 +148,7 @@ it('dowód idzie do oceny konduktora, a jego punkty zostają przy zadaniu', asyn
   })
   await flushPromises()
   expect(view.text()).toContain('1 z 2 pkt')
+  expect(number()).toBe('częściowo dobrze')
   expect(loadProgress(EXAM, KEY)!.given[2]!.checked!.points).toBe(1)
 })
 
@@ -155,4 +162,14 @@ it('arkusz CKE sprawdza odpowiedzi dopiero po oddaniu', async () => {
   expect(button('Następne')).toBeDefined()
   expect(button('Sprawdź odpowiedź')).toBeUndefined()
   expect(view.findComponent(AiTutor).exists()).toBe(false)
+})
+
+it('pokazuje, ile zadań jest z tematów już przerabianych, a ile z nowych', async () => {
+  sheet.tasks[0]!.studied = true
+  const { view, button } = await open()
+  sheet.tasks[0]!.studied = false
+
+  expect(view.text()).toContain('★ 1 zadanie z tematów już przerabianych, 1 z nowych.')
+  await button('Zacznij arkusz')!.trigger('click')
+  expect(view.findAll('.sheet__number--studied').map((item) => item.text())).toEqual(['1'])
 })

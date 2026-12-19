@@ -369,6 +369,18 @@ export function canCheck(task: PracticeTask, given: SheetGiven): boolean {
   )
 }
 
+/** Wynik sprawdzonego zadania; null przed sprawdzeniem i przy dowodzie, który czeka na ocenę. */
+export function checkedResult(
+  task: PracticeTask,
+  given: SheetGiven,
+): 'right' | 'partial' | 'wrong' | null {
+  const checked = given.checked
+  const waits = task.answer_format === 'otwarte' && !task.results?.length && !checked?.explanation
+  if (!checked || waits) return null
+  if (checked.points === checked.max_points) return 'right'
+  return checked.points > 0 ? 'partial' : 'wrong'
+}
+
 /** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. */
 export async function checkTask(
   exam: string,
