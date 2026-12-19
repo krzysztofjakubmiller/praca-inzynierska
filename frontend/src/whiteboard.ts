@@ -110,29 +110,6 @@ export function insideLasso(stroke: Stroke, lasso: Point[]): boolean {
   return count > 0 && count * 2 >= stroke.points.length
 }
 
-const GREEK: Record<string, string> = {
-  alpha: 'α',
-  beta: 'β',
-  gamma: 'γ',
-  delta: 'δ',
-  pi: 'π',
-  varphi: 'φ',
-  phi: 'φ',
-}
-const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
-
-/** Napis z rysunku ($60^\circ$, $2\sqrt{3}$, $K_1$) jako zwykły tekst: 60°, 2√3, K₁. */
-export function plainMath(tex: string): string {
-  return tex
-    .replace(/\$/g, '')
-    .replace(/\^\{?\\circ\}?/g, '°')
-    .replace(/\\sqrt\{([^}]*)\}/g, '√$1')
-    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
-    .replace(/_\{?(\d)\}?/g, (_, digit: string) => SUBSCRIPTS[Number(digit)]!)
-    .replace(/\\([a-zA-Z]+)/g, (_, name: string) => GREEK[name] ?? name)
-    .replace(/[{}]/g, '')
-}
-
 const SVG = 'http://www.w3.org/2000/svg'
 const STYLES = [
   'fill',
@@ -149,6 +126,7 @@ const STYLES = [
   'font-style',
   'font-weight',
   'text-anchor',
+  'text-decoration-line',
   'dominant-baseline',
   'display',
   'visibility',
@@ -164,8 +142,7 @@ const PAPER: Record<string, string> = {
 
 /**
  * Rysunek z zadania jako obraz. Obraz SVG nie widzi stylów strony, więc kopia dostaje
- * wyliczone style wprost w atrybucie style. Napisy KaTeX z foreignObject zamieniają się
- * na zwykły tekst, bo obraz SVG nie wczyta stylów ani czcionek KaTeX.
+ * wyliczone style wprost w atrybucie style.
  */
 export async function figureImage(
   svg: SVGSVGElement,
@@ -188,25 +165,10 @@ export async function figureImage(
   svg.querySelectorAll('*').forEach((original, index) => {
     const style = getComputedStyle(original)
     const element = copies[index]!
-    if (original.tagName !== 'foreignObject') {
-      element.setAttribute(
-        'style',
-        STYLES.map((name) => `${name}:${onPaper(style.getPropertyValue(name))}`).join(';'),
-      )
-      return
-    }
-    const text = document.createElementNS(SVG, 'text')
-    const x = Number(original.getAttribute('x')) + Number(original.getAttribute('width')) / 2
-    const y = Number(original.getAttribute('y')) + Number(original.getAttribute('height')) / 2
-    text.setAttribute('x', String(x))
-    text.setAttribute('y', String(y))
-    text.setAttribute(
+    element.setAttribute(
       'style',
-      `fill:${onPaper(style.color)};font:16px 'Times New Roman',serif;` +
-        'text-anchor:middle;dominant-baseline:central',
+      STYLES.map((name) => `${name}:${onPaper(style.getPropertyValue(name))}`).join(';'),
     )
-    text.textContent = plainMath(original.getAttribute('data-tex') ?? '')
-    element.replaceWith(text)
   })
   copy.setAttribute('xmlns', SVG)
   copy.setAttribute('width', String(width))

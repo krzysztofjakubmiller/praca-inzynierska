@@ -4,7 +4,6 @@ import {
   drawStrokes,
   insideLasso,
   lineWidth,
-  plainMath,
   touches,
   type Stroke,
 } from '@/whiteboard'
@@ -163,13 +162,5 @@ describe('insideLasso', () => {
   it('takes a stroke when at least half of it is inside', () => {
     expect(insideLasso(stroke([10, 50, 150, 200]), square)).toBe(true)
     expect(insideLasso(stroke([10, 150, 200]), square)).toBe(false)
-  })
-})
-describe('plainMath', () => {
-  it('turns figure labels into plain text the board image can show', () => {
-    expect(plainMath('$60^\\circ$')).toBe('60°')
-    expect(plainMath('$2\\sqrt{10}$')).toBe('2√10')
-    expect(plainMath('$\\alpha$')).toBe('α')
-    expect(plainMath('$K_1$')).toBe('K₁')
   })
 })

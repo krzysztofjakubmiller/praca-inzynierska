@@ -1,37 +1,54 @@
 <script setup lang="ts">
-import MathText from '@/components/task/MathText.vue'
+import { computed } from 'vue'
+import { textPieces } from '@/figureText'
 
-defineProps<{ at: [number, number]; text: string }>()
+const props = defineProps<{ at: [number, number]; text: string }>()
 
-// SVG nie składa wzorów, więc napis to HTML z KaTeX wstawiony w foreignObject. Pole jest
-// szersze niż napis, a sam napis jest wyśrodkowany na punkcie at. data-tex czyta tablica, gdy
-// przerabia rysunek na obraz dla Konduktora.
-const WIDTH = 240
-const HEIGHT = 40
+// Napis jest zwykłym tekstem SVG, a nie KaTeX-em w foreignObject, bo Safari na iPhonie rysuje
+// taki KaTeX w złym miejscu i w złym rozmiarze.
+const spans = computed(() => {
+  // Na początku 0.35, żeby środek cyfr i wielkich liter wypadł na wysokości punktu at.
+  let height = 0.35
+  return textPieces(props.text).map((piece) => {
+    // dy przesuwa względem poprzedniego kawałka, a em to czcionka tego kawałka.
+    const dy = (height - piece.rise) / piece.size
+    height = piece.rise
+    return { ...piece, dy }
+  })
+})
 </script>
 
 <template>
-  <foreignObject :x="at[0] - WIDTH / 2" :y="at[1] - HEIGHT / 2" :width="WIDTH" :height="HEIGHT" :data-tex="text">
-    <div class="figure-label"><MathText :text="text" /></div>
-  </foreignObject>
+  <text class="figure-label" :x="at[0]" :y="at[1]">
+    <tspan
+      v-for="(span, index) in spans"
+      :key="index"
+      :dx="span.back ? `${-span.back}em` : undefined"
+      :dy="span.dy ? `${span.dy}em` : undefined"
+      :class="{ 'figure-label__math': span.math, 'figure-label__italic': span.italic }"
+      :style="{
+        fontSize: span.size === 1 ? undefined : `${span.size}em`,
+        textDecoration: span.line ?? undefined,
+      }"
+      >{{ span.text }}</tspan
+    >
+  </text>
 </template>
 
 <style scoped>
-/* Powiększony ułamek może być wyższy niż pole, a ucięty byłby nieczytelny. */
-foreignObject {
-  overflow: visible;
+.figure-label {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  /* Układ współrzędnych powiększa napisy, gdy rysunek na ekranie jest mniejszy niż w viewBoxie. */
+  font-size: calc(17px * var(--text-scale, 1));
+  text-anchor: middle;
 }
 
-.figure-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: var(--ink);
-  font-family: KaTeX_Main, 'Times New Roman', serif;
-  /* Układ współrzędnych powiększa napisy, gdy rysunek na ekranie jest mniejszy niż w viewBoxie. */
-  font-size: calc(16px * var(--text-scale, 1));
-  line-height: 1;
-  white-space: nowrap;
+.figure-label__math {
+  font-weight: 600;
+}
+
+.figure-label__italic {
+  font-style: italic;
 }
 </style>

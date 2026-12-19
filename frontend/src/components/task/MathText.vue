@@ -37,6 +37,11 @@ const pieces = computed(() =>
   white-space: pre-line;
 }
 
+/* Ułamek w zdaniu nie dotyka wiersza powyżej i poniżej. */
+.math-text :deep(.katex-base:has(.mfrac)) {
+  margin-block: 0.15em;
+}
+
 /* KaTeX nie łamie wzorów w osobnej linii, więc szeroki wzór albo tabela przewija się w bok. */
 .math-text :deep(.katex-display) {
   overflow-x: auto;

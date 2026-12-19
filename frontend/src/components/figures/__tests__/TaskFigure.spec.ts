@@ -108,7 +108,7 @@ describe('TaskFigure', () => {
     expect(wrapper.find('.coordinate-plane__grid').exists()).toBe(false)
     expect(wrapper.findAll('.coordinate-plane__number').map((label) => label.text())).toEqual(['1'])
     expect(wrapper.findAll('.coordinate-plane__graph')).toHaveLength(1)
-    expect(wrapper.find('.katex').exists()).toBe(true)
+    expect(wrapper.find('.figure-label').exists()).toBe(true)
   })
 
   it('enlarges a small coordinate plane without a grid', () => {
@@ -230,8 +230,7 @@ describe('TaskFigure', () => {
 
     expect(wrapper.find('.plane-figure__fill').exists()).toBe(true)
     expect(wrapper.findAll('.plane-figure__line--dashed')).toHaveLength(1)
-    // KaTeX zapisuje wzór kilka razy (wersja widoczna i dla czytników ekranu), więc liczy się początek.
-    expect(wrapper.findAll('.figure-label').map((label) => label.text()[0])).toEqual([
+    expect(wrapper.findAll('.figure-label').map((label) => label.text())).toEqual([
       '5',
       'A',
       'C',
@@ -271,7 +270,7 @@ describe('TaskFigure', () => {
 
     expect(wrapper.findAll('.plane-figure__angle')).toHaveLength(2)
     expect(wrapper.findAll('.plane-figure__dot')).toHaveLength(1)
-    expect(wrapper.find('.katex').exists()).toBe(true)
+    expect(wrapper.find('.figure-label').exists()).toBe(true)
   })
 
   it('draws circles with a dashed back half, dots and shaded double arcs', () => {
