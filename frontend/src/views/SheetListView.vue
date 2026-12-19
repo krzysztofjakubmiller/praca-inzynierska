@@ -5,8 +5,6 @@ import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
-import { savedPassword } from '@/access'
-import { panelApi, type CompositionSummary } from '@/panel/api'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
@@ -26,18 +24,6 @@ const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
 const sheets = ref<SheetSummary[] | null>(null)
 const offline = ref(false)
 const needsLogin = ref(false)
-const drafts = ref<CompositionSummary[]>([])
-const owner = savedPassword('panel') !== null
-
-async function loadDrafts() {
-  if (props.check && owner) {
-    try {
-      drafts.value = (await panelApi.sheetCompositions()).filter((row) => row.exam === props.exam && !row.approved)
-    } catch {
-      drafts.value = []
-    }
-  }
-}
 // Arkusze zaczęte w tej przeglądarce i jeszcze nieoddane.
 const started = ref<string[]>([])
 
@@ -66,7 +52,7 @@ function startOver(key: string) {
   started.value = started.value.filter((item) => item !== key)
 }
 
-onMounted(() => { void loadDrafts(); void load() })
+onMounted(load)
 </script>
 
 <template>
@@ -81,18 +67,9 @@ onMounted(() => { void loadDrafts(); void load() })
 
     <main class="sheets__main">
       <h1 class="sheets__title">{{ check ? 'Arkusze sprawdzające' : 'Arkusze CKE' }}</h1>
-      <section v-if="check" class="sheets__list">
-        <RouterLink class="sheets__link" :to="{ name: 'panel-sheet-compositions' }">
-          Panel właściciela · zapisane składy
-        </RouterLink>
-        <RouterLink v-for="draft in drafts" :key="draft.id" class="button button--quiet"
-          :to="{ name: 'panel-composition-preview', params: { previewId: draft.id, exam, edition: 'dom' } }">
-          Drukuj oryginał · {{ draft.title }} (nr {{ draft.id }})
-        </RouterLink>
-      </section>
       <p class="sheets__hint">
         <template v-if="check">
-          Arkusze z wariantami zadań CKE oraz zestawy przygotowane na zajęcia i do domu.
+          Arkusze ułożone z zadań CKE. Po oddaniu zobaczysz punkty i klucz odpowiedzi.
         </template>
         <template v-else>
           Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego

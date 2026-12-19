@@ -43,7 +43,8 @@ MIN_STUDENTS = 3
 # Arkusze sprawdzające: numer i arkusz CKE, z którego powstają. Każde zadanie dostaje liczby
 # wariantu, takie same dla wszystkich uczniów, żeby wyniki dało się porównać. Uczeń widzi tylko
 # numer, bez miesiąca i roku.
-CHECK_SHEETS = {"matura-podstawowa": {1: "maj-2026-5-2023"}}
+# Arkusz 1 matury podstawowej (maj-2026-5-2023) jest na razie ukryty.
+CHECK_SHEETS: dict[str, dict[int, str]] = {"matura-podstawowa": {}}
 CHECK_PREFIX = "sprawdzajacy-"
 
 
