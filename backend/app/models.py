@@ -422,7 +422,8 @@ class SheetAttempt(Base):
     # Czas egzaminu w chwili rozwiązywania, bo stała w kodzie może się kiedyś zmienić.
     minutes: Mapped[int] = mapped_column(SmallInteger)
     started_at: Mapped[datetime]
-    finished_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # Puste, dopóki uczeń nie odda arkusza, w którym zadania sprawdza się po kolei.
+    finished_at: Mapped[datetime | None]
     paused_seconds: Mapped[int]
     # Zadanie bez odpowiedzi nie dostaje rozwiązania, żeby nie liczyło się na mapie jako zrobione
     # i dalej wracało w ćwiczeniach. Jego czas zostaje tutaj, pod id zadania.

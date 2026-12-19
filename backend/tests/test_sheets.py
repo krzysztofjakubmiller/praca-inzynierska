@@ -332,6 +332,7 @@ def test_average_time_needs_three_other_students(client, account, sheet, session
             formula=2023,
             minutes=180,
             started_at=datetime.now(UTC),
+            finished_at=datetime.now(UTC),
             paused_seconds=0,
         )
         session.add(attempt)
@@ -377,6 +378,7 @@ def test_someone_elses_result_is_hidden(client, account, sheet, session):
         formula=2023,
         minutes=180,
         started_at=datetime.now(UTC),
+        finished_at=datetime.now(UTC),
         paused_seconds=0,
     )
     session.add(attempt)

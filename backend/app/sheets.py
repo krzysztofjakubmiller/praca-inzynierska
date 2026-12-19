@@ -63,9 +63,17 @@ class SheetAnswer(BaseModel):
 
 
 class SheetIn(BaseModel):
+    # Podejście rozpoczęte przy pierwszym sprawdzonym zadaniu; puste, gdy żadnego nie sprawdzono.
+    attempt_id: int | None = None
     started_at: datetime
     paused_seconds: int = Field(ge=0)
     answers: list[SheetAnswer]
+
+
+class CheckIn(BaseModel):
+    attempt_id: int | None = None
+    started_at: datetime
+    answer: SheetAnswer
 
 
 # Puste punkty usuwają tę ocenę; zostają pozostałe.
@@ -270,7 +278,7 @@ def sheet_result(
 
 def own_attempt(session: Session, attempt_id: int, account: Account) -> SheetAttempt:
     attempt = session.get(SheetAttempt, attempt_id)
-    if attempt is None or attempt.account_id != account.id:
+    if attempt is None or attempt.account_id != account.id or attempt.finished_at is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     return attempt
 
@@ -430,6 +438,7 @@ def list_check_sheets(
         .join(Exam, Exam.id == SheetAttempt.exam_id)
         .where(
             SheetAttempt.account_id == account.id,
+            SheetAttempt.finished_at.is_not(None),
             Exam.code == exam,
             or_(SheetAttempt.check_sheet.is_not(None), SheetAttempt.composition_key.is_not(None)),
         )
@@ -532,8 +541,112 @@ def sheet_points(task: Task, given: SheetAnswer) -> int:
     return scored_points(task, None, given.answers or [""] * len(task.scoring["results"]))
 
 
+def new_attempt(
+    account: Account,
+    exam: str,
+    source: SourceKind,
+    tasks: list[Task],
+    started_at: datetime,
+    composition_key: str | None,
+) -> SheetAttempt:
+    return SheetAttempt(
+        account_id=account.id,
+        exam_id=source.exam_id,
+        source_kind_id=source.id,
+        year=tasks[0].year,
+        month=tasks[0].month,
+        formula=tasks[0].formula,
+        minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
+        started_at=started_at,
+        paused_seconds=0,
+        composition_key=composition_key,
+    )
+
+
+def started_attempt(session: Session, attempt_id: int, account: Account, key: str) -> SheetAttempt:
+    attempt = session.get(SheetAttempt, attempt_id)
+    if attempt is None or attempt.account_id != account.id or attempt.composition_key != key:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    return attempt
+
+
+def new_solution(
+    attempt: SheetAttempt, task: Task, given: SheetAnswer, variant: dict | None
+) -> Solution:
+    is_open = task.answer_format == "otwarte"
+    return Solution(
+        account_id=attempt.account_id,
+        task_id=task.id,
+        mode="arkusz",
+        answer=None if is_open else given.answer,
+        points=sheet_points(task, given),
+        open_answer=(
+            {
+                "answers": given.answers or [],
+                "checked": "program" if task.scoring["results"] else "bez-oceny",
+            }
+            if is_open
+            else None
+        ),
+        sheet_attempt_id=attempt.id,
+        seconds=given.seconds,
+        variant=variant,
+    )
+
+
+def composition_tasks(session: Session, exam: str, key: str) -> tuple[list[Task], dict]:
+    _, _, items = load_edition(session, exam, key)
+    tasks = [stored_task(item) for item in items]
+    current_ids = set(session.scalars(select(Task.id).where(Task.id.in_([t.id for t in tasks]))))
+    if current_ids != {task.id for task in tasks}:
+        raise HTTPException(409, detail=["Usunięto zadanie z tego zestawu."])
+    return tasks, {item["task"]["id"]: item["task"]["variant"] for item in items}
+
+
+# Sprawdzenie jednego zadania przed oddaniem arkusza, tylko w arkuszach złożonych w panelu.
+# Rozwiązanie zapisuje się od razu, więc odpowiedzi nie da się zmienić: drugie sprawdzenie
+# oddaje wynik pierwszego. Zadanie otwarte może potem ocenić konduktor.
+@router.post("/{exam}/{key}/sprawdz")
+def check_task(
+    exam: ExamCode,
+    key: str,
+    body: CheckIn,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    tasks, variants = composition_tasks(session, exam, key)
+    task = next((task for task in tasks if task.id == body.answer.task_id), None)
+    if task is None:
+        raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
+    if body.attempt_id is None:
+        source = session.get(SourceKind, tasks[0].source_kind_id)
+        attempt = new_attempt(account, exam, source, tasks, body.started_at, key)
+        session.add(attempt)
+        session.flush()
+    else:
+        attempt = started_attempt(session, body.attempt_id, account, key)
+    solution = session.scalar(
+        select(Solution).where(
+            Solution.sheet_attempt_id == attempt.id, Solution.task_id == task.id
+        )
+    )
+    if solution is None:
+        if attempt.finished_at:
+            raise HTTPException(status_code=409, detail=["Ten arkusz jest już oddany."])
+        solution = new_solution(attempt, task, body.answer, variants[task.id])
+        session.add(solution)
+    session.commit()
+    return {
+        "attempt_id": attempt.id,
+        "id": solution.id,
+        "points": solution.points,
+        "max_points": task.max_points,
+        "answer": answer_key(task),
+    }
+
+
 # Oddanie całego arkusza. Zadanie bez odpowiedzi ma w wyniku 0 pkt, ale nie dostaje rozwiązania
-# (SheetAttempt.skipped_seconds).
+# (SheetAttempt.skipped_seconds). Przy zadaniu sprawdzonym wcześniej zmienia się tylko czas.
 @router.post("/{exam}/{key}")
 def hand_in_sheet(
     exam: ExamCode,
@@ -545,66 +658,45 @@ def hand_in_sheet(
     composition_key = None
     saved = sheet_variant(session, exam, key, account)
     if key.startswith("zestaw-"):
-        _, _, items = load_edition(session, exam, key)
-        tasks = [stored_task(item) for item in items]
-        variants = {item["task"]["id"]: item["task"]["variant"] for item in items}
+        tasks, variants = composition_tasks(session, exam, key)
         source = session.get(SourceKind, tasks[0].source_kind_id)
         composition_key = key
-        current_ids = set(session.scalars(select(Task.id).where(Task.id.in_([t.id for t in tasks]))))
-        if current_ids != {task.id for task in tasks}:
-            raise HTTPException(409, detail=["Usunięto zadanie z tego zestawu."])
     else:
         source, tasks, variants = sheet_for_student(session, exam, key, account)
         tasks = shown_tasks(session, tasks, variants)
     given = {answer.task_id: answer for answer in body.answers}
     if not given.keys() <= {task.id for task in tasks}:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
-    attempt = SheetAttempt(
-        account_id=account.id,
-        exam_id=source.exam_id,
-        source_kind_id=source.id,
-        year=tasks[0].year,
-        month=tasks[0].month,
-        formula=tasks[0].formula,
-        minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
-        started_at=body.started_at,
-        paused_seconds=body.paused_seconds,
-        check_sheet=check_number(key),
-        composition_key=composition_key,
-        sheet_variant_id=saved.id if saved else None,
-        skipped_seconds={
-            str(task.id): given[task.id].seconds if task.id in given else 0
-            for task in tasks
-            if not answered(task, given.get(task.id))
-        },
-    )
-    session.add(attempt)
-    session.flush()
+    if body.attempt_id is None:
+        attempt = new_attempt(account, exam, source, tasks, body.started_at, composition_key)
+        attempt.check_sheet = check_number(key)
+        attempt.sheet_variant_id = saved.id if saved else None
+        session.add(attempt)
+        session.flush()
+    else:
+        attempt = started_attempt(session, body.attempt_id, account, key)
+        # Ponowione oddanie, gdy odpowiedź na pierwsze nie doszła do ucznia.
+        if attempt.finished_at:
+            return {"id": attempt.id}
+    checked = {
+        solution.task_id: solution
+        for solution in session.scalars(
+            select(Solution).where(Solution.sheet_attempt_id == attempt.id)
+        )
+    }
+    skipped = {}
     for task in tasks:
         answer = given.get(task.id)
-        if not answered(task, answer):
-            continue
-        is_open = task.answer_format == "otwarte"
-        session.add(
-            Solution(
-                account_id=account.id,
-                task_id=task.id,
-                mode="arkusz",
-                answer=None if is_open else answer.answer,
-                points=sheet_points(task, answer),
-                open_answer=(
-                    {
-                        "answers": answer.answers or [],
-                        "checked": "program" if task.scoring["results"] else "bez-oceny",
-                    }
-                    if is_open
-                    else None
-                ),
-                sheet_attempt_id=attempt.id,
-                seconds=answer.seconds,
-                variant=variants.get(task.id),
-            )
-        )
+        if task.id in checked:
+            if answer:
+                checked[task.id].seconds = answer.seconds
+        elif answered(task, answer):
+            session.add(new_solution(attempt, task, answer, variants.get(task.id)))
+        else:
+            skipped[str(task.id)] = answer.seconds if answer else 0
+    attempt.skipped_seconds = skipped
+    attempt.paused_seconds = body.paused_seconds
+    attempt.finished_at = datetime.now(UTC)
     session.commit()
     return {"id": attempt.id}
 
@@ -684,6 +776,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 SheetAttempt.composition_key.is_not_distinct_from(attempt.composition_key),
                 SheetAttempt.sheet_variant_id.is_not_distinct_from(attempt.sheet_variant_id),
                 Solution.task_id.in_([task.id for _, task, _ in rows]),
+                SheetAttempt.finished_at.is_not(None),
                 Solution.account_id != attempt.account_id,
                 Solution.seconds > 0,
             )
@@ -765,6 +858,7 @@ def panel_attempts(session: Session = Depends(get_session)):
         .join(Account, Account.id == SheetAttempt.account_id)
         .join(Exam, Exam.id == SheetAttempt.exam_id)
         .join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id)
+        .where(SheetAttempt.finished_at.is_not(None))
         .order_by(SheetAttempt.finished_at.desc())
     ).all()
     totals = final_points(session, [row[0] for row in rows])
@@ -819,7 +913,7 @@ def panel_attempts(session: Session = Depends(get_session)):
 @panel_router.get("/{attempt_id}")
 def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
     attempt = session.get(SheetAttempt, attempt_id)
-    if attempt is None:
+    if attempt is None or attempt.finished_at is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     email = session.get(Account, attempt.account_id).email
     return {**attempt_result(session, attempt), "email": email}
@@ -844,7 +938,7 @@ def set_admin_points(
     attempt_id: int, task_id: int, body: ManualPoints, session: Session = Depends(get_session)
 ):
     attempt = session.get(SheetAttempt, attempt_id)
-    if attempt is None:
+    if attempt is None or attempt.finished_at is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     save_manual_points(session, attempt, task_id, "admin", body.points)
     return panel_attempt(attempt_id, session)

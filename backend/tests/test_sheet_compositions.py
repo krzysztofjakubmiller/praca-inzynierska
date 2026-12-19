@@ -1,8 +1,12 @@
 from datetime import UTC, datetime
 
-from app.models import SheetComposition, SourceKind, TaskTemplate
+import pytest
+
+from app import practice
+from app.grading import Grade
+from app.models import Account, SheetAttempt, SheetComposition, SourceKind, TaskTemplate
 from app.sheet_catalog import DECEMBER_2026, MAY_2026
-from tests.test_practice import COOKIE, account, client  # noqa: F401
+from tests.test_practice import COOKIE, account, client, model_reply  # noqa: F401
 from tests.test_task import make_task, row_id
 from tests.test_variants import POWERS, powers_template
 
@@ -172,3 +176,98 @@ def test_original_only_composition_needs_no_templates(client, session, account):
 
     tasks = client.get(f"{SHEETS}/{key}", headers=COOKIE).json()["tasks"]
     assert [task["id"] for task in tasks] == [may.id, december.id]
+
+
+# Zatwierdzony arkusz z oryginałów: zamknięte z maja i otwarte z grudnia.
+@pytest.fixture
+def checkable(client, session, account):
+    may, december = sources(session, december_ready=True)
+    for task in (may, december):
+        session.delete(session.get(TaskTemplate, task.id))
+    december.answer_format = "otwarte"
+    december.choices = None
+    december.answer = "$x = 3$"
+    december.scoring = {"results": [{"expected": "$x = 3$", "kind": "liczba"}], "rules": "1 pkt"}
+    session.flush()
+    body = selection(may, december) | {"lesson": False}
+    saved = client.post(COMPOSITIONS, json=body, headers=PANEL).json()
+    client.post(f'{COMPOSITIONS}/{saved["id"]}/approve', headers=PANEL)
+    return may, december, f'{SHEETS}/zestaw-{saved["id"]}-dom'
+
+
+STARTED = {"started_at": "2026-12-19T10:00:00Z"}
+
+
+def check(client, path, attempt_id=None, **answer):
+    body = {**STARTED, "attempt_id": attempt_id, "answer": {"seconds": 5, **answer}}
+    return client.post(f"{path}/sprawdz", json=body, headers=COOKIE)
+
+
+def test_checked_answer_is_final(client, session, checkable):
+    may, _, path = checkable
+
+    first = check(client, path, task_id=may.id, answer="D").json()
+    again = check(client, path, first["attempt_id"], task_id=may.id, answer=may.answer).json()
+
+    assert (first["points"], first["answer"]) == (0, may.answer)
+    assert again == first
+    body = {
+        **STARTED, "attempt_id": first["attempt_id"], "paused_seconds": 0,
+        "answers": [{"task_id": may.id, "answer": may.answer, "seconds": 40}],
+    }
+    handed_in = client.post(path, json=body, headers=COOKIE).json()
+    assert handed_in["id"] == first["attempt_id"]
+    result = client.get(f'/api/sheets/attempts/{handed_in["id"]}', headers=COOKIE).json()
+    assert result["points"] == 0
+    assert [(task["answer"], task["seconds"]) for task in result["tasks"]] == [("D", 40), (None, 0)]
+
+
+def test_started_attempt_is_hidden_until_handed_in(client, checkable):
+    may, december, path = checkable
+    attempt_id = check(client, path, task_id=may.id, answer=may.answer).json()["attempt_id"]
+
+    assert client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).status_code == 404
+    assert client.get("/api/panel/sheets", headers=PANEL).json() == []
+    assert client.get(f"{SHEETS}/sprawdzajace", headers=COOKIE).json()[0]["last"] is None
+
+    body = {**STARTED, "attempt_id": attempt_id, "paused_seconds": 0, "answers": []}
+    assert client.post(path, json=body, headers=COOKIE).json() == {"id": attempt_id}
+    assert client.post(path, json=body, headers=COOKIE).json() == {"id": attempt_id}
+    assert client.get(f"{SHEETS}/sprawdzajace", headers=COOKIE).json()[0]["last"]["points"] == 1
+    late = check(client, path, attempt_id, task_id=december.id, answers=["3"])
+    assert late.status_code == 409
+
+
+def test_tutor_points_from_before_handing_in_stay_in_the_result(client, checkable, monkeypatch):
+    _, december, path = checkable
+    checked = check(client, path, task_id=december.id, answers=["4"]).json()
+    assert checked["points"] == 0
+    monkeypatch.setattr(practice, "grade", lambda *args, **details: Grade(
+        points=1, explanation="Dobra metoda.", reading="x = 4", model="model", reply=model_reply("{}"),
+    ))
+
+    graded = client.post(
+        f"/api/practice/tasks/{december.id}/grade", headers=COOKIE,
+        json={"mode": "arkusz", "solution_id": checked["id"], "text": "opis"},
+    )
+
+    assert graded.json()["points"] == 1
+    body = {
+        **STARTED, "attempt_id": checked["attempt_id"], "paused_seconds": 0,
+        "answers": [{"task_id": december.id, "answers": ["4"], "seconds": 60}],
+    }
+    client.post(path, json=body, headers=COOKIE)
+    result = client.get(f'/api/sheets/attempts/{checked["attempt_id"]}', headers=COOKIE).json()
+    assert (result["points"], result["tasks"][1]["tutor_graded"]) == (1, True)
+
+
+def test_started_attempt_of_someone_else_is_hidden(client, session, checkable):
+    may, _, path = checkable
+    attempt_id = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]
+    other = Account(email="ktos@example.com", password_hash="skrot")
+    session.add(other)
+    session.flush()
+    session.get(SheetAttempt, attempt_id).account_id = other.id
+    session.flush()
+
+    assert check(client, path, attempt_id, task_id=may.id, answer="A").status_code == 404
