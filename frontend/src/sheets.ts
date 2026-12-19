@@ -361,6 +361,7 @@ export function restoreProgress(
 
 /** Dowodu nie wpisuje się w arkuszu, więc liczy się jako zrobiony, gdy uczeń przy nim był. */
 export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
+  if (given.checked) return true
   switch (task.answer_format) {
     case 'wielokrotny-wybor':
       return given.answer !== ''
@@ -380,18 +381,21 @@ export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
   }
 }
 
+/** Zadanie zrobione do wskaźników: z odpowiedzią, także niesprawdzoną. Dowód dopiero po oddaniu
+    konduktorowi, bo po samym wejściu w niego nic nie wiadomo. */
+function isDone(task: PracticeTask, given: SheetGiven): boolean {
+  if (task.answer_format === 'otwarte' && !task.results?.length) return !!given.checked
+  return isAnswered(task, given)
+}
+
 /**
  * O ile sekund uczeń wyprzedza plan (ujemne: spóźnia się). Plan to czas egzaminu rozłożony na
- * zadania według punktów, a liczą się zadania, które uczeń już zrobił: sprawdzone, a w arkuszu
- * bez sprawdzania te z odpowiedzią.
+ * zadania według punktów, a liczą się zadania, które uczeń już zrobił.
  */
 export function planLead(sheet: Sheet, progress: SheetProgress, now: number): number {
   const perPoint = (sheet.minutes * 60) / sheet.points
   const planned = sheet.tasks
-    .filter((task) => {
-      const given = progress.given[task.id]!
-      return checksTasks(sheet.key) ? given.checked : isAnswered(task, given)
-    })
+    .filter((task) => isDone(task, progress.given[task.id]!))
     .reduce((sum, task) => sum + task.max_points * perPoint, 0)
   return planned - elapsedSeconds(progress, now)
 }
@@ -416,10 +420,10 @@ export function handInBody(sheet: Sheet, progress: SheetProgress, now: number) {
   }
 }
 
-/** Zadania sprawdza się po kolei tylko w arkuszach złożonych w panelu; w arkuszach CKE wynik
-    jest dopiero po oddaniu, jak na egzaminie. */
+/** W arkuszu sprawdzającym wynik jest dopiero po oddaniu, w pozostałych każde zadanie można
+    sprawdzić od razu. */
 export function checksTasks(sheetKey: string): boolean {
-  return sheetKey.startsWith('zestaw-')
+  return !sheetKey.startsWith('sprawdzajacy-')
 }
 
 /** Czy zadanie da się sprawdzić. Przy kilku wynikach wystarczy jeden, ale każdy wpis musi być
@@ -449,13 +453,13 @@ function sum(values: number[]): number {
   return values.reduce((total, value) => total + value, 0)
 }
 
-/** Punkty do wskaźników w trakcie arkusza: ile było do zdobycia w sprawdzonych zadaniach i ile
-    z nich uczeń ma. Dowód bez oceny jest zrobiony, ale do poprawnych jeszcze się nie liczy. */
+/** Punkty do wskaźników w trakcie arkusza: za zrobione zadania, a w sprawdzonych ile było do
+    zdobycia i ile z nich uczeń ma. Dowód bez oceny do sprawdzonych jeszcze się nie liczy. */
 export function liveScore(sheet: Sheet, progress: SheetProgress) {
-  const checked = sheet.tasks.filter((task) => progress.given[task.id]!.checked)
-  const graded = checked.filter((task) => checkedResult(task, progress.given[task.id]!))
+  const done = sheet.tasks.filter((task) => isDone(task, progress.given[task.id]!))
+  const graded = sheet.tasks.filter((task) => checkedResult(task, progress.given[task.id]!))
   return {
-    done: sum(checked.map((task) => task.max_points)),
+    done: sum(done.map((task) => task.max_points)),
     graded: sum(graded.map((task) => task.max_points)),
     points: sum(graded.map((task) => progress.given[task.id]!.checked!.points)),
   }

@@ -116,8 +116,8 @@ onMounted(load)
           Arkusze ułożone z zadań CKE. Po oddaniu zobaczysz punkty i klucz odpowiedzi.
         </template>
         <template v-else>
-          Cały arkusz z zegarem, jak na egzaminie. Po oddaniu zobaczysz wynik i czas każdego
-          zadania.
+          Cały arkusz z zegarem, jak na egzaminie. Odpowiedzi możesz sprawdzać po kolei albo
+          dopiero po oddaniu, a na końcu zobaczysz wynik i czas każdego zadania.
         </template>
       </p>
 

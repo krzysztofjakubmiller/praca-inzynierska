@@ -320,6 +320,71 @@ def test_result_has_plan_and_time_used(client, account, sheet):
     assert first["solved_at"] is not None
 
 
+def check(client, key, attempt_id=None, **answer):
+    return client.post(
+        f"/api/sheets/matura-podstawowa/{key}/sprawdz",
+        json={
+            "started_at": "2026-12-19T10:00:00Z",
+            "attempt_id": attempt_id,
+            "answer": {"seconds": 5, **answer},
+        },
+        headers=COOKIE,
+    )
+
+
+def test_task_of_a_cke_sheet_can_be_checked_before_handing_in(client, account, sheet):
+    closed = sheet[0]
+    path = "/api/sheets/matura-podstawowa"
+
+    checked = check(client, KEY_2025, task_id=closed.id, answer="B").json()
+
+    assert (checked["points"], checked["answer"]) == (0, "C")
+    assert client.get(path, headers=COOKIE).json()[0]["last"] is None
+    unfinished = client.get(f"{path}/{KEY_2025}/rozpoczete", headers=COOKIE).json()
+    assert unfinished["attempt_id"] == checked["attempt_id"]
+    handed_in = client.post(
+        f"{path}/{KEY_2025}",
+        json={
+            "started_at": "2026-12-19T10:00:00Z",
+            "paused_seconds": 0,
+            "attempt_id": checked["attempt_id"],
+            "answers": [{"task_id": closed.id, "answer": "C", "seconds": 9}],
+        },
+        headers=COOKIE,
+    ).json()
+    result = client.get(f"/api/sheets/attempts/{handed_in['id']}", headers=COOKIE).json()
+    assert (result["points"], result["tasks"][0]["answer"]) == (0, "B")
+
+
+def test_variant_of_a_sheet_checks_its_own_numbers(client, account, sheet, session):
+    task = make_task(
+        session, year=2024, month=5, number=1, max_points=50, review_status="sprawdzone", **POWERS
+    )
+    session.add(
+        TaskTemplate(
+            task_id=task.id, body=powers_template(), read_method="recznie",
+            review_status="sprawdzone", check_result={},
+        )
+    )
+    session.flush()
+    path = "/api/sheets/matura-podstawowa"
+    original = "maj-2024-5-2023"
+    key = client.post(f"{path}/{original}/warianty", headers=COOKIE).json()["key"]
+    params = session.scalar(select(SheetVariant)).params[str(task.id)]
+
+    checked = check(client, key, task_id=task.id, answer="A").json()
+
+    assert checked["points"] == (50 if checked["answer"] == "A" else 0)
+    assert session.scalar(select(Solution)).variant == params
+    assert client.get(f"{path}/{key}/rozpoczete", headers=COOKIE).json()["attempt_id"] == (
+        checked["attempt_id"]
+    )
+    # Podejście do wariantu nie należy do oryginału.
+    assert client.get(f"{path}/{original}/rozpoczete", headers=COOKIE).json() is None
+    mixed = check(client, original, checked["attempt_id"], task_id=task.id, answer="A")
+    assert mixed.status_code == 404
+
+
 def test_average_time_needs_three_other_students(client, account, sheet, session):
     closed = sheet[0]
     for index, seconds in enumerate([60, 120, 180]):

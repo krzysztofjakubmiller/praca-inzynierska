@@ -235,14 +235,17 @@ it('sprawdza zadanie z jednym z kilku wyników, ale bez nieczytelnego wpisu', ()
   expect(canCheck(two, { ...given, answers: ['', ''], readable: [null, null] })).toBe(false)
 })
 
-it('liczy wskaźniki tylko ze sprawdzonych zadań, a dowód bez oceny bez poprawnych', () => {
+it('liczy do zrobionych każdą odpowiedź, a do poprawnych tylko ocenione zadania', () => {
   const proof = task(3, { answer_format: 'otwarte', choices: null, max_points: 3, results: [] })
   const tasks = [task(1), open, proof].map((item) => ({ ...item, studied: false }))
   const own = { ...sheet, key: 'zestaw-2-dom', tasks, points: 6, minutes: 18 }
   const progress = startProgress(tasks, 0)
-  progress.given[1]!.answer = 'A'
+  progress.given[3]!.seconds = 60
   expect(liveScore(own, progress)).toEqual({ done: 0, graded: 0, points: 0 })
   expect(planLead(own, progress, 0)).toBe(0)
+  progress.given[1]!.answer = 'A'
+  expect(liveScore(own, progress)).toEqual({ done: 1, graded: 0, points: 0 })
+  progress.given[1]!.answer = ''
 
   const checked = { id: 1, answer: 'B', max_points: 2 }
   progress.given[2]!.checked = { ...checked, points: 1 }

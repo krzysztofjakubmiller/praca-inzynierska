@@ -479,8 +479,8 @@ onBeforeUnmount(() => {
             Zielony numer: dobrze, czerwony: źle, dwa kolory: część punktów.
           </p>
           <p v-if="checking" class="sheet__hint">
-            Tempo 100% to czas dokładnie według planu, więcej znaczy szybciej. Wskaźniki liczą tylko
-            sprawdzone zadania.
+            Tempo 100% to czas dokładnie według planu, więcej znaczy szybciej. Do poprawnych liczą się
+            tylko sprawdzone zadania.
           </p>
           <p v-if="studied" class="sheet__hint">
             ★ {{ studied }} {{ plural(studied, TASK_FORMS) }} z tematów już przerabianych,

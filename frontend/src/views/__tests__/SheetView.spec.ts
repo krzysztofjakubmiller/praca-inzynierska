@@ -225,12 +225,12 @@ describe('zostawiony arkusz', () => {
   })
 })
 
-it('arkusz CKE sprawdza odpowiedzi dopiero po oddaniu', async () => {
-  saveProgress(EXAM, 'maj-2026-5-2023', {
+it('arkusz sprawdzający pokazuje wynik dopiero po oddaniu', async () => {
+  saveProgress(EXAM, 'sprawdzajacy-1', {
     ...startProgress(sheet.tasks, Date.now()),
     given: { 1: emptyGiven(sheet.tasks[0]!), 2: emptyGiven(sheet.tasks[1]!) },
   })
-  const { view, button } = await open('maj-2026-5-2023')
+  const { view, button } = await open('sprawdzajacy-1')
   await button('Wznów')!.trigger('click')
 
   expect(button('Następne')).toBeDefined()

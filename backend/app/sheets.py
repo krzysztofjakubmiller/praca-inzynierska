@@ -332,6 +332,7 @@ def list_sheets(
         select(SheetAttempt)
         .where(
             SheetAttempt.account_id == account.id,
+            SheetAttempt.finished_at.is_not(None),
             SheetAttempt.check_sheet.is_(None),
             SheetAttempt.composition_key.is_(None),
         )
@@ -543,31 +544,53 @@ def sheet_points(task: Task, given: SheetAnswer) -> int:
     return scored_points(task, None, given.answers or [""] * len(task.scoring["results"]))
 
 
+# Zadania arkusza z liczbami, które widzi uczeń, liczby wariantów i pola podejścia, po których
+# poznaje się, do którego arkusza ono należy.
+def sheet_to_solve(
+    session: Session, exam: str, key: str, account: Account
+) -> tuple[list[Task], dict, dict]:
+    saved = sheet_variant(session, exam, key, account)
+    composition_key = None
+    if key.startswith("zestaw-"):
+        tasks, variants = composition_tasks(session, exam, key)
+        composition_key = key
+    else:
+        _, tasks, variants = sheet_for_student(session, exam, key, account)
+        tasks = shown_tasks(session, tasks, variants)
+    source = session.get(SourceKind, tasks[0].source_kind_id)
+    return tasks, variants, {
+        "exam_id": source.exam_id,
+        "source_kind_id": source.id,
+        "year": tasks[0].year,
+        "month": tasks[0].month,
+        "formula": tasks[0].formula,
+        "composition_key": composition_key,
+        "check_sheet": check_number(key),
+        "sheet_variant_id": saved.id if saved else None,
+    }
+
+
 def new_attempt(
-    account: Account,
-    exam: str,
-    source: SourceKind,
-    tasks: list[Task],
-    started_at: datetime,
-    composition_key: str | None,
+    account: Account, exam: str, tasks: list[Task], started_at: datetime, sheet: dict
 ) -> SheetAttempt:
     return SheetAttempt(
         account_id=account.id,
-        exam_id=source.exam_id,
-        source_kind_id=source.id,
-        year=tasks[0].year,
-        month=tasks[0].month,
-        formula=tasks[0].formula,
         minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
         started_at=started_at,
         paused_seconds=0,
-        composition_key=composition_key,
+        **sheet,
     )
 
 
-def started_attempt(session: Session, attempt_id: int, account: Account, key: str) -> SheetAttempt:
+def started_attempt(
+    session: Session, attempt_id: int, account: Account, sheet: dict
+) -> SheetAttempt:
     attempt = session.get(SheetAttempt, attempt_id)
-    if attempt is None or attempt.account_id != account.id or attempt.composition_key != key:
+    if (
+        attempt is None
+        or attempt.account_id != account.id
+        or any(getattr(attempt, field) != value for field, value in sheet.items())
+    ):
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     return attempt
 
@@ -605,7 +628,7 @@ def composition_tasks(session: Session, exam: str, key: str) -> tuple[list[Task]
     return tasks, {item["task"]["id"]: item["task"]["variant"] for item in items}
 
 
-# Sprawdzenie jednego zadania przed oddaniem arkusza, tylko w arkuszach złożonych w panelu.
+# Sprawdzenie jednego zadania przed oddaniem arkusza, poza arkuszami sprawdzającymi.
 # Rozwiązanie zapisuje się od razu, więc odpowiedzi nie da się zmienić: drugie sprawdzenie
 # oddaje wynik pierwszego. Zadanie otwarte może potem ocenić konduktor.
 @router.post("/{exam}/{key}/sprawdz")
@@ -616,17 +639,20 @@ def check_task(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    tasks, variants = composition_tasks(session, exam, key)
+    tasks, variants, sheet = sheet_to_solve(session, exam, key, account)
+    if sheet["check_sheet"]:
+        raise HTTPException(
+            status_code=409, detail=["Ten arkusz sprawdza się dopiero po oddaniu."]
+        )
     task = next((task for task in tasks if task.id == body.answer.task_id), None)
     if task is None:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
     if body.attempt_id is None:
-        source = session.get(SourceKind, tasks[0].source_kind_id)
-        attempt = new_attempt(account, exam, source, tasks, body.started_at, key)
+        attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
         session.add(attempt)
         session.flush()
     else:
-        attempt = started_attempt(session, body.attempt_id, account, key)
+        attempt = started_attempt(session, body.attempt_id, account, sheet)
     solution = session.scalar(
         select(Solution).where(
             Solution.sheet_attempt_id == attempt.id, Solution.task_id == task.id
@@ -635,7 +661,7 @@ def check_task(
     if solution is None:
         if attempt.finished_at:
             raise HTTPException(status_code=409, detail=["Ten arkusz jest już oddany."])
-        solution = new_solution(attempt, task, body.answer, variants[task.id])
+        solution = new_solution(attempt, task, body.answer, variants.get(task.id))
         session.add(solution)
     session.commit()
     return {
@@ -656,20 +682,15 @@ def unfinished_attempt(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
+    tasks, _, sheet = sheet_to_solve(session, exam, key, account)
     attempt = session.scalar(
         select(SheetAttempt)
-        .join(Exam, Exam.id == SheetAttempt.exam_id)
-        .where(
-            SheetAttempt.account_id == account.id,
-            SheetAttempt.composition_key == key,
-            Exam.code == exam,
-        )
+        .filter_by(account_id=account.id, **sheet)
         .order_by(SheetAttempt.id.desc())
         .limit(1)
     )
     if attempt is None or attempt.finished_at:
         return None
-    tasks, _ = composition_tasks(session, exam, key)
     by_id = {task.id: task for task in tasks}
     solutions = session.scalars(
         select(Solution).where(Solution.sheet_attempt_id == attempt.id).order_by(Solution.id)
@@ -727,26 +748,16 @@ def hand_in_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    composition_key = None
-    saved = sheet_variant(session, exam, key, account)
-    if key.startswith("zestaw-"):
-        tasks, variants = composition_tasks(session, exam, key)
-        source = session.get(SourceKind, tasks[0].source_kind_id)
-        composition_key = key
-    else:
-        source, tasks, variants = sheet_for_student(session, exam, key, account)
-        tasks = shown_tasks(session, tasks, variants)
+    tasks, variants, sheet = sheet_to_solve(session, exam, key, account)
     given = {answer.task_id: answer for answer in body.answers}
     if not given.keys() <= {task.id for task in tasks}:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
     if body.attempt_id is None:
-        attempt = new_attempt(account, exam, source, tasks, body.started_at, composition_key)
-        attempt.check_sheet = check_number(key)
-        attempt.sheet_variant_id = saved.id if saved else None
+        attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
         session.add(attempt)
         session.flush()
     else:
-        attempt = started_attempt(session, body.attempt_id, account, key)
+        attempt = started_attempt(session, body.attempt_id, account, sheet)
         # Ponowione oddanie, gdy odpowiedź na pierwsze nie doszła do ucznia.
         if attempt.finished_at:
             return {"id": attempt.id}
