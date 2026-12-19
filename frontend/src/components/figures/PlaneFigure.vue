@@ -302,8 +302,8 @@ const viewBox = computed(() => {
     ...labels.value,
     ...(props.figure.texts ?? []).map((text) => ({ text: text.text, at: screen(text.at) })),
   ]
-  const left = Math.min(0, ...texts.map((text) => text.at[0] - halfWidth(text.text)))
-  const right = Math.max(width.value, ...texts.map((text) => text.at[0] + halfWidth(text.text)))
+  const left = Math.min(0, ...texts.map((text) => text.at[0] - halfWidth(text.text) - LABEL_GAP))
+  const right = Math.max(width.value, ...texts.map((text) => text.at[0] + halfWidth(text.text) + LABEL_GAP))
   return { left, width: right - left }
 })
 

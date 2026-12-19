@@ -26,8 +26,9 @@ const SYMBOLS: Record<string, string> = {
 }
 const GREEK = /[α-ω]/
 const SPACE = '\u00a0'
-// Szerokość cyfry w foncie aplikacji, potrzebna do ustawienia mianownika pod licznikiem.
-const DIGIT_WIDTH = 0.555
+// Szerokość cyfry w foncie aplikacji przy cyfrach równej szerokości (FigureLabel.vue), potrzebna
+// do ustawienia mianownika pod licznikiem.
+const DIGIT_WIDTH = 0.6
 
 type Style = Pick<TextPiece, 'rise' | 'size' | 'line' | 'back'>
 const PLAIN: Style = { rise: 0, size: 1, line: null, back: 0 }
@@ -61,8 +62,7 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
       index += command.length + 1
       if (command === 'sqrt') {
         const { inner, end } = group(tex, index)
-        // Większy znak sięga do kreski nad liczbą.
-        add('√', false, { size: 1.45 * style.size, rise: style.rise + 0.05 })
+        add('√')
         pieces.push(...mathPieces(inner, { ...style, line: 'overline' }))
         index = end
       } else if (command === 'frac' || command === 'dfrac') {
@@ -88,9 +88,7 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
       const { inner, end } = group(tex, index + 1)
       if (inner === '\\circ') add('°')
       else {
-        pieces.push(
-          ...mathPieces(inner, { ...style, rise: char === '^' ? 0.4 : -0.2, size: 0.7 }),
-        )
+        pieces.push(...mathPieces(inner, { ...style, rise: char === '^' ? 0.4 : -0.2, size: 0.7 }))
       }
       index = end
     } else {
@@ -109,17 +107,36 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
 }
 
 // Przybliżone szerokości znaków w wysokościach czcionki.
-const characterWidth = (char: string) =>
-  /[\s.,·°()]/.test(char) ? 0.3 : /[mwMW]/.test(char) ? 0.9 : 0.6
+function characterWidth(char: string): number {
+  if (/[\s.,·]/.test(char)) return 0.25
+  if (/[°()]/.test(char)) return 0.45
+  if (char === '√') return 0.55
+  if (/[mwMW]/.test(char)) return 0.95
+  return /[A-Z]/.test(char) ? 0.7 : 0.6
+}
+
+const pieceWidth = (piece: TextPiece) =>
+  [...piece.text].reduce((sum, char) => sum + characterWidth(char), 0) * piece.size
 
 /** Szerokość i wysokość napisu w wysokościach czcionki; ułamek jest wyższy niż jedna linia. */
 export function textSize(text: string): { width: number; height: number } {
   const pieces = textPieces(text)
-  const width = pieces.reduce((sum, piece) => {
-    const characters = [...piece.text].reduce((total, char) => total + characterWidth(char), 0)
-    return sum + (characters - piece.back) * piece.size
-  }, 0)
+  const width = pieces.reduce((sum, piece) => sum + pieceWidth(piece) - piece.back * piece.size, 0)
   return { width, height: pieces.some((piece) => piece.line === 'underline') ? 2 : 1 }
+}
+
+/** Początek i szerokość każdego pierwiastka, licząc od środka napisu, w wysokościach czcionki. */
+export function rootSigns(text: string): { x: number; width: number }[] {
+  const signs: { x: number; width: number }[] = []
+  let x = -textSize(text).width / 2
+  for (const piece of textPieces(text)) {
+    x -= piece.back * piece.size
+    const width = pieceWidth(piece)
+    if (piece.text === '√') signs.push({ x, width })
+    else if (piece.line === 'overline') signs[signs.length - 1]!.width += width
+    x += width
+  }
+  return signs
 }
 
 /** Napis z rysunku ($60^\circ$, $2\sqrt{3}$, $K_1$) podzielony na kawałki tekstu SVG. */

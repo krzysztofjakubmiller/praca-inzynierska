@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textPieces, textSize } from '../figureText'
+import { rootSigns, textPieces, textSize } from '../figureText'
 
 const plain = (text: string) =>
   textPieces(text)
@@ -51,6 +51,17 @@ describe('textPieces', () => {
     expect(bottom!.rise).toBeLessThan(top!.rise)
     expect(bottom!.back).toBeGreaterThan(0)
     expect(rest).toMatchObject({ text: 'm', rise: 0, back: 0 })
+  })
+})
+
+describe('rootSigns', () => {
+  it('covers the whole number under the root and leaves out the one before it', () => {
+    const [sign] = rootSigns('$2\\sqrt{10}$')
+    const half = textSize('$2\\sqrt{10}$').width / 2
+
+    expect(sign!.x).toBeCloseTo(-half + textSize('2').width)
+    expect(sign!.x + sign!.width).toBeCloseTo(half)
+    expect(rootSigns('$60^\\circ$')).toEqual([])
   })
 })
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { textPieces } from '@/figureText'
+import { rootSigns, textPieces } from '@/figureText'
 
 const props = defineProps<{ at: [number, number]; text: string }>()
 
@@ -16,23 +16,43 @@ const spans = computed(() => {
     return { ...piece, dy }
   })
 })
+
+// Znak pierwiastka z czcionki nie łączy się z kreską nad liczbą, więc jest niewidoczny i trzyma
+// tylko miejsce, a pierwiastek rysuje się jedną linią.
+const roots = computed(() =>
+  rootSigns(props.text).map(
+    ({ x, width }) =>
+      `M${x + 0.04} -0.3L${x + 0.14} -0.36L${x + 0.28} 0.06L${x + 0.47} -0.88H${x + width + 0.04}`,
+  ),
+)
 </script>
 
 <template>
-  <text class="figure-label" :x="at[0]" :y="at[1]">
-    <tspan
-      v-for="(span, index) in spans"
-      :key="index"
-      :dx="span.back ? `${-span.back}em` : undefined"
-      :dy="span.dy ? `${span.dy}em` : undefined"
-      :class="{ 'figure-label__math': span.math, 'figure-label__italic': span.italic }"
-      :style="{
-        fontSize: span.size === 1 ? undefined : `${span.size}em`,
-        textDecoration: span.line ?? undefined,
-      }"
-      >{{ span.text }}</tspan
+  <g>
+    <text
+      class="figure-label"
+      :class="{ 'figure-label--even-digits': spans.some((span) => span.line) }"
+      :x="at[0]"
+      :y="at[1]"
     >
-  </text>
+      <tspan
+        v-for="(span, index) in spans"
+        :key="index"
+        :dx="span.back ? `${-span.back}em` : undefined"
+        :dy="span.dy ? `${span.dy}em` : undefined"
+        :class="{ 'figure-label__math': span.math, 'figure-label__italic': span.italic }"
+        :style="{
+          fontSize: span.size === 1 ? undefined : `${span.size}em`,
+          textDecoration: span.line === 'underline' ? 'underline' : undefined,
+          fill: span.text === '√' ? 'transparent' : undefined,
+        }"
+        >{{ span.text }}</tspan
+      >
+    </text>
+    <g v-if="roots.length" :transform="`translate(${at[0]} ${at[1]})`">
+      <path v-for="root in roots" :key="root" class="figure-label__root" :d="root" />
+    </g>
+  </g>
 </template>
 
 <style scoped>
@@ -42,6 +62,20 @@ const spans = computed(() => {
   /* Układ współrzędnych powiększa napisy, gdy rysunek na ekranie jest mniejszy niż w viewBoxie. */
   font-size: calc(17px * var(--text-scale, 1));
   text-anchor: middle;
+}
+
+/* Jedynka jest zwykle węższa od innych cyfr, przez co ułamek wychodził krzywo. */
+.figure-label--even-digits {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ścieżka jest w wysokościach czcionki, od linii pisma w dół o 0.35 od punktu at. */
+.figure-label__root {
+  transform: scale(calc(17 * var(--text-scale, 1))) translateY(0.35px);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.075;
+  stroke-linejoin: round;
 }
 
 .figure-label__math {
