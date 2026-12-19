@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { rootSigns, textPieces } from '@/figureText'
+import { mathLines, textPieces } from '@/figureText'
 
 const props = defineProps<{ at: [number, number]; text: string }>()
 
@@ -17,12 +17,14 @@ const spans = computed(() => {
   })
 })
 
-// Znak pierwiastka z czcionki nie łączy się z kreską nad liczbą, więc jest niewidoczny i trzyma
-// tylko miejsce, a pierwiastek rysuje się jedną linią.
-const roots = computed(() =>
-  rootSigns(props.text).map(
-    ({ x, width }) =>
-      `M${x + 0.04} -0.3L${x + 0.14} -0.36L${x + 0.28} 0.06L${x + 0.47} -0.88H${x + width + 0.04}`,
+// Kreski z text-decoration mają w każdej przeglądarce inną grubość i nie łączą się ze znakiem
+// pierwiastka, więc pierwiastek i kreska ułamkowa to zwykłe linie. Znak z czcionki jest
+// niewidoczny i trzyma tylko miejsce.
+const lines = computed(() =>
+  mathLines(props.text).map(({ kind, x, width }) =>
+    kind === 'root'
+      ? `M${x + 0.04} -0.3L${x + 0.14} -0.36L${x + 0.28} 0.06L${x + 0.47} -0.88H${x + width + 0.04}`
+      : `M${x - 0.04} -0.34H${x + width + 0.04}`,
   ),
 )
 </script>
@@ -43,14 +45,13 @@ const roots = computed(() =>
         :class="{ 'figure-label__math': span.math, 'figure-label__italic': span.italic }"
         :style="{
           fontSize: span.size === 1 ? undefined : `${span.size}em`,
-          textDecoration: span.line === 'underline' ? 'underline' : undefined,
           fill: span.text === '√' ? 'transparent' : undefined,
         }"
         >{{ span.text }}</tspan
       >
     </text>
-    <g v-if="roots.length" :transform="`translate(${at[0]} ${at[1]})`">
-      <path v-for="root in roots" :key="root" class="figure-label__root" :d="root" />
+    <g v-if="lines.length" :transform="`translate(${at[0]} ${at[1]})`">
+      <path v-for="line in lines" :key="line" class="figure-label__line" :d="line" />
     </g>
   </g>
 </template>
@@ -70,7 +71,7 @@ const roots = computed(() =>
 }
 
 /* Ścieżka jest w wysokościach czcionki, od linii pisma w dół o 0.35 od punktu at. */
-.figure-label__root {
+.figure-label__line {
   transform: scale(calc(17 * var(--text-scale, 1))) translateY(0.35px);
   fill: none;
   stroke: var(--ink);

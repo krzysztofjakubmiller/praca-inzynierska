@@ -125,18 +125,35 @@ export function textSize(text: string): { width: number; height: number } {
   return { width, height: pieces.some((piece) => piece.line === 'underline') ? 2 : 1 }
 }
 
-/** Początek i szerokość każdego pierwiastka, licząc od środka napisu, w wysokościach czcionki. */
-export function rootSigns(text: string): { x: number; width: number }[] {
-  const signs: { x: number; width: number }[] = []
+export interface MathLine {
+  kind: 'root' | 'fraction'
+  x: number
+  width: number
+}
+
+/** Pierwiastki i kreski ułamkowe, licząc od środka napisu, w wysokościach czcionki. */
+export function mathLines(text: string): MathLine[] {
+  const lines: MathLine[] = []
   let x = -textSize(text).width / 2
+  let before: TextPiece['line'] = null
   for (const piece of textPieces(text)) {
+    const last = lines[lines.length - 1]
+    if (piece.back && last) {
+      // Mianownik szerszy od licznika wydłuża kreskę po równo w obie strony.
+      const wider = Math.max(0, 2 * (piece.back - last.width))
+      last.x -= wider / 2
+      last.width += wider
+    }
     x -= piece.back * piece.size
     const width = pieceWidth(piece)
-    if (piece.text === '√') signs.push({ x, width })
-    else if (piece.line === 'overline') signs[signs.length - 1]!.width += width
+    if (piece.text === '√') lines.push({ kind: 'root', x, width })
+    else if (piece.line === 'underline' && before !== 'underline') {
+      lines.push({ kind: 'fraction', x, width })
+    } else if (piece.line && last) last.width += width
+    before = piece.line
     x += width
   }
-  return signs
+  return lines
 }
 
 /** Napis z rysunku ($60^\circ$, $2\sqrt{3}$, $K_1$) podzielony na kawałki tekstu SVG. */

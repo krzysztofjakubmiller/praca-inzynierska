@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rootSigns, textPieces, textSize } from '../figureText'
+import { mathLines, textPieces, textSize } from '../figureText'
 
 const plain = (text: string) =>
   textPieces(text)
@@ -54,14 +54,25 @@ describe('textPieces', () => {
   })
 })
 
-describe('rootSigns', () => {
+describe('mathLines', () => {
   it('covers the whole number under the root and leaves out the one before it', () => {
-    const [sign] = rootSigns('$2\\sqrt{10}$')
+    const [sign] = mathLines('$2\\sqrt{10}$')
     const half = textSize('$2\\sqrt{10}$').width / 2
 
     expect(sign!.x).toBeCloseTo(-half + textSize('2').width)
     expect(sign!.x + sign!.width).toBeCloseTo(half)
-    expect(rootSigns('$60^\\circ$')).toEqual([])
+    expect(mathLines('$60^\\circ$')).toEqual([])
+  })
+
+  it('makes the fraction bar as wide as the longer of the two numbers', () => {
+    const digit = textSize('1').width
+    const [short] = mathLines('$\\frac{1}{2}$')
+    const [long] = mathLines('$\\frac{1}{12}$')
+
+    expect(short).toMatchObject({ kind: 'fraction' })
+    expect(short!.width).toBeCloseTo(digit)
+    expect(long!.width).toBeCloseTo(2 * digit)
+    expect(mathLines('$\\frac{1}{2}+\\frac{1}{3}$')).toHaveLength(2)
   })
 })
 
