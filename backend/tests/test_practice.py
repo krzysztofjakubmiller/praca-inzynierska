@@ -2,7 +2,7 @@ import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from app import grading, practice
@@ -19,7 +19,7 @@ from app.models import (
     Topic,
     TopicFilter,
 )
-from app.profile import default_profile
+from app.profile import DAILY_REVIEW_LIMITS, default_profile
 from tests.test_task import make_task
 
 KEY = "klucz-sesji-testowej"
@@ -864,25 +864,49 @@ def test_originals_solved_before_and_during_marking_stay_done(client, account, t
     assert points.count(None) == 1
 
 
-def test_tasks_of_a_studied_topic_wait_in_reviews(client, account, task, session):
+def test_studied_topic_gives_one_new_review_a_day(client, account, task, session):
     other = make_task(session, number=6, review_status="sprawdzone")
+    third = make_task(session, number=7, review_status="sprawdzone")
     add_card(session, account, other, NOW - timedelta(days=1))
     assert next_review(client)["cards"] == 1
 
     mark_studied(session, account, "logarytmy")
     review = next_review(client)
 
-    assert (review["task"]["id"], review["cards"], review["left_today"]) == (other.id, 2, 2)
-    assert next_review(client, other.id)["task"]["id"] == task.id
+    assert (review["task"]["id"], review["cards"], review["left_today"]) == (other.id, 3, 2)
+    new = next_review(client, other.id)["task"]["id"]
+    assert new in (task.id, third.id)
+    assert next_review(client, other.id)["task"]["id"] == new
     assert next_review(client, topic="potegi")["task"] is None
     progress = client.get("/api/practice/progress/matura-podstawowa", headers=COOKIE).json()
     assert progress["topics"]["logarytmy"]["due"] == 2
 
+    solution = solve(client, new, answer="C", mode="powtorka").json()["id"]
+    assert next_review(client, other.id)["task"]["id"] == new
+    rate(client, solution, "latwy")
+
+    assert next_review(client)["left_today"] == 1
+    assert next_review(client, other.id)["task"]["id"] == other.id
+    session.execute(update(Solution).values(created_at=NOW - timedelta(days=1)))
+    last = next_review(client, other.id)["task"]["id"]
+    assert {last, new} == {task.id, third.id}
+    mark_studied(session, account)
+    assert next_review(client)["cards"] == 2
+
+
+def test_new_reviews_from_studied_topics_do_not_use_the_daily_limit(
+    client, account, task, session, monkeypatch
+):
+    monkeypatch.setitem(DAILY_REVIEW_LIMITS, "srednio", 1)
+    for number in (6, 7):
+        card_task = make_task(session, number=number, review_status="sprawdzone")
+        add_card(session, account, card_task, NOW - timedelta(days=1))
+    mark_studied(session, account, "logarytmy")
+    assert next_review(client)["left_today"] == 2
+
     rate(client, solve(client, task.id, answer="C", mode="powtorka").json()["id"], "latwy")
 
     assert next_review(client)["left_today"] == 1
-    mark_studied(session, account)
-    assert next_review(client)["cards"] == 2
 
 
 @pytest.fixture

@@ -337,7 +337,8 @@ class Profile(Base):
     # obejmuje też zasady dla specyficznych trudności.
     learning_difficulties: Mapped[str] = mapped_column(default="brak", server_default="brak")
     # Tematy, które uczeń już przerabiał, według egzaminu, np. {"matura-podstawowa": ["ciagi"]}.
-    # Zaznacza je właściciel w panelu; jedyny skutek to gwiazdka przy zadaniu na arkuszu matury.
+    # Zaznacza je właściciel w panelu. Dla ucznia są zrobione, a ich zadania wchodzą do powtórek
+    # po jednym dziennie z tematu.
     studied_topics: Mapped[dict[str, list[str]]] = mapped_column(JSONB, server_default="{}")
 
 

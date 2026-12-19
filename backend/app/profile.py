@@ -1,8 +1,10 @@
+import zlib
+from collections import Counter
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import Date, Select, cast, func, select
+from sqlalchemy import Date, Select, and_, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.access import require_panel_password, require_password
@@ -22,6 +24,13 @@ EXAM_DATES = {
     (2027, "rozszerzona"): date(2027, 5, 11),
     (2027, "e8"): date(2027, 5, 11),
 }
+
+# Zadanie gotowe dla ucznia: sprawdzone w panelu, a otwarte także z zasadami oceniania, bez
+# których nie da się go ocenić. Ten sam warunek we wszystkich zapytaniach ucznia i w postępie.
+READY_FOR_STUDENT = and_(
+    Task.review_status == "sprawdzone",
+    or_(Task.answer_format != "otwarte", Task.scoring.is_not(None)),
+)
 
 LEVELS = ("podstawowa", "rozszerzona", "e8")
 
@@ -143,7 +152,6 @@ def studied_topics(session: Session, account_id: int, exam: str) -> list[str]:
 
 
 # Zadania z tych tematów, których uczeń jeszcze nie ocenił, więc nie mają karty powtórek.
-# Czekają w powtórkach od razu, a tempo wyznacza dzienny limit.
 def studied_without_card(session: Session, account_id: int, exam: str) -> Select:
     cards = select(ReviewCard.task_id).where(ReviewCard.account_id == account_id)
     return (
@@ -154,8 +162,54 @@ def studied_without_card(session: Session, account_id: int, exam: str) -> Select
             Exam.code == exam,
             Topic.code.in_(studied_topics(session, account_id, exam)),
             Task.id.not_in(cards),
+            READY_FOR_STUDENT,
         )
     )
+
+
+# Zadania z tych tematów, które uczeń pierwszy raz dostał w dzisiejszych powtórkach, z tematem.
+def first_done_today(session: Session, account_id: int, exam: str) -> dict[int, str]:
+    today = polish_day(func.now())
+    rated_before = select(Solution.task_id).where(
+        Solution.account_id == account_id,
+        Solution.rating.is_not(None),
+        polish_day(Solution.created_at) < today,
+    )
+    rows = session.execute(
+        select(Task.id, Topic.code)
+        .join(Topic, Topic.id == Task.topic_id)
+        .join(Exam, Exam.id == Task.exam_id)
+        .join(Solution, Solution.task_id == Task.id)
+        .where(
+            Exam.code == exam,
+            Topic.code.in_(studied_topics(session, account_id, exam)),
+            Solution.account_id == account_id,
+            Solution.mode == "powtorka",
+            polish_day(Solution.created_at) == today,
+            Task.id.not_in(rated_before),
+        )
+    )
+    return {task_id: code for task_id, code in rows}
+
+
+# Zadania z tych tematów wchodzą do powtórek stopniowo: z każdego tematu jedno losowe dziennie,
+# a po pierwszej ocenie prowadzi je już FSRS. Kolejność zależy tylko od konta i zadania, więc
+# odświeżenie strony nie zmienia wylosowanego zadania, a pominięte czeka do następnego dnia.
+def first_reviews(session: Session, account_id: int, exam: str) -> dict[str, int]:
+    rows = session.execute(
+        studied_without_card(session, account_id, exam).add_columns(Topic.code)
+    ).all()
+    unseen = {task_id for task_id, _ in rows}
+    finished = {
+        code
+        for task_id, code in first_done_today(session, account_id, exam).items()
+        if task_id not in unseen
+    }
+    chosen: dict[str, int] = {}
+    for task_id, code in sorted(rows, key=lambda row: zlib.crc32(f"{account_id}-{row[0]}".encode())):
+        if code not in finished:
+            chosen.setdefault(code, task_id)
+    return chosen
 
 
 # Dane do wykresów postępu, które nie wynikają z samej mapy: dni nauki, skuteczność ostatnich
@@ -205,10 +259,14 @@ def read_stats(
             .group_by(due_day)
         ).all()
     )
-    waiting = studied_without_card(session, account.id, exam).where(
-        Task.review_status == "sprawdzone"
-    )
-    due[today] = due.get(today, 0) + len(session.scalars(waiting).all())
+    # Z tematów od korepetytora dochodzi jedno zadanie dziennie, dopóki są nowe.
+    unseen = studied_without_card(session, account.id, exam).with_only_columns(Topic.code)
+    first = first_reviews(session, account.id, exam)
+    for code, count in Counter(session.scalars(unseen)).items():
+        start = 0 if code in first else 1
+        for offset in range(start, start + count):
+            coming = today + timedelta(days=offset)
+            due[coming] = due.get(coming, 0) + 1
     overdue = session.scalar(
         select(func.count())
         .select_from(ReviewCard)

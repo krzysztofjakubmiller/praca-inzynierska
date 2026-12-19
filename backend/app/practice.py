@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import Select, and_, func, or_, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.access import require_password
@@ -49,20 +49,19 @@ from app.models import (
     Topic,
     TopicFilter,
 )
-from app.profile import studied_topics, studied_without_card
+from app.profile import (
+    READY_FOR_STUDENT,
+    first_done_today,
+    first_reviews,
+    studied_topics,
+    studied_without_card,
+)
 from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_card
 from app.variants import pick_version, task_with_variant
 
 router = APIRouter(prefix="/api/practice", dependencies=[Depends(require_password)])
 
 CLOSED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dobieranie", "dwa-wybory")
-
-# Zadanie gotowe dla ucznia: sprawdzone w panelu, a otwarte także z zasadami oceniania, bez
-# których nie da się go ocenić. Ten sam warunek we wszystkich zapytaniach ucznia i w postępie.
-READY_FOR_STUDENT = and_(
-    Task.review_status == "sprawdzone",
-    or_(Task.answer_format != "otwarte", Task.scoring.is_not(None)),
-)
 
 
 class SolutionIn(BaseModel):
@@ -897,7 +896,9 @@ def tasks_in_topic(
     if topic in studied_topics(session, account.id, exam):
         for task, _ in rows:
             last_points.setdefault(task.id, task.max_points)
-            due.setdefault(task.id, datetime.now(UTC))
+        today = first_reviews(session, account.id, exam).get(topic)
+        if today:
+            due[today] = datetime.now(UTC)
     task_filters: dict[int, list[str]] = {}
     for task_id, code in session.execute(
         select(TaskFilter.task_id, TopicFilter.code)
@@ -1034,24 +1035,22 @@ def cards_of(account: Account, exam: str) -> Select:
     )
 
 
-# Zadania z tematów zaznaczonych przez korepetytora, które czekają na pierwszą powtórkę.
-# Tematy są wymieszane, ale kolejność nie zmienia się po odświeżeniu strony.
-def first_reviews(session: Session, account: Account, exam: str, topics: list[str]) -> list[int]:
-    found = studied_without_card(session, account.id, exam).where(READY_FOR_STUDENT)
+# Wszystkie zadania z tematów zaznaczonych przez korepetytora, które nie miały jeszcze powtórki.
+def studied_tasks(session: Session, account: Account, exam: str, topics: list[str]) -> list[int]:
+    found = studied_without_card(session, account.id, exam)
     if topics:
         found = found.where(Topic.code.in_(topics))
-    return sorted(
-        session.scalars(found), key=lambda task_id: zlib.crc32(f"{account.id}-{task_id}".encode())
-    )
+    return list(session.scalars(found))
 
 
 def without_skipped(task_ids: list[int], skipped: list[int]) -> list[int]:
     return [task_id for task_id in task_ids if task_id not in skipped] or task_ids
 
 
-# Najpierw zadania na dziś, najdawniej zaległe pierwsze, potem z tematów przerobionych
-# z korepetytorem, razem najwyżej tyle, ile pozwala dzienny limit z profilu. Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem
-# tych, które i tak nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny
+# Najpierw zadania na dziś, najdawniej zaległe pierwsze, najwyżej tyle, ile pozwala dzienny limit
+# z profilu. Potem, już poza limitem, po jednym zadaniu z tematów przerobionych z korepetytorem.
+# Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem tych, które i tak
+# nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny
 # zostaje wspólny dla całego egzaminu.
 @router.get("/reviews/{exam}/next")
 def next_review(
@@ -1065,8 +1064,10 @@ def next_review(
     cards = cards_of(account, exam)
     if topic:
         cards = cards.join(Topic, Topic.id == Task.topic_id).where(Topic.code == topic)
-    first = first_reviews(session, account, exam, [topic] if topic else [])
-    total = session.scalar(select(func.count()).select_from(cards.subquery())) + len(first)
+    first = first_reviews(session, account.id, exam)
+    extra = [task_id for code, task_id in first.items() if topic in (None, code)]
+    unseen = studied_tasks(session, account, exam, [topic] if topic else [])
+    total = session.scalar(select(func.count()).select_from(cards.subquery())) + len(unseen)
     limit = daily_limit(session, account.id)
     done_today = session.scalar(
         select(func.count())
@@ -1078,20 +1079,21 @@ def next_review(
             Solution.mode == "powtorka",
             Solution.created_at >= day_start(),
             Exam.code == exam,
+            Task.id.not_in(list(first_done_today(session, account.id, exam))),
         )
     )
-    due = session.scalars(cards.where(ReviewCard.due < tomorrow()).order_by(ReviewCard.due))
-    waiting = [card.task_id for card in due] + first
-    left_today = max(0, min(len(waiting), limit - done_today))
+    cards_due = session.scalars(cards.where(ReviewCard.due < tomorrow()).order_by(ReviewCard.due))
+    due = [card.task_id for card in cards_due]
+    today = due[: max(0, limit - done_today)] + extra
     if more:
         upcoming = cards.where(
             ReviewCard.due >= tomorrow(),
             ReviewCard.due < exam_start(session, account.id, exam),
         )
         upcoming = upcoming.order_by(ReviewCard.due).limit(len(skipped) + 1)
-        pool = waiting + [card.task_id for card in session.scalars(upcoming)]
+        pool = due + extra + [card.task_id for card in session.scalars(upcoming)]
     else:
-        pool = waiting[:left_today]
+        pool = today
     shown = None
     if pool:
         task = session.get(Task, without_skipped(pool, skipped)[0])
@@ -1099,7 +1101,7 @@ def next_review(
     return {
         "task": shown,
         "cards": total,
-        "left_today": left_today,
+        "left_today": len(today),
         "limit": limit,
     }
 
@@ -1119,13 +1121,13 @@ def random_task(
     if topics:
         cards = cards.join(Topic, Topic.id == Task.topic_id).where(Topic.code.in_(topics))
     all_cards = session.scalars(cards).all()
-    first = first_reviews(session, account, exam, topics)
-    due = [card.task_id for card in all_cards if card.due <= datetime.now(UTC)] + first
+    unseen = studied_tasks(session, account, exam, topics)
+    due = [card.task_id for card in all_cards if card.due <= datetime.now(UTC)] + unseen
     pool = due or [card.task_id for card in all_cards]
     if not pool:
         return {"task": None, "cards": 0}
     task = session.get(Task, random.choice(without_skipped(pool, skipped)))
-    return {"task": task_for_student(session, task), "cards": len(all_cards) + len(first)}
+    return {"task": task_for_student(session, task), "cards": len(all_cards) + len(unseen)}
 
 
 # Ile ostatnich rozwiązań tematu liczy się do skuteczności na mapie.
@@ -1198,8 +1200,7 @@ def progress(
     ).all()
     for code, count in due:
         topics[code]["due"] = count
-    first = studied_without_card(session, account.id, exam).where(READY_FOR_STUDENT)
-    for code in session.scalars(first.with_only_columns(Topic.code)):
+    for code in first_reviews(session, account.id, exam):
         topics[code]["due"] += 1
     for code in studied_topics(session, account.id, exam):
         if code in topics:

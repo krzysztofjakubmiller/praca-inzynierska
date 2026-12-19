@@ -50,8 +50,9 @@ function save() {
     <section class="panel__card">
       <h2>Tematy uczone</h2>
       <p>
-        Zaznaczony temat jest na mapie ucznia zrobiony w całości, jego zadania wchodzą do powtórek,
-        a na arkuszach matury mają gwiazdkę. Po odznaczeniu wraca to, co uczeń zrobił sam.
+        Zaznaczony temat jest na mapie ucznia zrobiony w całości, a na arkuszach matury jego zadania
+        mają gwiazdkę. Do powtórek wchodzi z niego jedno losowe zadanie dziennie, poza dziennym
+        limitem. Po odznaczeniu wraca to, co uczeń zrobił sam.
       </p>
       <label>
         Uczeń

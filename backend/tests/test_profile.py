@@ -224,6 +224,14 @@ def test_stats_count_days_score_and_reviews(client, account, session):
     assert stats["overdue"] == 1
 
 
+def test_stats_spread_new_tasks_of_a_studied_topic_one_a_day(client, account, session):
+    for number in (1, 2, 3):
+        make_task(session, number=number, review_status="sprawdzone")
+    put_studied(client, account, {"matura-podstawowa": ["logarytmy"]})
+
+    assert get_stats(client).json()["reviews_ahead"][:4] == [1, 1, 1, 0]
+
+
 def test_stats_without_solutions_have_no_score(client, account):
     stats = get_stats(client).json()
 
