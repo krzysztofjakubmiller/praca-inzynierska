@@ -14,9 +14,10 @@ const props = defineProps<{ figure: CoordinatePlaneFigure; span?: PlaneSpan }>()
 
 // Jednostki układu SVG na jedną kratkę; rysunek skaluje się do szerokości kontenera.
 const UNIT = 32
-// Układ bez kratki ma zwykle zakres kilku jednostek, więc przy UNIT wyszedłby za mały.
-// Powiększa się go tak, żeby dłuższy bok miał co najmniej tyle jednostek SVG.
+// Układ o zakresie kilku jednostek przy UNIT wyszedłby za mały. Powiększa się go tak, żeby
+// dłuższy bok miał co najmniej tyle jednostek SVG.
 const MIN_SIDE = 400
+const MIN_GRID_SIDE = 320
 const PAD = 28
 // Osie wystają poza kratkę o tyle jednostek SVG, żeby zmieściły się groty i litery x, y.
 const OVERHANG = 19
@@ -43,9 +44,10 @@ const xStep = computed(() => props.figure.x_step ?? 1)
 const yStep = computed(() => props.figure.y_step ?? 1)
 const columns = computed(() => (x1.value - x0.value) / xStep.value)
 const rows = computed(() => (y1.value - y0.value) / yStep.value)
-const unit = computed(() =>
-  grid.value ? UNIT : Math.max(UNIT, MIN_SIDE / Math.max(columns.value, rows.value)),
-)
+const unit = computed(() => {
+  const side = grid.value ? MIN_GRID_SIDE : MIN_SIDE
+  return Math.max(UNIT, side / Math.max(columns.value, rows.value))
+})
 
 const sx = (x: number) => PAD + ((x - x0.value) / xStep.value) * unit.value
 const sy = (y: number) => PAD + ((y1.value - y) / yStep.value) * unit.value

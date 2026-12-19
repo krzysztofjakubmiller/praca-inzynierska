@@ -111,7 +111,7 @@ describe('TaskFigure', () => {
     expect(wrapper.find('.figure-label').exists()).toBe(true)
   })
 
-  it('enlarges a small coordinate plane without a grid', () => {
+  it('enlarges a small coordinate plane, more without a grid', () => {
     const width = (grid: boolean) =>
       Number(
         draw({ type: 'uklad-wspolrzednych', x: [-2, 2], y: [-2, 2], grid })
@@ -120,7 +120,7 @@ describe('TaskFigure', () => {
           .split(' ')[2],
       )
 
-    expect(width(true)).toBe(28 + 4 * 32 + 19 + 28)
+    expect(width(true)).toBe(28 + 320 + 19 + 28)
     expect(width(false)).toBe(28 + 400 + 19 + 28)
   })
 
@@ -157,9 +157,9 @@ describe('TaskFigure', () => {
       '150',
       '200',
     ])
-    const [left, bottom, top] = [28, 28 + 4 * 32, 28]
+    const [left, bottom, top] = [28, 28 + 4 * 64, 28]
     expect(wrapper.find('.coordinate-plane__graph').attributes('d')).toBe(
-      `M${left}.0 ${bottom}.0 L${left + 4 * 32}.0 ${top}.0`,
+      `M${left}.0 ${bottom}.0 L${left + 4 * 64}.0 ${top}.0`,
     )
   })
 
@@ -206,13 +206,13 @@ describe('TaskFigure', () => {
     })
 
     expect(wrapper.find('.coordinate-plane__graph').attributes('d')).toBe(
-      'M28.0 124.0 L60.0 140.0 L92.0 148.0',
+      'M28.0 268.0 L108.0 308.0 L188.0 328.0',
     )
     expect(wrapper.find('.coordinate-plane__end').attributes()).toMatchObject({
-      cx: '92',
-      cy: '148',
+      cx: '188',
+      cy: '328',
     })
-    expect(wrapper.find('circle.coordinate-plane__line').attributes('r')).toBe('32')
+    expect(wrapper.find('circle.coordinate-plane__line').attributes('r')).toBe('80')
     expect(wrapper.findAll('.coordinate-plane__line--dashed')).toHaveLength(1)
     expect(wrapper.findAll('.coordinate-plane__variable').map((name) => name.text())).toEqual([
       't',
