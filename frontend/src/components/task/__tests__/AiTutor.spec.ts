@@ -8,10 +8,12 @@ vi.mock('@/mathKeyboard', () => ({
 }))
 // jsdom nie ma createImageBitmap ani płótna, więc zdjęcie przechodzi bez zmniejszania.
 vi.mock('@/photo', () => ({
-  shrinkPhoto: (file: File) => Promise.resolve(file),
-  toBase64: () => Promise.resolve('ZmFrZQ=='),
+  readPhoto: () =>
+    Promise.resolve({
+      picture: { image: 'ZmFrZQ==', image_type: 'image/jpeg' },
+      preview: 'blob:zdjecie',
+    }),
 }))
-URL.createObjectURL = () => 'blob:zdjecie'
 
 // Odpowiedź backendu jako strumień zdarzeń SSE, tak jak przychodzi z /question.
 function stream(...events: [string, object][]) {

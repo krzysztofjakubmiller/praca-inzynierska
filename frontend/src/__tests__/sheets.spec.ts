@@ -294,6 +294,7 @@ describe('scoreGroups', () => {
       max_points: max,
       points,
       tutor_graded: false,
+      photo: false,
       student_points: null,
       admin_points: null,
       answer: null,

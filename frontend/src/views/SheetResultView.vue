@@ -106,7 +106,7 @@ onMounted(load)
             Bez odpowiedzi. Zadanie zostaje w ćwiczeniach jako nierobione.
           </p>
           <button
-            v-else-if="task.answer_format === 'otwarte' && task.points < task.max_points"
+            v-else-if="task.answer_format === 'otwarte' && !task.photo && task.points < task.max_points"
             type="button"
             class="button button--quiet result__tutor"
             @click="askTutor(task)"

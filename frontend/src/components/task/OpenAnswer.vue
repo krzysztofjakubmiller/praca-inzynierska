@@ -1,20 +1,28 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AnswerInput from '@/components/task/AnswerInput.vue'
+import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
+import type { Photo } from '@/photo'
 import type { PracticeTask } from '@/practice'
 
-// Zadanie otwarte: uczeń rozwiązuje w zeszycie albo na tablicy i wpisuje tylko wynik końcowy,
-// raz. Punkty liczy backend. Dowód nie ma wyniku do wpisania, ocenia go AI.
-const props = defineProps<{ task: PracticeTask }>()
+// Zadanie otwarte: uczeń rozwiązuje w zeszycie albo na tablicy i raz wpisuje wynik końcowy albo
+// wysyła zdjęcie całego rozwiązania. Wynik sprawdza program, zdjęcie ocenia AI. Dowód nie ma
+// wyniku do wpisania. sent: odpowiedź poszła i nie da się jej zmienić.
+const props = defineProps<{ task: PracticeTask; sent: boolean }>()
 
-const emit = defineEmits<{ done: [given: { answers: string[] }] }>()
+const emit = defineEmits<{ done: [given: { answers: string[] } | { photo: Photo }] }>()
 
 const results = computed(() => props.task.results ?? [])
 const answers = ref(results.value.map(() => ''))
 const readable = ref<(boolean | null)[]>(results.value.map(() => null))
-const sent = ref(false)
+const photo = ref<Photo | null>(null)
 
-const ready = computed(() => !sent.value && readable.value.every((ok) => ok === true))
+const ready = computed(
+  () =>
+    !props.sent &&
+    (photo.value !== null ||
+      (results.value.length > 0 && readable.value.every((ok) => ok === true))),
+)
 
 function label(index: number): string {
   const result = results.value[index]!
@@ -23,8 +31,8 @@ function label(index: number): string {
 }
 
 function send() {
-  sent.value = true
-  emit('done', { answers: answers.value.map((answer) => answer.trim()) })
+  if (photo.value) emit('done', { photo: photo.value })
+  else emit('done', { answers: answers.value.map((answer) => answer.trim()) })
 }
 
 // Przycisk wysyłki stoi w rzędzie przycisków zadania, razem z „Zapytaj Konduktora”.
@@ -33,7 +41,7 @@ defineExpose({ ready, send })
 
 <template>
   <div class="open-answer">
-    <template v-if="results.length">
+    <template v-if="results.length && !photo">
       <p class="open-answer__intro">
         Rozwiąż zadanie w zeszycie albo na tablicy i wpisz wynik końcowy. Masz jedną próbę.
       </p>
@@ -47,12 +55,11 @@ defineExpose({ ready, send })
         :disabled="sent"
       />
     </template>
-    <template v-else>
-      <p class="open-answer__intro">
-        To zadanie na dowodzenie. Rozwiąż je w zeszycie albo na tablicy i oddaj konduktorowi
-        przyciskiem poniżej.
-      </p>
-    </template>
+    <p v-else-if="!results.length" class="open-answer__intro">
+      To zadanie na dowodzenie. Rozwiąż je w zeszycie i wyślij zdjęcie. Dowód z tablicy oddasz przez
+      „Zapytaj Konduktora”.
+    </p>
+    <PhotoAnswer v-model="photo" :disabled="sent" :proof="!results.length" />
   </div>
 </template>
 

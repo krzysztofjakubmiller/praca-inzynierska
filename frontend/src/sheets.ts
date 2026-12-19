@@ -4,6 +4,7 @@ import {
   type AnswerFormat,
   type Checked,
   type Graded,
+  type Picture,
   type PracticeTask,
   type TaskVariant,
 } from '@/practice'
@@ -63,6 +64,8 @@ export interface SheetResultTask {
   points: number
   /** Czy points to ocena konduktora (zadanie otwarte ocenione ze zdjęcia). */
   tutor_graded: boolean
+  /** Uczeń wysłał zdjęcie zamiast wpisania wyniku; to ostateczna odpowiedź. */
+  photo: boolean
   /** Ręczne oceny zadania otwartego; w wyniku liczy się admin, potem uczeń, potem points. */
   student_points: number | null
   admin_points: number | null
@@ -426,11 +429,10 @@ export function checksTasks(sheetKey: string): boolean {
   return !sheetKey.startsWith('sprawdzajacy-')
 }
 
-/** Czy zadanie da się sprawdzić. Przy kilku wynikach wystarczy jeden, ale każdy wpis musi być
-    czytelny, bo próba jest jedna. Dowód nie ma pola na odpowiedź. */
+/** Czy wpisaną odpowiedź da się sprawdzić. Przy kilku wynikach wystarczy jeden, ale każdy
+    wpis musi być czytelny, bo próba jest jedna. Dowód nie ma pola na odpowiedź, tylko zdjęcie. */
 export function canCheck(task: PracticeTask, given: SheetGiven): boolean {
   if (task.answer_format !== 'otwarte') return isAnswered(task, given)
-  if (!task.results?.length) return true
   return (
     given.readable.includes(true) &&
     given.answers.every((answer, i) => !answer.trim() || given.readable[i] === true)
@@ -470,13 +472,15 @@ export function pacePercent(sheet: Sheet, done: number, elapsed: number): number
   return Math.round(((done * sheet.minutes * 60) / sheet.points / elapsed) * 100)
 }
 
-/** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. */
+/** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. Zdjęcie idzie zamiast
+    wpisanego wyniku. */
 export async function checkTask(
   exam: string,
   key: string,
   tasks: PracticeTask[],
   progress: SheetProgress,
   now: number,
+  picture?: Picture,
 ) {
   const task = tasks[progress.current]!
   closeTask(progress, tasks, now)
@@ -488,6 +492,7 @@ export async function checkTask(
         attempt_id: progress.attemptId,
         started_at: new Date(progress.startedAt).toISOString(),
         answer: answerBody(task, progress.given[task.id]!),
+        ...picture,
       },
     },
   )

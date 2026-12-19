@@ -1,9 +1,10 @@
 from datetime import UTC, datetime
 
 import pytest
+from sqlalchemy import select
 
 from app import practice
-from app.grading import Grade
+from app.grading import Grade, UnreadableSolution
 from app.models import Account, SheetAttempt, SheetComposition, SourceKind, TaskTemplate
 from app.sheet_catalog import DECEMBER_2026, MAY_2026
 from tests.test_practice import COOKIE, account, client, model_reply  # noqa: F401
@@ -310,6 +311,41 @@ def test_only_the_latest_unfinished_attempt_of_the_student_comes_back(client, se
     session.get(SheetAttempt, first).account_id = other.id
     session.flush()
     assert client.get(f"{path}/rozpoczete", headers=COOKIE).json() is None
+
+
+def test_photo_instead_of_a_typed_answer_is_graded_at_once(
+    client, session, checkable, monkeypatch
+):
+    may, december, path = checkable
+    body = {
+        **STARTED, "image": "aGVq", "image_type": "image/jpeg",
+        "answer": {"task_id": december.id, "answers": [""], "seconds": 70},
+    }
+
+    def unreadable(*args, **details):
+        raise UnreadableSolution(model_reply("{}"))
+
+    monkeypatch.setattr(practice, "grade", unreadable)
+    assert client.post(f"{path}/sprawdz", json=body, headers=COOKIE).status_code == 422
+    assert session.scalar(select(SheetAttempt)) is None
+
+    reply = '{"readable": true, "points": 1, "explanation": "Dobrze.}", "reading": "x = 3"}'
+    monkeypatch.setattr(practice, "grade", lambda *args, **details: Grade(
+        points=1, explanation="Dobrze.", reading="x = 3", model="model", reply=model_reply(reply),
+    ))
+    sent = client.post(f"{path}/sprawdz", json=body, headers=COOKIE).json()
+
+    assert (sent["points"], sent["photo"], sent["explanation"]) == (1, True, "Dobrze.")
+    closed = client.post(
+        f"{path}/sprawdz", headers=COOKIE,
+        json=body | {"attempt_id": sent["attempt_id"], "answer": {"task_id": may.id, "seconds": 1}},
+    )
+    assert closed.status_code == 422
+    handed_in = {**STARTED, "attempt_id": sent["attempt_id"], "paused_seconds": 0, "answers": []}
+    client.post(path, json=handed_in, headers=COOKIE)
+    result = client.get(f'/api/sheets/attempts/{sent["attempt_id"]}', headers=COOKIE).json()
+    task = result["tasks"][1]
+    assert (task["points"], task["photo"], task["seconds"]) == (1, True, 70)
 
 
 def test_started_attempt_of_someone_else_is_hidden(client, session, checkable):

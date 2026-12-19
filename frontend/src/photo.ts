@@ -1,3 +1,5 @@
+import type { Picture } from '@/practice'
+
 // Dłuższy bok zdjęcia po zmniejszeniu. Tyle wystarcza AI do odczytania pisma, a zdjęcie
 // z telefonu spada z kilku MB do kilkuset KB.
 const LONG_EDGE = 1600
@@ -25,4 +27,18 @@ export function toBase64(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error)
     reader.readAsDataURL(blob)
   })
+}
+
+/** Zdjęcie ucznia gotowe do wysłania, z miniaturą do pokazania na stronie. */
+export interface Photo {
+  picture: Picture
+  preview: string
+}
+
+export async function readPhoto(file: File): Promise<Photo> {
+  const shrunk = await shrinkPhoto(file)
+  return {
+    picture: { image: await toBase64(shrunk), image_type: 'image/jpeg' },
+    preview: URL.createObjectURL(shrunk),
+  }
 }

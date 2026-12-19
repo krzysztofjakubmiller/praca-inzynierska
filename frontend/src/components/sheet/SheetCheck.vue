@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import AiSolution from '@/components/task/AiSolution.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import MathText from '@/components/task/MathText.vue'
+import type { Photo } from '@/photo'
 import { Rejected, type Graded, type PracticeTask } from '@/practice'
 import { canCheck, keyText, type CheckedTask, type SheetGiven } from '@/sheets'
 
@@ -11,6 +12,8 @@ import { canCheck, keyText, type CheckedTask, type SheetGiven } from '@/sheets'
 const props = defineProps<{
   task: PracticeTask
   given: SheetGiven
+  // Zdjęcie rozwiązania zamiast wpisanego wyniku.
+  photo: Photo | null
   about: string
   check: () => Promise<void>
   busy: boolean
@@ -28,7 +31,7 @@ const key = computed(() =>
   keyText({ answer_format: props.task.answer_format, key: checked.value?.answer ?? '' }),
 )
 const grading = computed(() =>
-  isOpen.value && checked.value && !correct.value
+  isOpen.value && checked.value && !checked.value.photo && !correct.value
     ? { solutionId: checked.value.id, mode: 'arkusz' as const, answers: props.given.answers }
     : null,
 )
@@ -37,8 +40,6 @@ async function send() {
   problem.value = ''
   try {
     await props.check()
-    // Dowód nie ma wyniku do sprawdzenia, więc od razu idzie do oceny.
-    if (isProof.value) tutor.value?.open()
   } catch (error) {
     problem.value =
       error instanceof Rejected
@@ -59,23 +60,18 @@ function onGraded(graded: Graded) {
         <button
           type="button"
           class="button"
-          :disabled="busy || !canCheck(task, given)"
+          :disabled="busy || (!photo && !canCheck(task, given))"
           @click="send"
         >
-          {{ isProof ? 'Oddaj dowód konduktorowi' : 'Sprawdź odpowiedź' }}
+          {{ busy ? 'Sprawdzam' : isOpen ? 'Wyślij odpowiedź' : 'Sprawdź odpowiedź' }}
         </button>
-        <button
-          v-if="!isProof"
-          type="button"
-          class="button button--quiet"
-          @click="tutor?.open()"
-        >
+        <button type="button" class="button button--quiet" @click="tutor?.open()">
           Zapytaj Konduktora
         </button>
       </div>
-      <p v-if="!isProof" class="sheet-check__hint">
+      <p class="sheet-check__hint">
         Po sprawdzeniu odpowiedzi nie da się już zmienić.
-        <template v-if="(task.results?.length ?? 0) > 1">Puste pole to brak wyniku.</template>
+        <template v-if="!photo && (task.results?.length ?? 0) > 1">Puste pole to brak wyniku.</template>
       </p>
     </template>
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetView from '../SheetView.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
+import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import { emptyGiven, loadProgress, saveProgress, startProgress, type Sheet } from '@/sheets'
 
 const EXAM = 'matura-podstawowa'
@@ -88,9 +89,15 @@ beforeEach(() => {
       return answer({
         attempt_id: 9,
         id: open ? 22 : 21,
-        points: 0,
+        points: open ? 1 : 0,
         max_points: open ? 2 : 1,
         answer: open ? 'dowód' : 'B',
+        ...(body.image && {
+          photo: true,
+          explanation: 'Brakuje wniosku.',
+          reading: 'n(n+1)',
+          request_id: 5,
+        }),
       })
     }),
   )
@@ -127,36 +134,30 @@ it('sprawdza zadanie i blokuje jego odpowiedź, także po powrocie do arkusza', 
   expect(loadProgress(EXAM, KEY)!.attemptId).toBe(9)
 })
 
-it('dowód idzie do oceny konduktora, a jego punkty zostają przy zadaniu', async () => {
+it('dowód oddaje się zdjęciem, a ocena konduktora jest ostateczna', async () => {
   const progress = startProgress(sheet.tasks, Date.now())
   progress.current = 1
   progress.attemptId = 9
   saveProgress(EXAM, KEY, progress)
   const { view, button } = await open()
   await button('Wznów')!.trigger('click')
-  const tutor = view.getComponent(AiTutor)
 
-  await button('Oddaj dowód konduktorowi')!.trigger('click')
+  expect(button('Wyślij odpowiedź')!.attributes('disabled')).toBeDefined()
+  const photo = { picture: { image: 'aGVq', image_type: 'image/jpeg' }, preview: 'blob:1' }
+  view.getComponent(PhotoAnswer).vm.$emit('update:modelValue', photo)
   await flushPromises()
-  expect(sent[0]!.body).toMatchObject({ attempt_id: 9, answer: { task_id: 2 } })
-  expect(tutor.props('grading')).toMatchObject({ solutionId: 22, mode: 'arkusz' })
-  expect(view.text()).not.toContain('0 z 2 pkt')
-  const number = () => view.findAll('.sheet__number')[1]!.attributes('title')
-  expect(number()).toBeUndefined()
+  // Zdjęcie czeka na wysłanie także po przejściu do innego zadania.
+  await button('Poprzednie')!.trigger('click')
+  await button('Następne')!.trigger('click')
+  await button('Wyślij odpowiedź')!.trigger('click')
+  await flushPromises()
 
-  tutor.vm.$emit('graded', {
-    id: 22,
-    points: 1,
-    max_points: 2,
-    answer: 'dowód',
-    explanation: 'Brakuje wniosku.',
-    reading: 'n(n+1)',
-    request_id: 5,
-  })
-  await flushPromises()
+  expect(sent[0]!.body).toMatchObject({ attempt_id: 9, answer: { task_id: 2 }, ...photo.picture })
   expect(view.text()).toContain('1 z 2 pkt')
-  expect(number()).toBe('częściowo dobrze')
-  expect(loadProgress(EXAM, KEY)!.given[2]!.checked!.points).toBe(1)
+  expect(view.html()).toContain('Brakuje wniosku.')
+  expect(view.getComponent(AiTutor).props('grading')).toBeNull()
+  expect(view.findAll('.sheet__number')[1]!.attributes('title')).toBe('częściowo dobrze')
+  expect(loadProgress(EXAM, KEY)!.given[2]!.checked!.photo).toBe(true)
 })
 
 it('bez zapisu w przeglądarce wczytuje rozpoczęty arkusz z serwera', async () => {

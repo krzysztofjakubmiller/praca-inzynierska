@@ -79,6 +79,7 @@ const slowest = computed(() =>
 )
 
 function given(task: SheetResultTask): string {
+  if (task.photo) return 'zdjęcie rozwiązania'
   if (task.answer_format === 'otwarte') {
     const answers = (task.answers ?? []).filter((answer) => answer)
     return answers.length ? answers.map((answer) => `$${answer}$`).join('; ') : 'brak'

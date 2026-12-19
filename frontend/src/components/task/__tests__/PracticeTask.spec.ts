@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import AiTutor from '../AiTutor.vue'
+import PhotoAnswer from '../PhotoAnswer.vue'
 import PracticeTask from '../PracticeTask.vue'
 import type { PracticeTask as Task } from '@/practice'
 
@@ -255,14 +256,14 @@ describe('PracticeTask', () => {
       props: { task, mode: 'cwiczenie' },
     })
 
-    expect(button(wrapper, 'Wyślij wynik').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Wyślij odpowiedź').attributes('disabled')).toBeDefined()
     await flushPromises()
     const field = wrapper.find('math-field')
     ;(field.element as HTMLInputElement).value = '4'
     await field.trigger('input')
     await vi.advanceTimersByTimeAsync(400)
     await flushPromises()
-    await button(wrapper, 'Wyślij wynik').trigger('click')
+    await button(wrapper, 'Wyślij odpowiedź').trigger('click')
     await flushPromises()
     vi.useRealTimers()
 
@@ -305,7 +306,7 @@ describe('PracticeTask', () => {
     await field.trigger('input')
     await vi.advanceTimersByTimeAsync(400)
     await flushPromises()
-    await button(wrapper, 'Wyślij wynik').trigger('click')
+    await button(wrapper, 'Wyślij odpowiedź').trigger('click')
     await flushPromises()
     vi.useRealTimers()
 
@@ -313,8 +314,17 @@ describe('PracticeTask', () => {
     expect(await boardFor()).toBeNull()
   })
 
-  it('sends a proof to the tutor instead of a form on the page', async () => {
-    serverAnswers()
+  it('sends a photo as the only and final answer', async () => {
+    const fetch = serverAnswers({
+      id: 3,
+      points: 1,
+      max_points: 2,
+      answer: 'dowód',
+      explanation: 'Brakuje wniosku.',
+      reading: 'n(n+1)',
+      request_id: 8,
+      photo: true,
+    })
     const task: Task = {
       ...TASK,
       answer_format: 'otwarte',
@@ -327,8 +337,25 @@ describe('PracticeTask', () => {
       props: { task, mode: 'cwiczenie' },
     })
 
-    expect(wrapper.text()).toContain('Oddaj dowód konduktorowi')
-    expect(wrapper.text()).not.toContain('Oceń rozwiązanie')
+    expect(button(wrapper, 'Wyślij odpowiedź').attributes('disabled')).toBeDefined()
+    const photo = { picture: { image: 'aGVq', image_type: 'image/jpeg' }, preview: 'blob:1' }
+    wrapper.getComponent(PhotoAnswer).vm.$emit('update:modelValue', photo)
+    await flushPromises()
+    await button(wrapper, 'Wyślij odpowiedź').trigger('click')
+    await flushPromises()
+
+    expect(fetch.mock.calls[0]![0]).toBe('/api/practice/tasks/7/grade')
+    expect(sentBody(fetch, 0)).toEqual({
+      mode: 'cwiczenie',
+      photo_answer: true,
+      ...photo.picture,
+    })
+    expect(wrapper.find('.practice-task__result').text()).toContain('1 z 2 pkt')
+    expect(wrapper.text()).toContain('Brakuje wniosku.')
+    // Odpowiedzi ze zdjęcia nie da się już poprawić w rozmowie.
+    expect(wrapper.text()).not.toContain('Wyślij je konduktorowi')
+    expect(wrapper.getComponent(AiTutor).props('grading')).toBeNull()
+    expect(button(wrapper, 'Średnie').attributes('disabled')).toBeUndefined()
   })
 
   it('says only "Dobrze" when the open result is right', async () => {
@@ -352,7 +379,7 @@ describe('PracticeTask', () => {
     await field.trigger('input')
     await vi.advanceTimersByTimeAsync(400)
     await flushPromises()
-    await button(wrapper, 'Wyślij wynik').trigger('click')
+    await button(wrapper, 'Wyślij odpowiedź').trigger('click')
     await flushPromises()
     vi.useRealTimers()
 

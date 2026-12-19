@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import TaskFigure from '@/components/figures/TaskFigure.vue'
 import AnswerInput from '@/components/task/AnswerInput.vue'
 import MatchingTable from '@/components/task/MatchingTable.vue'
+import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import MathText from '@/components/task/MathText.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
@@ -14,12 +15,15 @@ import {
   withTrueFalse,
   type PracticeTask,
 } from '@/practice'
+import type { Photo } from '@/photo'
 import type { SheetGiven } from '@/sheets'
 
 // Treść i odpowiedź zadania w arkuszu. Odpowiedź można zmieniać do sprawdzenia zadania albo do
-// oddania arkusza. proofHint: co zrobić z dowodem, bo nie ma on pola na odpowiedź.
-const props = defineProps<{ task: PracticeTask; proofHint: string }>()
+// oddania arkusza. checking: zadanie można sprawdzić od razu, więc zadanie otwarte przyjmuje też
+// zdjęcie rozwiązania. W arkuszu sprawdzającym ocenia się je dopiero po oddaniu.
+const props = defineProps<{ task: PracticeTask; checking: boolean; busy: boolean }>()
 
+const photo = defineModel<Photo | null>('photo', { required: true })
 const given = defineModel<SheetGiven>('given', { required: true })
 
 const choices = computed(() =>
@@ -122,7 +126,10 @@ function label(index: number): string {
       :answer="given.checked?.answer"
       @pick="(label) => setAnswer(withMatching(given.answer, label))"
     />
-    <div v-else-if="results.length" class="sheet-task__open">
+    <p v-else-if="given.checked?.photo && !photo" class="sheet-task__hint">
+      Twoja odpowiedź to zdjęcie rozwiązania.
+    </p>
+    <div v-else-if="results.length && !photo" class="sheet-task__open">
       <p class="sheet-task__hint">Rozwiąż na kartce i wpisz wynik końcowy.</p>
       <AnswerInput
         v-for="(result, index) in results"
@@ -131,14 +138,23 @@ function label(index: number): string {
         :readable="given.readable[index] ?? null"
         :kind="result.kind"
         :label="label(index)"
-        :disabled="given.checked !== undefined"
+        :disabled="given.checked !== undefined || busy"
         @update:model-value="(value) => setField(index, 'answers', value)"
         @update:readable="(value) => setField(index, 'readable', value)"
       />
     </div>
-    <p v-else class="sheet-task__hint">
-      To zadanie na dowodzenie. Rozwiąż je na kartce. {{ proofHint }}
+    <p v-else-if="!photo" class="sheet-task__hint">
+      To zadanie na dowodzenie. Rozwiąż je na kartce.
+      <template v-if="!checking">
+        Po oddaniu arkusza wyślesz zdjęcie rozwiązania konduktorowi, który przyzna punkty.
+      </template>
     </p>
+    <PhotoAnswer
+      v-if="format === 'otwarte' && checking"
+      v-model="photo"
+      :disabled="given.checked !== undefined || busy"
+      :proof="!results.length"
+    />
   </article>
 </template>
 

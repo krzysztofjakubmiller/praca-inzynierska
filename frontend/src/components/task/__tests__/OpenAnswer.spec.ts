@@ -4,6 +4,10 @@ import OpenAnswer from '../OpenAnswer.vue'
 import type { PracticeTask as Task } from '@/practice'
 
 vi.mock('@/mathKeyboard', () => ({ loadMathLive: () => Promise.resolve() }))
+vi.mock('@/photo', () => ({
+  readPhoto: () =>
+    Promise.resolve({ picture: { image: 'aGVq', image_type: 'image/jpeg' }, preview: 'blob:1' }),
+}))
 
 const TASK: Task = {
   id: 9,
@@ -57,11 +61,11 @@ afterEach(() => {
 describe('OpenAnswer', () => {
   it('has one field per part and sends only when every entry was read', async () => {
     serverReads('6{,}38', null, '\\left(-3, 1\\right)')
-    const wrapper = mount(OpenAnswer, { props: { task: TASK } })
+    const wrapper = mount(OpenAnswer, { props: { task: TASK, sent: false } })
     await flushPromises()
     const [first, second] = wrapper.findAll('math-field')
 
-    expect(wrapper.findAll('label').map((found) => found.text())).toEqual([
+    expect(wrapper.findAll('label[for]').map((found) => found.text())).toEqual([
       'Część 1 (1 pkt)',
       'Część 2 (1 pkt)',
     ])
@@ -84,16 +88,38 @@ describe('OpenAnswer', () => {
       { label: 'Objętość', kind: 'liczba' },
       { label: 'Pole powierzchni całkowitej', kind: 'liczba' },
     ]
-    const wrapper = mount(OpenAnswer, { props: { task: { ...TASK, results } } })
+    const wrapper = mount(OpenAnswer, { props: { task: { ...TASK, results }, sent: false } })
 
-    expect(wrapper.findAll('label').map((found) => found.text())).toEqual([
+    expect(wrapper.findAll('label[for]').map((found) => found.text())).toEqual([
       'Objętość',
       'Pole powierzchni całkowitej',
     ])
   })
 
+  it('takes a photo instead of the typed results until it is removed or sent', async () => {
+    const wrapper = mount(OpenAnswer, { props: { task: TASK, sent: false } })
+    const input = wrapper.find('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'kartka.jpg')] })
+    await input.trigger('change')
+    await flushPromises()
+
+    expect(wrapper.find('math-field').exists()).toBe(false)
+    expect(wrapper.vm.ready).toBe(true)
+    wrapper.vm.send()
+    expect(wrapper.emitted('done')![0]).toMatchObject([{ photo: { picture: { image: 'aGVq' } } }])
+
+    await wrapper.setProps({ sent: true })
+    expect(wrapper.vm.ready).toBe(false)
+    expect(wrapper.find('img').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Usuń zdjęcie')
+
+    await wrapper.setProps({ sent: false })
+    await wrapper.findAll('button').find((item) => item.text() === 'Usuń zdjęcie')!.trigger('click')
+    expect(wrapper.findAll('math-field')).toHaveLength(2)
+  })
+
   it('has no field for a proof, which goes to AI', () => {
-    const wrapper = mount(OpenAnswer, { props: { task: { ...TASK, results: [] } } })
+    const wrapper = mount(OpenAnswer, { props: { task: { ...TASK, results: [] }, sent: false } })
 
     expect(wrapper.find('math-field').exists()).toBe(false)
     expect(wrapper.find('button').exists()).toBe(false)

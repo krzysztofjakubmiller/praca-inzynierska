@@ -5,6 +5,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import SheetCheck from '@/components/sheet/SheetCheck.vue'
 import SheetTask from '@/components/sheet/SheetTask.vue'
+import type { Photo } from '@/photo'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
@@ -220,12 +221,29 @@ function stopOnLeave() {
   }
 }
 
+// Zdjęcia rozwiązań według id zadania. Tylko w pamięci strony, bo na zapis w przeglądarce są za
+// duże; przejście do innego zadania ich nie gubi.
+const photos = ref<Record<number, Photo | null>>({})
+const unsent = computed(() =>
+  (sheet.value?.tasks ?? []).filter(
+    (item) => photos.value[item.id] && !progress.value?.given[item.id]?.checked,
+  ),
+)
+
 // Wspólna blokada z oddaniem arkusza: pierwsze sprawdzenie zakłada podejście na serwerze, więc
 // następne zapytanie musi poczekać na jego numer.
 async function check() {
   busy.value = true
+  const picture = photos.value[task.value!.id]?.picture
   try {
-    await checkTask(props.exam, props.sheetKey, sheet.value!.tasks, progress.value!, Date.now())
+    await checkTask(
+      props.exam,
+      props.sheetKey,
+      sheet.value!.tasks,
+      progress.value!,
+      Date.now(),
+      picture,
+    )
   } finally {
     busy.value = false
   }
@@ -338,7 +356,7 @@ onBeforeUnmount(() => {
           <p class="sheet__hint">
             <template v-if="checking">
               Każde zadanie możesz sprawdzić od razu, ale sprawdzonej odpowiedzi nie da się już
-              zmienić. Zadania otwarte ocenia konduktor ze zdjęcia rozwiązania.
+              zmienić. W zadaniu otwartym wpisz wynik albo wyślij zdjęcie całego rozwiązania.
             </template>
             <template v-else>Odpowiedzi sprawdzimy dopiero po oddaniu arkusza.</template>
             Zegar możesz zatrzymać, a zablokowanie telefonu albo wyjście ze strony zatrzymuje go
@@ -402,11 +420,10 @@ onBeforeUnmount(() => {
               :key="task.id"
               :given="progress.given[task.id]!"
               :task="task"
-              :proof-hint="
-                checking
-                  ? 'Potem wyślij zdjęcie rozwiązania konduktorowi, który przyzna punkty.'
-                  : 'Po oddaniu arkusza wyślesz zdjęcie rozwiązania konduktorowi, który przyzna punkty.'
-              "
+              :photo="photos[task.id] ?? null"
+              :checking="checking"
+              :busy="busy"
+              @update:photo="(value) => (photos[task!.id] = value)"
               @update:given="(value) => (progress!.given[task!.id] = value)"
             />
             <SheetCheck
@@ -415,6 +432,7 @@ onBeforeUnmount(() => {
               v-model:checked="progress.given[task.id]!.checked"
               :task="task"
               :given="progress.given[task.id]!"
+              :photo="photos[task.id] ?? null"
               :about="`${task.topic_name} · ${sheetTitle(sheet)}, zad. ${taskNumber(task)}`"
               :check="check"
               :busy="busy"
@@ -500,6 +518,9 @@ onBeforeUnmount(() => {
               <p>
                 <template v-if="unanswered.length">
                   Bez odpowiedzi: {{ unanswered.map(taskNumber).join(', ') }}.
+                </template>
+                <template v-if="unsent.length">
+                  Zdjęcia dodane, ale niewysłane: {{ unsent.map(taskNumber).join(', ') }}.
                 </template>
                 Po oddaniu odpowiedzi nie da się już zmienić.
               </p>

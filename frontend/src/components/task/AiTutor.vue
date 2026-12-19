@@ -5,7 +5,7 @@ import AiTutorAvatar from '@/components/task/AiTutorAvatar.vue'
 import ChatEditor from '@/components/task/ChatEditor.vue'
 import MathText from '@/components/task/MathText.vue'
 import { keyboardInside } from '@/mathKeyboard'
-import { shrinkPhoto, toBase64 } from '@/photo'
+import { readPhoto } from '@/photo'
 import {
   aiProblem,
   askAboutTask,
@@ -140,11 +140,7 @@ async function scrollToEnd() {
 async function addPhoto(file: File) {
   photoProblem.value = ''
   try {
-    const shrunk = await shrinkPhoto(file)
-    photo.value = {
-      picture: { image: await toBase64(shrunk), image_type: 'image/jpeg' },
-      preview: URL.createObjectURL(shrunk),
-    }
+    photo.value = await readPhoto(file)
   } catch {
     photoProblem.value = 'Nie udało się wczytać zdjęcia. Zrób je jeszcze raz.'
   }

@@ -68,6 +68,8 @@ export interface Checked {
   points: number
   max_points: number
   answer: string
+  /** Odpowiedź wysłana jako zdjęcie: ostateczna, bez ponownej oceny. */
+  photo?: boolean
 }
 
 // Odpowiedź serwera z komunikatami do pokazania uczniowi, np. przy złych punktach. Status 401
@@ -292,6 +294,21 @@ export function gradeSolution(
 ): Promise<Graded> {
   const body = { mode, answers, solution_id: solutionId, ...picture, ...withVariant(variant) }
   return request(`/tasks/${id}/grade`, body)
+}
+
+/** Zdjęcie rozwiązania zamiast wpisanego wyniku: jedna próba, ocena od razu. */
+export function sendPhotoAnswer(
+  id: number,
+  mode: PracticeMode,
+  picture: Picture,
+  variant?: TaskVariant | null,
+): Promise<Graded> {
+  return request(`/tasks/${id}/grade`, {
+    mode,
+    photo_answer: true,
+    ...picture,
+    ...withVariant(variant),
+  })
 }
 
 export interface ChatMessage {

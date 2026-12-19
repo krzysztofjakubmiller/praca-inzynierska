@@ -1125,6 +1125,18 @@ def test_regrading_a_wrong_solution_keeps_the_best_points(
     assert [request.solution_id for request in requests] == [solution_id] * 3
 
 
+def test_photo_sent_as_the_answer_is_graded_once(client, account, open_task, session, monkeypatch):
+    fake_grades(monkeypatch, 1, 2)
+    photo = {"image": "aGVq", "image_type": "image/jpeg"}
+
+    sent = grade(client, open_task.id, photo_answer=True, **photo).json()
+
+    assert (sent["points"], sent["photo"], sent["explanation"]) == (1, True, "Za 1 pkt.")
+    again = grade(client, open_task.id, solution_id=sent["id"], **photo)
+    assert again.status_code == 409
+    assert session.get(Solution, sent["id"]).points == 1
+
+
 def test_regrading_needs_the_students_own_solution(client, account, open_task, session):
     other = Account(email="ala@example.com", password_hash="skrot")
     session.add(other)

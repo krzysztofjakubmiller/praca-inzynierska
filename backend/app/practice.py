@@ -25,6 +25,7 @@ from app.grading import (
     DYSCALCULIA_GENERAL_RULES,
     GENERAL_NOTES,
     PROMPT_VERSION,
+    Grade,
     GradingUnavailable,
     Reply,
     StreamBroken,
@@ -88,6 +89,8 @@ class GradeIn(BaseModel):
     image: str | None = None
     image_type: Literal["image/jpeg", "image/png"] | None = None
     text: str | None = None
+    # Zdjęcie wysłane jako odpowiedź, zamiast wpisania wyniku: jedna próba, jak przy wpisaniu.
+    photo_answer: bool = False
     # Liczby wariantu, który uczeń rozwiązywał; przy solution_id liczą się te zapisane w bazie.
     variant: dict | None = None
 
@@ -316,7 +319,7 @@ def save_solution(
 # zapytanie może budżet trochę przekroczyć. Konta z AI_UNLIMITED_EMAILS (adresy po przecinku
 # w zmiennej środowiskowej, bo repozytorium jest publiczne) nie mają limitu.
 AI_DAILY_BUDGET = 0.10
-AI_UNAVAILABLE = "Usługi AI chwilowo nie działają. Możesz przejść dalej i ocenić trudność zadania."
+AI_UNAVAILABLE = "Usługi AI chwilowo nie działają. Spróbuj później."
 # Ile wersji tablicy dostaje Konduktor, gdy przyszła nowa: obecną i poprzednie. W testach na
 # rozmowach z poprawianą tablicą więcej wersji nie poprawiło odpowiedzi.
 BOARD_VERSIONS = 2
@@ -464,7 +467,49 @@ def save_ai_request(
     return request
 
 
-# Zły wynik albo dowód: rozwiązanie ze zdjęcia, tablicy albo opisu ocenia AI według zasad CKE.
+# Ocena zdjęcia, tablicy albo opisu według zasad CKE. Przy nieczytelnym zdjęciu zapisuje się samo
+# zapytanie, bez rozwiązania, więc uczeń nie traci próby. shown to zadanie z liczbami, które widzi
+# uczeń; original tylko przy wariancie.
+def grade_by_ai(
+    session: Session,
+    account: Account,
+    shown: Task,
+    original: Task | None,
+    image: bytes | None,
+    image_type: str | None,
+    text: str | None = None,
+    solution: Solution | None = None,
+) -> Grade:
+    try:
+        return grade(
+            shown.content + figures_text(shown.figures),
+            grading_text(shown, learning_difficulties(session, account)),
+            shown.answer,
+            shown.max_points,
+            image=image,
+            image_type=image_type,
+            text=text,
+            solutions=solutions_text(shown, original),
+        )
+    except GradingUnavailable:
+        raise HTTPException(status_code=503, detail=[AI_UNAVAILABLE]) from None
+    except UnreadableSolution as unreadable:
+        save_ai_request(
+            session, account, shown, "ocena", unreadable.reply, image, image_type, text, solution
+        )
+        session.commit()
+        raise HTTPException(
+            status_code=422,
+            detail=["Nie da się odczytać rozwiązania. Wyślij wyraźniejsze zdjęcie."],
+        ) from None
+
+
+# Pola oceny AI w Solution.open_answer.
+def ai_answer(result: Grade) -> dict:
+    return {"checked": "ai", "model": result.model, "reading": result.reading}
+
+
+# Zły wynik, dowód albo zdjęcie zamiast wpisanego wyniku: rozwiązanie ocenia AI.
 # Zdjęcie zostaje w ai_request do analizy w pracy, w rozwiązaniu jest tylko odczyt.
 @router.post("/tasks/{task_id}/grade")
 def grade_solution(
@@ -481,6 +526,10 @@ def grade_solution(
         solution = session.get(Solution, body.solution_id)
         if solution is None or solution.account_id != account.id or solution.task_id != task_id:
             raise HTTPException(status_code=404, detail=["Nie ma takiego rozwiązania."])
+        if (solution.open_answer or {}).get("photo"):
+            raise HTTPException(
+                status_code=409, detail=["Odpowiedź ze zdjęcia jest już ostateczna."]
+            )
         variant = solution.variant
     stored = task_from_solution(session, solution)
     task = task_for_ai(session, task_id, account) if stored is None else stored
@@ -492,43 +541,18 @@ def grade_solution(
     if (body.image is None) == (body.text is None):
         raise HTTPException(status_code=422, detail=["Wyślij zdjęcie albo opis rozwiązania."])
     image = decoded_image(body.image)
-    try:
-        result = grade(
-            shown.content + figures_text(shown.figures),
-            grading_text(shown, learning_difficulties(session, account)),
-            shown.answer,
-            shown.max_points,
-            image=image,
-            image_type=body.image_type,
-            text=body.text,
-            solutions=solutions_text(shown, task if variant and stored is None else None),
-        )
-    except GradingUnavailable:
-        raise HTTPException(status_code=503, detail=[AI_UNAVAILABLE]) from None
-    except UnreadableSolution as unreadable:
-        save_ai_request(
-            session,
-            account,
-            task,
-            "ocena",
-            unreadable.reply,
-            image,
-            body.image_type,
-            body.text,
-            solution,
-        )
-        session.commit()
-        raise HTTPException(
-            status_code=422,
-            detail=["Nie da się odczytać rozwiązania. Wyślij wyraźniejsze zdjęcie."],
-        ) from None
+    original = task if variant and stored is None else None
+    result = grade_by_ai(
+        session, account, shown, original, image, body.image_type, body.text, solution
+    )
     if solution is None:
         solution = Solution(
             account_id=account.id,
             task_id=task.id,
             mode=body.mode,
             points=result.points,
-            open_answer={"answers": body.answers or []},
+            open_answer={"answers": body.answers or []}
+            | ({"photo": True} if body.photo_answer else {}),
             variant=variant,
         )
         session.add(solution)
@@ -536,11 +560,7 @@ def grade_solution(
     # ocena nie obniża punktów. W rozwiązaniu zostaje odczyt z najlepszej oceny.
     if result.points >= solution.points:
         solution.points = result.points
-        solution.open_answer = solution.open_answer | {
-            "checked": "ai",
-            "model": result.model,
-            "reading": result.reading,
-        }
+        solution.open_answer = solution.open_answer | ai_answer(result)
     session.flush()
     request = save_ai_request(
         session, account, task, "ocena", result.reply, image, body.image_type, body.text, solution
@@ -551,9 +571,10 @@ def grade_solution(
         "request_id": request.id,
         "points": solution.points,
         "max_points": task.max_points,
-        "answer": answer_key(task),
+        "answer": answer_key(shown),
         "explanation": result.explanation,
         "reading": result.reading,
+        "photo": body.photo_answer,
     }
 
 

@@ -342,6 +342,12 @@ def describe_task(content: str, scoring: str, answer: str, solutions: str = "") 
 
 # Ocena rozwiązania zadania otwartego według zasad CKE: ze zdjęcia, obrazu tablicy albo opisu
 # tekstem (dokładnie jedno z image i text).
+# Modelowi zdarza się dopisać do tekstu nawias zamykający JSON-a. Wzór kończy się dolarem, więc
+# klamra na samym końcu nigdy nie należy do treści.
+def clean_explanation(text: str) -> str:
+    return text.removesuffix("}")
+
+
 def grade(
     content: str,
     scoring: str,
@@ -371,7 +377,7 @@ def grade(
         raise UnreadableSolution(reply)
     return Grade(
         points=max(0, min(int(reply.data["points"]), max_points)),
-        explanation=reply.data["explanation"],
+        explanation=clean_explanation(reply.data["explanation"]),
         reading=reply.data["reading"],
         model=reply.model,
         reply=reply,

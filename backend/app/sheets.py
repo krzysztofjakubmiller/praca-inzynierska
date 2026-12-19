@@ -2,6 +2,7 @@ import json
 import random
 import re
 from datetime import UTC, datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.access import require_panel_password, require_password
 from app.accounts import current_account
 from app.db import get_session
+from app.grading import clean_explanation
 from app.models import (
     Account,
     AiRequest,
@@ -28,7 +30,12 @@ from app.models import (
 from app.practice import (
     CLOSED_FORMATS,
     READY_FOR_STUDENT,
+    ai_answer,
     answer_key,
+    check_ai_budget,
+    decoded_image,
+    grade_by_ai,
+    save_ai_request,
     scored_points,
     task_for_student,
 )
@@ -76,6 +83,9 @@ class CheckIn(BaseModel):
     attempt_id: int | None = None
     started_at: datetime
     answer: SheetAnswer
+    # Zadanie otwarte: zdjęcie rozwiązania w base64 zamiast wpisanego wyniku.
+    image: str | None = None
+    image_type: Literal["image/jpeg", "image/png"] | None = None
 
 
 # Puste punkty usuwają tę ocenę; zostają pozostałe.
@@ -630,7 +640,8 @@ def composition_tasks(session: Session, exam: str, key: str) -> tuple[list[Task]
 
 # Sprawdzenie jednego zadania przed oddaniem arkusza, poza arkuszami sprawdzającymi.
 # Rozwiązanie zapisuje się od razu, więc odpowiedzi nie da się zmienić: drugie sprawdzenie
-# oddaje wynik pierwszego. Zadanie otwarte może potem ocenić konduktor.
+# oddaje wynik pierwszego. Wpisany wynik zadania otwartego może potem ocenić konduktor, a zdjęcie
+# ocenia od razu.
 @router.post("/{exam}/{key}/sprawdz")
 def check_task(
     exam: ExamCode,
@@ -647,30 +658,60 @@ def check_task(
     task = next((task for task in tasks if task.id == body.answer.task_id), None)
     if task is None:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
-    if body.attempt_id is None:
-        attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
-        session.add(attempt)
-        session.flush()
-    else:
+    attempt = solution = None
+    if body.attempt_id is not None:
         attempt = started_attempt(session, body.attempt_id, account, sheet)
-    solution = session.scalar(
-        select(Solution).where(
-            Solution.sheet_attempt_id == attempt.id, Solution.task_id == task.id
+        solution = session.scalar(
+            select(Solution).where(
+                Solution.sheet_attempt_id == attempt.id, Solution.task_id == task.id
+            )
         )
-    )
-    if solution is None:
-        if attempt.finished_at:
+        if solution is None and attempt.finished_at:
             raise HTTPException(status_code=409, detail=["Ten arkusz jest już oddany."])
+    if solution is None:
+        # Ocena przed zapisem: nieczytelne zdjęcie nie zabiera próby i nie zaczyna podejścia.
+        image = decoded_image(body.image)
+        graded = None
+        if image:
+            if task.answer_format != "otwarte":
+                raise HTTPException(status_code=422, detail=["AI ocenia tylko zadania otwarte."])
+            check_ai_budget(session, account)
+            changed = variants.get(task.id) and not sheet["composition_key"]
+            original = session.get(Task, task.id) if changed else None
+            graded = grade_by_ai(session, account, task, original, image, body.image_type)
+        if attempt is None:
+            attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
+            session.add(attempt)
+            session.flush()
         solution = new_solution(attempt, task, body.answer, variants.get(task.id))
         session.add(solution)
+        if graded:
+            solution.points = graded.points
+            solution.open_answer = {"answers": [], "photo": True} | ai_answer(graded)
+            session.flush()
+            save_ai_request(
+                session, account, task, "ocena", graded.reply, image, body.image_type,
+                solution=solution,
+            )
     session.commit()
+    return {"attempt_id": attempt.id, **checked_view(session, solution, task)}
+
+
+# Wynik sprawdzonego zadania; po ocenie konduktora także jego wyjaśnienie.
+def checked_view(session: Session, solution: Solution, task: Task) -> dict:
     return {
-        "attempt_id": attempt.id,
         "id": solution.id,
         "points": solution.points,
         "max_points": task.max_points,
         "answer": answer_key(task),
+        "photo": is_photo(solution),
+        **best_grade(session, solution),
     }
+
+
+# Odpowiedź wysłana jako zdjęcie: ostateczna, bez ponownej oceny.
+def is_photo(solution: Solution | None) -> bool:
+    return bool(solution and solution.open_answer and solution.open_answer.get("photo"))
 
 
 # Nieoddane podejście ze sprawdzonymi zadaniami, gdy przeglądarka nie ma swojego zapisu: uczeń
@@ -705,13 +746,7 @@ def unfinished_attempt(
                 "answer": solution.answer,
                 "answers": (solution.open_answer or {}).get("answers"),
                 "seconds": solution.seconds,
-                "checked": {
-                    "id": solution.id,
-                    "points": solution.points,
-                    "max_points": by_id[solution.task_id].max_points,
-                    "answer": answer_key(by_id[solution.task_id]),
-                    **best_grade(session, solution),
-                },
+                "checked": checked_view(session, solution, by_id[solution.task_id]),
             }
             for solution in solutions
         ],
@@ -731,7 +766,7 @@ def best_grade(session: Session, solution: Solution) -> dict:
         graded = json.loads(request.reply)
         if graded["readable"] and graded["points"] == solution.points:
             return {
-                "explanation": graded["explanation"],
+                "explanation": clean_explanation(graded["explanation"]),
                 "reading": graded["reading"],
                 "request_id": request.id,
             }
@@ -907,6 +942,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                     and solution.open_answer
                     and solution.open_answer.get("checked") == "ai"
                 ),
+                "photo": is_photo(solution),
                 "student_points": manual.get(task.id, {}).get("uczen"),
                 "admin_points": manual.get(task.id, {}).get("admin"),
                 "answer": solution.answer if solution else None,

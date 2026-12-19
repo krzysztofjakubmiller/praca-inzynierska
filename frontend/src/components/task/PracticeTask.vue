@@ -11,7 +11,7 @@ import OpenAnswer from '@/components/task/OpenAnswer.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
 import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
-import { toBase64 } from '@/photo'
+import { toBase64, type Photo } from '@/photo'
 import {
   checkDemoTask,
   checkSolution,
@@ -19,6 +19,7 @@ import {
   RATINGS,
   rateSolution,
   Rejected,
+  sendPhotoAnswer,
   splitInstructions,
   taskNumber,
   taskSource,
@@ -79,7 +80,7 @@ const isProof = computed(() => isOpen.value && !props.task.results?.length)
 // oceny według zasad CKE, aż do oceny trudności. Ocenia się to samo rozwiązanie, więc zostaje
 // najlepsza z ocen.
 const grading = computed(() =>
-  isOpen.value && !rated.value && (checked.value ? !correct.value : isProof.value)
+  isOpen.value && !rated.value && !checked.value?.photo && (checked.value ? !correct.value : isProof.value)
     ? { solutionId: checked.value?.id ?? null, mode: props.mode, answers: answers.value }
     : null,
 )
@@ -149,9 +150,15 @@ async function showOutcome() {
   outcome.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
 }
 
-function check(given: { answer: string } | { answers: string[] }) {
+function check(given: { answer: string } | { answers: string[] } | { photo: Photo }) {
   if ('answers' in given) answers.value = given.answers
   return send(async () => {
+    if ('photo' in given) {
+      const { task, mode } = props
+      onGraded(await sendPhotoAnswer(task.id, mode, given.photo.picture, task.variant))
+      showOutcome()
+      return
+    }
     checked.value =
       props.demo && 'answer' in given
         ? await checkDemoTask(given.answer)
@@ -273,7 +280,13 @@ const keyText = computed(() => {
         :answer="checked?.answer"
         @pick="pickMatching"
       />
-      <OpenAnswer v-else ref="openAnswer" :task="task" @done="check" />
+      <OpenAnswer
+        v-else
+        ref="openAnswer"
+        :task="task"
+        :sent="busy || checked !== null"
+        @done="check"
+      />
 
       <div v-if="!checked" class="practice-task__actions">
         <button
@@ -286,19 +299,16 @@ const keyText = computed(() => {
           Sprawdź
         </button>
         <button
-          v-else-if="!isProof"
+          v-else
           type="button"
           class="button"
           :disabled="!openAnswer?.ready || busy"
           @click="openAnswer?.send()"
         >
-          Wyślij wynik
-        </button>
-        <button v-else-if="!demo" type="button" class="button" @click="tutor?.open()">
-          Oddaj dowód konduktorowi
+          {{ busy ? 'Sprawdzam' : 'Wyślij odpowiedź' }}
         </button>
         <button
-          v-if="!demo && !isProof"
+          v-if="!demo"
           type="button"
           class="button button--quiet"
           @click="tutor?.open()"
@@ -322,6 +332,7 @@ const keyText = computed(() => {
           </template>
           <template v-else>Źle. Poprawna odpowiedź: {{ keyText }}</template>
         </p>
+        <p v-if="graded">Konduktor: <MathText :text="graded.explanation" /></p>
         <p v-if="grading && !demo" class="practice-task__hint">
           Masz rozwiązanie na kartce albo tablicy?
           <button type="button" class="practice-task__link" @click="tutor?.open()">
