@@ -850,6 +850,20 @@ def test_studied_topic_looks_done_and_unmarking_brings_back_the_real_state(
     assert read_topic(client) == before
 
 
+def test_originals_solved_before_and_during_marking_stay_done(client, account, task, session):
+    during = make_task(session, number=6, review_status="sprawdzone")
+    make_task(session, number=7, review_status="sprawdzone")
+    solve(client, task.id, answer="C")
+    mark_studied(session, account, "logarytmy")
+
+    solve(client, during.id, answer="C", mode="powtorka")
+    mark_studied(session, account)
+
+    done, points, left = read_topic(client)
+    assert (done, left) == (2, 1)
+    assert points.count(None) == 1
+
+
 def test_tasks_of_a_studied_topic_wait_in_reviews(client, account, task, session):
     other = make_task(session, number=6, review_status="sprawdzone")
     add_card(session, account, other, NOW - timedelta(days=1))
