@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fullSizeFractions, splitMath } from '../math'
+import { fullSizeFractions, mathTable, splitMath } from '../math'
 
 describe('splitMath', () => {
   it('leaves plain text alone', () => {
@@ -45,5 +45,36 @@ describe('fullSizeFractions', () => {
     )
     const plain = '\\begin{cases} x-y=1 \\\\ x=2 \\end{cases}'
     expect(fullSizeFractions(plain)).toBe(plain)
+  })
+})
+
+describe('mathTable', () => {
+  it('reads a table with padding and units', () => {
+    const tex =
+      '\\def\\arraystretch{2.2}\\begin{array}{|l|c|}\\hline \\hspace{1em} \\text{róża} \\hspace{1em} & 8\\text{ zł} \\\\ \\hline x & 1{,}5 \\\\ \\hline \\end{array}'
+    expect(mathTable(tex)).toEqual({
+      caption: null,
+      align: ['l', 'c'],
+      words: true,
+      rows: [
+        { rule: true, cells: ['róża', '$8$\u00a0zł'] },
+        { rule: true, cells: ['$x$', '$1{,}5$'] },
+      ],
+    })
+  })
+
+  it('reads the caption above a table and rows without a line', () => {
+    const table = mathTable(
+      '\\begin{array}{c} \\textbf{CENNIK} \\\\ \\begin{array}{|c|}\\hline 1 \\\\ 2 \\\\ \\hline \\end{array} \\end{array}',
+    )
+    expect(table?.caption).toBe('CENNIK')
+    expect(table?.rows.map((row) => row.rule)).toEqual([true, false])
+  })
+
+  it('leaves arrays without a frame and joined cells to KaTeX', () => {
+    expect(mathTable('\\begin{array}{c|c} 1 & 2 \\\\ \\hline 3 & 4 \\end{array}')).toBeNull()
+    expect(
+      mathTable('\\begin{array}{|c|c|}\\hline \\multicolumn{2}{|c|}{a} \\\\ \\hline \\end{array}'),
+    ).toBeNull()
   })
 })

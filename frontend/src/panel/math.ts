@@ -49,3 +49,57 @@ function spacedCases(tex: string): string {
     cases.includes('\\dfrac') ? cases.replace(/\\\\(?!\[)/g, () => '\\\\[0.9em]') : cases,
   )
 }
+
+export interface MathTable {
+  caption: string | null
+  // rule: czy nad wierszem jest linia (\hline).
+  rows: { cells: string[]; rule: boolean }[]
+  align: string[]
+  // Czy w komórkach są słowa, a nie same liczby z jednostkami.
+  words: boolean
+}
+
+// Komórka jako tekst ze wzorami: \text{...} staje się zwykłym tekstem, który może się zawinąć.
+function tableCell(tex: string): string {
+  const cell = tex.replace(/\\hspace\{[^}]*\}/g, '').trim()
+  // Po podziale na parzystych miejscach stoją wzory, a na nieparzystych zawartość \text.
+  const parts = cell.split(/\\text(?:bf)?\{([^{}]*)\}/)
+  const closed = (part: string) => part.split('{').length === part.split('}').length
+  // \text wewnątrz innego polecenia, np. w indeksie: komórka zostaje jednym wzorem.
+  if (!parts.every(closed)) return `$${cell}$`
+  return parts
+    .map((part, index) => {
+      if (index % 2 === 0) return part.trim() && `$${part.trim()}$`
+      // Krótka jednostka po liczbie zostaje z nią w jednym wierszu.
+      return /^ \S{1,3}$/.test(part) ? part.replace(' ', '\u00a0') : part
+    })
+    .join('')
+}
+
+/**
+ * Tabela z ramką zapisana w LaTeX-u. KaTeX nie zawija tekstu w komórkach, więc na telefonie
+ * wychodziła poza ekran. Null, gdy to nie jest taka tabela albo ma złączone komórki.
+ */
+export function mathTable(tex: string): MathTable | null {
+  const found = /\\begin\{array\}\{(\|[^}]*)\}([\s\S]*?)\\end\{array\}/.exec(tex)
+  const body = found?.[2] ?? ''
+  if (!found || !body.includes('\\hline') || /\\multicolumn|\\begin/.test(body)) return null
+  const rows = body
+    .split('\\\\')
+    .filter((row) => row.replace(/\\hline/g, '').trim() !== '')
+    .map((row) => ({
+      rule: row.includes('\\hline'),
+      cells: row
+        .replace(/\\hline/g, '')
+        .split(/(?<!\\)&/)
+        .map(tableCell),
+    }))
+  return {
+    caption: /\\textbf\{([^}]*)\}/.exec(tex.slice(0, found.index))?.[1] ?? null,
+    rows,
+    align: [...found[1]!.replace(/[^lcr]/g, '')],
+    words: rows.some((row) =>
+      row.cells.some((cell) => /\p{L}{4}/u.test(cell.replace(/\$[^$]*\$/g, ''))),
+    ),
+  }
+}
