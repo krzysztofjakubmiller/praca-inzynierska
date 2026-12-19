@@ -12,6 +12,7 @@ from app.variants import (
     has_equal_choices,
     draw_values,
     pick_variant,
+    pick_version,
     render,
     task_with_variant,
     variant_of,
@@ -611,3 +612,40 @@ def test_figure_of_a_choice_moves_with_it(session):
     shown = variant_of(session, task, variant)
 
     assert list(shown["figures"]) == [shown["answer"]]
+
+
+# Oryginał i 9 wariantów: a od 3 do 11.
+def task_with_nine_variants(session):
+    params = {"a": {"from": 2, "to": 11}, "b": {"one_of": [3]}, "c": {"one_of": [4]}}
+    task = make_task(session, review_status="sprawdzone", **POWERS)
+    session.add(
+        TaskTemplate(
+            task_id=task.id,
+            body=powers_template(params=params),
+            read_method="recznie",
+            review_status="sprawdzone",
+            check_result={},
+        )
+    )
+    session.flush()
+    return task, [None] + [{"a": a, "b": 3, "c": 4} for a in range(3, 12)]
+
+
+def test_original_and_every_variant_are_equally_likely(session):
+    task, versions = task_with_nine_variants(session)
+
+    drawn = [pick_version(session, task, seed, []) for seed in range(1000)]
+
+    counts = [drawn.count(version) for version in versions]
+    assert sum(counts) == 1000
+    assert all(60 < count < 140 for count in counts)
+
+
+def test_done_versions_do_not_come_back_until_all_are_done(session):
+    task, versions = task_with_nine_variants(session)
+
+    left = [pick_version(session, task, seed, versions[:8]) for seed in range(200)]
+    all_done = [pick_version(session, task, seed, versions) for seed in range(200)]
+
+    assert {version["a"] for version in left} == {10, 11}
+    assert all(version in all_done for version in versions)

@@ -29,13 +29,19 @@ def with_template(session, review_status="sprawdzone"):
     return task
 
 
+# Oryginał jest już zrobiony, więc w powtórce przychodzi wariant.
+def add_review(session, account, task):
+    session.add(Solution(account_id=account.id, task_id=task.id, mode="cwiczenie", points=1))
+    add_card(session, account, task, NOW - timedelta(days=1))
+
+
 def next_review(client):
     return client.get("/api/practice/reviews/matura-podstawowa/next", headers=COOKIE).json()
 
 
 def test_review_shows_a_variant_that_stays_after_reload(client, account, session):
     task = with_template(session)
-    add_card(session, account, task, NOW - timedelta(days=1))
+    add_review(session, account, task)
 
     shown = next_review(client)["task"]
 
@@ -48,7 +54,7 @@ def test_review_shows_a_variant_that_stays_after_reload(client, account, session
 
 def test_review_without_checked_template_shows_the_original(client, account, session):
     task = with_template(session, review_status="do-sprawdzenia")
-    add_card(session, account, task, NOW - timedelta(days=1))
+    add_review(session, account, task)
 
     shown = next_review(client)["task"]
 
@@ -62,7 +68,7 @@ def test_open_task_is_the_original_at_first_and_a_variant_in_review(client, acco
     first = client.get(
         f"/api/practice/topic/matura-podstawowa/{topic}/next", headers=COOKIE
     ).json()["task"]
-    add_card(session, account, task, NOW - timedelta(days=1))
+    add_review(session, account, task)
 
     shown = next_review(client)["task"]
 
@@ -73,7 +79,7 @@ def test_open_task_is_the_original_at_first_and_a_variant_in_review(client, acco
 
 def test_variant_answer_is_scored_against_the_variant_key(client, account, session):
     task = with_template(session)
-    add_card(session, account, task, NOW - timedelta(days=1))
+    add_review(session, account, task)
     variant = next_review(client)["task"]["variant"]
     key = variant_of(session, task, variant)["answer"]
     wrong = next(label for label in "ABCD" if label != key)
@@ -98,7 +104,7 @@ def test_variant_numbers_must_come_from_the_template(client, account, session, v
 
 def test_tutor_reads_the_numbers_the_student_sees(client, account, session, monkeypatch):
     task = with_template(session)
-    add_card(session, account, task, NOW - timedelta(days=1))
+    add_review(session, account, task)
     shown = next_review(client)["task"]
     described = []
 
@@ -224,3 +230,34 @@ def test_tutor_text_of_a_variant_warns_about_numbers_of_the_cke_solutions(sessio
     assert "Rozwiąż równanie $4x = 3$." in described
     assert "nieaktualne" in described
     assert "nieaktualne" not in practice.task_for_model(task)
+
+
+def test_wrong_version_is_not_repeated_while_others_wait(client, account, session):
+    task = with_template(session)
+    add_review(session, account, task)
+    first = next_review(client)["task"]["variant"]
+
+    solve(client, task.id, answer="A", variant=first, mode="powtorka")
+
+    assert next_review(client)["task"]["variant"] not in (None, first)
+
+
+def topic_progress(client, topic):
+    response = client.get("/api/practice/progress/matura-podstawowa", headers=COOKIE)
+    return response.json()["topics"][topic]
+
+
+def test_variant_alone_does_not_cross_the_task_off(client, account, session):
+    task = with_template(session)
+    topic = session.get(Topic, task.topic_id).code
+    solve(client, task.id, answer="A", variant={"a": 3, "b": 2, "c": 4})
+    after_variant = topic_progress(client, topic)
+    waiting = client.get(
+        f"/api/practice/topic/matura-podstawowa/{topic}/next", headers=COOKIE
+    ).json()
+
+    solve(client, task.id, answer="A")
+
+    assert (after_variant["done"], after_variant["recent"]["attempts"]) == (0, 1)
+    assert (waiting["left"], waiting["task"]["variant"]) == (1, None)
+    assert topic_progress(client, topic)["done"] == 1

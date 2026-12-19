@@ -47,8 +47,9 @@ from app.models import (
     Topic,
     TopicFilter,
 )
+from app.profile import studied_topics, studied_without_card
 from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_card
-from app.variants import pick_variant, task_with_variant
+from app.variants import pick_version, task_with_variant
 
 router = APIRouter(prefix="/api/practice", dependencies=[Depends(require_password)])
 
@@ -175,13 +176,19 @@ def shown_task(session: Session, task: Task, variant: dict | None) -> Task:
         raise HTTPException(status_code=422, detail=["Nie ma takiego wariantu zadania."]) from None
 
 
-# W powtórce zamiast oryginału wariant, gdy zadanie ma sprawdzony szablon; pierwsze podejście
-# jest zawsze oryginałem. Przy otwartych konduktor ocenia według treści i zasad wariantu.
-# Ziarno z ucznia, zadania i terminu karty: po odświeżeniu strony wariant zostaje ten sam,
-# a po ocenie trudności (nowy termin) przychodzi inny.
-def review_variant(session: Session, account: Account, task: Task, card: ReviewCard) -> dict | None:
-    seed = zlib.crc32(f"{account.id}-{task.id}-{card.due.isoformat()}".encode())
-    return pick_variant(session, task, seed)
+# W powtórce wersja zadania, której uczeń jeszcze nie robił: oryginał albo wariant.
+# Przy otwartych konduktor ocenia według treści i zasad wariantu.
+# Ziarno z ucznia, zadania i terminu karty: po odświeżeniu strony wersja zostaje ta sama,
+# a po ocenie trudności (nowy termin) przychodzi inna.
+def review_variant(session: Session, account: Account, task: Task) -> dict | None:
+    card = session.get(ReviewCard, (account.id, task.id))
+    seed = zlib.crc32(f"{account.id}-{task.id}-{card.due.isoformat() if card else ''}".encode())
+    done = session.scalars(
+        select(Solution.variant).where(
+            Solution.account_id == account.id, Solution.task_id == task.id
+        )
+    ).all()
+    return pick_version(session, task, seed, done)
 
 
 # Zadanie bez klucza, w postaci do pokazania uczniowi, z liczbami wariantu, jeśli jest.
@@ -761,6 +768,13 @@ def topic_filters(session: Session, topic_id: int) -> list[dict]:
     return [{"code": row.code, "name": row.name} for row in rows]
 
 
+# Zadanie jest zrobione dopiero po rozwiązaniu oryginału; sam wariant go nie skreśla.
+def solved_originals(account: Account) -> Select:
+    return select(Solution.task_id).where(
+        Solution.account_id == account.id, Solution.variant.is_(None)
+    )
+
+
 # Ćwiczenie tematu losowo daje zadania, których uczeń jeszcze nie robił. Pominięte niedawno
 # zadania (frontend pamięta ostatnie 3) wracają dopiero wtedy, gdy innych nierobionych już nie ma.
 # Po kolei daje zadanie o następnym numerze po tym, które uczeń właśnie skończył, także zrobione
@@ -792,8 +806,9 @@ def next_in_topic(
             )
         )
     total = session.scalar(select(func.count()).select_from(checked.subquery()))
-    solved = select(Solution.task_id).where(Solution.account_id == account.id)
-    unsolved = session.scalars(checked.where(Task.id.not_in(solved))).all()
+    unsolved = []
+    if topic not in studied_topics(session, account.id, exam):
+        unsolved = session.scalars(checked.where(Task.id.not_in(solved_originals(account)))).all()
     if order == "po-kolei":
         ordered = session.scalars(checked.order_by(*TOPIC_ORDER)).all()
         following = ordered[ordered.index(after) + 1 :] if after in ordered else []
@@ -835,7 +850,11 @@ def tasks_in_topic(
     last_points: dict[int, int] = {}
     for task_id, points in session.execute(
         select(Solution.task_id, Solution.points)
-        .where(Solution.account_id == account.id, Solution.task_id.in_(ids))
+        .where(
+            Solution.account_id == account.id,
+            Solution.task_id.in_(ids),
+            Solution.variant.is_(None),
+        )
         .order_by(Solution.id.desc())
     ):
         last_points.setdefault(task_id, points)
@@ -846,6 +865,10 @@ def tasks_in_topic(
             )
         ).all()
     )
+    if topic in studied_topics(session, account.id, exam):
+        for task, _ in rows:
+            last_points.setdefault(task.id, task.max_points)
+            due.setdefault(task.id, datetime.now(UTC))
     task_filters: dict[int, list[str]] = {}
     for task_id, code in session.execute(
         select(TaskFilter.task_id, TopicFilter.code)
@@ -982,13 +1005,23 @@ def cards_of(account: Account, exam: str) -> Select:
     )
 
 
-def first_not_skipped(cards: list[ReviewCard], skipped: list[int]) -> ReviewCard | None:
-    candidates = [card for card in cards if card.task_id not in skipped] or cards
-    return candidates[0] if candidates else None
+# Zadania z tematów zaznaczonych przez korepetytora, które czekają na pierwszą powtórkę.
+# Tematy są wymieszane, ale kolejność nie zmienia się po odświeżeniu strony.
+def first_reviews(session: Session, account: Account, exam: str, topics: list[str]) -> list[int]:
+    found = studied_without_card(session, account.id, exam).where(READY_FOR_STUDENT)
+    if topics:
+        found = found.where(Topic.code.in_(topics))
+    return sorted(
+        session.scalars(found), key=lambda task_id: zlib.crc32(f"{account.id}-{task_id}".encode())
+    )
 
 
-# Najpierw zadania na dziś, najdawniej zaległe pierwsze, najwyżej tyle, ile pozwala dzienny
-# limit z profilu. Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem
+def without_skipped(task_ids: list[int], skipped: list[int]) -> list[int]:
+    return [task_id for task_id in task_ids if task_id not in skipped] or task_ids
+
+
+# Najpierw zadania na dziś, najdawniej zaległe pierwsze, potem z tematów przerobionych
+# z korepetytorem, razem najwyżej tyle, ile pozwala dzienny limit z profilu. Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem
 # tych, które i tak nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny
 # zostaje wspólny dla całego egzaminu.
 @router.get("/reviews/{exam}/next")
@@ -1003,7 +1036,8 @@ def next_review(
     cards = cards_of(account, exam)
     if topic:
         cards = cards.join(Topic, Topic.id == Task.topic_id).where(Topic.code == topic)
-    total = session.scalar(select(func.count()).select_from(cards.subquery()))
+    first = first_reviews(session, account, exam, [topic] if topic else [])
+    total = session.scalar(select(func.count()).select_from(cards.subquery())) + len(first)
     limit = daily_limit(session, account.id)
     done_today = session.scalar(
         select(func.count())
@@ -1017,18 +1051,22 @@ def next_review(
             Exam.code == exam,
         )
     )
-    due = session.scalars(cards.where(ReviewCard.due < tomorrow()).order_by(ReviewCard.due)).all()
-    left_today = max(0, min(len(due), limit - done_today))
+    due = session.scalars(cards.where(ReviewCard.due < tomorrow()).order_by(ReviewCard.due))
+    waiting = [card.task_id for card in due] + first
+    left_today = max(0, min(len(waiting), limit - done_today))
     if more:
-        upcoming = cards.where(ReviewCard.due < exam_start(session, account.id, exam))
-        pool = session.scalars(upcoming.order_by(ReviewCard.due).limit(len(skipped) + 1)).all()
+        upcoming = cards.where(
+            ReviewCard.due >= tomorrow(),
+            ReviewCard.due < exam_start(session, account.id, exam),
+        )
+        upcoming = upcoming.order_by(ReviewCard.due).limit(len(skipped) + 1)
+        pool = waiting + [card.task_id for card in session.scalars(upcoming)]
     else:
-        pool = due[:left_today]
-    card = first_not_skipped(list(pool), skipped)
+        pool = waiting[:left_today]
     shown = None
-    if card:
-        task = session.get(Task, card.task_id)
-        shown = task_for_student(session, task, review_variant(session, account, task, card))
+    if pool:
+        task = session.get(Task, without_skipped(pool, skipped)[0])
+        shown = task_for_student(session, task, review_variant(session, account, task))
     return {
         "task": shown,
         "cards": total,
@@ -1037,7 +1075,8 @@ def next_review(
     }
 
 
-# Losowe daje tylko zadania, które uczeń już robił, z wybranych tematów. Najpierw te, którym
+# Losowe daje tylko zadania, które uczeń już robił, także z tematów przerobionych
+# z korepetytorem, z wybranych tematów. Najpierw te, którym
 # minął termin powtórki, a gdy takich nie ma, dowolne z jego kart.
 @router.get("/random/{exam}")
 def random_task(
@@ -1051,12 +1090,13 @@ def random_task(
     if topics:
         cards = cards.join(Topic, Topic.id == Task.topic_id).where(Topic.code.in_(topics))
     all_cards = session.scalars(cards).all()
-    pool = [card for card in all_cards if card.due <= datetime.now(UTC)] or all_cards
-    candidates = [card for card in pool if card.task_id not in skipped] or pool
-    if not candidates:
+    first = first_reviews(session, account, exam, topics)
+    due = [card.task_id for card in all_cards if card.due <= datetime.now(UTC)] + first
+    pool = due or [card.task_id for card in all_cards]
+    if not pool:
         return {"task": None, "cards": 0}
-    card = random.choice(candidates)
-    return {"task": task_for_student(session, session.get(Task, card.task_id)), "cards": len(all_cards)}
+    task = session.get(Task, random.choice(without_skipped(pool, skipped)))
+    return {"task": task_for_student(session, task), "cards": len(all_cards) + len(first)}
 
 
 # Ile ostatnich rozwiązań tematu liczy się do skuteczności na mapie.
@@ -1083,7 +1123,14 @@ def progress(
     }
 
     solutions = session.execute(
-        select(Topic.code, Task.id, Solution.points, Task.max_points, Solution.created_at)
+        select(
+            Topic.code,
+            Task.id,
+            Solution.points,
+            Task.max_points,
+            Solution.created_at,
+            Solution.variant.is_(None),
+        )
         .join(Task, Task.id == Solution.task_id)
         .join(Topic, Topic.id == Task.topic_id)
         .join(Exam, Exam.id == Task.exam_id)
@@ -1095,10 +1142,11 @@ def progress(
         .order_by(Solution.created_at.desc())
     ).all()
     done: dict[str, set[int]] = {}
-    for code, task_id, points, max_points, created_at in solutions:
+    for code, task_id, points, max_points, created_at, original in solutions:
         topic = topics[code]
         topic.setdefault("last_activity", created_at.isoformat())
-        done.setdefault(code, set()).add(task_id)
+        if original:
+            done.setdefault(code, set()).add(task_id)
         if topic["recent"]["attempts"] < RECENT_SOLUTIONS:
             topic["recent"]["attempts"] += 1
             topic["recent"]["correct"] += points == max_points
@@ -1121,6 +1169,12 @@ def progress(
     ).all()
     for code, count in due:
         topics[code]["due"] = count
+    first = studied_without_card(session, account.id, exam).where(READY_FOR_STUDENT)
+    for code in session.scalars(first.with_only_columns(Topic.code)):
+        topics[code]["due"] += 1
+    for code in studied_topics(session, account.id, exam):
+        if code in topics:
+            topics[code]["done"] = topics[code]["total"]
     return {"topics": topics, "last_station": solutions[0][0] if solutions else None}
 
 

@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import Date, cast, func, select
+from sqlalchemy import Date, Select, cast, func, select
 from sqlalchemy.orm import Session
 
 from app.access import require_panel_password, require_password
@@ -135,6 +135,29 @@ def polish_day(moment):
     return cast(func.timezone("Europe/Warsaw", moment), Date)
 
 
+# Tematy zaznaczone przez korepetytora są dla ucznia zrobione w całości. Nic się przy tym nie
+# zapisuje w rozwiązaniach, więc po odznaczeniu wraca to, co uczeń naprawdę zrobił sam.
+def studied_topics(session: Session, account_id: int, exam: str) -> list[str]:
+    profile = session.get(Profile, account_id)
+    return profile.studied_topics.get(exam, []) if profile else []
+
+
+# Zadania z tych tematów, których uczeń jeszcze nie ocenił, więc nie mają karty powtórek.
+# Czekają w powtórkach od razu, a tempo wyznacza dzienny limit.
+def studied_without_card(session: Session, account_id: int, exam: str) -> Select:
+    cards = select(ReviewCard.task_id).where(ReviewCard.account_id == account_id)
+    return (
+        select(Task.id)
+        .join(Topic, Topic.id == Task.topic_id)
+        .join(Exam, Exam.id == Task.exam_id)
+        .where(
+            Exam.code == exam,
+            Topic.code.in_(studied_topics(session, account_id, exam)),
+            Task.id.not_in(cards),
+        )
+    )
+
+
 # Dane do wykresów postępu, które nie wynikają z samej mapy: dni nauki, skuteczność ostatnich
 # zadań i powtórki na najbliższe dni. Linie i stany tematów frontend liczy z postępu na mapie.
 @router.get("/stats/{exam}")
@@ -182,6 +205,10 @@ def read_stats(
             .group_by(due_day)
         ).all()
     )
+    waiting = studied_without_card(session, account.id, exam).where(
+        Task.review_status == "sprawdzone"
+    )
+    due[today] = due.get(today, 0) + len(session.scalars(waiting).all())
     overdue = session.scalar(
         select(func.count())
         .select_from(ReviewCard)

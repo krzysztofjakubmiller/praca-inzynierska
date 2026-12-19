@@ -1,4 +1,5 @@
 import json
+import math
 import random
 import re
 from functools import lru_cache
@@ -576,6 +577,56 @@ def checked_template(session: Session, task: Task) -> Template | None:
 def pick_variant(session: Session, task: Task, seed: int) -> dict | None:
     template = checked_template(session, task)
     return draw_values(template, seed, task.answer_format) if template else None
+
+
+# Wersja zadania do powtórki: None to oryginał, liczby to wariant. Oryginał i każdy wariant mają
+# taką samą szansę, ale najpierw przychodzą te, których uczeń nie robił (done: liczby z jego
+# rozwiązań, None przy oryginale). Po zrobieniu wszystkich losuje znowu z całości.
+# Układy liczb idą w losowej kolejności bez powtórzeń, bo wypisanie wszystkich trwałoby przy
+# niektórych zadaniach kilka sekund.
+def pick_version(
+    session: Session, task: Task, seed: int, done: list[dict | None]
+) -> dict | None:
+    template = checked_template(session, task)
+    if template is None:
+        return None
+    options = {name: param.options() for name, param in template.params.items()}
+    count = math.prod(len(values) for values in options.values())
+    original = seen_by_student(render(template, template.original))
+    # Porównanie po wyglądzie, bo różne liczby dają czasem tę samą treść.
+    done_texts = {
+        seen_by_student(render(template, variant))
+        for variant in done
+        if variant is not None and is_variant(template, variant)
+    }
+    if None in done:
+        done_texts.add(original)
+    repeated = []
+    # Numer o jeden większy od ostatniego układu oznacza oryginał.
+    order = random.Random(seed).sample(range(count + 1), min(count + 1, MAX_DRAWS))
+    for index in order:
+        if index == count:
+            params, text = None, original
+        else:
+            params = {}
+            for name, values in options.items():
+                index, position = divmod(index, len(values))
+                params[name] = to_json(values[position])
+            try:
+                if not conditions_hold(template, all_values(template, params)):
+                    continue
+                rendered = render(template, params)
+            except Unreadable:
+                continue
+            text = seen_by_student(rendered)
+            if text == original or has_equal_choices(rendered, task.answer_format):
+                continue
+            if variant_problems(rendered, task.answer_format):
+                continue
+        if text not in done_texts:
+            return params
+        repeated.append(params)
+    return repeated[0] if repeated else None
 
 
 def is_variant(template: Template, variant: dict) -> bool:

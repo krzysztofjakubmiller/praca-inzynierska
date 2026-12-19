@@ -18,6 +18,7 @@ from app.models import (
     TaskFilter,
     TopicFilter,
 )
+from app.profile import default_profile
 from tests.test_task import make_task
 
 KEY = "klucz-sesji-testowej"
@@ -781,6 +782,65 @@ def test_progress_without_solutions_shows_only_totals(client, account, task):
         "recent": {"attempts": 0, "correct": 0},
     }
     assert response["last_station"] is None
+
+
+def mark_studied(session, account, *topics):
+    profile = session.get(Profile, account.id)
+    if profile is None:
+        profile = Profile(account_id=account.id, **default_profile().model_dump())
+        session.add(profile)
+    profile.studied_topics = {"matura-podstawowa": list(topics)}
+    session.flush()
+
+
+def read_topic(client):
+    progress = client.get("/api/practice/progress/matura-podstawowa", headers=COOKIE).json()
+    tasks = client.get("/api/practice/topic/matura-podstawowa/logarytmy/tasks", headers=COOKIE)
+    left = client.get("/api/practice/topic/matura-podstawowa/logarytmy/next", headers=COOKIE)
+    return (
+        progress["topics"]["logarytmy"]["done"],
+        [row["points"] for row in tasks.json()["tasks"]],
+        left.json()["left"],
+    )
+
+
+def test_studied_topic_looks_done_and_unmarking_brings_back_the_real_state(
+    client, account, task, session
+):
+    make_task(session, number=6, review_status="sprawdzone")
+    make_task(session, number=7, review_status="sprawdzone")
+    solve(client, task.id, answer="C")
+    before = read_topic(client)
+
+    mark_studied(session, account, "logarytmy")
+    marked = read_topic(client)
+    mark_studied(session, account)
+
+    assert (before[0], before[2]) == (1, 2)
+    assert (marked[0], marked[2]) == (3, 0)
+    assert None not in marked[1]
+    assert read_topic(client) == before
+
+
+def test_tasks_of_a_studied_topic_wait_in_reviews(client, account, task, session):
+    other = make_task(session, number=6, review_status="sprawdzone")
+    add_card(session, account, other, NOW - timedelta(days=1))
+    assert next_review(client)["cards"] == 1
+
+    mark_studied(session, account, "logarytmy")
+    review = next_review(client)
+
+    assert (review["task"]["id"], review["cards"], review["left_today"]) == (other.id, 2, 2)
+    assert next_review(client, other.id)["task"]["id"] == task.id
+    assert next_review(client, topic="potegi")["task"] is None
+    progress = client.get("/api/practice/progress/matura-podstawowa", headers=COOKIE).json()
+    assert progress["topics"]["logarytmy"]["due"] == 2
+
+    rate(client, solve(client, task.id, answer="C", mode="powtorka").json()["id"], "latwy")
+
+    assert next_review(client)["left_today"] == 1
+    mark_studied(session, account)
+    assert next_review(client)["cards"] == 2
 
 
 @pytest.fixture
