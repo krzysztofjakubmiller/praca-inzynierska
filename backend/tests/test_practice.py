@@ -16,6 +16,7 @@ from app.models import (
     ReviewCard,
     Solution,
     TaskFilter,
+    Topic,
     TopicFilter,
 )
 from app.profile import default_profile
@@ -782,6 +783,33 @@ def test_progress_without_solutions_shows_only_totals(client, account, task):
         "recent": {"attempts": 0, "correct": 0},
     }
     assert response["last_station"] is None
+
+
+@pytest.mark.parametrize("topic, has_card", [("logarytmy", True), ("potegi", False)])
+def test_tutor_gets_the_formula_card_of_the_topic(
+    client, account, session, monkeypatch, topic, has_card
+):
+    described = []
+
+    def fake_answer(task_text, messages, checked, *image):
+        described.append(task_text)
+        yield "Zajrzyj do karty."
+        yield model_reply("Zajrzyj do karty.")
+
+    monkeypatch.setattr(practice, "answer_question", fake_answer)
+    task = make_task(session, number=6, review_status="sprawdzone")
+    task.topic_id = session.scalar(
+        select(Topic.id).where(Topic.code == topic, Topic.exam_id == task.exam_id)
+    )
+    session.flush()
+
+    client.post(
+        f"/api/practice/tasks/{task.id}/question",
+        json={"messages": [{"role": "user", "content": "Pomóż zacząć"}], "checked": False},
+        headers=COOKIE,
+    )
+
+    assert ("Wybrane wzory matematyczne" in described[0]) is has_card
 
 
 def mark_studied(session, account, *topics):

@@ -20,6 +20,7 @@ from app.accounts import current_account
 from app.db import get_session
 from app.equivalence import KINDS, equivalent, read_latex, same_with_unit
 from app.figures import figures_with_points
+from app.formula_card import formula_card
 from app.grading import (
     DYSCALCULIA_GENERAL_RULES,
     GENERAL_NOTES,
@@ -677,6 +678,7 @@ def ask_about_task(
         raise HTTPException(status_code=422, detail=["Wpisz pytanie."])
     messages = [message.model_dump() for message in body.messages]
     described = task_for_model(task, original if variant and stored is None else None)
+    described += formula_card(session.get(Topic, task.topic_id).code)
     if latest is None:
         latest = session.scalar(
             select(Solution)
