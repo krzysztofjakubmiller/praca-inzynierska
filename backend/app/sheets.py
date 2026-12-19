@@ -1,3 +1,4 @@
+import json
 import random
 import re
 from datetime import UTC, datetime
@@ -12,6 +13,7 @@ from app.accounts import current_account
 from app.db import get_session
 from app.models import (
     Account,
+    AiRequest,
     Exam,
     Profile,
     SheetAttempt,
@@ -643,6 +645,76 @@ def check_task(
         "max_points": task.max_points,
         "answer": answer_key(task),
     }
+
+
+# Nieoddane podejście ze sprawdzonymi zadaniami, gdy przeglądarka nie ma swojego zapisu: uczeń
+# zmienił urządzenie albo przeglądarka wyczyściła dane. Niesprawdzonych odpowiedzi tu nie ma.
+@router.get("/{exam}/{key}/rozpoczete")
+def unfinished_attempt(
+    exam: ExamCode,
+    key: str,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    attempt = session.scalar(
+        select(SheetAttempt)
+        .join(Exam, Exam.id == SheetAttempt.exam_id)
+        .where(
+            SheetAttempt.account_id == account.id,
+            SheetAttempt.composition_key == key,
+            Exam.code == exam,
+        )
+        .order_by(SheetAttempt.id.desc())
+        .limit(1)
+    )
+    if attempt is None or attempt.finished_at:
+        return None
+    tasks, _ = composition_tasks(session, exam, key)
+    by_id = {task.id: task for task in tasks}
+    solutions = session.scalars(
+        select(Solution).where(Solution.sheet_attempt_id == attempt.id).order_by(Solution.id)
+    ).all()
+    return {
+        "attempt_id": attempt.id,
+        "started_at": attempt.started_at.isoformat(),
+        "last_at": max(solution.created_at for solution in solutions).isoformat(),
+        "solutions": [
+            {
+                "task_id": solution.task_id,
+                "answer": solution.answer,
+                "answers": (solution.open_answer or {}).get("answers"),
+                "seconds": solution.seconds,
+                "checked": {
+                    "id": solution.id,
+                    "points": solution.points,
+                    "max_points": by_id[solution.task_id].max_points,
+                    "answer": answer_key(by_id[solution.task_id]),
+                    **best_grade(session, solution),
+                },
+            }
+            for solution in solutions
+        ],
+    }
+
+
+# Wyjaśnienie konduktora z oceny, która dała zapisane punkty.
+def best_grade(session: Session, solution: Solution) -> dict:
+    if (solution.open_answer or {}).get("checked") != "ai":
+        return {}
+    requests = session.scalars(
+        select(AiRequest)
+        .where(AiRequest.solution_id == solution.id, AiRequest.kind == "ocena")
+        .order_by(AiRequest.id.desc())
+    )
+    for request in requests:
+        graded = json.loads(request.reply)
+        if graded["readable"] and graded["points"] == solution.points:
+            return {
+                "explanation": graded["explanation"],
+                "reading": graded["reading"],
+                "request_id": request.id,
+            }
+    return {}
 
 
 # Oddanie całego arkusza. Zadanie bez odpowiedzi ma w wyniku 0 pkt, ale nie dostaje rozwiązania

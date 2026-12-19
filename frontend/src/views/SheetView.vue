@@ -11,6 +11,7 @@ import {
   checkedResult,
   checksTasks,
   checkTask,
+  countPause,
   dropProgress,
   elapsedSeconds,
   formatTime,
@@ -20,10 +21,13 @@ import {
   liveScore,
   loadProgress,
   loadSheet,
+  loadUnfinished,
   openTask,
   pacePercent,
   pause,
+  pauseAt,
   planLead,
+  restoreProgress,
   resume,
   saveProgress,
   sheetNumbers,
@@ -33,6 +37,7 @@ import {
   taskNumber,
   type Sheet,
   type SheetProgress,
+  type UnfinishedAttempt,
 } from '@/sheets'
 
 const props = defineProps<{ exam: string; sheetKey: string }>()
@@ -46,6 +51,35 @@ const busy = ref(false)
 const confirming = ref(false)
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
+// Rozpoczęte podejście z serwera, gdy ta przeglądarka nie ma swojego zapisu.
+const unfinished = ref<UnfinishedAttempt | null>(null)
+
+// Po tylu minutach bez ruchu zegar cofa się do ostatniego ruchu. Krócej się nie da, bo długie
+// zadanie liczy się na kartce, bez dotykania ekranu.
+const IDLE_MINUTES = 30
+const MOVES = ['pointerdown', 'pointermove', 'keydown', 'scroll']
+let movedAt = Date.now()
+const idle = ref(false)
+// Strona schowana: zablokowany telefon albo inna karta. Zegar stoi, ale zadanie zostaje na
+// ekranie, bo inaczej po zrobieniu zdjęcia aparatem znikałaby rozmowa z konduktorem.
+const away = ref(false)
+
+// Przy liczeniu na kartce telefon sam by się zablokował i zatrzymał zegar, więc podczas
+// rozwiązywania ekran nie gaśnie.
+let screenLock: WakeLockSentinel | null = null
+
+async function keepScreenOn(running: boolean) {
+  if (!running) {
+    await screenLock?.release()
+    screenLock = null
+    return
+  }
+  try {
+    screenLock = await navigator.wakeLock.request('screen')
+  } catch {
+    // Starsza przeglądarka albo tryb oszczędzania baterii: ekran gaśnie jak zwykle.
+  }
+}
 
 const task = computed(() => sheet.value?.tasks[progress.value?.current ?? 0] ?? null)
 const elapsed = computed(() => (progress.value ? elapsedSeconds(progress.value, now.value) : 0))
@@ -107,7 +141,14 @@ async function load() {
     const saved = loadProgress(props.exam, props.sheetKey)
     // Zapis z innego składu arkusza (np. po poprawce zadań) nie pasuje do zadań, więc przepada.
     const fits = saved && sheet.value.tasks.every((item) => saved.given[item.id])
+    // Zapis z idącym zegarem zostaje po nagłym zamknięciu przeglądarki.
+    if (fits && saved.pausedAt === null) {
+      pauseAt(saved, sheet.value.tasks, saved.savedAt ?? saved.enteredAt)
+    }
     progress.value = fits ? saved : null
+    if (!fits && checking.value) {
+      unfinished.value = await loadUnfinished(props.exam, props.sheetKey)
+    }
   } catch (error) {
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
@@ -115,6 +156,45 @@ async function load() {
     }
     if (error instanceof Rejected) problem.value = error.problems.join(' ')
     else offline.value = true
+  }
+}
+
+function restore() {
+  progress.value = restoreProgress(sheet.value!.tasks, unfinished.value!)
+  goOn()
+}
+
+function goOn() {
+  resume(progress.value!, Date.now())
+  idle.value = false
+}
+
+function countIdle() {
+  countPause(progress.value!)
+  idle.value = false
+}
+
+function checkIdle() {
+  if (progress.value?.pausedAt !== null || Date.now() - movedAt < IDLE_MINUTES * 60_000) return
+  pauseAt(progress.value, sheet.value!.tasks, movedAt)
+  idle.value = true
+}
+
+// Najpierw sprawdzenie: po wybudzeniu komputera pierwszy ruch myszy ukryłby długą przerwę.
+function onMove() {
+  checkIdle()
+  movedAt = Date.now()
+}
+
+function onVisibility() {
+  if (document.hidden) {
+    checkIdle()
+    away.value = progress.value?.pausedAt === null
+    stopOnLeave()
+  } else {
+    if (away.value && progress.value) resume(progress.value, Date.now())
+    away.value = false
+    movedAt = Date.now()
   }
 }
 
@@ -178,16 +258,29 @@ watch(
   { deep: true },
 )
 
+watch(
+  () => progress.value !== null && progress.value.pausedAt === null,
+  (running) => keepScreenOn(running),
+)
+
 onMounted(() => {
   load()
-  timer = setInterval(() => (now.value = Date.now()), 1000)
+  timer = setInterval(() => {
+    now.value = Date.now()
+    checkIdle()
+  }, 1000)
   window.addEventListener('pagehide', stopOnLeave)
+  document.addEventListener('visibilitychange', onVisibility)
+  for (const move of MOVES) document.addEventListener(move, onMove, { passive: true })
 })
 
 onBeforeUnmount(() => {
   clearInterval(timer)
   window.removeEventListener('pagehide', stopOnLeave)
+  document.removeEventListener('visibilitychange', onVisibility)
+  for (const move of MOVES) document.removeEventListener(move, onMove)
   stopOnLeave()
+  keepScreenOn(false)
 })
 </script>
 
@@ -248,22 +341,44 @@ onBeforeUnmount(() => {
               zmienić. Zadania otwarte ocenia konduktor ze zdjęcia rozwiązania.
             </template>
             <template v-else>Odpowiedzi sprawdzimy dopiero po oddaniu arkusza.</template>
-            Zegar możesz zatrzymać, a wyjście ze strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem
-            i z innymi uczniami.
+            Zegar możesz zatrzymać, a zablokowanie telefonu albo wyjście ze strony zatrzymuje go
+            samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem i z innymi uczniami.
           </p>
           <p v-if="studied" class="sheet__hint">
             ★ {{ studied }} {{ plural(studied, TASK_FORMS) }} z tematów już przerabianych,
             {{ sheet.tasks.length - studied }} z nowych.
           </p>
-          <button type="button" class="button" @click="start">Zacznij arkusz</button>
+          <template v-if="unfinished">
+            <p>
+              Masz rozpoczęty ten arkusz: {{ unfinished.solutions.length }} z
+              {{ sheet.tasks.length }} zadań sprawdzonych, ostatnie
+              {{ new Date(unfinished.last_at).toLocaleDateString('pl-PL', { dateStyle: 'long' }) }}.
+            </p>
+            <div class="sheet__steps">
+              <button type="button" class="button" @click="restore">Dokończ</button>
+              <button type="button" class="button button--quiet" @click="start">
+                Zacznij od nowa
+              </button>
+            </div>
+          </template>
+          <button v-else type="button" class="button" @click="start">Zacznij arkusz</button>
         </section>
 
-        <section v-else-if="progress.pausedAt !== null" class="sheet__card sheet__intro">
+        <section v-else-if="progress.pausedAt !== null && !away" class="sheet__card sheet__intro">
           <p>Zegar zatrzymany.</p>
+          <p v-if="idle">
+            Przez {{ IDLE_MINUTES }} minut nic się tu nie działo, więc zegar cofnął się do ostatniego
+            ruchu.
+          </p>
           <p class="sheet__hint">
             Zostało {{ formatTime(Math.max(left, 0)) }}. Zadania są schowane do wznowienia.
           </p>
-          <button type="button" class="button" @click="resume(progress, Date.now())">Wznów</button>
+          <div class="sheet__steps">
+            <button type="button" class="button" @click="goOn">Wznów</button>
+            <button v-if="idle" type="button" class="button button--quiet" @click="countIdle">
+              Dolicz, liczę na kartce
+            </button>
+          </div>
         </section>
 
         <template v-else-if="task">

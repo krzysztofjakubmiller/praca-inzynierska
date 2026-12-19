@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetView from '../SheetView.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
@@ -48,6 +48,7 @@ const sheet: Sheet = {
 }
 
 let sent: { url: string; body: unknown }[]
+let unfinished: unknown
 
 function answer(body: unknown) {
   return new Response(JSON.stringify(body))
@@ -75,11 +76,12 @@ async function open(key = KEY) {
 beforeEach(() => {
   localStorage.clear()
   sent = []
+  unfinished = null
   vi.stubGlobal('scrollTo', vi.fn<typeof window.scrollTo>())
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (url, options) => {
-      if (!options?.body) return answer(sheet)
+      if (!options?.body) return answer(String(url).endsWith('/rozpoczete') ? unfinished : sheet)
       const body = JSON.parse(options.body as string)
       sent.push({ url: String(url), body })
       const open = body.answer.task_id === 2
@@ -131,6 +133,7 @@ it('dowód idzie do oceny konduktora, a jego punkty zostają przy zadaniu', asyn
   progress.attemptId = 9
   saveProgress(EXAM, KEY, progress)
   const { view, button } = await open()
+  await button('Wznów')!.trigger('click')
   const tutor = view.getComponent(AiTutor)
 
   await button('Oddaj dowód konduktorowi')!.trigger('click')
@@ -156,12 +159,79 @@ it('dowód idzie do oceny konduktora, a jego punkty zostają przy zadaniu', asyn
   expect(loadProgress(EXAM, KEY)!.given[2]!.checked!.points).toBe(1)
 })
 
+it('bez zapisu w przeglądarce wczytuje rozpoczęty arkusz z serwera', async () => {
+  unfinished = {
+    attempt_id: 9,
+    started_at: '2026-12-19T10:00:00Z',
+    last_at: '2026-12-19T12:00:00Z',
+    solutions: [
+      {
+        task_id: 1,
+        answer: 'A',
+        answers: null,
+        seconds: 60,
+        checked: { id: 21, points: 0, max_points: 1, answer: 'B' },
+      },
+    ],
+  }
+  const { view, button } = await open()
+  expect(view.text()).toContain('1 z 2 zadań sprawdzonych, ostatnie 19 grudnia 2026.')
+
+  await button('Dokończ')!.trigger('click')
+  expect(view.find('.sheet__clock').text()).toContain('2:59:00')
+  expect(view.find('.sheet__meta').text()).toContain('Zadanie 2')
+  await view.findAll('.sheet__number')[0]!.trigger('click')
+  expect(view.text()).toContain('Źle. Poprawna odpowiedź: B')
+  expect(loadProgress(EXAM, KEY)!.attemptId).toBe(9)
+})
+
+describe('zostawiony arkusz', () => {
+  const MINUTE = 60_000
+  beforeEach(() => void vi.useFakeTimers({ now: Date.parse('2026-12-19T10:00:00Z') }))
+  afterEach(() => void vi.useRealTimers())
+
+  function hide(hidden: boolean) {
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden)
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  it('zablokowany telefon zatrzymuje zegar, a po powrocie zadanie jest od razu na ekranie', async () => {
+    const { view, button } = await open()
+    await button('Zacznij arkusz')!.trigger('click')
+    vi.advanceTimersByTime(2 * MINUTE)
+    hide(true)
+    vi.advanceTimersByTime(300 * MINUTE)
+    hide(false)
+    await flushPromises()
+
+    expect(view.find('.sheet-task').exists()).toBe(true)
+    expect(view.find('.sheet__clock').text()).toContain('2:58:00')
+    view.unmount()
+  })
+
+  it('po pół godziny bez ruchu cofa zegar, a uczeń może doliczyć ten czas', async () => {
+    const { view, button } = await open()
+    await button('Zacznij arkusz')!.trigger('click')
+    vi.advanceTimersByTime(5 * MINUTE)
+    document.dispatchEvent(new Event('pointerdown'))
+    vi.advanceTimersByTime(40 * MINUTE)
+    await flushPromises()
+
+    expect(view.text()).toContain('zegar cofnął się do ostatniego')
+    expect(view.find('.sheet__clock').text()).toContain('2:55:00')
+    await button('Dolicz, liczę na kartce')!.trigger('click')
+    expect(view.find('.sheet__clock').text()).toContain('2:15:00')
+    view.unmount()
+  })
+})
+
 it('arkusz CKE sprawdza odpowiedzi dopiero po oddaniu', async () => {
   saveProgress(EXAM, 'maj-2026-5-2023', {
     ...startProgress(sheet.tasks, Date.now()),
     given: { 1: emptyGiven(sheet.tasks[0]!), 2: emptyGiven(sheet.tasks[1]!) },
   })
   const { view, button } = await open('maj-2026-5-2023')
+  await button('Wznów')!.trigger('click')
 
   expect(button('Następne')).toBeDefined()
   expect(view.find('.sheet__stats').exists()).toBe(false)

@@ -13,8 +13,11 @@ import {
   liveScore,
   openTask,
   pacePercent,
+  countPause,
   pause,
+  pauseAt,
   planLead,
+  restoreProgress,
   resume,
   scoreGroups,
   sheetNumbers,
@@ -145,6 +148,37 @@ describe('sheetNumbers', () => {
 })
 
 describe('czas zadań', () => {
+  it('cofa zegar do ostatniego ruchu, a na prośbę dolicza ten czas z powrotem', () => {
+    const progress = startProgress(sheet.tasks, 0)
+    pauseAt(progress, sheet.tasks, 60 * SECOND)
+    expect(elapsedSeconds(progress, 5 * 3600 * SECOND)).toBe(60)
+    expect(progress.given[1]!.seconds).toBe(60)
+
+    countPause(progress)
+    openTask(progress, sheet.tasks, 1, 2000 * SECOND)
+    expect(progress.given[1]!.seconds).toBe(2000)
+    expect(elapsedSeconds(progress, 2000 * SECOND)).toBe(2000)
+
+    // Ostatni ruch sprzed wejścia do zadania nie daje ujemnego czasu.
+    pauseAt(progress, sheet.tasks, 1500 * SECOND)
+    expect(progress.given[2]!.seconds).toBe(0)
+  })
+
+  it('odtwarza arkusz z serwera z czasem sprawdzonych zadań', () => {
+    const checked = { id: 5, points: 1, max_points: 1, answer: 'B' }
+    const progress = restoreProgress(sheet.tasks, {
+      attempt_id: 9,
+      started_at: '2026-12-19T10:00:00Z',
+      last_at: '2026-12-19T15:00:00Z',
+      solutions: [{ task_id: 1, answer: 'B', answers: null, seconds: 90, checked }],
+    })
+
+    expect(progress.attemptId).toBe(9)
+    expect(progress.given[1]).toMatchObject({ answer: 'B', seconds: 90, checked })
+    expect(progress.current).toBe(1)
+    expect(elapsedSeconds(progress, Date.parse('2026-12-26T10:00:00Z'))).toBe(90)
+  })
+
   it('liczy czas zadania przy każdym powrocie do niego', () => {
     const progress = startProgress(sheet.tasks, 0)
     openTask(progress, sheet.tasks, 1, 30 * SECOND)

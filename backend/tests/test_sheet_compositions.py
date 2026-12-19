@@ -261,6 +261,57 @@ def test_tutor_points_from_before_handing_in_stay_in_the_result(client, checkabl
     assert (result["points"], result["tasks"][1]["tutor_graded"]) == (1, True)
 
 
+def test_unfinished_sheet_comes_back_from_the_server(client, session, checkable, monkeypatch):
+    may, december, path = checkable
+    assert client.get(f"{path}/rozpoczete", headers=COOKIE).json() is None
+    attempt_id = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]
+    proof = check(client, path, attempt_id, task_id=december.id, answers=["4"]).json()
+    grades = iter([1, 0])
+    monkeypatch.setattr(practice, "grade", lambda *args, **details: (
+        lambda points: Grade(
+            points=points, explanation=f"Ocena na {points}.", reading="x = 4", model="model",
+            reply=model_reply(
+                f'{{"readable": true, "points": {points},'
+                f' "explanation": "Ocena na {points}.", "reading": "x = 4"}}'
+            ),
+        )
+    )(next(grades)))
+    for _ in range(2):
+        client.post(
+            f"/api/practice/tasks/{december.id}/grade", headers=COOKIE,
+            json={"mode": "arkusz", "solution_id": proof["id"], "text": "opis"},
+        )
+
+    saved = client.get(f"{path}/rozpoczete", headers=COOKIE).json()
+
+    assert saved["attempt_id"] == attempt_id
+    closed, opened = saved["solutions"]
+    assert (closed["task_id"], closed["answer"], closed["seconds"]) == (may.id, "D", 5)
+    assert closed["checked"]["answer"] == may.answer
+    assert opened["answers"] == ["4"]
+    # Druga, słabsza ocena nie zmieniła punktów, więc wraca wyjaśnienie pierwszej.
+    assert (opened["checked"]["points"], opened["checked"]["explanation"]) == (1, "Ocena na 1.")
+
+
+def test_only_the_latest_unfinished_attempt_of_the_student_comes_back(client, session, checkable):
+    may, _, path = checkable
+    first = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]
+    latest = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]
+    assert client.get(f"{path}/rozpoczete", headers=COOKIE).json()["attempt_id"] == latest
+
+    body = {**STARTED, "attempt_id": latest, "paused_seconds": 0, "answers": []}
+    assert client.post(path, json=body, headers=COOKIE).status_code == 200
+    assert client.get(f"{path}/rozpoczete", headers=COOKIE).json() is None
+
+    other = Account(email="ktos@example.com", password_hash="skrot")
+    session.add(other)
+    session.flush()
+    session.get(SheetAttempt, latest).account_id = other.id
+    session.get(SheetAttempt, first).account_id = other.id
+    session.flush()
+    assert client.get(f"{path}/rozpoczete", headers=COOKIE).json() is None
+
+
 def test_started_attempt_of_someone_else_is_hidden(client, session, checkable):
     may, _, path = checkable
     attempt_id = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]

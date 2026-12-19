@@ -128,6 +128,23 @@ export interface SheetProgress {
   given: Record<number, SheetGiven>
   /** Podejście na serwerze, które powstaje przy pierwszym sprawdzonym zadaniu. */
   attemptId?: number
+  /** Kiedy ostatnio zapisano stan, czyli ostatnia zmiana odpowiedzi albo zadania. */
+  savedAt?: number
+}
+
+/** Nieoddane podejście z serwera: tylko sprawdzone zadania. */
+export interface UnfinishedAttempt {
+  attempt_id: number
+  started_at: string
+  /** Kiedy sprawdzono ostatnie zadanie. */
+  last_at: string
+  solutions: {
+    task_id: number
+    answer: string | null
+    answers: string[] | null
+    seconds: number
+    checked: CheckedTask
+  }[]
 }
 
 const MONTHS = [
@@ -301,6 +318,47 @@ export function resume(progress: SheetProgress, now: number) {
   progress.enteredAt = now
 }
 
+/**
+ * Zatrzymuje zegar wstecz, w chwili ostatniego śladu ucznia, żeby zostawiony arkusz nie nabił
+ * godzin. Nie wcześniej niż wejście do zadania, bo jego czas wyszedłby ujemny.
+ */
+export function pauseAt(progress: SheetProgress, tasks: PracticeTask[], at: number) {
+  pause(progress, tasks, Math.max(at, progress.enteredAt))
+}
+
+/** Wznawia zegar tak, jakby go nie zatrzymano: uczeń w tym czasie liczył na kartce. */
+export function countPause(progress: SheetProgress) {
+  progress.pausedAt = null
+}
+
+/**
+ * Postęp odtworzony z serwera, z zegarem zatrzymanym na ostatnim sprawdzonym zadaniu. Serwer nie
+ * zna przerw, więc czasem arkusza jest suma czasów sprawdzonych zadań.
+ */
+export function restoreProgress(
+  tasks: PracticeTask[],
+  attempt: UnfinishedAttempt,
+): SheetProgress {
+  const progress = startProgress(tasks, Date.parse(attempt.started_at))
+  progress.attemptId = attempt.attempt_id
+  progress.pausedAt = Date.parse(attempt.last_at)
+  const solving = attempt.solutions.reduce((sum, solution) => sum + solution.seconds, 0)
+  progress.pausedSeconds = (progress.pausedAt - progress.startedAt) / 1000 - solving
+  for (const solution of attempt.solutions) {
+    const answers = solution.answers ?? []
+    progress.given[solution.task_id] = {
+      answer: solution.answer ?? '',
+      answers,
+      readable: answers.map((answer) => (answer ? true : null)),
+      seconds: solution.seconds,
+      checked: solution.checked,
+    }
+  }
+  const next = tasks.findIndex((task) => !progress.given[task.id]!.checked)
+  progress.current = Math.max(next, 0)
+  return progress
+}
+
 /** Dowodu nie wpisuje się w arkuszu, więc liczy się jako zrobiony, gdy uczeń przy nim był. */
 export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
   switch (task.answer_format) {
@@ -443,7 +501,7 @@ export function loadProgress(exam: string, key: string): SheetProgress | null {
 }
 
 export function saveProgress(exam: string, key: string, progress: SheetProgress) {
-  localStorage.setItem(storageKey(exam, key), JSON.stringify(progress))
+  localStorage.setItem(storageKey(exam, key), JSON.stringify({ ...progress, savedAt: Date.now() }))
 }
 
 export function dropProgress(exam: string, key: string) {
@@ -489,6 +547,10 @@ export function sheetsPage(exam: string, check: number | null, key?: string) {
 
 export function loadSheet(exam: string, key: string): Promise<Sheet> {
   return request(`/${exam}/${key}`)
+}
+
+export function loadUnfinished(exam: string, key: string): Promise<UnfinishedAttempt | null> {
+  return request(`/${exam}/${key}/rozpoczete`)
 }
 
 export function handIn(
