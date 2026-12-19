@@ -124,6 +124,45 @@ describe('TaskFigure', () => {
     expect(width(false)).toBe(28 + 400 + 19 + 28)
   })
 
+  it('draws one grid cell per axis step', () => {
+    const wrapper = draw({
+      type: 'uklad-wspolrzednych',
+      x: [0, 25],
+      y: [0, 200],
+      x_step: 5,
+      y_step: 50,
+      graphs: [
+        {
+          kind: 'liniowa',
+          from: 0,
+          to: 20,
+          through: [
+            [0, 0],
+            [20, 200],
+          ],
+        },
+      ],
+    })
+
+    expect(wrapper.findAll('.coordinate-plane__grid path')).toHaveLength(6 + 5)
+    expect(wrapper.findAll('.coordinate-plane__number').map((label) => label.text())).toEqual([
+      '0',
+      '5',
+      '10',
+      '15',
+      '20',
+      '25',
+      '50',
+      '100',
+      '150',
+      '200',
+    ])
+    const [left, bottom, top] = [28, 28 + 4 * 32, 28]
+    expect(wrapper.find('.coordinate-plane__graph').attributes('d')).toBe(
+      `M${left}.0 ${bottom}.0 L${left + 4 * 32}.0 ${top}.0`,
+    )
+  })
+
   it('keeps axis numbers readable when a coordinate plane is shown smaller than drawn', async () => {
     const wrapper = draw({ type: 'uklad-wspolrzednych', x: [-6, 6], y: [-2, 2] })
     const svg = wrapper.find('svg')
@@ -230,11 +269,7 @@ describe('TaskFigure', () => {
 
     expect(wrapper.find('.plane-figure__fill').exists()).toBe(true)
     expect(wrapper.findAll('.plane-figure__line--dashed')).toHaveLength(1)
-    expect(wrapper.findAll('.figure-label').map((label) => label.text())).toEqual([
-      '5',
-      'A',
-      'C',
-    ])
+    expect(wrapper.findAll('.figure-label').map((label) => label.text())).toEqual(['5', 'A', 'C'])
   })
 
   it('colors a background without outline and puts an arrow on a segment', () => {

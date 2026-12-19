@@ -149,6 +149,9 @@ class CoordinatePlane(Strict):
     type: Literal["uklad-wspolrzednych"]
     x: tuple[int, int]
     y: tuple[int, int]
+    # Ile jednostek osi ma jedna kratka, np. 15 minut w poziomie i 20 km w pionie.
+    x_step: int = Field(default=1, gt=0)
+    y_step: int = Field(default=1, gt=0)
     grid: bool = True
     # Bez osi zostaje sama kratka z napisami, np. temperatury zapisane na kartce w kratkę.
     axes: bool = True

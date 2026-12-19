@@ -23,6 +23,9 @@ const OVERHANG = 19
 
 const clipId = useId()
 
+// Litera stoi przy grocie osi, a dłuższa nazwa, np. "czas, min", pod liczbami albo obok osi.
+const longName = (name: string | undefined) => (name ?? '').length > 2
+
 // Brakujące kratki do wspólnej szerokości dokładamy po połowie z obu stron.
 function widened([low, high]: Point, span: number | undefined): Point {
   const missing = Math.max(0, (span ?? 0) - (high - low))
@@ -36,16 +39,20 @@ const x1 = computed(() => xRange.value[1])
 const y0 = computed(() => yRange.value[0])
 const y1 = computed(() => yRange.value[1])
 const grid = computed(() => props.figure.grid ?? true)
+const xStep = computed(() => props.figure.x_step ?? 1)
+const yStep = computed(() => props.figure.y_step ?? 1)
+const columns = computed(() => (x1.value - x0.value) / xStep.value)
+const rows = computed(() => (y1.value - y0.value) / yStep.value)
 const unit = computed(() =>
-  grid.value ? UNIT : Math.max(UNIT, MIN_SIDE / Math.max(x1.value - x0.value, y1.value - y0.value)),
+  grid.value ? UNIT : Math.max(UNIT, MIN_SIDE / Math.max(columns.value, rows.value)),
 )
 
-const sx = (x: number) => PAD + (x - x0.value) * unit.value
-const sy = (y: number) => PAD + (y1.value - y) * unit.value
+const sx = (x: number) => PAD + ((x - x0.value) / xStep.value) * unit.value
+const sy = (y: number) => PAD + ((y1.value - y) / yStep.value) * unit.value
 const screen = (point: Point): [number, number] => [sx(point[0]), sy(point[1])]
 
 const width = computed(() => sx(x1.value) + OVERHANG + PAD)
-const height = computed(() => sy(y0.value) + PAD)
+const height = computed(() => sy(y0.value) + (longName(props.figure.x_name) ? 2 : 1) * PAD)
 
 // Na wąskim ekranie rysunek się zmniejsza, a z nim napisy. Napisy rosną więc w jednostkach SVG
 // tak, żeby liczby przy osiach miały na ekranie co najmniej MIN_NUMBER px, a margines rośnie
@@ -79,23 +86,23 @@ const viewBox = computed(() => {
   return `${-m} ${-m} ${width.value + 2 * m} ${height.value + 2 * m}`
 })
 
-function integers(from: number, to: number): number[] {
+function every(step: number, from: number, to: number): number[] {
   const values = []
-  for (let value = from; value <= to; value++) values.push(value)
+  for (let value = from; value <= to; value += step) values.push(value)
   return values
 }
 
 // Przy kratce podpisane są wszystkie liczby, bez kratki tylko te z listy; zero raz, przy początku.
 const xLabels = computed(
-  () => props.figure.x_labels ?? (grid.value ? integers(x0.value, x1.value) : []),
+  () => props.figure.x_labels ?? (grid.value ? every(xStep.value, x0.value, x1.value) : []),
 )
 const yLabels = computed(() =>
-  (props.figure.y_labels ?? (grid.value ? integers(y0.value, y1.value) : [])).filter(
+  (props.figure.y_labels ?? (grid.value ? every(yStep.value, y0.value, y1.value) : [])).filter(
     (value) => value !== 0,
   ),
 )
-const xTicks = computed(() => (grid.value ? integers(x0.value, x1.value) : xLabels.value))
-const yTicks = computed(() => (grid.value ? integers(y0.value, y1.value) : yLabels.value))
+const xTicks = computed(() => (grid.value ? every(xStep.value, x0.value, x1.value) : xLabels.value))
+const yTicks = computed(() => (grid.value ? every(yStep.value, y0.value, y1.value) : yLabels.value))
 
 function number(value: number): string {
   return value < 0 ? `−${-value}` : String(value)
@@ -173,13 +180,21 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
   >
     <defs>
       <clipPath :id="clipId">
-        <rect :x="sx(x0)" :y="sy(y1)" :width="(x1 - x0) * unit" :height="(y1 - y0) * unit" />
+        <rect :x="sx(x0)" :y="sy(y1)" :width="columns * unit" :height="rows * unit" />
       </clipPath>
     </defs>
 
     <g v-if="grid" class="coordinate-plane__grid">
-      <path v-for="x in integers(x0, x1)" :key="`x${x}`" :d="`M${sx(x)} ${sy(y1)} V${sy(y0)}`" />
-      <path v-for="y in integers(y0, y1)" :key="`y${y}`" :d="`M${sx(x0)} ${sy(y)} H${sx(x1)}`" />
+      <path
+        v-for="x in every(xStep, x0, x1)"
+        :key="`x${x}`"
+        :d="`M${sx(x)} ${sy(y1)} V${sy(y0)}`"
+      />
+      <path
+        v-for="y in every(yStep, y0, y1)"
+        :key="`y${y}`"
+        :d="`M${sx(x0)} ${sy(y)} H${sx(x1)}`"
+      />
     </g>
 
     <template v-if="figure.axes ?? true">
@@ -218,10 +233,20 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       >
         {{ number(y) }}
       </text>
-      <text :x="sx(x1) + OVERHANG - 4" :y="sy(0) + 20 * textScale" class="coordinate-plane__variable">
+      <text
+        :x="sx(x1) + OVERHANG - 4"
+        :y="sy(0) + (longName(figure.x_name) ? 40 : 20) * textScale"
+        class="coordinate-plane__variable"
+        :class="{ 'coordinate-plane__variable--x-name': longName(figure.x_name) }"
+      >
         {{ figure.x_name ?? 'x' }}
       </text>
-      <text :x="sx(0) + 12 * textScale" :y="sy(y1) - OVERHANG + 8" class="coordinate-plane__variable">
+      <text
+        :x="sx(0) + 12 * textScale"
+        :y="sy(y1) - OVERHANG + 8"
+        class="coordinate-plane__variable"
+        :class="{ 'coordinate-plane__variable--y-name': longName(figure.y_name) }"
+      >
         {{ figure.y_name ?? 'y' }}
       </text>
     </template>
@@ -325,6 +350,14 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
   font-size: calc(17px * var(--text-scale));
   font-style: italic;
   text-anchor: middle;
+}
+
+.coordinate-plane__variable--x-name {
+  text-anchor: end;
+}
+
+.coordinate-plane__variable--y-name {
+  text-anchor: start;
 }
 
 .coordinate-plane__graph {

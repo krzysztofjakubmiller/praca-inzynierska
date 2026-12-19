@@ -57,6 +57,8 @@ export interface CoordinatePlaneFigure {
   type: 'uklad-wspolrzednych'
   x: Point
   y: Point
+  x_step?: number
+  y_step?: number
   grid?: boolean
   axes?: boolean
   x_name?: string
