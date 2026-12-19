@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textPieces } from '../figureText'
+import { textPieces, textSize } from '../figureText'
 
 const plain = (text: string) =>
   textPieces(text)
@@ -46,10 +46,23 @@ describe('textPieces', () => {
   })
 
   it('puts the denominator under the numerator', () => {
-    const [top, bottom, rest] = textPieces('$\\frac{1}{9}m_0$')
+    const [top, bottom, , rest] = textPieces('$\\frac{1}{9}m_0$')
     expect(top).toMatchObject({ text: '1', line: 'underline', back: 0 })
     expect(bottom!.rise).toBeLessThan(top!.rise)
     expect(bottom!.back).toBeGreaterThan(0)
     expect(rest).toMatchObject({ text: 'm', rise: 0, back: 0 })
+  })
+})
+
+describe('textSize', () => {
+  it('counts spaces and wide letters, but not the LaTeX commands', () => {
+    expect(textSize('$20$ cm').width).toBeCloseTo(textSize('$20\\text{ cm}$').width)
+    expect(textSize('20 cm').width).toBeGreaterThan(textSize('20c').width + 1)
+  })
+
+  it('makes a fraction as wide as one digit and higher than a line', () => {
+    const fraction = textSize('$\\frac{3}{2}$')
+    expect(fraction.width).toBeLessThan(textSize('32').width)
+    expect(fraction.height).toBe(2)
   })
 })

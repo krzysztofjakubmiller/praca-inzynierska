@@ -7,6 +7,7 @@ import {
   closestPoint,
   distanceToBox,
   distanceToLine,
+  emptyDirection,
   linesCross,
   spotsAround,
   spotsBeside,
@@ -14,6 +15,7 @@ import {
   type PlaneFigure,
   type Point,
 } from '@/figures'
+import { textSize } from '@/figureText'
 import FigureLabel from './FigureLabel.vue'
 
 // quiet: rysunek na tablicy, po którym uczeń pisze. Bez wypełnień figur; kolorem zostaje tylko
@@ -87,26 +89,17 @@ const SECOND_ARC = 4
 // Przy bardzo wąskim kącie napis nie mieści się między ramionami, a łuk nie może rosnąć bez
 // końca, więc napis wtedy lekko na nie wchodzi, jak w arkuszach.
 const LABEL_FARTHEST = 90
-// Wymiary napisu w pikselach przy czcionce 16 px z FigureLabel.vue.
-const CHARACTER_WIDTH = 10
-const DEGREE_WIDTH = 5
-const LABEL_HALF_HEIGHT = 8
-// Najmniejszy odstęp napisu od linii.
+// Czcionka z FigureLabel.vue.
+const FONT_SIZE = 17
+// Najmniejszy odstęp napisu od linii: wewnątrz kąta i przy odcinku.
 const LABEL_GAP = 2
+const BESIDE_GAP = 5
 
-// Przybliżona połowa szerokości napisu: polecenie LaTeX-a, np. \alpha, liczy się jak jeden znak,
-// stopień jak pół znaku, a $, ^, spacje i nawiasy klamrowe nie zajmują miejsca.
-function halfWidth(text: string): number {
-  const degrees = (text.match(/\\circ/g) ?? []).length
-  const visible = text
-    .replace(/\\circ/g, '')
-    .replace(/\\[a-zA-Z]+/g, 'x')
-    .replace(/[${}^_\s]/g, '')
-  return (Math.max(1, visible.length) * CHARACTER_WIDTH + degrees * DEGREE_WIDTH) / 2
-}
+const halfWidth = (text: string) => (textSize(text).width * FONT_SIZE) / 2
+const halfHeight = (text: string) => (textSize(text).height * FONT_SIZE) / 2
 
 // Promień koła, w którym mieści się napis.
-const labelRadius = (text: string) => Math.hypot(halfWidth(text), LABEL_HALF_HEIGHT)
+const labelRadius = (text: string) => Math.hypot(halfWidth(text), halfHeight(text))
 
 // Napis jako przeszkoda: poziomy odcinek o jego szerokości.
 const textLine = (at: Point, text: string): Line => [
@@ -146,7 +139,7 @@ const drawnLines = computed((): Line[] => {
 
 // Najmniejsza odległość prostokąta napisu od linii.
 function textClearance(at: Point, text: string, lines: Line[]): number {
-  const box = { at, halfWidth: halfWidth(text), halfHeight: LABEL_HALF_HEIGHT }
+  const box = { at, halfWidth: halfWidth(text), halfHeight: halfHeight(text) }
   return Math.min(...lines.map((line) => distanceToBox(line, box)))
 }
 
@@ -155,12 +148,12 @@ const distancesFrom = (first: number, last: number) =>
 
 // Pierwsze miejsce z listy, w którym napis nie dotyka żadnej linii. Gdy takiego nie ma, napis
 // staje tam, gdzie najmniej na nie nachodzi.
-function freeSpot(candidates: Point[], text: string, lines: Line[]): Point {
+function freeSpot(candidates: Point[], text: string, lines: Line[], gap = LABEL_GAP): Point {
   let best = candidates[0]!
   let bestClearance = -1
   for (const candidate of candidates) {
     const free = textClearance(candidate, text, lines)
-    if (free >= LABEL_GAP) return candidate
+    if (free >= gap) return candidate
     if (free > bestClearance) {
       best = candidate
       bestClearance = free
@@ -255,11 +248,6 @@ const lines = computed((): Line[] => [
 // Napisy stawiane po kolei: każdy postawiony napis jest przeszkodą dla następnych.
 const labels = computed(() => {
   const taken = [...lines.value]
-  const place = (candidates: Point[], text: string) => {
-    const spot = clearestSpot(candidates, taken)
-    taken.push(textLine(spot, text))
-    return spot
-  }
   // Napis przy odcinku zaczyna tuż obok niego i odsuwa się, dopóki nie przestanie dotykać linii.
   // Sam odcinek też jest w taken, więc szeroki napis nie wejdzie na niego bokiem. Między odcinkiem
   // a napisem nie może leżeć inna linia, bo napis wyglądałby wtedy jak podpis tamtej.
@@ -273,7 +261,7 @@ const labels = computed(() => {
           linesCross([closestPoint(spot, [from, to]), spot], line),
         ),
     )
-    const spot = freeSpot(visible.length ? visible : spots, text, taken)
+    const spot = freeSpot(visible.length ? visible : spots, text, taken, BESIDE_GAP)
     taken.push(textLine(spot, text))
     return spot
   }
@@ -292,18 +280,31 @@ const labels = computed(() => {
         ]
       : [],
   )
-  // Gdy przez punkt przechodzi kilka linii, przy samym punkcie nie ma miejsca na literę, więc
-  // dopiero wtedy odsuwamy ją dalej.
+  // Litera staje w najszerszej przerwie między liniami przy punkcie. Gdy przechodzi tam kilka linii
+  // i nie ma na nią miejsca, odsuwamy ją dalej.
   const names = (props.figure.names ?? []).map((name) => {
-    const near = clearestSpot(spotsAround(at(name), center.value, LABEL_DISTANCE), taken)
-    const roomy = clearance(near, taken) >= NAME_ROOM
-    const distance = roomy ? LABEL_DISTANCE : LABEL_DISTANCE * 1.5
-    return {
-      text: `$${name}$`,
-      at: place(spotsAround(at(name), center.value, distance), name),
-    }
+    const start = emptyDirection(at(name), center.value, drawnLines.value)
+    const near = spotsAround(at(name), start, LABEL_DISTANCE)
+    const far = spotsAround(at(name), start, LABEL_DISTANCE * 1.5)
+    const spot =
+      [...near, ...far].find((candidate) => clearance(candidate, taken) >= NAME_ROOM) ??
+      clearestSpot(far, taken)
+    taken.push(textLine(spot, name))
+    return { text: `$${name}$`, at: spot }
   })
   return [...segments, ...dimensions, ...names]
+})
+
+// Długi napis przy skrajnej krawędzi potrafi wystawać poza rysunek, więc viewBox rośnie o tyle,
+// ile mu brakuje.
+const viewBox = computed(() => {
+  const texts = [
+    ...labels.value,
+    ...(props.figure.texts ?? []).map((text) => ({ text: text.text, at: screen(text.at) })),
+  ]
+  const left = Math.min(0, ...texts.map((text) => text.at[0] - halfWidth(text.text)))
+  const right = Math.max(width.value, ...texts.map((text) => text.at[0] + halfWidth(text.text)))
+  return { left, width: right - left }
 })
 
 const polygonPath = (names: string[]) => `M${names.map((name) => at(name).join(' ')).join(' L')} Z`
@@ -313,8 +314,8 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
 <template>
   <svg
     class="plane-figure"
-    :viewBox="`0 0 ${width} ${height}`"
-    :style="{ maxWidth: `${width}px` }"
+    :viewBox="`${viewBox.left} 0 ${viewBox.width} ${height}`"
+    :style="{ maxWidth: `${viewBox.width}px` }"
     role="img"
     aria-label="Rysunek"
   >

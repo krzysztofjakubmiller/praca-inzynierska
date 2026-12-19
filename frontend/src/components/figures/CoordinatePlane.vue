@@ -95,9 +95,16 @@ function every(step: number, from: number, to: number): number[] {
 }
 
 // Przy kratce podpisane są wszystkie liczby, bez kratki tylko te z listy; zero raz, przy początku.
-const xLabels = computed(
-  () => props.figure.x_labels ?? (grid.value ? every(xStep.value, x0.value, x1.value) : []),
-)
+// Gdy najdłuższa liczba pod osią jest szersza niż kratka, zostaje co druga.
+const xLabels = computed(() => {
+  if (props.figure.x_labels) return props.figure.x_labels
+  if (!grid.value) return []
+  const digits = Math.max(...[x0.value, x1.value].map((value) => String(value).length))
+  const tight = digits * NUMBER * 0.55 * textScale.value > unit.value
+  return every(xStep.value, x0.value, x1.value).filter(
+    (value) => !tight || (value / xStep.value) % 2 === 0,
+  )
+})
 const yLabels = computed(() =>
   (props.figure.y_labels ?? (grid.value ? every(yStep.value, y0.value, y1.value) : [])).filter(
     (value) => value !== 0,

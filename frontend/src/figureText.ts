@@ -27,7 +27,7 @@ const SYMBOLS: Record<string, string> = {
 const GREEK = /[α-ω]/
 const SPACE = '\u00a0'
 // Szerokość cyfry w foncie aplikacji, potrzebna do ustawienia mianownika pod licznikiem.
-const DIGIT_WIDTH = 0.62
+const DIGIT_WIDTH = 0.555
 
 type Style = Pick<TextPiece, 'rise' | 'size' | 'line' | 'back'>
 const PLAIN: Style = { rise: 0, size: 1, line: null, back: 0 }
@@ -62,7 +62,7 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
       if (command === 'sqrt') {
         const { inner, end } = group(tex, index)
         // Większy znak sięga do kreski nad liczbą.
-        add('√', false, { size: 1.3 * style.size, rise: style.rise - 0.05 })
+        add('√', false, { size: 1.45 * style.size, rise: style.rise + 0.05 })
         pieces.push(...mathPieces(inner, { ...style, line: 'overline' }))
         index = end
       } else if (command === 'frac' || command === 'dfrac') {
@@ -73,6 +73,8 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
         mathPieces(bottom.inner, { ...style, rise: -0.55 }).forEach((piece, position) =>
           pieces.push({ ...piece, back: position === 0 ? back : 0 }),
         )
+        // Odstęp, żeby następny znak nie dotykał ułamka.
+        if (bottom.end < tex.length) add('\u2009')
         index = bottom.end
       } else if (['text', 'mathrm', 'mathcal'].includes(command)) {
         const { inner, end } = group(tex, index)
@@ -104,6 +106,20 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
     }
   }
   return pieces
+}
+
+// Przybliżone szerokości znaków w wysokościach czcionki.
+const characterWidth = (char: string) =>
+  /[\s.,·°()]/.test(char) ? 0.3 : /[mwMW]/.test(char) ? 0.9 : 0.6
+
+/** Szerokość i wysokość napisu w wysokościach czcionki; ułamek jest wyższy niż jedna linia. */
+export function textSize(text: string): { width: number; height: number } {
+  const pieces = textPieces(text)
+  const width = pieces.reduce((sum, piece) => {
+    const characters = [...piece.text].reduce((total, char) => total + characterWidth(char), 0)
+    return sum + (characters - piece.back) * piece.size
+  }, 0)
+  return { width, height: pieces.some((piece) => piece.line === 'underline') ? 2 : 1 }
 }
 
 /** Napis z rysunku ($60^\circ$, $2\sqrt{3}$, $K_1$) podzielony na kawałki tekstu SVG. */

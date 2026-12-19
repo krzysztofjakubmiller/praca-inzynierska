@@ -3,10 +3,11 @@ import {
   clearestSpot,
   coordinatePlaneSpan,
   distanceToBox,
+  emptyDirection,
   numberLineRange,
-  spotsAround,
   spotsBeside,
   throughPoints,
+  type Line,
 } from '@/figures'
 
 describe('numberLineRange', () => {
@@ -43,36 +44,36 @@ describe('throughPoints', () => {
   })
 })
 
+describe('emptyDirection', () => {
+  const right: Line = [
+    [0, 0],
+    [10, 0],
+  ]
+  const up: Line = [
+    [0, 0],
+    [0, -10],
+  ]
+
+  it('points to the middle of the widest gap between the lines at a vertex', () => {
+    expect(emptyDirection([0, 0], [5, -5], [right, up])).toBeCloseTo((3 * Math.PI) / 4)
+  })
+
+  it('points outside the figure when both sides of a line are equally empty', () => {
+    const through: Line = [
+      [-20, 0],
+      [20, 0],
+    ]
+
+    expect(Math.sin(emptyDirection([0, 0], [0, -10], [through]))).toBeCloseTo(1)
+    expect(Math.sin(emptyDirection([0, 0], [0, 10], [through]))).toBeCloseTo(-1)
+  })
+
+  it('points away from the center when no line meets the point', () => {
+    expect(emptyDirection([0, 0], [-10, 0], [])).toBeCloseTo(0)
+  })
+})
+
 describe('clearestSpot', () => {
-  it('puts the label in the widest gap between the lines', () => {
-    // Linie w prawo i w górę, więc najwięcej miejsca jest w lewo w dół.
-    const [x, y] = clearestSpot(spotsAround([0, 0], [5, -5], 10), [
-      [
-        [0, 0],
-        [10, 0],
-      ],
-      [
-        [0, 0],
-        [0, -10],
-      ],
-    ])
-
-    expect(x).toBeLessThan(0)
-    expect(y).toBeGreaterThan(0)
-  })
-
-  it('avoids a line that only passes through the point', () => {
-    // Pozioma prosta przez punkt: napis nie może stanąć ani w lewo, ani w prawo.
-    const [, y] = clearestSpot(spotsAround([0, 0], [10, 0], 10), [
-      [
-        [-20, 0],
-        [20, 0],
-      ],
-    ])
-
-    expect(Math.abs(y)).toBeGreaterThan(9)
-  })
-
   it('moves a segment label off another line crossing its middle', () => {
     const middle = spotsBeside([0, 0], [20, 0], [10, -10], 8)
     const crossing: [[number, number], [number, number]] = [

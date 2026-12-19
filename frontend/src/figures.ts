@@ -296,9 +296,29 @@ export function clearestSpot(candidates: Point[], lines: Line[]): Point {
   return best
 }
 
-// Miejsca dookoła punktu, zaczynając od kierunku od środka rysunku, bo tam zwykle jest pusto.
-export function spotsAround(point: Point, center: Point, distance: number): Point[] {
-  const start = Math.atan2(point[1] - center[1], point[0] - center[0]) || 0
+// Kąt, pod którym przy punkcie jest najwięcej miejsca: środek najszerszej przerwy między liniami
+// wychodzącymi z punktu. Przy równych przerwach wygrywa ta po zewnętrznej stronie rysunku.
+export function emptyDirection(point: Point, center: Point, lines: Line[]): number {
+  const outward = Math.atan2(point[1] - center[1], point[0] - center[0]) || 0
+  const arms = lines
+    .filter((line) => distanceToLine(point, line) < 1)
+    .flat()
+    .filter((end) => Math.hypot(end[0] - point[0], end[1] - point[1]) > 3)
+    .map((end) => Math.atan2(end[1] - point[1], end[0] - point[0]))
+    .sort((a, b) => a - b)
+  if (!arms.length) return outward
+  const gaps = arms.map((from, index) => {
+    const width = (arms[index + 1] ?? arms[0]! + 2 * Math.PI) - from
+    return { width, middle: from + width / 2 }
+  })
+  const widest = Math.max(...gaps.map((gap) => gap.width))
+  const open = gaps.filter((gap) => gap.width > widest - 0.1)
+  open.sort((a, b) => Math.cos(b.middle - outward) - Math.cos(a.middle - outward))
+  return open[0]!.middle
+}
+
+// Miejsca dookoła punktu, od kierunku start na przemian w obie strony.
+export function spotsAround(point: Point, start: number, distance: number): Point[] {
   return Array.from({ length: 24 }, (_, index) => {
     const turn = Math.ceil(index / 2) * (index % 2 ? 1 : -1)
     const angle = start + (turn * Math.PI) / 12
