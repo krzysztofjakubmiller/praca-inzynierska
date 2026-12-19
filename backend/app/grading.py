@@ -18,7 +18,7 @@ DEFAULT_MODELS = "anthropic/claude-haiku-5.5,openai/gpt-6-luna"
 STRONG_MODELS = "anthropic/claude-sonnet-5.5,anthropic/claude-haiku-5.5"
 # Numer zmienia się przy każdej zmianie instrukcji, żeby w zapisanych zapytaniach dało się
 # porównać wersje.
-PROMPT_VERSION = 13
+PROMPT_VERSION = 14
 TIMEOUT = 90
 
 # Aplikacja pokazuje tekst i wzory, bez Markdownu; uczniem może być dziewczyna albo chłopak.

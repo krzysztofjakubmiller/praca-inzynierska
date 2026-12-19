@@ -678,7 +678,9 @@ def ask_about_task(
         raise HTTPException(status_code=422, detail=["Wpisz pytanie."])
     messages = [message.model_dump() for message in body.messages]
     described = task_for_model(task, original if variant and stored is None else None)
-    described += formula_card(session.get(Topic, task.topic_id).code)
+    described += formula_card(
+        session.get(Exam, task.exam_id).code, session.get(Topic, task.topic_id).code
+    )
     if latest is None:
         latest = session.scalar(
             select(Solution)

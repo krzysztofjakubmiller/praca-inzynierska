@@ -785,7 +785,7 @@ def test_progress_without_solutions_shows_only_totals(client, account, task):
     assert response["last_station"] is None
 
 
-@pytest.mark.parametrize("topic, has_card", [("logarytmy", True), ("ciagi", False)])
+@pytest.mark.parametrize("topic, has_card", [("logarytmy", True), ("wykresy", False)])
 def test_tutor_gets_the_formula_card_of_the_topic(
     client, account, session, monkeypatch, topic, has_card
 ):
