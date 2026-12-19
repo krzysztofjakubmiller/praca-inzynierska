@@ -69,10 +69,6 @@ function saveOwnPoints(taskId: number, points: number | null) {
   return saveStudentPoints(result.value!.id, taskId, points)
 }
 
-async function noBoard() {
-  return null
-}
-
 async function load() {
   problem.value = ''
   offline.value = false
@@ -173,7 +169,6 @@ onMounted(load)
       :variant="tutorTask.variant"
       :checked="true"
       :about="`${tutorTask.topic_name} · ${sheetTitle(result)}, zad. ${taskNumber(tutorTask)}`"
-      :board="noBoard"
       :grading="{
         solutionId: tutorTask.solution_id!,
         mode: 'arkusz',

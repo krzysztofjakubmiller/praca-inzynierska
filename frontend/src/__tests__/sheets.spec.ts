@@ -4,6 +4,7 @@ import router from '@/router'
 import SheetPrintView from '@/views/SheetPrintView.vue'
 import { withChoice, withMatching, withTrueFalse, type PracticeTask } from '@/practice'
 import {
+  canCheck,
   elapsedSeconds,
   formatTime,
   handInBody,
@@ -187,6 +188,15 @@ describe('planLead', () => {
     expect(planLead(sheet, progress, 100 * SECOND)).toBe(116)
     expect(planLead(sheet, progress, 300 * SECOND)).toBe(-84)
   })
+})
+
+it('sprawdza zadanie z jednym z kilku wyników, ale bez nieczytelnego wpisu', () => {
+  const two = { ...open, results: [...open.results!, ...open.results!] }
+  const given = { answer: '', answers: ['3', ''], readable: [true, null], seconds: 0 }
+
+  expect(canCheck(two, given)).toBe(true)
+  expect(canCheck(two, { ...given, answers: ['3', '4{'], readable: [true, false] })).toBe(false)
+  expect(canCheck(two, { ...given, answers: ['', ''], readable: [null, null] })).toBe(false)
 })
 
 describe('handInBody', () => {

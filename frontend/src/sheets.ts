@@ -1,5 +1,12 @@
 import { API_URL, authorization } from '@/access'
-import { failure, type AnswerFormat, type PracticeTask, type TaskVariant } from '@/practice'
+import {
+  failure,
+  type AnswerFormat,
+  type Checked,
+  type Graded,
+  type PracticeTask,
+  type TaskVariant,
+} from '@/practice'
 
 export interface SheetSummary {
   key: string
@@ -98,7 +105,12 @@ export interface SheetGiven {
   /** Czy serwer odczytał wpis w polu wyniku; nieodczytany wpis liczy się jak puste pole. */
   readable: (boolean | null)[]
   seconds: number
+  /** Wynik zadania sprawdzonego przed oddaniem arkusza; od tej chwili odpowiedź się nie zmienia. */
+  checked?: CheckedTask
 }
+
+/** Wyjaśnienie i odczyt są dopiero po ocenie konduktora. */
+export type CheckedTask = Checked & Partial<Graded>
 
 /**
  * Stan rozwiązywania trzymany w przeglądarce do oddania arkusza. Czasy to milisekundy
@@ -112,6 +124,8 @@ export interface SheetProgress {
   /** Od kiedy liczy się czas bieżącego zadania. */
   enteredAt: number
   given: Record<number, SheetGiven>
+  /** Podejście na serwerze, które powstaje przy pierwszym sprawdzonym zadaniu. */
+  attemptId?: number
 }
 
 const MONTHS = [
@@ -318,22 +332,66 @@ export function planLead(sheet: Sheet, progress: SheetProgress, now: number): nu
   return planned - elapsedSeconds(progress, now)
 }
 
+function answerBody(task: PracticeTask, given: SheetGiven) {
+  return {
+    task_id: task.id,
+    seconds: Math.round(given.seconds),
+    ...(task.answer_format === 'otwarte'
+      ? { answers: given.answers.map((answer, i) => (given.readable[i] ? answer.trim() : '')) }
+      : { answer: given.answer }),
+  }
+}
+
 export function handInBody(sheet: Sheet, progress: SheetProgress, now: number) {
   closeTask(progress, sheet.tasks, now)
   return {
+    attempt_id: progress.attemptId,
     started_at: new Date(progress.startedAt).toISOString(),
     paused_seconds: Math.round(progress.pausedSeconds),
-    answers: sheet.tasks.map((task) => {
-      const given = progress.given[task.id]!
-      return {
-        task_id: task.id,
-        seconds: Math.round(given.seconds),
-        ...(task.answer_format === 'otwarte'
-          ? { answers: given.answers.map((answer, i) => (given.readable[i] ? answer.trim() : '')) }
-          : { answer: given.answer }),
-      }
-    }),
+    answers: sheet.tasks.map((task) => answerBody(task, progress.given[task.id]!)),
   }
+}
+
+/** Zadania sprawdza się po kolei tylko w arkuszach złożonych w panelu; w arkuszach CKE wynik
+    jest dopiero po oddaniu, jak na egzaminie. */
+export function checksTasks(sheetKey: string): boolean {
+  return sheetKey.startsWith('zestaw-')
+}
+
+/** Czy zadanie da się sprawdzić. Przy kilku wynikach wystarczy jeden, ale każdy wpis musi być
+    czytelny, bo próba jest jedna. Dowód nie ma pola na odpowiedź. */
+export function canCheck(task: PracticeTask, given: SheetGiven): boolean {
+  if (task.answer_format !== 'otwarte') return isAnswered(task, given)
+  if (!task.results?.length) return true
+  return (
+    given.readable.includes(true) &&
+    given.answers.every((answer, i) => !answer.trim() || given.readable[i] === true)
+  )
+}
+
+/** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. */
+export async function checkTask(
+  exam: string,
+  key: string,
+  tasks: PracticeTask[],
+  progress: SheetProgress,
+  now: number,
+) {
+  const task = tasks[progress.current]!
+  closeTask(progress, tasks, now)
+  const { attempt_id, ...checked } = await request<Checked & { attempt_id: number }>(
+    `/${exam}/${key}/sprawdz`,
+    {
+      method: 'POST',
+      body: {
+        attempt_id: progress.attemptId,
+        started_at: new Date(progress.startedAt).toISOString(),
+        answer: answerBody(task, progress.given[task.id]!),
+      },
+    },
+  )
+  progress.attemptId = attempt_id
+  progress.given[task.id]!.checked = checked
 }
 
 function storageKey(exam: string, key: string): string {

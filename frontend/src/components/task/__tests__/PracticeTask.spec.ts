@@ -293,7 +293,7 @@ describe('PracticeTask', () => {
       global: { stubs: { TaskWhiteboard: board } },
       props: { task, mode: 'cwiczenie' },
     })
-    const boardFor = () => wrapper.findComponent(AiTutor).props('board')()
+    const boardFor = () => wrapper.findComponent(AiTutor).props('board')!()
 
     expect(await boardFor()).not.toBeNull()
     expect(await boardFor()).toBeNull()

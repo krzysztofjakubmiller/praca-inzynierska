@@ -23,14 +23,15 @@ import {
 // Rozmowa z Konduktorem w arkuszu wysuwanym od dołu. Arkusz jest zamykany, a nie usuwany, więc
 // rozmowa przetrwa zamknięcie i ponowne otwarcie. Żyje tylko na tej stronie; backend dostaje ją
 // całą przy każdym pytaniu. Przed sprawdzeniem odpowiedzi AI tylko podpowiada.
-// board: obraz tablicy, jeśli od ostatniego wysłania coś się na niej zmieniło.
+// board: obraz tablicy, jeśli od ostatniego wysłania coś się na niej zmieniło. W arkuszu nie ma
+// ani tablicy, ani oceny trudności pod zadaniem.
 // grading: jest przy złym wyniku zadania otwartego i przy dowodzie; wtedy zdjęcie albo nowa
 // tablica idą najpierw do oceny według zasad CKE.
 const props = defineProps<{
   taskId: TaskRef
   checked: boolean
   about: string
-  board: () => Promise<Picture | null>
+  board?: () => Promise<Picture | null>
   grading: { solutionId: number | null; mode: SolutionMode; answers: string[] } | null
   // Liczby wariantu z powtórki, żeby Konduktor mówił o tym, co uczeń widzi.
   variant?: TaskVariant | null
@@ -228,7 +229,7 @@ async function ask() {
   question.value = ''
   photo.value = null
   editorKey.value++
-  if (!attachment) {
+  if (!attachment && props.board) {
     const board = await props.board()
     if (board) attachment = { picture: board, preview: null }
   }
@@ -275,12 +276,14 @@ defineExpose({ open })
       <p class="ai-tutor__message ai-tutor__message--assistant">
         <template v-if="grading">
           Masz rozwiązanie na kartce? Wyślij zdjęcie ikoną aparatu albo galerii, a ocenię je według
-          zasad CKE i dostaniesz punkty za to, co jest dobrze. Tablicę przy zadaniu zobaczę, gdy
-          o coś zapytasz.
+          zasad CKE i dostaniesz punkty za to, co jest dobrze.
+          <template v-if="board">Tablicę przy zadaniu zobaczę, gdy o coś zapytasz.</template>
         </template>
         <template v-else-if="checked">
-          Napisz, który krok tego zadania chcesz przejść jeszcze raz. Możesz dołączyć zdjęcie, a
-          tablicę przy zadaniu zobaczę sam.
+          Napisz, który krok tego zadania chcesz przejść jeszcze raz. Możesz dołączyć zdjęcie<template
+            v-if="board"
+            >, a tablicę przy zadaniu zobaczę sam</template
+          >.
         </template>
         <template v-else>
           Napisz, czego nie rozumiesz. Podpowiem metodę, ale wyniku nie zdradzę, dopóki nie
@@ -329,8 +332,11 @@ defineExpose({ open })
       </p>
       <p v-if="!pending && checked && messages.length" class="ai-tutor__reminder">
         To już wszystko?
-        <button type="button" class="ai-tutor__link" @click="close">Wróć i oceń trudność</button>,
-        a przejdziesz do następnego zadania.
+        <template v-if="board">
+          <button type="button" class="ai-tutor__link" @click="close">Wróć i oceń trudność</button>,
+          a przejdziesz do następnego zadania.
+        </template>
+        <button v-else type="button" class="ai-tutor__link" @click="close">Wróć do arkusza</button>
       </p>
     </div>
 

@@ -16,9 +16,9 @@ import {
 } from '@/practice'
 import type { SheetGiven } from '@/sheets'
 
-// Zadanie w arkuszu: tylko treść i odpowiedź, bez sprawdzania, jak na egzaminie. Odpowiedź
-// można zmieniać do oddania arkusza.
-const props = defineProps<{ task: PracticeTask }>()
+// Treść i odpowiedź zadania w arkuszu. Odpowiedź można zmieniać do sprawdzenia zadania albo do
+// oddania arkusza. proofHint: co zrobić z dowodem, bo nie ma on pola na odpowiedź.
+const props = defineProps<{ task: PracticeTask; proofHint: string }>()
 
 const given = defineModel<SheetGiven>('given', { required: true })
 
@@ -43,6 +43,14 @@ function setField(index: number, field: 'answers' | 'readable', value: string | 
   const values = [...given.value[field]]
   values[index] = value
   given.value = { ...given.value, [field]: values }
+}
+
+// Po sprawdzeniu dobra odpowiedź jest zielona, a zła zaznaczona przez ucznia czerwona.
+function markOf(label: string): 'correct' | 'wrong' | null {
+  const key = given.value.checked?.answer
+  if (key === undefined) return null
+  if (key.includes(label)) return 'correct'
+  return given.value.answer.includes(label) ? 'wrong' : null
 }
 
 function label(index: number): string {
@@ -79,7 +87,9 @@ function label(index: number): string {
         :key="choice.label"
         type="button"
         class="sheet-task__choice"
+        :class="markOf(choice.label) && `sheet-task__choice--${markOf(choice.label)}`"
         :aria-pressed="given.answer.includes(choice.label)"
+        :disabled="given.checked !== undefined"
         @click="setAnswer(withChoice(given.answer, format, choice.label))"
       >
         <strong>{{ choice.label }}.</strong>
@@ -92,12 +102,16 @@ function label(index: number): string {
             :span="span"
           />
         </span>
+        <span v-if="markOf(choice.label)" class="sheet-task__sign" aria-hidden="true">
+          {{ markOf(choice.label) === 'correct' ? '✓' : '✗' }}
+        </span>
       </button>
     </div>
     <TrueFalseTable
       v-else-if="format === 'prawda-falsz'"
       :choices="choices"
       :picked="marks"
+      :answer="given.checked?.answer"
       @pick="(index, mark) => setAnswer(withTrueFalse(given.answer, choices.length, index, mark))"
     />
     <MatchingTable
@@ -105,6 +119,7 @@ function label(index: number): string {
       :choices="choices"
       :connector="task.connector ?? ''"
       :picked="given.answer"
+      :answer="given.checked?.answer"
       @pick="(label) => setAnswer(withMatching(given.answer, label))"
     />
     <div v-else-if="results.length" class="sheet-task__open">
@@ -116,13 +131,13 @@ function label(index: number): string {
         :readable="given.readable[index] ?? null"
         :kind="result.kind"
         :label="label(index)"
+        :disabled="given.checked !== undefined"
         @update:model-value="(value) => setField(index, 'answers', value)"
         @update:readable="(value) => setField(index, 'readable', value)"
       />
     </div>
     <p v-else class="sheet-task__hint">
-      To zadanie na dowodzenie. Rozwiąż je na kartce. Po oddaniu arkusza wyślesz zdjęcie
-      rozwiązania konduktorowi, który przyzna punkty.
+      To zadanie na dowodzenie. Rozwiąż je na kartce. {{ proofHint }}
     </p>
   </article>
 </template>
@@ -184,13 +199,55 @@ function label(index: number): string {
     background-color 0.15s ease;
 }
 
-.sheet-task__choice:hover {
+.sheet-task__choice:hover:enabled {
   border-color: var(--ink-soft);
 }
 
 .sheet-task__choice[aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--surface);
+}
+
+.sheet-task__choice:disabled {
+  cursor: default;
+}
+
+.sheet-task__choice--correct,
+.sheet-task__choice--wrong {
+  --result: var(--correct);
+
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+}
+
+.sheet-task__choice--wrong {
+  --result: var(--danger);
+}
+
+.sheet-task__choice--correct,
+.sheet-task__choice--wrong,
+.sheet-task__choice--correct[aria-pressed='true'],
+.sheet-task__choice--wrong[aria-pressed='true'] {
+  border-color: var(--result);
+}
+
+/* Kafelek z pary ma pół szerokości, więc znak stoi pod literą. */
+.sheet-task__choices--pairs .sheet-task__choice {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+}
+
+.sheet-task__choices--pairs .sheet-task__sign {
+  grid-column: 1;
+}
+
+.sheet-task__sign {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--result);
+  color: var(--surface);
+  font-weight: 800;
 }
 
 .sheet-task__choice-body {

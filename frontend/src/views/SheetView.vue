@@ -3,10 +3,13 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
+import SheetCheck from '@/components/sheet/SheetCheck.vue'
 import SheetTask from '@/components/sheet/SheetTask.vue'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
+  checksTasks,
+  checkTask,
   dropProgress,
   elapsedSeconds,
   formatTime,
@@ -48,6 +51,7 @@ const lead = computed(() =>
   sheet.value && progress.value ? planLead(sheet.value, progress.value, now.value) : 0,
 )
 const numbers = computed(() => (sheet.value ? sheetNumbers(sheet.value) : []))
+const checking = computed(() => checksTasks(props.sheetKey))
 const unanswered = computed(() =>
   sheet.value && progress.value
     ? sheet.value.tasks.filter((item) => !isAnswered(item, progress.value!.given[item.id]!))
@@ -92,6 +96,17 @@ function stopOnLeave() {
   if (progress.value && progress.value.pausedAt === null) {
     stop()
     saveProgress(props.exam, props.sheetKey, progress.value)
+  }
+}
+
+// Wspólna blokada z oddaniem arkusza: pierwsze sprawdzenie zakłada podejście na serwerze, więc
+// następne zapytanie musi poczekać na jego numer.
+async function check() {
+  busy.value = true
+  try {
+    await checkTask(props.exam, props.sheetKey, sheet.value!.tasks, progress.value!, Date.now())
+  } finally {
+    busy.value = false
   }
 }
 
@@ -187,8 +202,12 @@ onBeforeUnmount(() => {
             proporcji.
           </p>
           <p class="sheet__hint">
-            Odpowiedzi sprawdzimy dopiero po oddaniu arkusza. Zegar możesz zatrzymać, a wyjście ze
-            strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem
+            <template v-if="checking">
+              Każde zadanie możesz sprawdzić od razu, ale sprawdzonej odpowiedzi nie da się już
+              zmienić. Zadania otwarte ocenia konduktor ze zdjęcia rozwiązania.
+            </template>
+            <template v-else>Odpowiedzi sprawdzimy dopiero po oddaniu arkusza.</template>
+            Zegar możesz zatrzymać, a wyjście ze strony zatrzymuje go samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem
             i z innymi uczniami.
           </p>
           <button type="button" class="button" @click="start">Zacznij arkusz</button>
@@ -218,7 +237,22 @@ onBeforeUnmount(() => {
               :key="task.id"
               :given="progress.given[task.id]!"
               :task="task"
+              :proof-hint="
+                checking
+                  ? 'Potem wyślij zdjęcie rozwiązania konduktorowi, który przyzna punkty.'
+                  : 'Po oddaniu arkusza wyślesz zdjęcie rozwiązania konduktorowi, który przyzna punkty.'
+              "
               @update:given="(value) => (progress!.given[task!.id] = value)"
+            />
+            <SheetCheck
+              v-if="checking"
+              :key="`sprawdzenie-${task.id}`"
+              v-model:checked="progress.given[task.id]!.checked"
+              :task="task"
+              :given="progress.given[task.id]!"
+              :about="`${task.topic_name} · ${sheetTitle(sheet)}, zad. ${taskNumber(task)}`"
+              :check="check"
+              :busy="busy"
             />
             <div class="sheet__steps">
               <button
