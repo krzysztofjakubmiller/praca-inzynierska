@@ -20,6 +20,9 @@ const props = defineProps<{ exam: string; topic: string; note?: string }>()
 
 const router = useRouter()
 const examInfo = computed(() => EXAMS.find((item) => item.id === props.exam)!)
+const examTasks = computed(() =>
+  props.exam === 'e8' ? 'zadania z arkuszy E8' : 'zadania z matur',
+)
 const map = computed(() => TOPIC_MAPS.find((item) => item.examId === props.exam)!)
 const stationName = computed(() => map.value.graph.stations[props.topic]?.name ?? props.topic)
 const lineColor = computed(
@@ -97,9 +100,9 @@ function print(grayscale: boolean) {
 
     <div v-else-if="notes && !notes.length" class="theory__message">
       <h1 class="theory__title">{{ stationName }}</h1>
-      <p>Notatka do tego tematu jest w przygotowaniu. Do tego czasu ćwicz zadania z matur.</p>
+      <p>Notatka do tego tematu jest w przygotowaniu. Do tego czasu ćwicz {{ examTasks }}.</p>
       <RouterLink class="button" :to="{ name: 'practice-topic', params: { exam, topic } }">
-        Ćwicz zadania z matur
+        Ćwicz {{ examTasks }}
       </RouterLink>
     </div>
 
@@ -169,7 +172,7 @@ function print(grayscale: boolean) {
               class="button button--quiet"
               :to="{ name: 'practice-topic', params: { exam, topic } }"
             >
-              Ćwicz zadania z matur
+              Ćwicz {{ examTasks }}
             </RouterLink>
             <button type="button" class="button button--quiet" @click="print(false)">
               Drukuj w kolorze
