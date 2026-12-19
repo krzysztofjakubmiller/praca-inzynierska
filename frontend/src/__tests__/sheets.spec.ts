@@ -264,6 +264,7 @@ describe('scoreGroups', () => {
       key: '',
       variant: null,
       seconds: 0,
+      solved_at: null,
       plan_seconds: 0,
       average_seconds: null,
       rating: null,

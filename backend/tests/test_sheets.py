@@ -317,6 +317,7 @@ def test_result_has_plan_and_time_used(client, account, sheet):
     assert first["key"] == "C"
     assert first["answer"] == "B"
     assert first["average_seconds"] is None
+    assert first["solved_at"] is not None
 
 
 def test_average_time_needs_three_other_students(client, account, sheet, session):

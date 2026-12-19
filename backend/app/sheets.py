@@ -834,6 +834,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 # Liczby wariantu dla Konduktora przy pytaniach o zadanie; puste przy oryginale.
                 "variant": positions[task.id]["variant"] if positions else variants.get(task.id),
                 "seconds": solution.seconds if solution else skipped[task.id],
+                "solved_at": solution.created_at.isoformat() if solution else None,
                 "plan_seconds": round(task.max_points * seconds_per_point),
                 "average_seconds": (
                     round(averages[task.id]) if task.id in averages else None

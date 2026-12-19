@@ -268,4 +268,20 @@ onMounted(load)
   color: var(--danger);
   font-weight: 600;
 }
+
+@media print {
+  .result {
+    min-height: 0;
+  }
+
+  .result__top {
+    display: none;
+  }
+
+  .result__main {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+}
 </style>

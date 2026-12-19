@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import SheetAnalysis from '@/components/sheet/SheetAnalysis.vue'
 import MathText from '@/components/task/MathText.vue'
 import {
   finalPoints,
@@ -68,8 +69,6 @@ const scale = computed(() =>
     ]),
   ),
 )
-// Liczone z zadań na bieżąco, bo ocena konduktora i ręczne punkty zmieniają wynik po oddaniu.
-const points = computed(() => props.result.tasks.reduce((sum, task) => sum + finalPoints(task), 0))
 const groups = computed(() => scoreGroups(props.result.tasks))
 // Zadania, przy których uczeń najbardziej przekroczył plan: tam warto ćwiczyć tempo.
 const slowest = computed(() =>
@@ -96,12 +95,9 @@ function percent(part: number, whole: number): string {
   <div class="report" :style="{ '--exam': `var(--exam-${result.exam})` }">
     <h1 class="report__title">{{ sheetTitle(result) }}</h1>
 
-    <section class="report__card">
-      <p class="report__score">
-        <strong>{{ points }}</strong> z {{ result.max_points }} pkt
-        <span>{{ percent(points, result.max_points) }}</span>
-      </p>
-      <p>Czas: {{ formatTime(result.used_seconds) }} z {{ formatTime(result.minutes * 60) }}</p>
+    <SheetAnalysis :result="result" />
+
+    <section class="report__card report__plan">
       <p v-if="slowest.length" class="report__hint">
         Najwięcej ponad plan:
         {{
@@ -254,25 +250,6 @@ function percent(part: number, whole: number): string {
   box-shadow: var(--card-shadow);
 }
 
-.report__score {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 650;
-}
-
-.report__score strong {
-  font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
-  font-weight: 800;
-  font-stretch: 82%;
-  line-height: 1;
-}
-
-.report__score span {
-  color: var(--ink-soft);
-}
-
 .report__hint {
   color: var(--ink-soft);
   font-size: 0.9375rem;
@@ -376,5 +353,52 @@ function percent(part: number, whole: number): string {
   width: 2px;
   height: 1rem;
   background: var(--ink);
+}
+
+/* Na wydruku sama analiza z tematami, bez listy zadań z przyciskami: wynik i wykresy na
+   pierwszej stronie, tematy na drugiej. Bez siatki, bo przeglądarka ucina ją między stronami. */
+@media print {
+  .report__tasks,
+  .report__plan {
+    display: none;
+  }
+
+  .report {
+    display: block;
+  }
+
+  .report__title {
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+  }
+
+  .report__card {
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
+  }
+}
+</style>
+
+<style>
+@media print {
+  /* Jasne kolory także przy ciemnym motywie; :root dwa razy, żeby przebić reguły motywów. */
+  :root:root[data-theme]:has(.report) {
+    --ground: #fff;
+    --surface: #fff;
+    --ink: #101421;
+    --ink-soft: #4a5270;
+    --hairline: rgb(22 34 79 / 0.16);
+    --track: rgb(22 34 79 / 0.14);
+    --danger: #b42318;
+    --line-1: #e0a61e;
+    --map-outline: #7c8297;
+    --exam-e8: #2a66d6;
+    --exam-matura-podstawowa: #168344;
+    --exam-matura-rozszerzona: #d42f23;
+    --card-shadow: 0 0 0 1px var(--hairline);
+    color-scheme: light;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 </style>

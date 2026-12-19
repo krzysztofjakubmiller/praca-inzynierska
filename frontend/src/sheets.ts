@@ -72,6 +72,8 @@ export interface SheetResultTask {
   /** Liczby wariantu w arkuszu sprawdzającym; null przy oryginale. */
   variant: TaskVariant | null
   seconds: number
+  /** Kiedy zapisano odpowiedź; null bez odpowiedzi. */
+  solved_at: string | null
   plan_seconds: number
   /** Średni czas innych uczniów; pusty, dopóki zadania nie zrobiło dość osób. */
   average_seconds: number | null
