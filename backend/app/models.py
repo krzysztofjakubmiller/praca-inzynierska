@@ -67,6 +67,23 @@ class TaskFilter(Base):
     )
 
 
+# Karta „Wybrane wzory matematyczne” CKE, jeden wiersz na akapit. Wiersze wpisuje seed z pliku
+# formula_card.json.
+class FormulaCard(Base):
+    __tablename__ = "formula_card"
+
+    page: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    paragraph: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    name: Mapped[str]
+    # Opis miejsca na stronie dla ucznia, bo akapity na karcie nie mają numerów.
+    place: Mapped[str]
+    content: Mapped[str]
+    # Kody działów, w których wzór się przydaje.
+    topics: Mapped[list[str]] = mapped_column(JSONB)
+    # Wzór tylko z zakresu rozszerzonego.
+    extended: Mapped[bool]
+
+
 class SourceKind(Base):
     __tablename__ = "source_kind"
     __table_args__ = (

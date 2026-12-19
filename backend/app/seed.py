@@ -1,9 +1,12 @@
+import json
+from pathlib import Path
+
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
 from app.filters import FILTERS
-from app.models import Exam, SourceKind, Task, TaskFilter, Topic, TopicFilter
+from app.models import Exam, FormulaCard, SourceKind, Task, TaskFilter, Topic, TopicFilter
 
 EXAMS = {
     "matura-podstawowa": "Egzamin maturalny z matematyki na poziomie podstawowym",
@@ -111,6 +114,7 @@ def seed(session: Session) -> None:
             save(session, Topic, {"exam_id": exam.id, "code": code}, name=name, number=number)
     session.flush()
     seed_filters(session)
+    seed_formula_card(session)
 
 
 # Filtry całkowicie wynikają z app/filters.py, więc usunięty stamtąd filtr albo zadanie znika
@@ -152,6 +156,25 @@ def seed_filters(session: Session) -> None:
                     for task_id in present - assigned
                 )
     session.execute(delete(TopicFilter).where(TopicFilter.id.not_in(kept)))
+
+
+# Karta CKE, 34 strony: https://bip.cke.gov.pl/attachments/download/9944. Spisana ręcznie, bo
+# z PDF-a nie da się odczytać wzorów. Tabela jest przy każdym uruchomieniu wpisywana od nowa.
+def seed_formula_card(session: Session) -> None:
+    rows = json.loads(Path(__file__).with_name("formula_card.json").read_text(encoding="utf-8"))
+    session.execute(delete(FormulaCard))
+    session.add_all(
+        FormulaCard(
+            page=row["strona"],
+            paragraph=row["akapit"],
+            name=row["nazwa"],
+            place=row["miejsce"],
+            content=row["tresc"],
+            topics=row["tematy"],
+            extended=row["rozszerzenie"],
+        )
+        for row in rows
+    )
 
 
 if __name__ == "__main__":

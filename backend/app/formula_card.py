@@ -1,23 +1,44 @@
-import json
-from pathlib import Path
+import re
 
-# Karta „Wybrane wzory matematyczne na egzamin maturalny z matematyki” (CKE, 34 strony):
-# https://bip.cke.gov.pl/attachments/download/9944
-# Spisana ręcznie akapit po akapicie, bo model sam z siebie zmyśla numery stron. Akapity są
-# numerowane na każdej stronie od 1, więc strona i akapit razem wskazują jedno miejsce.
-# Na karcie tych numerów nie ma, dlatego uczeń dostaje opis miejsca.
-FORMULA_CARD = json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8"))
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-CARD_INSTRUCTIONS = """Karta „Wybrane wzory matematyczne”, którą uczeń ma na maturze. Gdy w podpowiedzi potrzebny jest wzór z tej listy, powiedz, na której stronie i w którym miejscu strony go znaleźć, i zachęć ucznia, żeby go tam odszukał, zamiast od razu go przepisywać. Gdy uczeń nie może znaleźć wzoru albo o niego prosi, podaj go. O tym samym miejscu nie przypominaj w każdej odpowiedzi. Podawaj tylko strony i miejsca z tej listy. Lista obejmuje wzory do działu tego zadania. Gdy uczeń pyta o coś z tego działu, czego na niej nie ma, powiedz, że w karcie tego nie znajdzie, i wytłumacz to sam. Tylko gdy pyta o wzór z innego działu, odeślij do spisu treści na stronie 3. Nie wspominaj o samej liście."""
+from app.models import FormulaCard
+
+CARD_INSTRUCTIONS = """Karta „Wybrane wzory matematyczne”, którą uczeń ma na maturze (34 strony). Numery to kolejne akapity strony. Na karcie ich nie ma, więc uczniowi mów stronę i miejsce, chyba że sam pyta o akapit. Gdy w podpowiedzi potrzebny jest wzór z karty, powiedz, gdzie leży, i zachęć ucznia, żeby go tam odszukał, zamiast od razu go przepisywać. Gdy nie może go znaleźć albo o niego prosi, podaj go. O tym samym miejscu nie przypominaj w każdej odpowiedzi. Podawaj tylko strony i miejsca wypisane niżej, bo inne numery byłyby zmyślone. Jest tu tylko część karty, więc o wzorze, którego nie widzisz, nie mów, że go w niej nie ma: odeślij do spisu treści na stronie 3. Nie wspominaj o tym spisie."""
+
+# „strona 16”, „na stronie 16”, „str. 16”, „s. 16”, „na 16 stronie”
+PAGE_NUMBER = re.compile(r"\b(?:stron\w*|str\.?|s\.)\s*(\d{1,2})\b|\b(\d{1,2})\.?\s+stron", re.IGNORECASE)
 
 
-def formula_card(exam: str, topic: str) -> str:
+# Do modelu idą same nazwy i miejsca wzorów z działu zadania, bo treść wzorów zna sam. Pełną
+# treść dostaje tylko dla strony, o którą uczeń pyta, więc długość karty nie podnosi kosztu
+# każdego pytania.
+def formula_card(session: Session, exam: str, topic: str, questions: list[str]) -> str:
     # Na egzaminie ósmoklasisty tej karty nie ma, a część działów nazywa się tak samo.
     if exam == "e8":
         return ""
-    lines = [
-        f"- Strona {row['strona']}, {row['miejsce']}: {row['tresc']}"
-        for row in FORMULA_CARD
-        if topic in row["tematy"]
-    ]
-    return "\n\n" + CARD_INSTRUCTIONS + "\n" + "\n".join(lines) if lines else ""
+    query = select(FormulaCard).order_by(FormulaCard.page, FormulaCard.paragraph)
+    rows = session.scalars(query.where(FormulaCard.topics.contains([topic]))).all()
+    extra = [row for row in rows if row.extended and exam == "matura-podstawowa"]
+    text = ""
+    for page in sorted({row.page for row in rows if row not in extra}):
+        places = [
+            f"{row.paragraph}. {row.name} ({row.place})"
+            for row in rows
+            if row.page == page and row not in extra
+        ]
+        text += f"\nStrona {page}: " + "; ".join(places)
+    if extra:
+        text += "\nZakres rozszerzony, wspominaj tylko, gdy uczeń o to zapyta: " + "; ".join(
+            f"{row.name} (strona {row.page}, {row.place})" for row in extra
+        )
+    asked = [found for question in questions for found in PAGE_NUMBER.findall(question)]
+    if asked:
+        page = int(asked[-1][0] or asked[-1][1])
+        for row in session.scalars(query.where(FormulaCard.page == page)):
+            text += (
+                f"\nCała treść strony {page}, akapit {row.paragraph}, {row.place}:"
+                f" {row.name}: {row.content}"
+            )
+    return "\n\n" + CARD_INSTRUCTIONS + text if text else ""
