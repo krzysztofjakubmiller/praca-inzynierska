@@ -38,4 +38,12 @@ describe('fullSizeFractions', () => {
   it('goes back to full size after the exponent closes', () => {
     expect(fullSizeFractions('x^{2} \\frac{1}{x}')).toBe('x^{2} \\dfrac{1}{x}')
   })
+
+  it('spreads the rows of a case list with fractions', () => {
+    expect(fullSizeFractions('\\begin{cases} \\frac{1}{2}x \\\\ x \\end{cases}')).toBe(
+      '\\begin{cases} \\dfrac{1}{2}x \\\\[0.9em] x \\end{cases}',
+    )
+    const plain = '\\begin{cases} x-y=1 \\\\ x=2 \\end{cases}'
+    expect(fullSizeFractions(plain)).toBe(plain)
+  })
 })

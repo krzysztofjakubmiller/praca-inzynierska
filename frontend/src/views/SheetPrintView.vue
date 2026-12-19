@@ -333,6 +333,7 @@ onMounted(load)
 
 .print-sheet__task {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
   margin-bottom: 1.25rem;
   break-inside: avoid;

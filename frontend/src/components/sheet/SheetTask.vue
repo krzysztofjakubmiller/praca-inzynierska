@@ -143,13 +143,16 @@ function label(index: number): string {
 </template>
 
 <style scoped>
+/* Bez minmax(0, …) szeroka tabela rozpychała kartę poza ekran telefonu zamiast się przewijać. */
 .sheet-task {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
 .sheet-task__content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
   line-height: 1.55;

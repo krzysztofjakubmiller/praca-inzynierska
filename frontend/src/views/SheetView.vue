@@ -505,6 +505,7 @@ onBeforeUnmount(() => {
 
 .sheet__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   align-content: start;
   max-width: 48rem;
@@ -514,6 +515,7 @@ onBeforeUnmount(() => {
 
 .sheet__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
   border-radius: 1.25rem;

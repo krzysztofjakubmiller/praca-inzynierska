@@ -41,6 +41,22 @@ const pieces = computed(() =>
 .math-text :deep(.katex-display) {
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 0.25rem;
+  /* Cyfry wystają ponad ramkę wzoru i bez zapasu były przycięte. */
+  padding-block: 0.4rem;
+}
+
+/* Tabele z arkuszy mają po bokach komórek puste odstępy (\hspace). Są węższe niż w druku,
+   a na telefonie znikają, żeby tabela mieściła się bez przewijania. */
+.math-text :deep(.mtable:has(.vertical-separator) .mspace[style^='margin-right:1']),
+.math-text :deep(.mtable:has(.vertical-separator) .mspace[style^='margin-right:2']) {
+  margin-right: var(--cell-space, 0.6em) !important;
+}
+
+@media (max-width: 40rem) {
+  .math-text :deep(.katex-display) {
+    --cell-space: 0;
+
+    font-size: 0.9em;
+  }
 }
 </style>

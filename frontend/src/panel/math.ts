@@ -40,5 +40,12 @@ export function fullSizeFractions(tex: string): string {
     if (char === '}') groups.pop()
     out += char
   }
-  return out
+  return spacedCases(out)
+}
+
+// Wiersze pod klamrą mają stałą wysokość, więc pełne ułamki z sąsiednich wierszy nachodziły na siebie.
+function spacedCases(tex: string): string {
+  return tex.replace(/\\begin\{cases\}[\s\S]*?\\end\{cases\}/g, (cases) =>
+    cases.includes('\\dfrac') ? cases.replace(/\\\\(?!\[)/g, () => '\\\\[0.9em]') : cases,
+  )
 }
