@@ -322,12 +322,16 @@ export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
 
 /**
  * O ile sekund uczeń wyprzedza plan (ujemne: spóźnia się). Plan to czas egzaminu rozłożony na
- * zadania według punktów, a liczą się zadania, które uczeń już zrobił.
+ * zadania według punktów, a liczą się zadania, które uczeń już zrobił: sprawdzone, a w arkuszu
+ * bez sprawdzania te z odpowiedzią.
  */
 export function planLead(sheet: Sheet, progress: SheetProgress, now: number): number {
   const perPoint = (sheet.minutes * 60) / sheet.points
   const planned = sheet.tasks
-    .filter((task) => isAnswered(task, progress.given[task.id]!))
+    .filter((task) => {
+      const given = progress.given[task.id]!
+      return checksTasks(sheet.key) ? given.checked : isAnswered(task, given)
+    })
     .reduce((sum, task) => sum + task.max_points * perPoint, 0)
   return planned - elapsedSeconds(progress, now)
 }
@@ -379,6 +383,27 @@ export function checkedResult(
   if (!checked || waits) return null
   if (checked.points === checked.max_points) return 'right'
   return checked.points > 0 ? 'partial' : 'wrong'
+}
+
+function sum(values: number[]): number {
+  return values.reduce((total, value) => total + value, 0)
+}
+
+/** Punkty do wskaźników w trakcie arkusza: ile było do zdobycia w sprawdzonych zadaniach i ile
+    z nich uczeń ma. Dowód bez oceny jest zrobiony, ale do poprawnych jeszcze się nie liczy. */
+export function liveScore(sheet: Sheet, progress: SheetProgress) {
+  const checked = sheet.tasks.filter((task) => progress.given[task.id]!.checked)
+  const graded = checked.filter((task) => checkedResult(task, progress.given[task.id]!))
+  return {
+    done: sum(checked.map((task) => task.max_points)),
+    graded: sum(graded.map((task) => task.max_points)),
+    points: sum(graded.map((task) => progress.given[task.id]!.checked!.points)),
+  }
+}
+
+/** Tempo w procentach planu: czas zaplanowany na zrobione punkty przez czas, który upłynął. */
+export function pacePercent(sheet: Sheet, done: number, elapsed: number): number {
+  return Math.round(((done * sheet.minutes * 60) / sheet.points / elapsed) * 100)
 }
 
 /** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. */

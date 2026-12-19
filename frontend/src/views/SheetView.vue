@@ -17,9 +17,11 @@ import {
   handIn,
   handInBody,
   isAnswered,
+  liveScore,
   loadProgress,
   loadSheet,
   openTask,
+  pacePercent,
   pause,
   planLead,
   resume,
@@ -51,6 +53,36 @@ const left = computed(() => (sheet.value ? sheet.value.minutes * 60 - elapsed.va
 const lead = computed(() =>
   sheet.value && progress.value ? planLead(sheet.value, progress.value, now.value) : 0,
 )
+const leadText = computed(() => {
+  if (Math.abs(lead.value) < 60) return 'zgodnie z planem'
+  return `${formatTime(Math.abs(lead.value))} ${lead.value > 0 ? 'przed planem' : 'za planem'}`
+})
+// Wskaźniki na bieżąco; kreska, dopóki nie ma z czego liczyć.
+const stats = computed(() => {
+  if (!sheet.value || !progress.value) return []
+  const { done, graded, points } = liveScore(sheet.value, progress.value)
+  const total = sheet.value.points
+  // Po pierwszych sekundach arkusza tempo wychodzi w tysiącach procent i nic nie mówi.
+  const pace = pacePercent(sheet.value, done, elapsed.value)
+  return [
+    {
+      name: 'Zrobione',
+      value: `${Math.round((done / total) * 100)}%`,
+      detail: `${done} z ${total} pkt`,
+    },
+    {
+      name: 'Poprawne',
+      value: graded ? `${Math.round((points / graded) * 100)}%` : '–',
+      detail: graded ? `${points} z ${graded} pkt` : 'po pierwszym zadaniu',
+    },
+    {
+      name: 'Tempo',
+      value: !done ? '–' : pace > 999 ? '>999%' : `${pace}%`,
+      detail: done ? leadText.value : 'po pierwszym zadaniu',
+      late: done > 0 && lead.value < -60,
+    },
+  ]
+})
 const numbers = computed(() => (sheet.value ? sheetNumbers(sheet.value) : []))
 const studied = computed(() => sheet.value?.tasks.filter((item) => item.studied).length ?? 0)
 const RESULTS = { right: 'dobrze', partial: 'częściowo dobrze', wrong: 'źle' }
@@ -235,10 +267,15 @@ onBeforeUnmount(() => {
         </section>
 
         <template v-else-if="task">
-          <p class="sheet__plan" :class="{ sheet__late: lead < -60 }">
-            <template v-if="Math.abs(lead) < 60">Idziesz zgodnie z planem</template>
-            <template v-else-if="lead > 0">{{ formatTime(lead) }} przed planem</template>
-            <template v-else>{{ formatTime(-lead) }} za planem</template>
+          <dl v-if="checking" class="sheet__stats">
+            <div v-for="stat in stats" :key="stat.name" class="sheet__stat">
+              <dt>{{ stat.name }}</dt>
+              <dd class="sheet__value" :class="{ sheet__late: stat.late }">{{ stat.value }}</dd>
+              <dd class="sheet__detail">{{ stat.detail }}</dd>
+            </div>
+          </dl>
+          <p v-else class="sheet__plan" :class="{ sheet__late: lead < -60 }">
+            {{ Math.abs(lead) < 60 ? 'Idziesz zgodnie z planem' : leadText }}
           </p>
 
           <section class="sheet__card">
@@ -325,6 +362,10 @@ onBeforeUnmount(() => {
           </p>
           <p v-if="checking" class="sheet__hint">
             Zielony numer: dobrze, czerwony: źle, dwa kolory: część punktów.
+          </p>
+          <p v-if="checking" class="sheet__hint">
+            Tempo 100% to czas dokładnie według planu, więcej znaczy szybciej. Wskaźniki liczą tylko
+            sprawdzone zadania.
           </p>
           <p v-if="studied" class="sheet__hint">
             ★ {{ studied }} {{ plural(studied, TASK_FORMS) }} z tematów już przerabianych,
@@ -495,6 +536,46 @@ onBeforeUnmount(() => {
 
 .sheet__plan {
   font-weight: 650;
+}
+
+.sheet__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.sheet__stat {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.sheet__stat dd {
+  margin: 0;
+}
+
+.sheet__value {
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.sheet__value.sheet__late {
+  color: var(--danger);
+}
+
+.sheet__detail {
+  font-variant-numeric: tabular-nums;
 }
 
 .sheet__meta {

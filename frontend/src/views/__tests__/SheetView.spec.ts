@@ -104,6 +104,10 @@ it('sprawdza zadanie i blokuje jego odpowiedź, także po powrocie do arkusza', 
   await button('Sprawdź odpowiedź')!.trigger('click')
   await flushPromises()
 
+  expect(view.findAll('.sheet__stat').map((item) => item.text()).slice(0, 2)).toEqual([
+    'Zrobione2%1 z 50 pkt',
+    'Poprawne0%0 z 1 pkt',
+  ])
   expect(sent[0]!.url).toBe(`/api/sheets/${EXAM}/${KEY}/sprawdz`)
   expect(sent[0]!.body).toMatchObject({ answer: { task_id: 1, answer: 'A' } })
   expect(view.text()).toContain('Źle. Poprawna odpowiedź: B')
@@ -160,6 +164,7 @@ it('arkusz CKE sprawdza odpowiedzi dopiero po oddaniu', async () => {
   const { view, button } = await open('maj-2026-5-2023')
 
   expect(button('Następne')).toBeDefined()
+  expect(view.find('.sheet__stats').exists()).toBe(false)
   expect(button('Sprawdź odpowiedź')).toBeUndefined()
   expect(view.findComponent(AiTutor).exists()).toBe(false)
 })
