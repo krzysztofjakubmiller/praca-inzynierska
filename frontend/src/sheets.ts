@@ -14,6 +14,10 @@ export interface SheetSummary {
   full_points: number
   /** Numer arkusza sprawdzającego; null przy arkuszu CKE. */
   check: number | null
+  /** Numer wariantu arkusza CKE; brak przy oryginale. */
+  variant_number?: number | null
+  /** Ile zadań arkusza CKE ma w wariancie inne liczby. */
+  variant_tasks?: number
   /** Ostatnie oddane podejście ucznia do tego arkusza. */
   last: { id: number; points: number } | null
 }
@@ -31,6 +35,7 @@ export interface Sheet {
   /** Numery zadań wyciętych z arkusza. */
   missing: number[]
   check: number | null
+  variant_number?: number | null
   /** studied: temat zaznaczony jako już przerabiany (tylko matury). */
   tasks: (PracticeTask & { studied: boolean })[]
 }
@@ -77,6 +82,8 @@ export interface SheetResult {
   formula: number
   minutes: number
   check: number | null
+  /** 0 przy wariancie, który uczeń już usunął. */
+  variant_number?: number | null
   finished_at: string
   used_seconds: number
   points: number
@@ -127,13 +134,17 @@ const MONTHS = [
  * ma sam numer, bez arkusza CKE, z którego powstał.
  */
 export function sheetTitle(
-  sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula' | 'title'> & { check?: number | null },
+  sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula' | 'title' | 'variant_number'> & {
+    check?: number | null
+  },
 ): string {
   if (sheet.title) return sheet.title
   if (sheet.check) return `Arkusz sprawdzający ${sheet.check}`
   const month = sheet.source === 'Próbny' ? ` ${MONTHS[sheet.month - 1]}` : ''
   const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
-  return `${sheet.source}${month} ${sheet.year}${formula}`
+  const title = `${sheet.source}${month} ${sheet.year}${formula}`
+  if (sheet.variant_number === 0) return `${title}, usunięty wariant`
+  return sheet.variant_number ? `${title}, wariant ${sheet.variant_number}` : title
 }
 
 /** Klucz tak, jak pisze go CKE: przy zamkniętych litery po przecinku, np. „P, F, P”. */
@@ -345,7 +356,7 @@ export function dropProgress(exam: string, key: string) {
 // Bez send to zwykłe GET.
 async function request<T>(
   path: string,
-  send?: { method: 'POST' | 'PUT'; body: object },
+  send?: { method: 'POST' | 'PUT' | 'DELETE'; body?: object },
 ): Promise<T> {
   const response = await fetch(`${API_URL}/api/sheets${path}`, {
     ...(send && { method: send.method, body: JSON.stringify(send.body) }),
@@ -353,7 +364,17 @@ async function request<T>(
     headers: { ...authorization('access'), 'Content-Type': 'application/json' },
   })
   if (!response.ok) throw await failure(response)
-  return (await response.json()) as T
+  // Usunięcie nie ma treści odpowiedzi.
+  return (response.status === 204 ? undefined : await response.json()) as T
+}
+
+/** Losuje i zapisuje nowy wariant arkusza CKE. */
+export function addVariant(exam: string, key: string): Promise<{ key: string }> {
+  return request(`/${exam}/${key}/warianty`, { method: 'POST' })
+}
+
+export function removeVariant(exam: string, key: string): Promise<void> {
+  return request(`/${exam}/${key}`, { method: 'DELETE' })
 }
 
 export function listSheets(exam: string): Promise<SheetSummary[]> {

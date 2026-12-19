@@ -8,10 +8,12 @@ import { EXAMS } from '@/config/exams'
 import { Rejected } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
+  addVariant,
   dropProgress,
   listCheckSheets,
   listSheets,
   loadProgress,
+  removeVariant,
   sheetTitle,
   type SheetSummary,
 } from '@/sheets'
@@ -47,9 +49,51 @@ async function load() {
   }
 }
 
-function startOver(key: string) {
-  dropProgress(props.exam, key)
-  started.value = started.value.filter((item) => item !== key)
+// Arkusz z otwartym objaśnieniem wariantu.
+const explained = ref<string | null>(null)
+const busy = ref(false)
+const problem = ref('')
+
+const question = ref<HTMLDialogElement | null>(null)
+const asked = ref<{ action: 'restart' | 'remove'; sheet: SheetSummary } | null>(null)
+
+function ask(action: 'restart' | 'remove', sheet: SheetSummary) {
+  asked.value = { action, sheet }
+  question.value?.showModal()
+}
+
+async function confirm() {
+  const { action, sheet } = asked.value!
+  question.value?.close()
+  if (action === 'remove') {
+    if (!(await attempt(() => removeVariant(props.exam, sheet.key)))) return
+  }
+  dropProgress(props.exam, sheet.key)
+  started.value = started.value.filter((item) => item !== sheet.key)
+  // Następne warianty tego arkusza dostają od serwera nowe numery.
+  if (action === 'remove') await load()
+}
+
+async function solveVariant(key: string) {
+  await attempt(async () => {
+    const variant = await addVariant(props.exam, key)
+    await router.push({ name: 'sheet', params: { exam: props.exam, sheetKey: variant.key } })
+  })
+}
+
+async function attempt(action: () => Promise<void>): Promise<boolean> {
+  busy.value = true
+  problem.value = ''
+  try {
+    await action()
+    return true
+  } catch (error) {
+    problem.value =
+      error instanceof Rejected ? error.problems.join(' ') : 'Brak połączenia. Spróbuj ponownie.'
+    return false
+  } finally {
+    busy.value = false
+  }
 }
 
 onMounted(load)
@@ -88,7 +132,8 @@ onMounted(load)
         </template>
         <template v-else>Nie ma jeszcze pełnych arkuszy tego egzaminu.</template>
       </p>
-      <ul v-else-if="sheets" class="sheets__list">
+      <p v-if="problem" class="sheets__problem" role="alert">{{ problem }}</p>
+      <ul v-if="sheets?.length" class="sheets__list">
         <li v-for="sheet in sheets" :key="sheet.key" class="sheets__item">
           <div>
             <h2 class="sheets__name">{{ sheetTitle(sheet) }}</h2>
@@ -119,7 +164,7 @@ onMounted(load)
               v-if="started.includes(sheet.key)"
               type="button"
               class="sheets__link"
-              @click="startOver(sheet.key)"
+              @click="ask('restart', sheet)"
             >
               Zacznij od nowa
             </button>
@@ -129,10 +174,79 @@ onMounted(load)
             >
               Drukuj
             </RouterLink>
+            <button
+              v-if="sheet.variant_number"
+              type="button"
+              class="sheets__link"
+              :disabled="busy"
+              @click="ask('remove', sheet)"
+            >
+              Usuń
+            </button>
+          </div>
+          <div v-if="!check && !sheet.variant_number" class="sheets__variant">
+            <div class="sheets__actions">
+              <button
+                type="button"
+                class="button button--quiet"
+                :disabled="busy || !sheet.variant_tasks"
+                @click="solveVariant(sheet.key)"
+              >
+                Rozwiąż wariant
+              </button>
+              <button
+                type="button"
+                class="sheets__info"
+                aria-label="Co to jest wariant"
+                :aria-expanded="explained === sheet.key"
+                @click="explained = explained === sheet.key ? null : sheet.key"
+              >
+                i
+              </button>
+            </div>
+            <p v-if="explained === sheet.key" class="sheets__hint">
+              Wariant to ten sam arkusz z innymi, losowymi liczbami. Zadania są w tej samej
+              kolejności.
+              <template v-if="sheet.variant_tasks">
+                Tutaj zmieniają się liczby w {{ sheet.variant_tasks }} z {{ sheet.tasks }} zadań,
+                pozostałe są takie jak w oryginale. Każdy wariant zapisuje się na tej liście jako
+                osobny arkusz.
+              </template>
+              <template v-else>
+                Zadania z tego arkusza nie mają jeszcze przygotowanych wariantów.
+              </template>
+            </p>
           </div>
         </li>
       </ul>
     </main>
+
+    <dialog ref="question" class="sheets__question" aria-labelledby="sheets-question">
+      <template v-if="asked">
+        <h2 id="sheets-question" class="sheets__name">
+          Czy na pewno chcesz
+          {{ asked.action === 'remove' ? 'usunąć ten wariant' : 'zacząć arkusz od nowa' }}?
+        </h2>
+        <p>
+          <template v-if="asked.action === 'remove'">
+            {{ sheetTitle(asked.sheet) }} zniknie z listy razem z odpowiedziami, których jeszcze nie oddano. Tego nie da
+            się cofnąć.
+          </template>
+          <template v-else>
+            {{ sheetTitle(asked.sheet) }}: cały postęp w tym arkuszu zostanie utracony. Tego nie da
+            się cofnąć.
+          </template>
+        </p>
+        <div class="sheets__actions">
+          <button type="button" class="button" @click="confirm">
+            {{ asked.action === 'remove' ? 'Usuń wariant' : 'Zacznij od nowa' }}
+          </button>
+          <button type="button" class="button button--quiet" @click="question?.close()">
+            Anuluj
+          </button>
+        </div>
+      </template>
+    </dialog>
   </div>
 </template>
 
@@ -206,10 +320,7 @@ onMounted(load)
 }
 
 .sheets__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 1rem;
   padding: 1.25rem 1.5rem;
   border-radius: 1.25rem;
@@ -246,5 +357,47 @@ onMounted(load)
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.sheets__variant {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.sheets__info {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sheets__problem {
+  font-weight: 650;
+}
+
+.sheets__question {
+  width: min(28rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.sheets__question[open] {
+  display: grid;
+  gap: 1rem;
+}
+
+.sheets__question::backdrop {
+  background: rgb(0 0 0 / 45%);
 }
 </style>
