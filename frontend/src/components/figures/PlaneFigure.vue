@@ -429,6 +429,8 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
 .plane-figure {
   display: block;
   width: 100%;
+  /* Podpis przy skrajnej krawędzi bywa szerszy niż margines rysunku. */
+  overflow: visible;
   color: var(--ink);
 }
 

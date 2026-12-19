@@ -313,6 +313,8 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
 .coordinate-plane {
   display: block;
   width: 100%;
+  /* Podpis przy skrajnej krawędzi bywa szerszy niż margines rysunku. */
+  overflow: visible;
   color: var(--ink);
 }
 
