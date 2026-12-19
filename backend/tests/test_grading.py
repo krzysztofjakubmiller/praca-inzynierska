@@ -205,6 +205,7 @@ def test_difficulty_goes_only_to_the_model_that_led_the_conversation(openrouter)
     assert [body["model"] for body in sent] == ["drugi"]
     system, *messages, question = sent[0]["messages"]
     assert system["content"].startswith(grading.QUESTION_INSTRUCTIONS)
+    assert grading.METHOD in system["content"]
     assert "Treść" in system["content"] and grading.HINT_ONLY not in system["content"]
     assert messages == conversation
     assert "ocenił jego trudność jako: latwy" in question["content"]

@@ -18,13 +18,18 @@ DEFAULT_MODELS = "anthropic/claude-haiku-5.5,openai/gpt-6-luna"
 STRONG_MODELS = "anthropic/claude-sonnet-5.5,anthropic/claude-haiku-5.5"
 # Numer zmienia się przy każdej zmianie instrukcji, żeby w zapisanych zapytaniach dało się
 # porównać wersje.
-PROMPT_VERSION = 11
+PROMPT_VERSION = 12
 TIMEOUT = 90
 
 # Aplikacja pokazuje tekst i wzory, bez Markdownu; uczniem może być dziewczyna albo chłopak.
 STYLE = """Pisz zwykłym tekstem, bez Markdownu: bez gwiazdek, krzyżyków i list z myślnikami. Akapity oddzielaj pustą linią.
 
 Nie znasz płci ucznia, więc nigdy nie używaj czasowników w czasie przeszłym w drugiej osobie: ani „zrobiłeś”, „obliczyłeś”, „napisałeś”, ani „zrobiłaś”, ani „zrobiłeś/aś”, ani trybu przypuszczającego typu „jak byś zapisał” (zamiast tego „jak to zapisać”). Ta sama zasada dotyczy przymiotników o uczniu, np. „pewny”, „gotowy”. Zamiast tego pisz bezosobowo albo w czasie teraźniejszym: „co tu się stało”, „jaki był następny krok”, „skąd wzięło się $5p$”, „co dzieje się z $-3p$ po przeniesieniu”, „masz obliczone”, „w tym kroku jest błąd”, „co robisz dalej”. Przed wysłaniem sprawdź, czy w odpowiedzi nie ma żadnego słowa kończącego się na „-łeś” albo „-łaś”."""
+
+# Bez tego model przy różnicy logarytmów zaczynał od potęg dwójki zamiast od wzoru.
+METHOD = """Zanim odpowiesz, rozwiąż zadanie dla siebie i wybierz najkrótszy sposób, jakiego uczy się w szkole. Zwykle jest to gotowy wzór z karty „Wybrane wzory matematyczne”. Nie prowadź okrężną drogą przez definicję ani rozpisywanie liczb na potęgi, gdy wzór upraszcza zadanie w jednym kroku.
+
+Logarytmy: sumę albo różnicę logarytmów o tej samej podstawie najpierw zamień wzorem na jeden logarytm iloczynu albo ilorazu. Liczbę stojącą przed logarytmem przenieś wcześniej do wykładnika. Dopiero pojedynczy logarytm licz z definicji. Gdy trzeba wyrazić jeden logarytm przez inny, użyj tych samych wzorów w drugą stronę."""
 
 GRADING_INSTRUCTIONS = """Jesteś egzaminatorem matury z matematyki. Oceniasz rozwiązanie ucznia według zasad oceniania CKE.
 
@@ -376,13 +381,13 @@ def grade(
 # task: zadanie z poprawną odpowiedzią w postaci tekstu dla modelu (practice.task_for_model).
 # Odpowiedź przychodzi kawałkami (stream), jak w „Dopytaj się”.
 def show_solution(task: str) -> Iterator[str | Reply]:
-    return stream(SOLUTION_INSTRUCTIONS + "\n\n" + STYLE, [{"role": "user", "content": task}])
+    return stream(SOLUTION_INSTRUCTIONS + "\n\n" + METHOD + "\n\n" + STYLE, [{"role": "user", "content": task}])
 
 
 # Instrukcje Konduktora z zadaniem. Przed sprawdzeniem (checked=False) AI tylko podpowiada,
 # bez wskazania poprawnej odpowiedzi.
 def tutor_system(task: str, checked: bool) -> str:
-    system = QUESTION_INSTRUCTIONS + "\n\n" + STYLE
+    system = QUESTION_INSTRUCTIONS + "\n\n" + METHOD + "\n\n" + STYLE
     system += "\n\n" + (AFTER_CHECK if checked else HINT_ONLY)
     return system + "\n\n" + task
 
@@ -411,7 +416,7 @@ def answer_exercise_question(
     previous: list[tuple[bytes, str]] | None = None,
     strong: bool = False,
 ) -> Iterator[str | Reply]:
-    system = QUESTION_INSTRUCTIONS + "\n\n" + STYLE
+    system = QUESTION_INSTRUCTIONS + "\n\n" + METHOD + "\n\n" + STYLE
     system += "\n\n" + (EXERCISE_AFTER_CHECK if checked else HINT_ONLY)
     return stream(system + "\n\n" + task, messages, image, image_type, previous, strong)
 
