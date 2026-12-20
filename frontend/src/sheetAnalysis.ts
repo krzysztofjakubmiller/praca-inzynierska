@@ -1,4 +1,4 @@
-import { finalPoints, type SheetResultTask } from '@/sheets'
+import { finalPoints, topicScores, type SheetResultTask } from '@/sheets'
 
 export type Outcome = 'full' | 'partial' | 'none'
 
@@ -18,21 +18,33 @@ export function inSolvingOrder(tasks: SheetResultTask[]): SheetResultTask[] {
   return [...tasks].sort((a, b) => time(a) - time(b))
 }
 
-export interface PaceStop {
+export interface ClockArc {
   task: SheetResultTask
-  /** Sekundy przy zadaniach i punkty razem z tym zadaniem. */
-  seconds: number
-  points: number
+  /** Początek i koniec zadania jako część tarczy, od 0 do 1. */
+  from: number
+  to: number
 }
 
-export function paceStops(tasks: SheetResultTask[]): PaceStop[] {
+/** Tarcza to czas egzaminu, a gdy zadania zajęły więcej, to cały czas przy zadaniach. */
+export function clockArcs(tasks: SheetResultTask[], examSeconds: number): ClockArc[] {
+  const whole = Math.max(
+    examSeconds,
+    tasks.reduce((sum, task) => sum + task.seconds, 0),
+  )
   let seconds = 0
-  let points = 0
   return inSolvingOrder(tasks).map((task) => {
+    const from = seconds / whole
     seconds += task.seconds
-    points += finalPoints(task)
-    return { task, seconds, points }
+    return { task, from, to: seconds / whole }
   })
+}
+
+/** Tematy ze straconymi punktami, od największej straty. */
+export function lostPoints(tasks: SheetResultTask[]): { name: string; lost: number }[] {
+  return topicScores(tasks)
+    .map((topic) => ({ name: topic.name, lost: topic.max_points - topic.points }))
+    .filter((topic) => topic.lost > 0)
+    .sort((a, b) => b.lost - a.lost)
 }
 
 /** Najdłuższa seria zadań z kompletem punktów. */

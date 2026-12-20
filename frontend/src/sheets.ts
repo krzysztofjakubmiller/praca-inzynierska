@@ -233,7 +233,7 @@ export function finalPoints(task: SheetResultTask): number {
 }
 
 // Najsłabsze tematy na górze, bo od nich warto zacząć naukę po arkuszu.
-function topicScores(tasks: SheetResultTask[]): TopicScore[] {
+export function topicScores(tasks: SheetResultTask[]): TopicScore[] {
   const scores = new Map<string, TopicScore>()
   for (const task of tasks) {
     const score = scores.get(task.topic) ?? { name: task.topic_name, points: 0, max_points: 0 }

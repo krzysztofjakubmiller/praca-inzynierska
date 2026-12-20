@@ -6,7 +6,6 @@ import {
   finalPoints,
   formatTime,
   keyText,
-  scoreGroups,
   sheetTitle,
   taskNumber,
   type SheetResult,
@@ -69,7 +68,6 @@ const scale = computed(() =>
     ]),
   ),
 )
-const groups = computed(() => scoreGroups(props.result.tasks))
 // Zadania, przy których uczeń najbardziej przekroczył plan: tam warto ćwiczyć tempo.
 const slowest = computed(() =>
   [...props.result.tasks]
@@ -114,28 +112,6 @@ function percent(part: number, whole: number): string {
         Plan to czas egzaminu rozłożony na zadania według punktów. Średnia to czas innych uczniów,
         gdy zadanie zrobiły co najmniej 3 osoby.
       </p>
-    </section>
-
-    <section v-for="group in groups" :key="group.title" class="report__card">
-      <div class="report__head">
-        <h2 class="report__name">{{ group.title }}</h2>
-        <span class="report__points">
-          {{ group.points }}/{{ group.max_points }} pkt ·
-          {{ percent(group.points, group.max_points) }}
-        </span>
-      </div>
-      <ul class="report__topics">
-        <li v-for="topic in group.topics" :key="topic.name" class="report__topic">
-          <span>{{ topic.name }}</span>
-          <span class="report__bar" aria-hidden="true">
-            <span
-              class="report__used"
-              :style="{ width: percent(topic.points, topic.max_points) }"
-            />
-          </span>
-          <span class="report__points">{{ topic.points }}/{{ topic.max_points }}</span>
-        </li>
-      </ul>
     </section>
 
     <ol class="report__tasks">
@@ -296,43 +272,6 @@ function percent(part: number, whole: number): string {
   font-variant-numeric: tabular-nums;
 }
 
-.report__topics {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Na telefonie nazwa tematu nad paskiem, na szerszym ekranie w jednym wierszu. */
-.report__topic {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-  font-size: 0.9375rem;
-}
-
-.report__topic .report__bar {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-
-@media (min-width: 40rem) {
-  .report__topic {
-    grid-template-columns: 12rem minmax(0, 1fr) 3rem;
-  }
-
-  .report__topic .report__bar {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .report__topic .report__points {
-    text-align: right;
-  }
-}
-
 /* Pasek to czas przy zadaniu, kreska to plan, w jednej skali dla całego arkusza. */
 .report__bar {
   position: relative;
@@ -356,8 +295,8 @@ function percent(part: number, whole: number): string {
   background: var(--ink);
 }
 
-/* Na wydruku sama analiza z tematami, bez listy zadań z przyciskami: wynik i wykresy na
-   pierwszej stronie, tematy na drugiej. Bez siatki, bo przeglądarka ucina ją między stronami. */
+/* Na wydruku sama analiza, bez listy zadań z przyciskami. Bez siatki, bo przeglądarka ucina ją
+   między stronami. */
 @media print {
   .report__tasks,
   .report__plan {
