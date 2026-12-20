@@ -231,3 +231,29 @@ def test_preview_shows_what_was_read(student, kind, shown):
 @pytest.mark.parametrize("student", ["", "nie wiem", "pi.n(20)", "1" * 300])
 def test_preview_of_unreadable_answer_is_none(student):
     assert read_latex(student, "liczba") is None
+
+
+@pytest.mark.parametrize(
+    ("student", "expected", "kind"),
+    [
+        (r"1\frac{4}{5}", r"\frac{9}{5}", "liczba"),
+        (r"-2\frac12", "-2,5", "liczba"),
+        (r"3\cdot1\frac{1}{3}", "4", "liczba"),
+        (r"1\frac12\pi", r"\frac{3\pi}{2}", "liczba"),
+        (r"(1\frac{4}{5},3)", r"(\frac{9}{5}, 3)", "przedzial"),
+        (r"(3;1\frac{4}{5})", r"(3, \frac{9}{5})", "przedzial"),
+        (r"(1\frac12;2\frac13)", r"(\frac{3}{2}, \frac{7}{3})", "punkt"),
+    ],
+)
+def test_mixed_number(student, expected, kind):
+    assert equivalent(student, expected, kind) is True
+
+
+def test_mixed_number_is_not_a_product():
+    assert equivalent(r"1\frac{4}{5}", r"\frac{4}{5}", "liczba") is False
+    assert equivalent(r"2\cdot\frac{1}{3}", r"\frac{2}{3}", "liczba") is True
+    assert equivalent(r"x^2\frac{1}{3}", r"\frac{x^2}{3}", "wyrazenie") is True
+
+
+def test_mixed_number_preview():
+    assert read_latex(r"(1\frac{4}{5},3)", "przedzial") == r"\left(\frac{9}{5}, 3\right)"

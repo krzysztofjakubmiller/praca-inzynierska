@@ -131,6 +131,8 @@ UNIT_AT_END = re.compile(
 # Procent jak jednostka: przy pytaniu "o ile procent" wynik 25% i 25 to ta sama odpowiedź.
 PERCENT = re.compile(r"\s*\\?%\s*$")
 TEXT = re.compile(r"\\(?:text|mathrm)\{([^}]*)\}")
+# Liczba mieszana: 1\frac{4}{5} to 1 i 4/5, a nie 1 razy 4/5.
+MIXED_NUMBER = re.compile(r"(?<![\w.,^}])(\d+)\s*\\frac\s*(?:\{(\d+)\}|(\d))\s*(?:\{(\d+)\}|(\d))")
 # Kilka wartości po słowach albo po przecinku z odstępem. Przecinek bez odstępu to część dziesiętna.
 WORD_SEPARATOR = re.compile(r"\s+(?:lub|i|oraz)\s+|,\s+")
 
@@ -245,9 +247,15 @@ def parse_safely(text: str, names: dict):
     return checked_doit(parse_unevaluated(text, names))
 
 
+def improper_fraction(match: re.Match) -> str:
+    whole, numerator, denominator = (int(part) for part in match.groups() if part)
+    return f"\\frac{{{whole * denominator + numerator}}}{{{denominator}}}"
+
+
 def plain_text(text: str) -> str:
     for old, new in REPLACEMENTS:
         text = text.replace(old, new)
+    text = MIXED_NUMBER.sub(improper_fraction, text)
     text = latex_to_plain(text).replace("^", "**").replace(",", ".")
     # Odstęp między cyframi to separator tysięcy: "10 000" to dziesięć tysięcy, a nie 10 razy 0.
     text = re.sub(r"(?<=\d)\s+(?=\d)", "", text)
