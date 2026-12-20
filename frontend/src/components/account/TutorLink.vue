@@ -48,8 +48,8 @@ function unlink() {
         Twój korepetytor: <strong>{{ tutor }}</strong>
       </p>
       <p class="tutor-link__hint">
-        Jesteś na liście jego uczniów. Po odłączeniu znikasz z niej, a nowy kod połączy Cię z innym
-        korepetytorem.
+        Widzi Twój postęp, rozwiązane arkusze i notatki z rozmów z Konduktorem. Po odłączeniu
+        traci do nich dostęp, a nowy kod połączy Cię z innym korepetytorem.
       </p>
       <button class="button button--quiet" type="button" :disabled="sending" @click="unlink">
         Odłącz
