@@ -320,6 +320,11 @@ export const panelApi = {
   students: () => request<Student[]>('/students'),
   saveStudiedTopics: (id: number, topics: Record<string, string[]>) =>
     request<Pick<Student, 'studied_topics'>>(`/students/${id}/topics`, json('PUT', { topics })),
+  briefs: (studentId: number) => request<StudentBriefs>(`/briefs/${studentId}`),
+  writeBrief: (studentId: number) =>
+    request<StudentBriefs>(`/briefs/${studentId}`, { method: 'POST' }),
+  removeBrief: (studentId: number, id: number) =>
+    request<StudentBriefs>(`/briefs/${studentId}/${id}`, { method: 'DELETE' }),
 }
 
 export interface Student {
@@ -327,6 +332,22 @@ export interface Student {
   email: string
   /** Kody tematów według egzaminu, np. { 'matura-podstawowa': ['ciagi'] }. */
   studied_topics: Record<string, string[]>
+}
+
+/** Notatka z rozmów ucznia z Konduktorem, napisana przez model. */
+export interface Brief {
+  id: number
+  created_at: string
+  talks: number
+  can: string[]
+  needs_work: { topic: string; problem: string }[]
+  next_step: string
+}
+
+export interface StudentBriefs {
+  /** Rozmowy, których nie objął jeszcze żaden brief. */
+  new_talks: number
+  briefs: Brief[]
 }
 
 interface SheetOfStudent {

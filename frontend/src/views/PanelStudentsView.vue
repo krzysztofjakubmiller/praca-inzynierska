@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
+import StudentBriefs from '@/components/panel/StudentBriefs.vue'
 import { panelApi, type ExamOptions, type Student } from '@/panel/api'
 import { useProblems } from '@/panel/format'
 import '@/assets/panel.css'
@@ -48,13 +49,7 @@ function save() {
     </ul>
 
     <section class="panel__card">
-      <h2>Tematy uczone</h2>
-      <p>
-        Zaznaczony temat jest na mapie ucznia zrobiony w całości, a na arkuszach matury jego zadania
-        mają gwiazdkę. Do powtórek dochodzą z zaznaczonych tematów najwyżej 3 nowe zadania dziennie,
-        każde z innego tematu, poza dziennym limitem ucznia. Po odznaczeniu wraca to, co uczeń
-        zrobił sam.
-      </p>
+      <h2>Uczniowie</h2>
       <label>
         Uczeń
         <select v-model="studentId" @change="choose">
@@ -64,7 +59,16 @@ function save() {
       </label>
     </section>
 
+    <StudentBriefs v-if="student" :key="student.id" :student-id="student.id" />
+
     <form v-if="student" class="panel__card" @submit.prevent="save">
+      <h2>Tematy uczone</h2>
+      <p>
+        Zaznaczony temat jest na mapie ucznia zrobiony w całości, a na arkuszach matury jego zadania
+        mają gwiazdkę. Do powtórek dochodzą z zaznaczonych tematów najwyżej 3 nowe zadania dziennie,
+        każde z innego tematu, poza dziennym limitem ucznia. Po odznaczeniu wraca to, co uczeń
+        zrobił sam.
+      </p>
       <fieldset v-for="exam in exams" :key="exam.code" class="studied">
         <legend>{{ exam.name }} ({{ studied[exam.code]!.length }})</legend>
         <label v-for="topic in exam.topics" :key="topic.code" class="studied__topic">

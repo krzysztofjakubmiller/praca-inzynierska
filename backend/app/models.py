@@ -596,3 +596,23 @@ class TheoryAnswer(Base):
     answer: Mapped[str]
     correct: Mapped[bool]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# Notatka dla korepetytora z rozmów ucznia z Konduktorem (briefs.py). Należy do ucznia i widzi ją
+# tylko jego obecny korepetytor.
+class Brief(Base):
+    __tablename__ = "brief"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    # Ostatnie pytanie ucznia objęte briefem; następny brief zaczyna się od kolejnego. Bez klucza
+    # obcego, bo to tylko granica i ma zostać po usunięciu pytania.
+    last_request_id: Mapped[int]
+    talks: Mapped[int] = mapped_column(SmallInteger)
+    # Odpowiedź modelu: can, needs_work i next_step.
+    content: Mapped[dict] = mapped_column(JSONB)
+    model: Mapped[str]
+    cost: Mapped[float | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
