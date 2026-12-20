@@ -34,6 +34,19 @@ export interface SheetSummary {
   last: { id: number; points: number } | null
 }
 
+/** Oddane podejście na liście rozwiązanych arkuszy. */
+export interface SolvedSheet
+  extends Pick<
+    Sheet,
+    'title' | 'source' | 'year' | 'month' | 'formula' | 'check' | 'variant_number' | 'variant_name'
+  > {
+  id: number
+  points: number
+  max_points: number
+  finished_at: string
+  used_seconds: number
+}
+
 export interface Sheet {
   key: string
   title?: string
@@ -562,7 +575,11 @@ export function listCheckSheets(exam: string): Promise<SheetSummary[]> {
   return request(`/${exam}/sprawdzajace`)
 }
 
-/** Lista, do której wraca arkusz i jego wynik. */
+export function listSolvedSheets(exam: string): Promise<SolvedSheet[]> {
+  return request(`/${exam}/rozwiazane`)
+}
+
+/** Lista, do której wraca arkusz. */
 export function sheetsPage(exam: string, check: number | null, key?: string) {
   return { name: check || key?.startsWith('zestaw-') ? 'check-sheets' : 'sheets', params: { exam } }
 }

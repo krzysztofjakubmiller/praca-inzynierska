@@ -523,6 +523,37 @@ def list_check_sheets(
     return sheets
 
 
+# Historia ucznia: wszystkie oddane podejścia do arkuszy egzaminu, od najnowszego, także do
+# usuniętych wariantów. Przed /{exam}/{key}, jak „sprawdzajace”.
+@router.get("/{exam}/rozwiazane")
+def list_solved_sheets(
+    exam: ExamCode,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    attempts = session.scalars(
+        select(SheetAttempt)
+        .join(Exam, Exam.id == SheetAttempt.exam_id)
+        .where(
+            SheetAttempt.account_id == account.id,
+            SheetAttempt.finished_at.is_not(None),
+            Exam.code == exam,
+        )
+        .order_by(SheetAttempt.finished_at.desc())
+    ).all()
+    totals = final_points(session, attempts)
+    rows = []
+    for attempt in attempts:
+        saved = session.get(SheetVariant, attempt.sheet_variant_id or 0)
+        rows.append(
+            {
+                **finished_sheet(session, attempt, totals[attempt.id]),
+                "variant_name": saved.name if saved else None,
+            }
+        )
+    return rows
+
+
 @router.get("/{exam}/{key}")
 def get_sheet(
     exam: ExamCode,
@@ -1004,17 +1035,23 @@ def panel_attempts(session: Session = Depends(get_session)):
     totals = final_points(session, [row[0] for row in rows])
     return [
         {
-            **sheet_info(session, attempt),
+            **finished_sheet(session, attempt, totals[attempt.id]),
             "email": email,
-            "finished_at": attempt.finished_at.isoformat(),
-            "used_seconds": used_seconds(attempt),
-            "points": totals[attempt.id],
         }
         for attempt, email in rows
     ]
 
 
-# Który to arkusz, ile ma zadań i punktów; do list w panelu. Bez nazwy nadanej przez ucznia, żeby
+def finished_sheet(session: Session, attempt: SheetAttempt, points: int) -> dict:
+    return {
+        **sheet_info(session, attempt),
+        "finished_at": attempt.finished_at.isoformat(),
+        "used_seconds": used_seconds(attempt),
+        "points": points,
+    }
+
+
+# Który to arkusz, ile ma zadań i punktów; do list podejść. Bez nazwy nadanej przez ucznia, żeby
 # było widać, z której matury jest wariant.
 def sheet_info(session: Session, attempt: SheetAttempt) -> dict:
     exam = session.get(Exam, attempt.exam_id).code

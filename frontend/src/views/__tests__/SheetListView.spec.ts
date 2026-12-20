@@ -41,6 +41,9 @@ async function open() {
     routes: [
       { path: '/', component: page },
       { path: '/:exam', component: page },
+      { path: '/:exam/arkusze', name: 'sheets', component: page },
+      { path: '/:exam/arkusze-sprawdzajace', name: 'check-sheets', component: page },
+      { path: '/:exam/arkusze-rozwiazane', name: 'solved-sheets', component: page },
       { path: '/:exam/arkusz/:sheetKey', name: 'sheet', component: page },
       { path: '/:exam/arkusz/:sheetKey/druk', name: 'sheet-print', component: page },
     ],

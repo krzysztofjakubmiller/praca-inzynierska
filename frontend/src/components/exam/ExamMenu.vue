@@ -65,6 +65,10 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
         label: 'Arkusze sprawdzające',
         to: { name: 'check-sheets', params: { exam: exam.value } },
       },
+      {
+        label: 'Rozwiązane arkusze',
+        to: { name: 'solved-sheets', params: { exam: exam.value } },
+      },
       soon('Arkusz diagnostyczny'),
     ],
   },

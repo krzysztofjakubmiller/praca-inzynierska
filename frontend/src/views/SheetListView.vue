@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import SheetActions from '@/components/sheet/SheetActions.vue'
+import SheetTabs from '@/components/sheet/SheetTabs.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { Rejected } from '@/practice'
@@ -134,6 +135,7 @@ onMounted(load)
     </header>
 
     <main class="sheets__main">
+      <SheetTabs :exam="exam" />
       <h1 class="sheets__title">{{ check ? 'Arkusze sprawdzające' : 'Arkusze CKE' }}</h1>
       <p class="sheets__hint">
         <template v-if="check">

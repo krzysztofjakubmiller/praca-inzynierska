@@ -433,6 +433,27 @@ def test_list_shows_last_result(client, account, sheet):
     assert row["last"] == {"id": last, "points": 1}
 
 
+def test_solved_sheets_keep_every_attempt(client, account, sheet, session):
+    closed = sheet[0]
+    first = hand_in(client, [{"task_id": closed.id, "answer": "B", "seconds": 5}]).json()["id"]
+    last = hand_in(client, [{"task_id": closed.id, "answer": "C", "seconds": 5}]).json()["id"]
+    session.get(SheetAttempt, last).finished_at += timedelta(minutes=1)
+    other = other_student(session, "ktos@example.com")
+
+    rows = client.get("/api/sheets/matura-podstawowa/rozwiazane", headers=COOKIE).json()
+    elsewhere = client.get("/api/sheets/e8/rozwiazane", headers=COOKIE).json()
+
+    assert [(row["id"], row["points"], row["max_points"]) for row in rows] == [
+        (last, 1, 50),
+        (first, 0, 50),
+    ]
+    assert elsewhere == []
+    session.get(SheetAttempt, last).account_id = other.id
+    session.flush()
+    rows = client.get("/api/sheets/matura-podstawowa/rozwiazane", headers=COOKIE).json()
+    assert [row["id"] for row in rows] == [first]
+
+
 def test_someone_elses_result_is_hidden(client, account, sheet, session):
     other = other_student(session, "ktos@example.com")
     attempt = SheetAttempt(
@@ -674,6 +695,7 @@ def test_variant_result_is_separate_and_survives_deletion(
     result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
     client.delete(f"/api/sheets/matura-podstawowa/{key}", headers=COOKIE)
     after = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+    solved = client.get("/api/sheets/matura-podstawowa/rozwiazane", headers=COOKIE).json()
     panel = client.get("/api/panel/sheets", headers=PANEL).json()
 
     assert [row["last"] for row in rows] == [None, {"id": attempt_id, "points": 25}]
@@ -682,6 +704,7 @@ def test_variant_result_is_separate_and_survives_deletion(
     assert (result["tasks"][0]["key"], result["tasks"][0]["variant"]) == (answer, params)
     assert after == {**result, "variant_number": 0}
     assert panel[0]["variant_number"] == 0
+    assert [(row["id"], row["variant_number"]) for row in solved] == [(attempt_id, 0)]
 
 
 def test_variant_task_returns_to_the_original_when_the_template_changes(

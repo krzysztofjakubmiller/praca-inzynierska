@@ -11,7 +11,6 @@ import {
   finalPoints,
   loadResult,
   saveStudentPoints,
-  sheetsPage,
   sheetTitle,
   taskNumber,
   type SheetResult,
@@ -90,9 +89,9 @@ onMounted(load)
 <template>
   <div class="result">
     <header class="result__top app-bar">
-      <RouterLink class="result__back" :to="sheetsPage(exam, result?.check ?? null, result?.key)">
+      <RouterLink class="result__back" :to="{ name: 'solved-sheets', params: { exam } }">
         <AppIcon name="chevron-left" class="result__chevron" />
-        Arkusze
+        Rozwiązane arkusze
       </RouterLink>
     </header>
 
