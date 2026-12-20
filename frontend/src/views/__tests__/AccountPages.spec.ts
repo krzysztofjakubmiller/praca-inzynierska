@@ -331,13 +331,10 @@ describe('Google button', () => {
     )
   })
 
-  it('is the large dark button that fits the navy login page', async () => {
-    await renderAt('/logowanie')
+  it('shows our own face under the button from Google', async () => {
+    const page = await renderAt('/logowanie')
 
-    expect(renderGoogleButton).toHaveBeenCalledWith(
-      expect.any(HTMLElement),
-      expect.objectContaining({ size: 'large', theme: 'filled_black', shape: 'pill' }),
-    )
+    expect(page.find('.google-button__face').text()).toBe('Kontynuuj przez Google')
   })
 
   it.each([

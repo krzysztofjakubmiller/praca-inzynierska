@@ -194,6 +194,7 @@ function submitGoogle(credential: string) {
 
 <style scoped>
 .login {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 1.5rem;
   align-content: center;

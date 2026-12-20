@@ -1,5 +1,6 @@
 .auth {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-content: center;
   flex: 1;
@@ -14,6 +15,7 @@
 
 .auth__form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   justify-items: start;
 }
@@ -26,6 +28,7 @@
 }
 
 .auth__form input:not([type='checkbox']) {
+  width: 100%;
   min-height: 3.25rem;
   padding: 0 1rem;
   border: 2px solid var(--ink);
