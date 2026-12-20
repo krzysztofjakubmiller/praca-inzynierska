@@ -62,9 +62,10 @@ MONTHS = (
 )
 
 
-# Próbnych arkuszy bywa kilka w roku, więc przy nich nazwa mówi też, z którego miesiąca są.
+# Maj, czerwiec i sierpień to nazwy terminów, także gdy egzamin przesunięto na inny miesiąc.
+# Próbnych arkuszy bywa kilka w roku, więc tylko przy nich nazwa mówi, z którego miesiąca są.
 def sheet_name(source: str, year: int, month: int, formula: int) -> str:
-    when = f"{year}" if source.lower() == MONTHS[month - 1] else f"{MONTHS[month - 1]} {year}"
+    when = f"{MONTHS[month - 1]} {year}" if source == "Próbny" else f"{year}"
     return f"{source} {when}, formuła {formula}"
 
 

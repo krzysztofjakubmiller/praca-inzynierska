@@ -89,8 +89,12 @@ function heat(topicId: number, sheet: Sheet) {
   return { points, share: points / hottest.value }
 }
 
+// Termin dodatkowy i poprawkowy nazywa się tak samo także wtedy, gdy odbył się w innym miesiącu.
+const TERMS: Record<string, string> = { czerwiec: 'cze', sierpien: 'sie' }
+
 function sheetLabel(sheet: Sheet) {
-  return sheet.kind === 'maj' ? String(sheet.year) : `${MONTHS[sheet.month]} ${sheet.year}`
+  if (sheet.kind === 'maj') return String(sheet.year)
+  return `${TERMS[sheet.kind] ?? MONTHS[sheet.month]} ${sheet.year}`
 }
 
 const decimal = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })

@@ -190,6 +190,7 @@ def test_tasks_of_one_sheet_are_listed_in_sheet_order(client, session):
 def test_name_of_mock_sheet_tells_the_month():
     assert sheet_name("Próbny", 2022, 12, 2023) == "Próbny grudzień 2022, formuła 2023"
     assert sheet_name("Maj", 2026, 5, 2023) == "Maj 2026, formuła 2023"
+    assert sheet_name("Sierpień", 2020, 9, 2015) == "Sierpień 2020, formuła 2015"
 
 
 def test_sheet_preview_lists_templates_of_that_sheet_only(client, session):
