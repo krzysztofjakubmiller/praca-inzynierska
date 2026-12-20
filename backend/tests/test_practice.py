@@ -874,6 +874,7 @@ def test_studied_topic_gives_one_new_review_a_day(client, account, task, session
     review = next_review(client)
 
     assert (review["task"]["id"], review["cards"], review["left_today"]) == (other.id, 3, 2)
+    assert (review["extra"], next_review(client, other.id)["extra"]) == (False, True)
     new = next_review(client, other.id)["task"]["id"]
     assert new in (task.id, third.id)
     assert next_review(client, other.id)["task"]["id"] == new
@@ -892,6 +893,30 @@ def test_studied_topic_gives_one_new_review_a_day(client, account, task, session
     assert {last, new} == {task.id, third.id}
     mark_studied(session, account)
     assert next_review(client)["cards"] == 2
+
+
+def test_studied_topics_give_at_most_three_new_reviews_a_day(client, account, task, session):
+    topics = ["logarytmy", "potegi", "ciagi", "funkcja-liniowa", "funkcja-kwadratowa"]
+    for number, topic in enumerate(topics[1:], start=20):
+        other = make_task(session, number=number, review_status="sprawdzone")
+        other.topic_id = session.scalar(
+            select(Topic.id).where(Topic.code == topic, Topic.exam_id == other.exam_id)
+        )
+    session.flush()
+    mark_studied(session, account, *topics)
+
+    done = []
+    for left in (3, 2, 1):
+        review = next_review(client)
+        assert (review["left_today"], review["extra"]) == (left, True)
+        done.append(review["task"]["topic"])
+        solution = solve(client, review["task"]["id"], answer="C", mode="powtorka").json()["id"]
+        rate(client, solution, "latwy")
+
+    assert len(set(done)) == 3
+    assert next_review(client)["task"] is None
+    session.execute(update(Solution).values(created_at=NOW - timedelta(days=1)))
+    assert next_review(client)["left_today"] == 2
 
 
 def test_new_reviews_from_studied_topics_do_not_use_the_daily_limit(

@@ -53,6 +53,7 @@ const recent = ref<number[]>([])
 // Ćwiczenie: ile nierobionych zostało. Powtórki i losowe: ile zadań ma uczeń w powtórkach.
 const count = ref(0)
 const leftToday = ref(0)
+const extra = ref(false)
 const topicTotal = ref(0)
 const more = ref(false)
 // count liczy też bieżące zadanie, więc to, które jest na ekranie, ma numer o jeden większy
@@ -126,6 +127,7 @@ async function fetchNext(): Promise<Task | null> {
     }
     count.value = next.cards
     leftToday.value = next.left_today
+    extra.value = next.extra
     return next.task
   }
   const next = await randomTask(props.exam, topics.value, recent.value)
@@ -302,6 +304,10 @@ watch(chosenFilters, () => {
           {{ filter.name }}
         </label>
       </details>
+
+      <p v-if="task && extra" class="practice__note">
+        Dodatkowe zadanie z tematu przerobionego z korepetytorem
+      </p>
 
       <ServerProblem v-if="offline" @retry="loadNext" />
       <p v-else-if="problem" class="practice__problem" role="alert">{{ problem }}</p>

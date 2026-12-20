@@ -1,5 +1,4 @@
 import zlib
-from collections import Counter
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -37,6 +36,9 @@ LEVELS = ("podstawowa", "rozszerzona", "e8")
 # Ile powtórek może przyjść jednego dnia przy „mało”, „średnio” i „dużo”. Jedyne miejsce z tymi
 # liczbami: kolejka powtórek liczy z nich limit, a frontend dostaje liczbę razem z profilem.
 DAILY_REVIEW_LIMITS = {"malo": 10, "srednio": 20, "duzo": 40}
+
+# Ile nowych zadań z tematów zaznaczonych przez korepetytora dochodzi dziennie poza tym limitem.
+DAILY_NEW_TASKS = 3
 
 LEARNING_DIFFICULTIES = ("brak", "specyficzne", "dyskalkulia")
 
@@ -192,24 +194,36 @@ def first_done_today(session: Session, account_id: int, exam: str) -> dict[int, 
     return {task_id: code for task_id, code in rows}
 
 
-# Zadania z tych tematów wchodzą do powtórek stopniowo: z każdego tematu jedno losowe dziennie,
-# a po pierwszej ocenie prowadzi je już FSRS. Kolejność zależy tylko od konta i zadania, więc
-# odświeżenie strony nie zmienia wylosowanego zadania, a pominięte czeka do następnego dnia.
-def first_reviews(session: Session, account_id: int, exam: str) -> dict[str, int]:
+# Nowe zadania z tych tematów w stałej losowej kolejności. Zależy ona tylko od konta i zadania,
+# więc odświeżenie strony nie zmienia wylosowanych zadań, a pominięte czeka do następnego dnia.
+def new_tasks(session: Session, account_id: int, exam: str) -> list[tuple[int, str]]:
     rows = session.execute(
         studied_without_card(session, account_id, exam).add_columns(Topic.code)
     ).all()
-    unseen = {task_id for task_id, _ in rows}
-    finished = {
-        code
-        for task_id, code in first_done_today(session, account_id, exam).items()
-        if task_id not in unseen
-    }
+    return sorted(
+        ((task_id, code) for task_id, code in rows),
+        key=lambda row: zlib.crc32(f"{account_id}-{row[0]}".encode()),
+    )
+
+
+# Zadania na jeden dzień: najwyżej jedno z tematu i razem z już zrobionymi najwyżej
+# DAILY_NEW_TASKS. finished to tematy, z których dzisiejsze zadanie jest już ocenione.
+def tasks_for_day(waiting: list[tuple[int, str]], finished: set[str]) -> dict[str, int]:
     chosen: dict[str, int] = {}
-    for task_id, code in sorted(rows, key=lambda row: zlib.crc32(f"{account_id}-{row[0]}".encode())):
+    for task_id, code in waiting:
+        if len(chosen) + len(finished) >= DAILY_NEW_TASKS:
+            break
         if code not in finished:
             chosen.setdefault(code, task_id)
     return chosen
+
+
+# Dzisiejsze nowe zadania z tych tematów. Po pierwszej ocenie prowadzi je już FSRS.
+def first_reviews(session: Session, account_id: int, exam: str) -> dict[str, int]:
+    waiting = new_tasks(session, account_id, exam)
+    unseen = {task_id for task_id, _ in waiting}
+    done = first_done_today(session, account_id, exam)
+    return tasks_for_day(waiting, {code for task_id, code in done.items() if task_id not in unseen})
 
 
 # Dane do wykresów postępu, które nie wynikają z samej mapy: dni nauki, skuteczność ostatnich
@@ -259,14 +273,14 @@ def read_stats(
             .group_by(due_day)
         ).all()
     )
-    # Z tematów od korepetytora dochodzi jedno zadanie dziennie, dopóki są nowe.
-    unseen = studied_without_card(session, account.id, exam).with_only_columns(Topic.code)
-    first = first_reviews(session, account.id, exam)
-    for code, count in Counter(session.scalars(unseen)).items():
-        start = 0 if code in first else 1
-        for offset in range(start, start + count):
-            coming = today + timedelta(days=offset)
-            due[coming] = due.get(coming, 0) + 1
+    # Dochodzą nowe zadania z tematów od korepetytora, rozłożone na kolejne dni.
+    waiting = new_tasks(session, account.id, exam)
+    coming = first_reviews(session, account.id, exam)
+    for offset in range(REVIEW_DAYS):
+        review_day = today + timedelta(days=offset)
+        due[review_day] = due.get(review_day, 0) + len(coming)
+        waiting = [row for row in waiting if row[0] not in coming.values()]
+        coming = tasks_for_day(waiting, set())
     overdue = session.scalar(
         select(func.count())
         .select_from(ReviewCard)

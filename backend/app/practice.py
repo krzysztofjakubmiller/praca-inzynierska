@@ -1048,7 +1048,8 @@ def without_skipped(task_ids: list[int], skipped: list[int]) -> list[int]:
 
 
 # Najpierw zadania na dziś, najdawniej zaległe pierwsze, najwyżej tyle, ile pozwala dzienny limit
-# z profilu. Potem, już poza limitem, po jednym zadaniu z tematów przerobionych z korepetytorem.
+# z profilu. Potem, już poza limitem, kilka nowych zadań z tematów przerobionych z korepetytorem
+# („extra”).
 # Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem tych, które i tak
 # nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny
 # zostaje wspólny dla całego egzaminu.
@@ -1100,6 +1101,7 @@ def next_review(
         shown = task_for_student(session, task, review_variant(session, account, task))
     return {
         "task": shown,
+        "extra": shown is not None and shown["id"] in extra,
         "cards": total,
         "left_today": len(today),
         "limit": limit,

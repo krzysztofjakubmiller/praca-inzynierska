@@ -51,8 +51,9 @@ function save() {
       <h2>Tematy uczone</h2>
       <p>
         Zaznaczony temat jest na mapie ucznia zrobiony w całości, a na arkuszach matury jego zadania
-        mają gwiazdkę. Do powtórek wchodzi z niego jedno losowe zadanie dziennie, poza dziennym
-        limitem. Po odznaczeniu wraca to, co uczeń zrobił sam.
+        mają gwiazdkę. Do powtórek dochodzą z zaznaczonych tematów najwyżej 3 nowe zadania dziennie,
+        każde z innego tematu, poza dziennym limitem ucznia. Po odznaczeniu wraca to, co uczeń
+        zrobił sam.
       </p>
       <label>
         Uczeń

@@ -229,6 +229,8 @@ export interface NextReview {
   task: PracticeTask | null
   /** Wszystkie zadania ucznia w powtórkach tego egzaminu. */
   cards: number
+  /** Nowe zadanie z tematu zaznaczonego przez korepetytora, poza dziennym limitem. */
+  extra: boolean
   left_today: number
   limit: number
 }
