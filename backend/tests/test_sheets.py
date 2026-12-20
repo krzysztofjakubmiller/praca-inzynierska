@@ -697,6 +697,34 @@ def test_variant_task_returns_to_the_original_when_the_template_changes(
     assert (shown["tasks"][0]["variant"], shown["tasks"][0]["content"]) == (None, first.content)
 
 
+def test_variant_can_be_renamed(client, account, cke_with_variant):
+    key = new_variant(client)
+    path = f"/api/sheets/matura-podstawowa/{key}"
+
+    def rename(name, path=path):
+        return client.put(f"{path}/nazwa", json={"name": name}, headers=COOKIE).status_code
+
+    def names():
+        listed = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+        shown = client.get(path, headers=COOKIE).json()
+        return [row["variant_name"] for row in listed], shown["variant_name"]
+
+    assert rename("  Próba w domu ") == 204
+    assert names() == ([None, "Próba w domu"], "Próba w domu")
+    assert rename("  ") == 204
+    assert names() == ([None, None], None)
+    assert rename("x" * 61) == 422
+    assert rename("Maj", f"/api/sheets/matura-podstawowa/{KEY_2025}") == 404
+
+
+def test_variants_point_to_their_sheet(client, account, cke_with_variant):
+    new_variant(client)
+
+    rows = client.get("/api/sheets/matura-podstawowa", headers=COOKIE).json()
+
+    assert [row["variant_of"] for row in rows] == [None, KEY_2025]
+
+
 def test_someone_elses_variant_is_hidden(client, account, cke_with_variant, session):
     other = Account(email="inny@example.com", password_hash="skrot")
     session.add(other)
@@ -709,6 +737,8 @@ def test_someone_elses_variant_is_hidden(client, account, cke_with_variant, sess
     path = f"/api/sheets/matura-podstawowa/wariant-{saved.id}"
 
     assert client.get(path, headers=COOKIE).status_code == 404
+    renamed = client.put(f"{path}/nazwa", json={"name": "Moja"}, headers=COOKIE)
+    assert renamed.status_code == 404
     assert client.delete(path, headers=COOKIE).status_code == 404
     assert listed_sheets(client) == [(KEY_2025, None, 1)]
 

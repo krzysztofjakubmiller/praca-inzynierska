@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetListView from '../SheetListView.vue'
-import { addVariant, listSheets, loadProgress, removeVariant, saveProgress, startProgress } from '@/sheets'
+import { addVariant, listSheets, loadProgress, removeVariant, renameVariant, saveProgress, startProgress } from '@/sheets'
 
 vi.mock('@/sheets', async (original) => {
   const sheets = await original<typeof import('@/sheets')>()
@@ -11,6 +11,7 @@ vi.mock('@/sheets', async (original) => {
     listSheets: vi.fn<typeof sheets.listSheets>(),
     addVariant: vi.fn<typeof sheets.addVariant>(),
     removeVariant: vi.fn<typeof sheets.removeVariant>(),
+    renameVariant: vi.fn<typeof sheets.renameVariant>(),
   }
 })
 
@@ -26,10 +27,12 @@ const original = {
   full_points: 50,
   check: null,
   variant_number: null,
+  variant_name: null,
+  variant_of: null,
   variant_tasks: 12,
   last: null,
 }
-const variant = { ...original, key: 'wariant-7', variant_number: 1 }
+const variant = { ...original, key: 'wariant-7', variant_number: 1, variant_of: original.key }
 
 async function open() {
   const page = { template: '<div />' }
@@ -106,4 +109,33 @@ it('blokuje wariant, gdy żadne zadanie go nie ma', async () => {
 
   const button = view.findAll('button').find((item) => item.text() === 'Rozwiąż wariant')!
   expect(button.attributes('disabled')).toBeDefined()
+})
+
+it('trzyma warianty w rozwijanej liście pod ich arkuszem', async () => {
+  const other = { ...original, key: 'maj-2024-5-2023', source: 'Maj', month: 5 }
+  vi.mocked(listSheets).mockResolvedValue([original, variant, other])
+  const { view } = await open()
+
+  const cards = view.findAll('.sheets__item')
+  expect(cards).toHaveLength(2)
+  expect(cards[0]!.get('details').text()).toContain('Moje warianty (1)')
+  expect(cards[1]!.find('details').exists()).toBe(false)
+})
+
+it('zmienia nazwę wariantu, a pusta przywraca domyślną', async () => {
+  vi.mocked(listSheets).mockResolvedValue([original, { ...variant }])
+  const { view, click } = await open()
+
+  await click('Zmień nazwę')
+  await view.get('details input').setValue(' Próba z tatą ')
+  await view.get('details form').trigger('submit')
+  await flushPromises()
+  expect(renameVariant).toHaveBeenCalledWith(EXAM, variant.key, ' Próba z tatą ')
+  expect(view.get('details h3').text()).toBe('Próba z tatą')
+
+  await click('Zmień nazwę')
+  await view.get('details input').setValue('')
+  await view.get('details form').trigger('submit')
+  await flushPromises()
+  expect(view.get('details h3').text()).toBe('Sierpień 2024, wariant 1')
 })

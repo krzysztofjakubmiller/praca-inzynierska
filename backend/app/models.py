@@ -419,6 +419,8 @@ class SheetVariant(Base):
     sheet_key: Mapped[str]
     # Liczby pod id zadania. Zadania, którego tu nie ma, uczeń dostaje w oryginale.
     params: Mapped[dict[str, dict]] = mapped_column(JSONB)
+    # Nazwa nadana przez ucznia; pusta znaczy domyślną, np. „Maj 2026, wariant 1”.
+    name: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     deleted_at: Mapped[datetime | None]
 

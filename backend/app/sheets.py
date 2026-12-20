@@ -93,6 +93,10 @@ class ManualPoints(BaseModel):
     points: int | None = Field(default=None, ge=0)
 
 
+class VariantName(BaseModel):
+    name: str = Field(max_length=60)
+
+
 # Pierwszeństwo ocen zadania: admin, potem uczeń, potem program albo konduktor.
 def task_points(points: int, manual: dict[str, int]) -> int:
     return manual.get("admin", manual.get("uczen", points))
@@ -383,6 +387,8 @@ def list_sheets(
             "full_points": FULL_POINTS[exam],
             "check": None,
             "variant_number": None,
+            "variant_name": None,
+            "variant_of": None,
             "variant_tasks": changing,
             "last": last.get((source_id, year, month, formula)),
         }
@@ -394,6 +400,8 @@ def list_sheets(
                     **sheet,
                     "key": f"{VARIANT_PREFIX}{variant.id}",
                     "variant_number": number,
+                    "variant_name": variant.name,
+                    "variant_of": key,
                     "variant_tasks": len(variant.params),
                     "last": last.get(variant.id),
                 }
@@ -423,6 +431,22 @@ def add_variant(
     session.add(saved)
     session.commit()
     return {"key": f"{VARIANT_PREFIX}{saved.id}"}
+
+
+# Pusta nazwa przywraca domyślną.
+@router.put("/{exam}/{key}/nazwa", status_code=204)
+def rename_variant(
+    exam: ExamCode,
+    key: str,
+    body: VariantName,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    saved = sheet_variant(session, exam, key, account)
+    if saved is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego wariantu."])
+    saved.name = body.name.strip() or None
+    session.commit()
 
 
 @router.delete("/{exam}/{key}", status_code=204)
@@ -512,6 +536,7 @@ def get_sheet(
         entry, edition, _ = load_edition(session, exam, key)
         return edition_view(entry, edition, studied)
     source, tasks, variants = sheet_for_student(session, exam, key, account)
+    saved = sheet_variant(session, exam, key, account)
     points = sum(task.max_points for task in tasks)
     numbers = {task.number for task in tasks}
     return {
@@ -526,7 +551,8 @@ def get_sheet(
         # Numery wyciętych zadań. Za ostatnim zadaniem w bazie braków nie widać.
         "missing": [number for number in range(1, max(numbers)) if number not in numbers],
         "check": check_number(key),
-        "variant_number": variant_number(session, sheet_variant(session, exam, key)),
+        "variant_number": variant_number(session, saved),
+        "variant_name": saved.name if saved else None,
         "tasks": [
             {
                 **task_for_student(session, task, variants.get(task.id)),
@@ -918,6 +944,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "minutes": attempt.minutes,
         "check": attempt.check_sheet,
         "variant_number": variant_number(session, saved),
+        "variant_name": saved.name if saved else None,
         **info,
         "finished_at": attempt.finished_at.isoformat(),
         "used_seconds": used_seconds(attempt),
@@ -1036,7 +1063,7 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
     if attempt is None or attempt.finished_at is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
     email = session.get(Account, attempt.account_id).email
-    return {**attempt_result(session, attempt), "email": email}
+    return {**attempt_result(session, attempt), "variant_name": None, "email": email}
 
 
 # Klucz do wydruku arkusza tylko dla właściciela: uczeń mógłby go pobrać w trakcie arkusza.

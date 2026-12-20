@@ -24,6 +24,10 @@ export interface SheetSummary {
   check: number | null
   /** Numer wariantu arkusza CKE; brak przy oryginale. */
   variant_number?: number | null
+  /** Nazwa nadana przez ucznia; null przy domyślnej. */
+  variant_name?: string | null
+  /** Klucz arkusza CKE, z którego jest wariant; null przy oryginale. */
+  variant_of?: string | null
   /** Ile zadań arkusza CKE ma w wariancie inne liczby. */
   variant_tasks?: number
   /** Ostatnie oddane podejście ucznia do tego arkusza. */
@@ -44,6 +48,7 @@ export interface Sheet {
   missing: number[]
   check: number | null
   variant_number?: number | null
+  variant_name?: string | null
   /** studied: temat zaznaczony jako już przerabiany (tylko matury). */
   tasks: (PracticeTask & { studied: boolean })[]
 }
@@ -96,6 +101,7 @@ export interface SheetResult {
   check: number | null
   /** 0 przy wariancie, który uczeń już usunął. */
   variant_number?: number | null
+  variant_name?: string | null
   finished_at: string
   used_seconds: number
   points: number
@@ -170,9 +176,10 @@ const MONTHS = [
  * ma sam numer, bez arkusza CKE, z którego powstał.
  */
 export function sheetTitle(
-  sheet: Pick<Sheet, 'source' | 'year' | 'month' | 'formula' | 'title' | 'variant_number'> & {
-    check?: number | null
-  },
+  sheet: Pick<
+    Sheet,
+    'source' | 'year' | 'month' | 'formula' | 'title' | 'variant_number' | 'variant_name'
+  > & { check?: number | null },
 ): string {
   if (sheet.title) return sheet.title
   if (sheet.check) return `Arkusz sprawdzający ${sheet.check}`
@@ -180,6 +187,7 @@ export function sheetTitle(
   const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
   const title = `${sheet.source}${month} ${sheet.year}${formula}`
   if (sheet.variant_number === 0) return `${title}, usunięty wariant`
+  if (sheet.variant_name) return sheet.variant_name
   return sheet.variant_number ? `${title}, wariant ${sheet.variant_number}` : title
 }
 
@@ -535,6 +543,11 @@ async function request<T>(
 /** Losuje i zapisuje nowy wariant arkusza CKE. */
 export function addVariant(exam: string, key: string): Promise<{ key: string }> {
   return request(`/${exam}/${key}/warianty`, { method: 'POST' })
+}
+
+/** Pusta nazwa przywraca domyślną. */
+export function renameVariant(exam: string, key: string, name: string): Promise<void> {
+  return request(`/${exam}/${key}/nazwa`, { method: 'PUT', body: { name } })
 }
 
 export function removeVariant(exam: string, key: string): Promise<void> {

@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
+import SheetActions from '@/components/sheet/SheetActions.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { Rejected } from '@/practice'
@@ -14,6 +15,7 @@ import {
   listSheets,
   loadProgress,
   removeVariant,
+  renameVariant,
   sheetTitle,
   type SheetSummary,
 } from '@/sheets'
@@ -47,6 +49,28 @@ async function load() {
     }
     offline.value = true
   }
+}
+
+// Warianty stoją w karcie swojego arkusza, a nie jako osobne pozycje listy.
+const originals = computed(() => sheets.value?.filter((sheet) => !sheet.variant_number) ?? [])
+
+function variantsOf(sheet: SheetSummary) {
+  return sheets.value!.filter((item) => item.variant_of === sheet.key)
+}
+
+// Wariant, którego nazwę uczeń właśnie zmienia, i wpisany tekst.
+const renamed = ref<string | null>(null)
+const newName = ref('')
+
+function startRename(sheet: SheetSummary) {
+  renamed.value = sheet.key
+  newName.value = sheet.variant_name ?? ''
+}
+
+async function saveName(sheet: SheetSummary) {
+  if (!(await attempt(() => renameVariant(props.exam, sheet.key, newName.value)))) return
+  sheet.variant_name = newName.value.trim() || null
+  renamed.value = null
 }
 
 // Arkusz z otwartym objaśnieniem wariantu.
@@ -134,7 +158,7 @@ onMounted(load)
       </p>
       <p v-if="problem" class="sheets__problem" role="alert">{{ problem }}</p>
       <ul v-if="sheets?.length" class="sheets__list">
-        <li v-for="sheet in sheets" :key="sheet.key" class="sheets__item">
+        <li v-for="sheet in originals" :key="sheet.key" class="sheets__item">
           <div>
             <h2 class="sheets__name">{{ sheetTitle(sheet) }}</h2>
             <p class="sheets__hint">
@@ -152,39 +176,14 @@ onMounted(load)
               Ostatnio {{ sheet.last.points }} z {{ sheet.points }} pkt
             </RouterLink>
           </div>
-          <div class="sheets__actions">
-            <RouterLink
-              class="button"
-              :class="{ 'button--quiet': sheet.last && !started.includes(sheet.key) }"
-              :to="{ name: 'sheet', params: { exam, sheetKey: sheet.key } }"
-            >
-              {{ started.includes(sheet.key) ? 'Dokończ' : 'Rozwiąż' }}
-            </RouterLink>
-            <button
-              v-if="started.includes(sheet.key)"
-              type="button"
-              class="sheets__link"
-              @click="ask('restart', sheet)"
-            >
-              Zacznij od nowa
-            </button>
-            <RouterLink
-              class="sheets__link"
-              :to="{ name: 'sheet-print', params: { exam, sheetKey: sheet.key } }"
-            >
-              Drukuj
-            </RouterLink>
-            <button
-              v-if="sheet.variant_number"
-              type="button"
-              class="sheets__link"
-              :disabled="busy"
-              @click="ask('remove', sheet)"
-            >
-              Usuń
-            </button>
-          </div>
-          <div v-if="!check && !sheet.variant_number" class="sheets__variant">
+          <SheetActions
+            :exam="exam"
+            :sheet="sheet"
+            :started="started.includes(sheet.key)"
+            :busy="busy"
+            @restart="ask('restart', sheet)"
+          />
+          <div v-if="!check" class="sheets__variant">
             <div class="sheets__actions">
               <button
                 type="button"
@@ -209,13 +208,60 @@ onMounted(load)
               kolejności.
               <template v-if="sheet.variant_tasks">
                 Tutaj zmieniają się liczby w {{ sheet.variant_tasks }} z {{ sheet.tasks }} zadań,
-                pozostałe są takie jak w oryginale. Każdy wariant zapisuje się na tej liście jako
-                osobny arkusz.
+                pozostałe są takie jak w oryginale. Każdy wariant zapisuje się pod tym arkuszem,
+                w „Moich wariantach”.
               </template>
               <template v-else>
                 Zadania z tego arkusza nie mają jeszcze przygotowanych wariantów.
               </template>
             </p>
+            <details v-if="variantsOf(sheet).length" class="sheets__saved">
+              <summary>Moje warianty ({{ variantsOf(sheet).length }})</summary>
+              <ul class="sheets__list">
+                <li
+                  v-for="variant in variantsOf(sheet)"
+                  :key="variant.key"
+                  class="sheets__saved-item"
+                >
+                  <form
+                    v-if="renamed === variant.key"
+                    class="sheets__actions"
+                    @submit.prevent="saveName(variant)"
+                  >
+                    <input
+                      v-model="newName"
+                      class="sheets__input"
+                      maxlength="60"
+                      aria-label="Nazwa wariantu"
+                      :placeholder="sheetTitle({ ...variant, variant_name: null })"
+                    />
+                    <button type="submit" class="button" :disabled="busy">Zapisz</button>
+                    <button type="button" class="button button--quiet" @click="renamed = null">
+                      Anuluj
+                    </button>
+                  </form>
+                  <template v-else>
+                    <h3 class="sheets__variant-name">{{ sheetTitle(variant) }}</h3>
+                    <RouterLink
+                      v-if="variant.last"
+                      class="sheets__last"
+                      :to="{ name: 'sheet-result', params: { exam, id: variant.last.id } }"
+                    >
+                      Ostatnio {{ variant.last.points }} z {{ variant.points }} pkt
+                    </RouterLink>
+                    <SheetActions
+                      :exam="exam"
+                      :sheet="variant"
+                      :started="started.includes(variant.key)"
+                      :busy="busy"
+                      @restart="ask('restart', variant)"
+                      @rename="startRename(variant)"
+                      @remove="ask('remove', variant)"
+                    />
+                  </template>
+                </li>
+              </ul>
+            </details>
           </div>
         </li>
       </ul>
@@ -346,24 +392,43 @@ onMounted(load)
   gap: 0.75rem;
 }
 
-.sheets__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .sheets__variant {
   display: grid;
   gap: 0.5rem;
   padding-top: 1rem;
   border-top: 1px solid var(--hairline);
+}
+
+.sheets__saved summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sheets__saved-item {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.sheets__variant-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sheets__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
 }
 
 .sheets__info {
