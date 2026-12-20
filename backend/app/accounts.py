@@ -173,7 +173,7 @@ def send_limited_email(session: Session, request: Request, to: str, subject: str
 # zakładanie kont jest wyłączone. Złe kody liczą się do limitu jak nieudane logowania, żeby kodu
 # nie dało się zgadywać.
 def check_access_code(session: Session, code: str, email: str, ip: str):
-    expected = os.environ.get("REGISTRATION_CODE")
+    expected = os.environ.get("ACCESS_PASSWORD")
     if not expected:
         raise HTTPException(status_code=403, detail=["Zakładanie kont jest teraz wyłączone."])
     if not code.strip():

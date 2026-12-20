@@ -22,7 +22,7 @@ services:
       - key: PANEL_PASSWORD
         sync: false
       # Kod dostępu, bez którego nie da się założyć konta.
-      - key: REGISTRATION_CODE
+      - key: ACCESS_PASSWORD
         sync: false
       - key: FRONTEND_ORIGINS
         value: https://matmapokolei.pl,https://matma-web.onrender.com

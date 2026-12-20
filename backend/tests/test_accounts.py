@@ -18,7 +18,7 @@ CODE = "kod-testowy"
 @pytest.fixture
 def client(client, monkeypatch):
     del client.headers["Authorization"]
-    monkeypatch.setenv("REGISTRATION_CODE", CODE)
+    monkeypatch.setenv("ACCESS_PASSWORD", CODE)
     return client
 
 
@@ -845,7 +845,7 @@ def test_access_code_ignores_spaces_around(client, mailbox):
 
 
 def test_without_a_code_on_the_server_nobody_registers(client, monkeypatch, mailbox):
-    monkeypatch.delenv("REGISTRATION_CODE")
+    monkeypatch.delenv("ACCESS_PASSWORD")
 
     response = register(client)
 

@@ -54,7 +54,7 @@ Zmienne środowiskowe backendu:
 
 - `DATABASE_URL` - adres bazy, na Renderze podstawiany automatycznie
 - `PANEL_PASSWORD` - hasło do panelu
-- `REGISTRATION_CODE` - kod dostępu wpisywany przy zakładaniu konta; bez niego nie da się założyć konta
+- `ACCESS_PASSWORD` - kod dostępu wpisywany przy zakładaniu konta; bez niego nie da się założyć konta
 - `FRONTEND_ORIGINS` - adresy frontendu oddzielone przecinkami, dla których API przyjmuje zapytania z przeglądarki
 
 Zmienna frontendu przy buildzie:
