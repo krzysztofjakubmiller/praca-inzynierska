@@ -152,7 +152,7 @@ function move(step: number) {
 
 .clock__task--none .clock__back {
   fill: var(--surface);
-  stroke: var(--danger);
+  stroke: var(--ink-soft);
   stroke-width: 2;
 }
 
@@ -263,7 +263,7 @@ function move(step: number) {
   }
 
   .clock__task--none .clock__back {
-    stroke: var(--danger);
+    stroke: var(--ink-soft);
     stroke-width: 2;
   }
 }

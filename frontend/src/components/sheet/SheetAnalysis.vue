@@ -153,7 +153,7 @@ function print() {
 }
 
 .analysis__key--none {
-  border: 2px solid var(--danger);
+  border: 2px solid var(--ink-soft);
 }
 
 @media print {
