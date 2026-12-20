@@ -6,6 +6,7 @@ import { effectiveness, topicState, type TopicState } from '@/maps/progress'
 import type { Difficulty, LineColor, MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
 import { examLevel, loadStats, profile } from '@/profile'
+import { earnedBadges, type BadgeId } from '@/stats/badges'
 
 export interface LineStats {
   name: string
@@ -53,6 +54,8 @@ export interface ProgressStats {
   sheets: Sheet[]
   /** Prognoza wyniku matury jako przedział w procentach; bez arkuszy nie ma z czego jej liczyć. */
   forecast?: { low: number; high: number }
+  /** Zdobyte odznaki. */
+  badges: BadgeId[]
 }
 
 // Przesiadka liczy się raz, na pierwszej linii, tak jak jej karta w widoku listy, więc suma linii
@@ -204,6 +207,7 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
     reviewsAhead: loaded.reviews_ahead,
     overdue: loaded.overdue,
     sheets: [],
+    badges: earnedBadges(map, progress, loaded.overdue, loaded.badges),
   }
 }
 

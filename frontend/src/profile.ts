@@ -59,6 +59,8 @@ export interface StatsIn {
   recent_score: number | null
   reviews_ahead: number[]
   overdue: number
+  /** Fakty do odznak, których nie widać w postępie na mapie. */
+  badges: { solved: boolean; recovered: boolean; sheet: boolean; reviews: boolean }
 }
 
 export async function loadStats(exam: string): Promise<StatsIn> {

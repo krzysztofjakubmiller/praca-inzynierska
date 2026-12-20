@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 
 from app.accounts import token_hash
-from app.models import Account, LoginSession, Profile, ReviewCard, Solution
+from app.models import Account, LoginSession, Profile, ReviewCard, SheetAttempt, Solution
 from app.profile import HISTORY_DAYS, REVIEW_DAYS, default_exam_year, exam_date
 from tests.test_task import make_task
 
@@ -288,3 +288,51 @@ def test_studied_topics_need_panel_password(client, account):
     response = client.put(f"/api/panel/students/{account.id}/topics", json={"topics": {}})
 
     assert response.status_code == 401
+
+
+def test_badge_facts_follow_the_student_history(client, account, session):
+    task = make_task(session, number=1, review_status="sprawdzone")
+
+    def add(points):
+        session.add(
+            Solution(account_id=account.id, task_id=task.id, mode="cwiczenie", points=points)
+        )
+        session.flush()
+
+    nothing = {"solved": False, "recovered": False, "sheet": False, "reviews": False}
+    assert get_stats(client).json()["badges"] == nothing
+
+    add(0)
+    assert get_stats(client).json()["badges"] == nothing
+    add(task.max_points)
+    assert get_stats(client).json()["badges"] == {**nothing, "solved": True, "recovered": True}
+
+
+def test_correct_answer_before_a_mistake_is_not_a_return(client, account, session):
+    task = make_task(session, number=1, review_status="sprawdzone")
+    for points in (task.max_points, 0):
+        session.add(
+            Solution(account_id=account.id, task_id=task.id, mode="cwiczenie", points=points)
+        )
+        session.flush()
+    attempt = SheetAttempt(
+        account_id=account.id,
+        exam_id=task.exam_id,
+        source_kind_id=task.source_kind_id,
+        year=2025,
+        month=5,
+        formula=2023,
+        minutes=180,
+        started_at=datetime.now(UTC),
+        paused_seconds=0,
+    )
+    session.add(attempt)
+    session.add(ReviewCard(account_id=account.id, task_id=task.id, state="powtorka",
+                           due=datetime.now(UTC)))
+    session.flush()
+
+    facts = {"solved": True, "recovered": False, "sheet": False, "reviews": True}
+    assert get_stats(client).json()["badges"] == facts
+    attempt.finished_at = datetime.now(UTC)
+    session.flush()
+    assert get_stats(client).json()["badges"] == {**facts, "sheet": True}

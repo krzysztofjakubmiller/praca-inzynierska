@@ -4,6 +4,7 @@ import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
 import { EXTENDED_DEMO_PROGRESS } from '@/maps/extended/demoProgress'
 import { dueTotal } from '@/maps/nextStep'
 import type { MapProgress, TopicMap } from '@/maps/types'
+import { earnedBadges } from '@/stats/badges'
 import {
   lineStats,
   localToday,
@@ -113,6 +114,12 @@ function demoStats(
     overdue: details.overdue,
     sheets: demoSheets(today, details.results),
     forecast: details.forecast,
+    badges: earnedBadges(map, progress, details.overdue, {
+      solved: true,
+      recovered: true,
+      sheet: true,
+      reviews: true,
+    }),
   }
 }
 

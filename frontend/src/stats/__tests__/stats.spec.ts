@@ -143,6 +143,7 @@ describe('student statistics', () => {
         recent_score: recentScore,
         reviews_ahead: [2, 1],
         overdue: 1,
+        badges: { solved: true, recovered: false, sheet: false, reviews: true },
       },
       '/api/practice/progress/matura-podstawowa': {
         topics: { logarytmy: topic },

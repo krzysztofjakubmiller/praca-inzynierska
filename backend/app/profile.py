@@ -4,12 +4,12 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import Date, Select, and_, cast, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.access import require_panel_password, require_password
 from app.accounts import current_account
 from app.db import get_session
-from app.models import Account, Exam, Profile, ReviewCard, Solution, Task, Topic
+from app.models import Account, Exam, Profile, ReviewCard, SheetAttempt, Solution, Task, Topic
 
 router = APIRouter(prefix="/api/profile", dependencies=[Depends(require_password)])
 panel_router = APIRouter(
@@ -226,6 +226,44 @@ def first_reviews(session: Session, account_id: int, exam: str) -> dict[str, int
     return tasks_for_day(waiting, {code for task_id, code in done.items() if task_id not in unseen})
 
 
+# Fakty do odznak, których frontend nie policzy z postępu na mapie ani z powtórek: czy jest
+# dobrze rozwiązane zadanie, czy któreś udało się po wcześniejszym błędzie, czy uczeń oddał cały
+# arkusz i czy ma jakieś powtórki (bez nich brak zaległości nic nie znaczy).
+def badge_facts(session: Session, account_id: int, exam: str) -> dict[str, bool]:
+    exam_id = select(Exam.id).where(Exam.code == exam).scalar_subquery()
+    solved = (
+        select(Solution.id)
+        .join(Task, Task.id == Solution.task_id)
+        .where(
+            Solution.account_id == account_id,
+            Task.exam_id == exam_id,
+            Solution.points == Task.max_points,
+        )
+    )
+    earlier = aliased(Solution)
+    recovered = solved.join(
+        earlier,
+        and_(
+            earlier.account_id == account_id,
+            earlier.task_id == Solution.task_id,
+            earlier.id < Solution.id,
+            earlier.points < Task.max_points,
+        ),
+    )
+    sheet = select(SheetAttempt.id).where(
+        SheetAttempt.account_id == account_id,
+        SheetAttempt.exam_id == exam_id,
+        SheetAttempt.finished_at.is_not(None),
+    )
+    reviews = (
+        select(ReviewCard.task_id)
+        .join(Task, Task.id == ReviewCard.task_id)
+        .where(ReviewCard.account_id == account_id, Task.exam_id == exam_id)
+    )
+    facts = {"solved": solved, "recovered": recovered, "sheet": sheet, "reviews": reviews}
+    return {name: session.scalar(select(query.exists())) for name, query in facts.items()}
+
+
 # Dane do wykresów postępu, które nie wynikają z samej mapy: dni nauki, skuteczność ostatnich
 # zadań i powtórki na najbliższe dni. Linie i stany tematów frontend liczy z postępu na mapie.
 @router.get("/stats/{exam}")
@@ -305,6 +343,7 @@ def read_stats(
             due.get(today + timedelta(days=offset), 0) for offset in range(REVIEW_DAYS)
         ],
         "overdue": overdue,
+        "badges": badge_facts(session, account.id, exam),
     }
 
 

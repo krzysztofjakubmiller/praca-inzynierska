@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import ActivityHeatmap from '@/components/stats/ActivityHeatmap.vue'
+import BadgeShelf from '@/components/stats/BadgeShelf.vue'
 import DailyTasks from '@/components/stats/DailyTasks.vue'
 import ForecastRange from '@/components/stats/ForecastRange.vue'
 import LineProgress from '@/components/stats/LineProgress.vue'
@@ -11,6 +12,7 @@ import StatCard from '@/components/stats/StatCard.vue'
 import TopicStates from '@/components/stats/TopicStates.vue'
 import WeakTopics from '@/components/stats/WeakTopics.vue'
 import WeekNumbers from '@/components/stats/WeekNumbers.vue'
+import { BADGES } from '@/stats/badges'
 import type { ProgressStats } from '@/stats/stats'
 
 const props = defineProps<{
@@ -66,6 +68,17 @@ const examOf = computed(() => (eighthGrade.value ? 'egzaminu' : 'matury'))
           <DailyTasks :days="stats.days" :today="stats.today" :width="width" />
         </StatCard>
       </div>
+    </section>
+
+    <section class="progress-charts__group" aria-labelledby="group-badges">
+      <h2 id="group-badges" class="progress-charts__heading">Odznaki</h2>
+      <StatCard
+        :title="`Zdobyte: ${stats.badges.length} z ${BADGES.length}`"
+        note="Wyblakłe są jeszcze przed tobą. „Pusty peron” znika, gdy powtórka się spóźni."
+        :level="3"
+      >
+        <BadgeShelf :earned="stats.badges" />
+      </StatCard>
     </section>
 
     <section class="progress-charts__group" aria-labelledby="group-map">
