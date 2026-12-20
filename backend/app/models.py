@@ -259,6 +259,12 @@ class Account(Base):
     # Role dodatkowe, niezależne od siebie. Nadaje je administrator w panelu.
     is_admin: Mapped[bool] = mapped_column(server_default=false())
     is_tutor: Mapped[bool] = mapped_column(server_default=false())
+    # Korepetytor ucznia. Uczeń ma najwyżej jednego, korepetytor wielu uczniów.
+    tutor_id: Mapped[int | None] = mapped_column(
+        ForeignKey("account.id", ondelete="SET NULL"), index=True
+    )
+    # Nazwa ucznia nadana przez korepetytora, widoczna tylko u niego. Znika przy odłączeniu.
+    nickname: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -291,6 +297,18 @@ class PasswordLink(Base):
     token_hash: Mapped[str] = mapped_column(primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    expires_at: Mapped[datetime]
+
+
+# Kod, który korepetytor daje uczniowi do połączenia kont. Korepetytor ma najwyżej jeden ważny
+# kod, więc nowy zastępuje poprzedni. Kod działa raz i przez 24 godziny.
+class TutorCode(Base):
+    __tablename__ = "tutor_code"
+
+    tutor_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
+    )
+    code_hash: Mapped[str] = mapped_column(unique=True)
     expires_at: Mapped[datetime]
 
 

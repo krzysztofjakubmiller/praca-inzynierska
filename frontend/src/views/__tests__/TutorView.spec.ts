@@ -1,0 +1,104 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import TutorView from '../TutorView.vue'
+import TutorLink from '@/components/account/TutorLink.vue'
+import { profile, type Profile } from '@/profile'
+import { tutorApi } from '@/tutor'
+
+type Api = (typeof import('@/tutor'))['tutorApi']
+
+vi.mock('@/profile', async (original) => ({
+  ...(await original<typeof import('@/profile')>()),
+  refreshProfile: vi.fn<() => Promise<void>>(async () => {}),
+}))
+
+vi.mock('@/tutor', () => ({
+  tutorApi: {
+    myTutor: vi.fn<Api['myTutor']>(),
+    link: vi.fn<Api['link']>(),
+    unlink: vi.fn<Api['unlink']>(),
+    newCode: vi.fn<Api['newCode']>(),
+    students: vi.fn<Api['students']>(),
+    rename: vi.fn<Api['rename']>(),
+    remove: vi.fn<Api['remove']>(),
+  },
+}))
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.mocked(tutorApi.students).mockResolvedValue([
+    { id: 3, email: 'ola@example.com', nickname: null },
+  ])
+})
+
+async function open(isTutor: boolean) {
+  profile.value = { is_tutor: isTutor, exams: [] } as unknown as Profile
+  const page = { template: '<div />' }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: ['basic-matura', 'extended-matura', 'e8-exam'].map((name) => ({
+      path: `/${name}`,
+      name,
+      component: page,
+    })),
+  })
+  const view = mount(TutorView, { global: { plugins: [router] } })
+  await flushPromises()
+  return view
+}
+
+it('pokazuje nowy kod i listę uczniów korepetytora', async () => {
+  vi.mocked(tutorApi.newCode).mockResolvedValue({
+    code: 'K7M2QX',
+    expires_at: '2026-12-21T22:00:00Z',
+  })
+  const view = await open(true)
+
+  await view.find('button').trigger('click')
+  await flushPromises()
+
+  expect(view.text()).toContain('K7M2QX')
+  expect(view.text()).toContain('ola@example.com')
+})
+
+it('odłącza ucznia z listy', async () => {
+  vi.mocked(tutorApi.remove).mockResolvedValue(undefined)
+  const view = await open(true)
+
+  await view
+    .findAll('button')
+    .find((button) => button.text() === 'Odłącz')!
+    .trigger('click')
+  await flushPromises()
+
+  expect(tutorApi.remove).toHaveBeenCalledWith(3)
+  expect(view.text()).not.toContain('ola@example.com')
+})
+
+it('bez roli korepetytora nie pyta o uczniów', async () => {
+  const view = await open(false)
+
+  expect(view.text()).toContain('To konto nie ma roli korepetytora.')
+  expect(tutorApi.students).not.toHaveBeenCalled()
+})
+
+it('uczeń łączy konto kodem i widzi odmowę serwera', async () => {
+  vi.mocked(tutorApi.myTutor).mockResolvedValue({ tutor: null })
+  vi.mocked(tutorApi.link)
+    .mockRejectedValueOnce(new Error('Zły albo nieaktualny kod.'))
+    .mockResolvedValueOnce({ tutor: 'korepetytor@example.com' })
+  const link = mount(TutorLink)
+  await flushPromises()
+
+  await link.find('input').setValue('zlykod')
+  await link.find('form').trigger('submit')
+  await flushPromises()
+  expect(link.find('[role="alert"]').text()).toBe('Zły albo nieaktualny kod.')
+
+  await link.find('input').setValue('k7m2qx')
+  await link.find('form').trigger('submit')
+  await flushPromises()
+  expect(tutorApi.link).toHaveBeenLastCalledWith('k7m2qx')
+  expect(link.text()).toContain('korepetytor@example.com')
+})

@@ -20,6 +20,7 @@ from app import (
     sheets,
     survey,
     theory,
+    tutors,
 )
 from app.db import get_session
 
@@ -30,6 +31,7 @@ app.include_router(panel_ai.router)
 app.include_router(briefs.router)
 app.include_router(roles.router)
 app.include_router(accounts.router)
+app.include_router(tutors.router)
 app.include_router(profile.router)
 app.include_router(profile.panel_router)
 app.include_router(practice.router)

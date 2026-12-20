@@ -31,6 +31,12 @@ const router = createRouter({
       component: () => import('@/views/landing3/PageA35.vue'),
     },
     {
+      path: '/korepetytor',
+      name: 'tutor',
+      component: () => import('@/views/TutorView.vue'),
+      meta: { title: 'Moi uczniowie' },
+    },
+    {
       path: '/zajezdnia',
       name: 'depot',
       component: () => import('@/views/DepotView.vue'),

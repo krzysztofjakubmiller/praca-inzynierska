@@ -98,6 +98,9 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
         },
       ]
     : []),
+  ...(profile.value?.is_tutor
+    ? [{ title: 'Korepetytor', items: [{ label: 'Moi uczniowie', to: { name: 'tutor' } }] }]
+    : []),
   ...(profile.value?.is_admin
     ? [
         {

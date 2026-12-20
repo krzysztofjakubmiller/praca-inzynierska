@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import TutorLink from '@/components/account/TutorLink.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import {
   myExams,
@@ -297,6 +298,11 @@ function saveTarget() {
           {{ problems.learning_difficulties }}
         </p>
       </div>
+    </section>
+
+    <section class="settings__group" aria-labelledby="settings-tutor">
+      <h2 id="settings-tutor" class="settings__heading">Korepetytor</h2>
+      <TutorLink />
     </section>
   </div>
 </template>

@@ -1,0 +1,134 @@
+import secrets
+from datetime import UTC, datetime, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.accounts import (
+    LOGIN_LIMITS,
+    LOGIN_WINDOW,
+    check_limits,
+    client_ip,
+    current_account,
+    record_attempt,
+    token_hash,
+)
+from app.db import get_session
+from app.models import Account, TutorCode
+
+router = APIRouter(prefix="/api/tutor")
+
+CODE_LENGTH = timedelta(hours=24)
+# Bez znaków, które łatwo pomylić przy przepisywaniu z kartki: 0 i O, 1 i I.
+CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+class LinkCode(BaseModel):
+    code: str
+
+
+class Nickname(BaseModel):
+    nickname: str
+
+
+def current_tutor(account: Account = Depends(current_account)) -> Account:
+    if not account.is_tutor:
+        raise HTTPException(status_code=403, detail=["To konto nie ma roli korepetytora."])
+    return account
+
+
+def tutor_student(session: Session, tutor: Account, student_id: int) -> Account:
+    student = session.get(Account, student_id)
+    if student is None or student.tutor_id != tutor.id:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego ucznia."])
+    return student
+
+
+def detach(student: Account):
+    student.tutor_id = None
+    student.nickname = None
+
+
+# Nowy kod zastępuje poprzedni, bo korepetytor ma najwyżej jeden wiersz w tabeli. W bazie leży
+# tylko skrót, więc kodu nie da się potem odczytać: zgubiony kod generuje się od nowa.
+@router.post("/code")
+def new_code(tutor: Account = Depends(current_tutor), session: Session = Depends(get_session)):
+    code = "".join(secrets.choice(CODE_LETTERS) for _ in range(6))
+    expires_at = datetime.now(UTC) + CODE_LENGTH
+    session.merge(TutorCode(tutor_id=tutor.id, code_hash=token_hash(code), expires_at=expires_at))
+    session.commit()
+    return {"code": code, "expires_at": expires_at.isoformat()}
+
+
+@router.get("/students")
+def students(tutor: Account = Depends(current_tutor), session: Session = Depends(get_session)):
+    rows = session.scalars(
+        select(Account)
+        .where(Account.tutor_id == tutor.id)
+        .order_by(Account.nickname.nulls_last(), Account.email)
+    )
+    return [{"id": row.id, "email": row.email, "nickname": row.nickname} for row in rows]
+
+
+@router.put("/students/{student_id}/nickname", status_code=204)
+def rename_student(
+    student_id: int,
+    body: Nickname,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    tutor_student(session, tutor, student_id).nickname = body.nickname.strip()[:60] or None
+    session.commit()
+
+
+@router.delete("/students/{student_id}", status_code=204)
+def remove_student(
+    student_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    detach(tutor_student(session, tutor, student_id))
+    session.commit()
+
+
+@router.get("/link")
+def my_tutor(account: Account = Depends(current_account), session: Session = Depends(get_session)):
+    tutor = session.get(Account, account.tutor_id) if account.tutor_id else None
+    return {"tutor": tutor.email if tutor else None}
+
+
+# Uczeń wpisuje kod od korepetytora. Kod działa raz, a nowy korepetytor zastępuje poprzedniego,
+# który od razu traci wgląd w ucznia. Złe kody liczą się do limitu prób jak nieudane logowania.
+@router.post("/link")
+def link_tutor(
+    body: LinkCode,
+    request: Request,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    ip = client_ip(request)
+    check_limits(session, "logowanie", LOGIN_WINDOW, account.email, ip, LOGIN_LIMITS)
+    code = session.scalar(
+        select(TutorCode).where(TutorCode.code_hash == token_hash(body.code.strip().upper()))
+    )
+    tutor = session.get(Account, code.tutor_id) if code else None
+    if code is None or code.expires_at <= datetime.now(UTC) or not tutor.is_tutor:
+        record_attempt(session, "logowanie", account.email, ip)
+        raise HTTPException(status_code=400, detail=["Zły albo nieaktualny kod."])
+    if tutor.id == account.id:
+        raise HTTPException(status_code=400, detail=["To Twój własny kod."])
+    account.tutor_id = tutor.id
+    account.nickname = None
+    session.delete(code)
+    session.commit()
+    return {"tutor": tutor.email}
+
+
+@router.delete("/link", status_code=204)
+def unlink_tutor(
+    account: Account = Depends(current_account), session: Session = Depends(get_session)
+):
+    detach(account)
+    session.commit()
