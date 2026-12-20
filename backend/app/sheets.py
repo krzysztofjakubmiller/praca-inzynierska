@@ -996,65 +996,55 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
 @panel_router.get("")
 def panel_attempts(session: Session = Depends(get_session)):
     rows = session.execute(
-        select(
-            SheetAttempt,
-            Account.email,
-            Exam.code,
-            SourceKind.name,
-        )
+        select(SheetAttempt, Account.email)
         .join(Account, Account.id == SheetAttempt.account_id)
-        .join(Exam, Exam.id == SheetAttempt.exam_id)
-        .join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id)
         .where(SheetAttempt.finished_at.is_not(None))
         .order_by(SheetAttempt.finished_at.desc())
     ).all()
     totals = final_points(session, [row[0] for row in rows])
-    sheet_points = {
-        tuple(row[:5]): row[5]
-        for row in session.execute(
-            select(
-                Task.exam_id,
-                Task.source_kind_id,
-                Task.year,
-                Task.month,
-                Task.formula,
-                func.sum(Task.max_points),
-            ).group_by(Task.exam_id, Task.source_kind_id, Task.year, Task.month, Task.formula)
-        )
-    }
-    result = []
-    for attempt, email, exam, source in rows:
-        saved = session.get(SheetVariant, attempt.sheet_variant_id or 0)
-        row = {
-            "id": attempt.id,
+    return [
+        {
+            **sheet_info(session, attempt),
             "email": email,
-            "exam": exam,
-            "source": source,
-            "year": attempt.year,
-            "month": attempt.month,
-            "formula": attempt.formula,
-            "check": attempt.check_sheet,
-            "variant_number": variant_number(session, saved),
             "finished_at": attempt.finished_at.isoformat(),
             "used_seconds": used_seconds(attempt),
             "points": totals[attempt.id],
         }
-        if attempt.composition_key:
-            entry, edition, items = load_edition(session, exam, attempt.composition_key)
-            row.update(edition_info(entry, edition))
-            row["max_points"] = sum(item["task"]["max_points"] for item in items)
-        else:
-            row["max_points"] = sheet_points[
-                (
-                    attempt.exam_id,
-                    attempt.source_kind_id,
-                    attempt.year,
-                    attempt.month,
-                    attempt.formula,
-                )
-            ]
-        result.append(row)
-    return result
+        for attempt, email in rows
+    ]
+
+
+# Który to arkusz, ile ma zadań i punktów; do list w panelu. Bez nazwy nadanej przez ucznia, żeby
+# było widać, z której matury jest wariant.
+def sheet_info(session: Session, attempt: SheetAttempt) -> dict:
+    exam = session.get(Exam, attempt.exam_id).code
+    info = {
+        "id": attempt.id,
+        "exam": exam,
+        "source": session.get(SourceKind, attempt.source_kind_id).name,
+        "year": attempt.year,
+        "month": attempt.month,
+        "formula": attempt.formula,
+        "check": attempt.check_sheet,
+        "variant_number": variant_number(
+            session, session.get(SheetVariant, attempt.sheet_variant_id or 0)
+        ),
+    }
+    if attempt.composition_key:
+        entry, edition, items = load_edition(session, exam, attempt.composition_key)
+        return info | edition_info(entry, edition) | {
+            "tasks": len(items),
+            "max_points": sum(item["task"]["max_points"] for item in items),
+        }
+    tasks, max_points = session.execute(
+        select(func.count(), func.sum(Task.max_points)).where(
+            Task.source_kind_id == attempt.source_kind_id,
+            Task.year == attempt.year,
+            Task.month == attempt.month,
+            Task.formula == attempt.formula,
+        )
+    ).one()
+    return info | {"tasks": tasks, "max_points": max_points}
 
 
 @panel_router.get("/{attempt_id}")

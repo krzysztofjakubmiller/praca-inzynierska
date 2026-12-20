@@ -13,6 +13,7 @@ from app import (
     panel_templates,
     practice,
     profile,
+    progress,
     sheet_compositions,
     sheets,
     survey,
@@ -31,6 +32,7 @@ app.include_router(profile.panel_router)
 app.include_router(practice.router)
 app.include_router(sheets.router)
 app.include_router(sheets.panel_router)
+app.include_router(progress.router)
 app.include_router(sheet_compositions.router)
 app.include_router(survey.router)
 app.include_router(analysis.router)

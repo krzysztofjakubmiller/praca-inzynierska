@@ -30,8 +30,9 @@ function when(moment: string) {
   <main class="panel">
     <PanelTabs />
 
-    <div>
-      <RouterLink class="button" :to="{ name: 'panel-sheet-compositions' }">
+    <div class="sheets__links">
+      <RouterLink class="button" :to="{ name: 'panel-progress' }">Zobacz postęp</RouterLink>
+      <RouterLink class="button button--quiet" :to="{ name: 'panel-sheet-compositions' }">
         Składaj arkusze
       </RouterLink>
     </div>
@@ -41,7 +42,7 @@ function when(moment: string) {
     </ul>
 
     <section class="panel__card">
-      <h2>Arkusze uczniów ({{ attempts.length }})</h2>
+      <h2>Oddane arkusze ({{ attempts.length }})</h2>
 
       <div v-if="attempts.length" class="attempts__scroll">
         <table class="attempts">
@@ -77,6 +78,12 @@ function when(moment: string) {
 </template>
 
 <style scoped>
+.sheets__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .attempts__scroll {
   overflow-x: auto;
 }

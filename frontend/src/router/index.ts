@@ -292,6 +292,12 @@ const router = createRouter({
       meta: { title: 'Arkusze', panel: true },
     },
     {
+      path: '/panel/arkusze/postep',
+      name: 'panel-progress',
+      component: () => import('@/views/PanelProgressView.vue'),
+      meta: { title: 'Postęp uczniów', panel: true },
+    },
+    {
       path: '/panel/arkusze/sklad',
       name: 'panel-sheet-compositions',
       component: () => import('@/views/PanelSheetCompositionsView.vue'),

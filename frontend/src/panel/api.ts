@@ -290,6 +290,9 @@ export const panelApi = {
   survey: () => request<SurveyResults>('/survey'),
   sheetAttempts: () => request<SheetAttempt[]>('/sheets'),
   sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
+  startedSheets: () => request<StartedSheet[]>('/progress/sheets'),
+  startedSheet: (id: number) => request<SolvedTask[]>(`/progress/sheets/${id}`),
+  studentHistory: (id: number) => request<SolvedTask[]>(`/progress/students/${id}`),
   sheetAnswers: (exam: string, key: string) =>
     request<{ task_id: number; key: string }[]>(`/sheets/${exam}/${key}/answers`),
   sheetSources: (exam: string) => request<SheetSource[]>(`/sheet-compositions/sources/${exam}`),
@@ -326,9 +329,10 @@ export interface Student {
   studied_topics: Record<string, string[]>
 }
 
-/** Podejście ucznia do całego arkusza, do listy w panelu. */
-export interface SheetAttempt {
+interface SheetOfStudent {
   id: number
+  /** Nazwa złożonego zestawu; brak przy arkuszu CKE. */
+  title?: string
   email: string
   exam: string
   source: string
@@ -337,10 +341,47 @@ export interface SheetAttempt {
   formula: number
   check: number | null
   variant_number: number | null
-  finished_at: string
-  used_seconds: number
+  tasks: number
   points: number
   max_points: number
+}
+
+/** Oddany arkusz ucznia. */
+export interface SheetAttempt extends SheetOfStudent {
+  finished_at: string
+  used_seconds: number
+}
+
+/** Arkusz zaczęty i nieoddany; punkty są tylko ze sprawdzonych zadań. */
+export interface StartedSheet extends SheetOfStudent {
+  started_at: string
+  last_at: string
+  checked: number
+  checked_points: number
+}
+
+/** Jedno rozwiązane zadanie z historii ucznia. */
+export interface SolvedTask {
+  id: number
+  solved_at: string
+  mode: 'arkusz' | 'cwiczenie' | 'losowe' | 'powtorka'
+  exam: string
+  task_id: number
+  topic_name: string
+  source: string
+  year: number
+  month: number
+  formula: number
+  number: number
+  subnumber: number | null
+  answer_format: AnswerFormat
+  answer: string | null
+  answers: string[] | null
+  photo: boolean
+  points: number
+  max_points: number
+  /** null poza arkuszem. */
+  seconds: number | null
 }
 
 /** Ocena trudności rozwiązania: wybór ucznia i ocena, która trafiła do FSRS. */
