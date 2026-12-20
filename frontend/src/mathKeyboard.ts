@@ -1,64 +1,122 @@
-import type { VirtualKeyboardLayout, VirtualKeyboardName } from 'mathlive'
+import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive'
+import type { Exam } from '@/config/exams'
 
-// Klawiatura do równań pod maturę, w układzie jak w Desmosie: po lewej zmienne i symbole, po
-// prawej cyfry. Polskie zapisy: tg i ctg, przecinek dziesiętny, przedziały z nawiasem ⟨.
-const LAYOUTS: (VirtualKeyboardLayout | VirtualKeyboardName)[] = [
-  {
-    label: '123',
+type Key = string | Partial<VirtualKeyboardKeycap>
+
+// Klawiatura do równań, osobna dla każdego egzaminu: są na niej tylko znaki, które występują
+// w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem ⟨.
+const BACKSPACE: Key = { label: '[backspace]', width: 1 }
+const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
+// Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
+// Zwykły bierze do licznika zaznaczenie albo to, co stoi przed kursorem. Mieszany tego nie robi,
+// więc liczba przed kursorem zostaje całościami.
+const FRACTION: Key = { insert: '\\frac{#@}{#?}', latex: '\\frac{#?}{#?}', class: 'fraction' }
+const MIXED: Key = { insert: '\\frac{#?}{#?}', latex: '1\\frac{#?}{#?}', class: 'fraction' }
+// Logarytm i pierwiastek z pustymi polami nie mieszczą się na klawiszu: logarytm ma sam napis,
+// a pierwiastek mniejszą czcionkę.
+const LOGARITHM: Key = { insert: '\\log_{#?}{#0}', label: 'log' }
+const ROOT: Key = { latex: '\\sqrt[#?]{#0}', class: 'small' }
+const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
+
+function numbers(left: Key[][], first: string): VirtualKeyboardLayout {
+  const right = [
+    ['7', '8', '9', first],
+    ['4', '5', '6', '\\cdot'],
+    ['1', '2', '3', '-'],
+    ['0', ',', '+', BACKSPACE],
+  ]
+  return { label: '123', rows: left.map((row, index) => [...row, '[separator]', ...right[index]!]) }
+}
+
+function letters(symbols: string[]): VirtualKeyboardLayout {
+  const row = (text: string) =>
+    [...text].map((letter) => ({
+      label: letter,
+      class: 'hide-shift',
+      shift: { label: letter.toUpperCase() },
+    }))
+  return {
+    label: 'abc',
     rows: [
-      ['x', 'y', '#@^{2}', '#@^{#?}', '[separator]', '7', '8', '9', '\\div'],
-      ['(', ')', '<', '>', '[separator]', '4', '5', '6', '\\cdot'],
-      ['|#0|', '\\le', '\\ge', '\\neq', '[separator]', '1', '2', '3', '-'],
-      [
-        // Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go
-        // zmniejsza). Na klawiszu ma dwie puste kratki, a wstawiony bierze do licznika
-        // zaznaczenie albo to, co stoi przed kursorem.
-        { insert: '\\frac{#@}{#?}', latex: '\\frac{#?}{#?}', class: 'fraction' },
-        '\\sqrt{#0}',
-        '\\pi',
-        '=',
-        '[separator]',
-        '0',
-        ',',
-        '+',
-        { label: '[backspace]', width: 1 },
-      ],
+      symbols,
+      row('qwertyuiop'),
+      row('asdfghjkl'),
+      ['[shift]', ...row('zxcvbnm'), '[backspace]'],
     ],
-  },
-  {
-    label: 'funkcje',
-    rows: [
+  }
+}
+
+const MATURA_NUMBERS = numbers(
+  [
+    POWER,
+    [FRACTION, MIXED, '|#0|', '\\pi'],
+    ['(', ')', '\\langle', '\\rangle'],
+    [';', '\\cup', '\\infty', '[right]'],
+  ],
+  '=',
+)
+const MATURA_LETTERS = letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '\\Delta', '\\Omega'])
+
+const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
+  e8: [
+    numbers(
       [
-        '\\sin',
-        '\\cos',
-        '\\operatorname{tg}',
-        '\\operatorname{ctg}',
-        // Logarytm i pierwiastek z pustymi polami nie mieszczą się na klawiszu: logarytm ma
-        // sam napis, a pierwiastek mniejszą czcionkę.
-        { insert: '\\log_{#?}{#0}', label: 'log' },
-        { latex: '\\sqrt[#?]{#0}', class: 'small' },
+        POWER,
+        [FRACTION, MIXED, ROOT, '|#0|'],
+        ['(', ')', '\\%', '^{\\circ}'],
+        [';', '=', '[left]', '[right]'],
       ],
-      ['f(x)', 'a_{#?}', '\\infty', '\\in', '\\notin', '\\mathbb{R}'],
-      ['\\langle', '\\rangle', '\\cup', '\\cap', '\\setminus', '\\emptyset'],
-      ['^{\\circ}', '\\%', ';', '\\Rightarrow', '\\Leftrightarrow', { label: '[backspace]', width: 1 }],
-    ],
-  },
-  'alphabetic',
-  'greek',
-]
+      '\\div',
+    ),
+    letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '<', '>', '\\le', '\\ge']),
+  ],
+  'matura-podstawowa': [
+    MATURA_NUMBERS,
+    {
+      label: 'symbole',
+      rows: [
+        FUNCTIONS,
+        ['<', '>', '\\le', '\\ge', '\\neq'],
+        ['\\in', '\\notin', '\\mathbb{R}', '^{\\circ}', '\\%'],
+        ['f(x)', 'a_{#?}', '[left]', '[right]', BACKSPACE],
+      ],
+    },
+    MATURA_LETTERS,
+  ],
+  'matura-rozszerzona': [
+    MATURA_NUMBERS,
+    {
+      label: 'symbole',
+      rows: [
+        [...FUNCTIONS, 'f(x)'],
+        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
+        ['\\in', '\\notin', '\\cap', '\\setminus', '\\emptyset', '\\Leftrightarrow'],
+        ['\\mathbb{R}', '\\mathbb{Z}', '^{\\circ}', '[left]', '[right]', BACKSPACE],
+      ],
+    },
+    MATURA_LETTERS,
+  ],
+}
 
 let loading: Promise<void> | null = null
 
+// Egzamin z adresu strony, np. /e8/cwicz/ulamki. Tam, gdzie go nie ma, jest klawiatura
+// rozszerzenia, bo ma najwięcej znaków.
+function examLayouts(): VirtualKeyboardLayout[] {
+  const exam = Object.keys(LAYOUTS).find((id) => location.pathname.split('/').includes(id))
+  return LAYOUTS[(exam ?? 'matura-rozszerzona') as Exam['id']]
+}
+
 // MathLive ładuje się dopiero przy pierwszym edytorze równań, żeby nie spowalniać reszty stron.
-export function loadMathLive(): Promise<void> {
+export async function loadMathLive(): Promise<void> {
   loading ??= import('mathlive').then(({ MathfieldElement }) => {
     // Czcionki przychodzą z mathlive/fonts.css przez Vite, więc biblioteka ich nie szuka.
     MathfieldElement.fontsDirectory = null
     MathfieldElement.soundsDirectory = null
-    window.mathVirtualKeyboard.layouts = LAYOUTS
     window.mathVirtualKeyboard.addEventListener('geometrychange', makeRoom)
   })
-  return loading
+  await loading
+  window.mathVirtualKeyboard.layouts = examLayouts()
 }
 
 let sheet: HTMLElement | null = null

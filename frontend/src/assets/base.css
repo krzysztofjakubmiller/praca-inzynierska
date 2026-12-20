@@ -310,6 +310,11 @@ canvas {
   font-weight: 600;
 }
 
+/* KaTeX składa ≠ ze znaku = i kreski, którą ma tylko jego czcionka. */
+:root[data-theme] .katex .mrel:has(> .mrel .rlap) {
+  font-family: KaTeX_Main;
+}
+
 /* Klawiatura wzorów (MathLive) w kolorach aplikacji. Bez tego bierze jasny albo ciemny wygląd
    z ustawień systemu, a nie z motywu wybranego w profilu. :root podnosi pierwszeństwo nad
    regułami ciemnego motywu biblioteki. */
@@ -340,8 +345,15 @@ canvas {
   /* Odstęp od dolnej krawędzi: na Androidzie pasek gestów leży na stronie i zasłaniał
      dolny rząd. */
   --keyboard-padding-bottom: 1rem;
+  /* Dziesięć liter w rzędzie z zapasem, bo na Androidzie ostatnia wychodziła poza ekran. */
+  --keycap-width: min(62px, 9.7cqw);
   --box-placeholder-color: var(--ink-soft);
   --variant-panel-background: var(--surface);
+}
+
+/* Przypięta do okna klawiatura bywa na Androidzie szersza niż widoczna strona. */
+:root .ML__keyboard .MLK__plate {
+  max-width: 100vw;
 }
 
 /* Klawisze akcji MathLive (usuń) nie dostają zwykłej klasy klawisza: mają własny odstęp
