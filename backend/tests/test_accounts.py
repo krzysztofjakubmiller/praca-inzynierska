@@ -11,12 +11,14 @@ from app.accounts import token_hash
 from app.models import Account, Attempt, LoginSession, PasswordLink, Registration
 
 PASSWORD = "dlugie-haslo-123"
+CODE = "kod-testowy"
 
 
 # Konta są za hasłem do aplikacji, a klient z conftest domyślnie wysyła hasło panelu.
 @pytest.fixture
-def client(client):
+def client(client, monkeypatch):
     del client.headers["Authorization"]
+    monkeypatch.setenv("REGISTRATION_CODE", CODE)
     return client
 
 
@@ -34,10 +36,18 @@ def link_key(mailbox):
     return re.search(r"klucz=([\w-]+)", mailbox[-1][2]).group(1)
 
 
-def register(client, email="ola@example.com", password=PASSWORD, accepted_terms=True):
+def new_account(email, password=PASSWORD, accepted_terms=True, code=CODE):
+    return {
+        "email": email,
+        "password": password,
+        "accepted_terms": accepted_terms,
+        "access_code": code,
+    }
+
+
+def register(client, email="ola@example.com", password=PASSWORD, accepted_terms=True, code=CODE):
     return client.post(
-        "/api/account/register",
-        json={"email": email, "password": password, "accepted_terms": accepted_terms},
+        "/api/account/register", json=new_account(email, password, accepted_terms, code)
     )
 
 
@@ -354,8 +364,8 @@ def google(monkeypatch):
     return claims
 
 
-def google_log_in(client, credential="dobry-token"):
-    return client.post("/api/account/google", json={"credential": credential})
+def google_log_in(client, credential="dobry-token", code=CODE):
+    return client.post("/api/account/google", json={"credential": credential, "access_code": code})
 
 
 def test_google_creates_account_without_password(client, session, google):
@@ -796,13 +806,13 @@ def test_at_most_ten_emails_an_hour_from_one_ip(client, mailbox):
     for number in range(10):
         client.post(
             "/api/account/register",
-            json={"email": f"uczen{number}@example.com", "password": PASSWORD, "accepted_terms": True},
+            json=new_account(f"uczen{number}@example.com"),
             headers=from_ip("1.2.3.4"),
         )
 
     response = client.post(
         "/api/account/register",
-        json={"email": "uczen10@example.com", "password": PASSWORD, "accepted_terms": True},
+        json=new_account("uczen10@example.com"),
         headers=from_ip("1.2.3.4"),
     )
 
@@ -819,3 +829,45 @@ def test_attempts_older_than_an_hour_are_removed(client, session):
     log_in(client, email="nikt@example.com")
 
     assert session.scalar(select(Attempt).where(Attempt.key == "stary@example.com")) is None
+
+
+def test_register_needs_the_access_code(client, session, mailbox):
+    response = register(client, code="zly-kod")
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == ["Zły kod dostępu."]
+    assert mailbox == []
+    assert session.scalar(select(func.count()).select_from(Registration)) == 0
+
+
+def test_access_code_ignores_spaces_around(client, mailbox):
+    assert register(client, code=f" {CODE} ").status_code == 202
+
+
+def test_without_a_code_on_the_server_nobody_registers(client, monkeypatch, mailbox):
+    monkeypatch.delenv("REGISTRATION_CODE")
+
+    response = register(client)
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == ["Zakładanie kont jest teraz wyłączone."]
+
+
+def test_guessing_the_access_code_is_limited(client, mailbox):
+    for _ in range(10):
+        register(client, code="zly-kod")
+
+    response = register(client)
+
+    assert response.status_code == 429
+
+
+def test_google_needs_the_code_only_for_a_new_account(client, session, google):
+    response = google_log_in(client, code="")
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == ["Żeby założyć konto, podaj kod dostępu."]
+    assert session.scalar(select(func.count()).select_from(Account)) == 0
+    assert google_log_in(client).status_code == 204
+    client.post("/api/account/logout")
+    assert google_log_in(client, code="").status_code == 204

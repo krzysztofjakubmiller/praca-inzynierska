@@ -81,7 +81,9 @@ describe('ExamMenu', () => {
 
   it('logs out and leaves for the login page', async () => {
     const menu = await render()
-    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', fetch)
     const button = menu.findAll('button').find((item) => item.text() === 'Wyloguj')
     await button?.trigger('click')

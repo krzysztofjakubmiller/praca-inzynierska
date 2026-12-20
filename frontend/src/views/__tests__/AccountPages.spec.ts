@@ -71,6 +71,8 @@ async function fillAndSubmit(wrapper: VueWrapper) {
   await wrapper.find('#password').setValue('dlugie-haslo-123')
   const consent = wrapper.find('input[type="checkbox"]')
   if (consent.exists()) await consent.setValue(true)
+  const code = wrapper.find('input[type="text"]')
+  if (code.exists()) await code.setValue('kod-dostepu')
   await wrapper.find('form').trigger('submit')
 }
 
@@ -211,7 +213,9 @@ describe('registration page', () => {
     await fillAndSubmit(wrapper)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Wysłaliśmy link'))
 
-    const button = wrapper.findAll('button').find((b) => b.text() === 'Adres potwierdzony, zaloguj mnie')!
+    const button = wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Adres potwierdzony, zaloguj mnie')!
     await button.trigger('click')
 
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('basic-matura'))
@@ -233,7 +237,9 @@ describe('registration page', () => {
     await fillAndSubmit(wrapper)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Wysłaliśmy link'))
 
-    const button = wrapper.findAll('button').find((b) => b.text() === 'Adres potwierdzony, zaloguj mnie')!
+    const button = wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Adres potwierdzony, zaloguj mnie')!
     await button.trigger('click')
 
     await vi.waitFor(() => expect(wrapper.find('[role="alert"]').text()).toBe(message))
@@ -357,14 +363,33 @@ describe('Google button', () => {
       '/api/account/google': [204],
       '/api/account': [200, { email: 'ola@gmail.com', has_password: false }],
     })
-    const wrapper = await renderAt('/logowanie')
+    await renderAt('/logowanie')
 
     googleCallback!({ credential: 'dobry-token' })
 
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('basic-matura'))
     expect(fetch).toHaveBeenCalledWith(
       '/api/account/google',
-      expect.objectContaining({ body: JSON.stringify({ credential: 'dobry-token' }) }),
+      expect.objectContaining({
+        body: JSON.stringify({ credential: 'dobry-token', access_code: '' }),
+      }),
+    )
+  })
+
+  it('sends the access code when Google creates the account', async () => {
+    backend({ '/api/account/google': [204] })
+    const wrapper = await renderAt('/rejestracja')
+    await wrapper.find('input[type="text"]').setValue('kod-dostepu')
+
+    googleCallback!({ credential: 'dobry-token' })
+
+    await vi.waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/account/google',
+        expect.objectContaining({
+          body: JSON.stringify({ credential: 'dobry-token', access_code: 'kod-dostepu' }),
+        }),
+      ),
     )
   })
 
@@ -410,6 +435,7 @@ describe('terms and privacy', () => {
           email: 'ola@example.com',
           password: 'dlugie-haslo-123',
           accepted_terms: true,
+          access_code: 'kod-dostepu',
         }),
       }),
     )
@@ -426,7 +452,7 @@ describe('terms and privacy', () => {
     ['/polityka-prywatnosci', 'Polityka prywatności'],
   ])('shows %s without an account', async (path, title) => {
     const wrapper = await renderAt(path)
-  
+
     expect(router.currentRoute.value.path).toBe(path)
     expect(wrapper.find('h1').text()).toBe(title)
   })

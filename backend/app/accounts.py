@@ -49,10 +49,13 @@ class Credentials(BaseModel):
 
 class NewAccount(Credentials):
     accepted_terms: bool
+    access_code: str = ""
 
 
+# Kod dostępu jest potrzebny tylko wtedy, gdy logowanie przez Google zakłada nowe konto.
 class GoogleCredential(BaseModel):
     credential: str
+    access_code: str = ""
 
 
 class LinkKey(BaseModel):
@@ -166,6 +169,21 @@ def send_limited_email(session: Session, request: Request, to: str, subject: str
     record_attempt(session, "mail", to, ip)
 
 
+# Konto zakłada tylko ktoś, kto zna kod dostępu od właściciela. Bez kodu w ustawieniach serwera
+# zakładanie kont jest wyłączone. Złe kody liczą się do limitu jak nieudane logowania, żeby kodu
+# nie dało się zgadywać.
+def check_access_code(session: Session, code: str, email: str, ip: str):
+    expected = os.environ.get("REGISTRATION_CODE")
+    if not expected:
+        raise HTTPException(status_code=403, detail=["Zakładanie kont jest teraz wyłączone."])
+    if not code.strip():
+        raise HTTPException(status_code=403, detail=["Żeby założyć konto, podaj kod dostępu."])
+    check_limits(session, "logowanie", LOGIN_WINDOW, email, ip, LOGIN_LIMITS)
+    if not secrets.compare_digest(code.strip().encode(), expected.encode()):
+        record_attempt(session, "logowanie", email, ip)
+        raise HTTPException(status_code=403, detail=["Zły kod dostępu."])
+
+
 def failed_login(session: Session, email: str, ip: str, status: int, message: str):
     record_attempt(session, "logowanie", email, ip)
     return HTTPException(status_code=status, detail=[message])
@@ -249,6 +267,7 @@ def register(
         raise HTTPException(status_code=422, detail=problems)
     if session.scalar(select(Account).where(Account.email == email)):
         raise HTTPException(status_code=409, detail=["Konto z tym adresem już istnieje."])
+    check_access_code(session, credentials.access_code, email, client_ip(request))
     key = secrets.token_urlsafe(32)
     send_limited_email(
         session,
@@ -344,6 +363,7 @@ def log_in(
 @router.post("/google", status_code=204)
 def log_in_with_google(
     google: GoogleCredential,
+    request: Request,
     response: Response,
     token: str | None = Cookie(default=None, alias=COOKIE),
     session: Session = Depends(get_session),
@@ -362,6 +382,7 @@ def log_in_with_google(
         email = normalized(claims["email"])
         account = session.scalar(select(Account).where(Account.email == email))
         if account is None:
+            check_access_code(session, google.access_code, email, client_ip(request))
             # Pod przyciskiem Google jest zdanie, że kontynuując, akceptuje się regulamin.
             account = Account(email=email, terms_accepted_at=datetime.now(UTC))
             session.add(account)

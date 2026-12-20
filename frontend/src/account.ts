@@ -35,8 +35,18 @@ async function submit(path: string, data: object): Promise<Problem | null> {
 }
 
 // Rejestracja tylko wysyła mail z linkiem; konto powstaje po jego kliknięciu (confirmEmail).
-export function register(email: string, password: string, acceptedTerms: boolean) {
-  return submit('/register', { email, password, accepted_terms: acceptedTerms })
+export function register(
+  email: string,
+  password: string,
+  acceptedTerms: boolean,
+  accessCode: string,
+) {
+  return submit('/register', {
+    email,
+    password,
+    accepted_terms: acceptedTerms,
+    access_code: accessCode,
+  })
 }
 
 export function confirmEmail(key: string) {
@@ -48,8 +58,9 @@ export function logIn(email: string, password: string) {
 }
 
 // credential to token, który przycisk Google przekazuje stronie po wyborze konta.
-export function logInWithGoogle(credential: string) {
-  return submit('/google', { credential })
+// Kod dostępu jest potrzebny tylko wtedy, gdy Google zakłada nowe konto.
+export function logInWithGoogle(credential: string, accessCode = '') {
+  return submit('/google', { credential, access_code: accessCode })
 }
 
 export function requestPasswordLink(email: string) {

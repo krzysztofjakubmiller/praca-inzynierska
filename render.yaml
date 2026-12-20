@@ -21,6 +21,9 @@ services:
           property: connectionString
       - key: PANEL_PASSWORD
         sync: false
+      # Kod dostępu, bez którego nie da się założyć konta.
+      - key: REGISTRATION_CODE
+        sync: false
       - key: FRONTEND_ORIGINS
         value: https://matmapokolei.pl,https://matma-web.onrender.com
       # Adres strony w linkach z maili (potwierdzenie adresu, ustawienie hasła).

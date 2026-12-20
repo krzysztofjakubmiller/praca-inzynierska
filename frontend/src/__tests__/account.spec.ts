@@ -27,13 +27,14 @@ describe('register', () => {
   it('sends the form with the session cookie', async () => {
     answer(202, { email: 'ola@example.com' })
 
-    await expect(register('ola@example.com', 'dlugie-haslo-123', true)).resolves.toBeNull()
+    await expect(register('ola@example.com', 'dlugie-haslo-123', true, 'kod')).resolves.toBeNull()
     expect(fetch).toHaveBeenCalledWith('/api/account/register', {
       method: 'POST',
       body: JSON.stringify({
         email: 'ola@example.com',
         password: 'dlugie-haslo-123',
         accepted_terms: true,
+        access_code: 'kod',
       }),
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -43,7 +44,7 @@ describe('register', () => {
   it('returns all problems reported by the backend', async () => {
     answer(422, { detail: ['Niepoprawny adres e-mail.', 'Hasło musi mieć co najmniej 12 znaków.'] })
 
-    await expect(register('ola', 'krotkie', true)).resolves.toEqual({
+    await expect(register('ola', 'krotkie', true, 'kod')).resolves.toEqual({
       message: 'Niepoprawny adres e-mail. Hasło musi mieć co najmniej 12 znaków.',
       status: 422,
     })
@@ -52,7 +53,7 @@ describe('register', () => {
   it('passes on the message about a failed email', async () => {
     answer(502, { detail: ['Nie udało się wysłać maila. Spróbuj za chwilę.'] })
 
-    await expect(register('ola@example.com', 'dlugie-haslo-123', true)).resolves.toEqual({
+    await expect(register('ola@example.com', 'dlugie-haslo-123', true, 'kod')).resolves.toEqual({
       message: 'Nie udało się wysłać maila. Spróbuj za chwilę.',
       status: 502,
     })
@@ -61,7 +62,7 @@ describe('register', () => {
   it('fails when the backend has a problem', async () => {
     answer(500)
 
-    await expect(register('ola@example.com', 'dlugie-haslo-123', true)).rejects.toThrow(
+    await expect(register('ola@example.com', 'dlugie-haslo-123', true, 'kod')).rejects.toThrow(
       'backend odpowiedział kodem 500',
     )
   })
@@ -117,10 +118,10 @@ describe('logInWithGoogle', () => {
   it('sends the Google token with the session cookie', async () => {
     answer(204)
 
-    await expect(logInWithGoogle('token-od-google')).resolves.toBeNull()
+    await expect(logInWithGoogle('token-od-google', 'kod')).resolves.toBeNull()
     expect(fetch).toHaveBeenCalledWith('/api/account/google', {
       method: 'POST',
-      body: JSON.stringify({ credential: 'token-od-google' }),
+      body: JSON.stringify({ credential: 'token-od-google', access_code: 'kod' }),
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     })

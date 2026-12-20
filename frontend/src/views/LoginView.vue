@@ -33,6 +33,7 @@ usePageGround('#16224f')
 const email = ref('')
 const password = ref('')
 const acceptedTerms = ref(false)
+const accessCode = ref('')
 const sending = ref(false)
 const problem = ref('')
 const noPassword = ref(false)
@@ -55,7 +56,11 @@ watch(
   },
 )
 
-async function send(attempt: () => Promise<Problem | null>, onSuccess: () => unknown) {
+async function send(
+  attempt: () => Promise<Problem | null>,
+  onSuccess: () => unknown,
+  passwordLogin = false,
+) {
   sending.value = true
   problem.value = ''
   noPassword.value = false
@@ -66,8 +71,8 @@ async function send(attempt: () => Promise<Problem | null>, onSuccess: () => unk
       return
     }
     problem.value = result.message
-    // 403 przy logowaniu oznacza konto założone przez Google, które nie ma jeszcze hasła.
-    noPassword.value = result.status === 403
+    // 403 przy logowaniu hasłem oznacza konto założone przez Google, które nie ma jeszcze hasła.
+    noPassword.value = passwordLogin && result.status === 403
   } catch {
     problem.value = 'Serwer nie odpowiada. Spróbuj za chwilę.'
   } finally {
@@ -87,10 +92,10 @@ async function openApp() {
 
 function submitForm() {
   if (props.mode === 'login') {
-    return send(() => logIn(email.value, password.value), openApp)
+    return send(() => logIn(email.value, password.value), openApp, true)
   }
   return send(
-    () => register(email.value, password.value, acceptedTerms.value),
+    () => register(email.value, password.value, acceptedTerms.value, accessCode.value),
     () => {
       sentTo.value = email.value.trim()
     },
@@ -100,11 +105,11 @@ function submitForm() {
 // Link z maila mógł zostać otwarty na telefonie, który zalogował tylko siebie. Ta karta wciąż
 // pamięta adres i hasło z formularza, więc wystarczy nimi się zalogować.
 function logInAfterConfirming() {
-  return send(() => logIn(email.value, password.value), openApp)
+  return send(() => logIn(email.value, password.value), openApp, true)
 }
 
 function submitGoogle(credential: string) {
-  return send(() => logInWithGoogle(credential), openApp)
+  return send(() => logInWithGoogle(credential, accessCode.value), openApp)
 }
 </script>
 
@@ -141,6 +146,13 @@ function submitGoogle(credential: string) {
       </template>
       <template v-else>
         <form class="auth__form login__form" @submit.prevent="submitForm">
+          <label v-if="mode === 'register'">
+            <span class="as-label">Kod dostępu</span>
+            <input v-model="accessCode" type="text" autocomplete="off" required />
+            <span class="auth__note">
+              Na razie konto zakłada się z kodem od autora aplikacji, także przez Google.
+            </span>
+          </label>
           <label>
             <span class="as-label">Adres e-mail</span>
             <input v-model="email" type="email" autocomplete="email" required />
@@ -159,7 +171,8 @@ function submitGoogle(credential: string) {
             <span>
               Akceptuję
               <RouterLink :to="{ name: 'terms' }" target="_blank">regulamin</RouterLink> i
-              <RouterLink :to="{ name: 'privacy' }" target="_blank">politykę prywatności</RouterLink>.
+              <RouterLink :to="{ name: 'privacy' }" target="_blank">politykę prywatności</RouterLink
+              >.
             </span>
           </label>
           <button class="button as-cta login__enter" type="submit" :disabled="sending">
