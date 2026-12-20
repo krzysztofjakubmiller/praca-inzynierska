@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { useRoute, type RouteLocationRaw } from 'vue-router'
+import { computed, ref, useId } from 'vue'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { logOut } from '@/account'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import { EXAMS, type Exam } from '@/config/exams'
+import { profile } from '@/profile'
 
 // Ostatnio robiony temat; bez niego „Kontynuuj” nie ma dokąd prowadzić i znika z menu.
 const props = defineProps<{ lastStation?: string }>()
@@ -28,6 +30,7 @@ const EXAM_PAGES: Record<Exam['id'], RouteLocationRaw> = {
 const soon = (label: string): MenuItem => ({ label, to: SOON })
 
 const route = useRoute()
+const router = useRouter()
 
 // Menu stoi na stronie egzaminu, więc postęp, powtórki i losowe otwierają się dla tego egzaminu.
 const exam = computed(() => route.meta.exam ?? 'matura-podstawowa')
@@ -98,12 +101,25 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
       { label: 'Profil', to: { name: 'account' } },
       { label: 'Bilet', to: { name: 'account-payments' } },
       { label: 'Ustawienia', to: { name: 'account-settings' } },
-      soon('Wyloguj'),
     ],
   },
 ])
 
 const id = useId()
+const offline = ref(false)
+
+async function leave() {
+  offline.value = false
+  try {
+    await logOut()
+  } catch {
+    offline.value = true
+    return
+  }
+  profile.value = null
+  emit('navigate')
+  await router.push({ name: 'login' })
+}
 </script>
 
 <template>
@@ -122,8 +138,14 @@ const id = useId()
             {{ item.label }}
           </RouterLink>
         </li>
+        <li v-if="index === groups.length - 1">
+          <button type="button" class="exam-menu__link" @click="leave">Wyloguj</button>
+        </li>
       </ul>
     </div>
+    <p v-if="offline" class="exam-menu__problem" role="alert">
+      Serwer nie odpowiada. Spróbuj za chwilę.
+    </p>
   </nav>
 </template>
 
@@ -151,14 +173,20 @@ const id = useId()
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  width: 100%;
   min-height: 2.75rem;
   padding-inline: 0.75rem;
+  border: 0;
   border-radius: 999px;
+  background: none;
   color: var(--ink);
+  font-family: inherit;
   font-size: 1rem;
   font-weight: 550;
   line-height: 1.2;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
@@ -168,6 +196,11 @@ const id = useId()
 
 .exam-menu__link[aria-current='page'] {
   font-weight: 700;
+}
+
+.exam-menu__problem {
+  padding-inline: 0.75rem;
+  color: var(--ink-soft);
 }
 
 .exam-menu__marker {

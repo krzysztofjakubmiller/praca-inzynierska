@@ -53,6 +53,17 @@ describe('ExamMenu', () => {
     expect(link?.attributes('href')).toBe('/matura-podstawowa/cwicz/potegi')
   })
 
+  it('logs out and leaves for the login page', async () => {
+    const menu = await render()
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetch)
+    const button = menu.findAll('button').find((item) => item.text() === 'Wyloguj')
+    await button?.trigger('click')
+    expect(fetch).toHaveBeenCalledWith('/api/account/logout', expect.anything())
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('login'), 10_000)
+    vi.unstubAllGlobals()
+  })
+
   it('tells the drawer to close after a choice', async () => {
     const menu = await render()
     await menu.find('a').trigger('click')
