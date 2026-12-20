@@ -270,7 +270,7 @@ describe('PracticeTask', () => {
     expect(sentBody(fetch, 0)).toEqual({ kind: 'liczba', text: '4' })
     expect(sentBody(fetch, 1)).toEqual({ mode: 'cwiczenie', answers: ['4'] })
     expect(wrapper.find('.practice-task__result').text()).toContain('0 z 2 pkt. Poprawny wynik:')
-    expect(wrapper.text()).toContain('Wyślij je konduktorowi')
+    expect(wrapper.text()).toContain('Wyślij zdjęcie rozwiązania, a dostaniesz punkty')
     expect(wrapper.find('math-field').attributes('disabled')).toBeDefined()
     expect(button(wrapper, 'Łatwe').attributes('disabled')).toBeDefined()
   })
@@ -353,7 +353,7 @@ describe('PracticeTask', () => {
     expect(wrapper.find('.practice-task__result').text()).toContain('1 z 2 pkt')
     expect(wrapper.text()).toContain('Brakuje wniosku.')
     // Odpowiedzi ze zdjęcia nie da się już poprawić w rozmowie.
-    expect(wrapper.text()).not.toContain('Wyślij je konduktorowi')
+    expect(wrapper.text()).not.toContain('Wyślij zdjęcie rozwiązania, a dostaniesz punkty')
     expect(wrapper.getComponent(AiTutor).props('grading')).toBeNull()
     expect(button(wrapper, 'Średnie').attributes('disabled')).toBeUndefined()
   })

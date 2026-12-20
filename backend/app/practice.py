@@ -683,6 +683,7 @@ def ask_about_task(
     session: Session = Depends(get_session),
 ):
     from app.sheet_compositions import task_from_solution
+    from app.theory import notes_for_tutor
 
     latest = None
     if body.solution_id is not None:
@@ -699,9 +700,11 @@ def ask_about_task(
         raise HTTPException(status_code=422, detail=["Wpisz pytanie."])
     messages = [message.model_dump() for message in body.messages]
     described = task_for_model(task, original if variant and stored is None else None)
+    exam = session.get(Exam, task.exam_id).code
+    described += notes_for_tutor(exam)
     described += formula_card(
         session,
-        session.get(Exam, task.exam_id).code,
+        exam,
         session.get(Topic, task.topic_id).code,
         [message.content for message in body.messages if message.role == "user"],
     )

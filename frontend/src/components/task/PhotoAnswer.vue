@@ -4,8 +4,9 @@ import AppIcon from '@/components/AppIcon.vue'
 import { readPhoto, type Photo } from '@/photo'
 
 // Odpowiedź do zadania otwartego jako zdjęcie rozwiązania. Wysyła je ten sam przycisk, który
-// wysyła wpisany wynik. proof: zdjęcie to jedyna odpowiedź, a nie druga możliwość.
-defineProps<{ disabled?: boolean; proof?: boolean }>()
+// wysyła wpisany wynik. proof: zdjęcie to jedyna odpowiedź, a nie druga możliwość. label:
+// własny napis nad przyciskami tam, gdzie zdjęcie idzie od razu do Konduktora.
+defineProps<{ disabled?: boolean; proof?: boolean; label?: string }>()
 
 const photo = defineModel<Photo | null>({ required: true })
 
@@ -39,7 +40,10 @@ async function pick(event: Event) {
   </div>
   <div v-else-if="!disabled" class="photo-answer">
     <p class="photo-answer__label">
-      {{ proof ? 'Wyślij zdjęcie rozwiązania' : 'Albo wyślij zdjęcie całego rozwiązania' }}
+      {{
+        label ??
+        (proof ? 'Wyślij zdjęcie rozwiązania' : 'Albo wyślij zdjęcie całego rozwiązania')
+      }}
     </p>
     <div class="photo-answer__sources">
       <!-- Przeglądarka nie pozwala ostylować pola pliku, więc klikana jest etykieta wokół niego. -->

@@ -4,6 +4,7 @@ import TaskFigure from '@/components/figures/TaskFigure.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import AnswerInput from '@/components/task/AnswerInput.vue'
 import MathText from '@/components/task/MathText.vue'
+import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { toBase64 } from '@/photo'
 import { Rejected, type Picture } from '@/practice'
@@ -88,6 +89,11 @@ async function newBoard(): Promise<Picture | null> {
           Jeszcze nie. Popraw wynik albo odsłoń kolejny krok.
         </p>
         <p v-if="problem" class="theory-exercise__wrong" role="alert">{{ problem }}</p>
+        <PhotoAnswer
+          :model-value="null"
+          label="Albo wyślij zdjęcie rozwiązania, a Konduktor je sprawdzi"
+          @update:model-value="(photo) => photo && tutor?.sendPhoto(photo)"
+        />
       </div>
     </template>
 

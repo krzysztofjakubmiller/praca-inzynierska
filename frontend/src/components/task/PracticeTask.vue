@@ -8,6 +8,7 @@ import AiTutor from '@/components/task/AiTutor.vue'
 import MatchingTable from '@/components/task/MatchingTable.vue'
 import MathText from '@/components/task/MathText.vue'
 import OpenAnswer from '@/components/task/OpenAnswer.vue'
+import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
 import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
@@ -333,12 +334,19 @@ const keyText = computed(() => {
           <template v-else>Źle. Poprawna odpowiedź: {{ keyText }}</template>
         </p>
         <p v-if="graded">Konduktor: <MathText :text="graded.explanation" /></p>
-        <p v-if="grading && !demo" class="practice-task__hint">
-          Masz rozwiązanie na kartce albo tablicy?
-          <button type="button" class="practice-task__link" @click="tutor?.open()">
-            Wyślij je konduktorowi</button
-          >, a dostaniesz punkty za to, co jest dobrze.
-        </p>
+        <template v-if="grading && !demo">
+          <PhotoAnswer
+            :model-value="null"
+            label="Wyślij zdjęcie rozwiązania, a dostaniesz punkty za to, co jest dobrze"
+            @update:model-value="(photo) => photo && tutor?.sendPhoto(photo)"
+          />
+          <p class="practice-task__hint">
+            Rozwiązanie jest na tablicy?
+            <button type="button" class="practice-task__link" @click="tutor?.open()">
+              Zapytaj o nie Konduktora</button
+            >, a też je oceni.
+          </p>
+        </template>
         <button
           v-if="!demo"
           type="button"

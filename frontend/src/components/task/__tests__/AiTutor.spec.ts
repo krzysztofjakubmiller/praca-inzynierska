@@ -298,4 +298,21 @@ describe('AiTutor', () => {
     expect(wrapper.text()).toContain('Widzę x = 3.')
     expect(wrapper.text()).not.toContain('Widzę x = 8.')
   })
+
+  it('sends a photo picked next to the task without any typing', async () => {
+    const fetch = serverAnswers(stream(['chunk', { text: 'Dobrze.' }], ['done', { request_id: 1 }]))
+    HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
+    const wrapper = mount(AiTutor, { props })
+
+    wrapper.vm.sendPhoto({
+      picture: { image: 'ZmFrZQ==', image_type: 'image/jpeg' },
+      preview: 'blob:zdjecie',
+    })
+    await flushPromises()
+
+    const body = JSON.parse(fetch.mock.calls[0]![1]!.body as string)
+    expect(body.image).toBe('ZmFrZQ==')
+    expect(body.messages.at(-1).content).toContain('Sprawdź moje rozwiązanie na zdjęciu.')
+    expect(wrapper.find('.ai-tutor__photo').attributes('src')).toBe('blob:zdjecie')
+  })
 })

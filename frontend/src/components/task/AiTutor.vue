@@ -4,8 +4,9 @@ import AppIcon from '@/components/AppIcon.vue'
 import AiTutorAvatar from '@/components/task/AiTutorAvatar.vue'
 import ChatEditor from '@/components/task/ChatEditor.vue'
 import MathText from '@/components/task/MathText.vue'
+import TutorText from '@/components/task/TutorText.vue'
 import { keyboardInside } from '@/mathKeyboard'
-import { readPhoto } from '@/photo'
+import { readPhoto, type Photo } from '@/photo'
 import {
   aiProblem,
   askAboutTask,
@@ -239,7 +240,19 @@ function retry() {
   if (pending.value) send(pending.value.question, pending.value.grade)
 }
 
-defineExpose({ open })
+// Zdjęcie wybrane przyciskiem przy zadaniu idzie od razu, bez pisania w czacie. Gdy Konduktor
+// jeszcze odpowiada, czeka w polu pytania.
+function sendPhoto(chosen: Photo) {
+  open()
+  if (busy.value) {
+    photo.value = chosen
+    return
+  }
+  const text = props.grading ? '' : 'Sprawdź moje rozwiązanie na zdjęciu.'
+  send({ role: 'user', content: text, attachment: chosen })
+}
+
+defineExpose({ open, sendPhoto })
 </script>
 
 <template>
@@ -299,7 +312,8 @@ defineExpose({ open })
           class="ai-tutor__photo"
         />
         <p v-else-if="message.attachment" class="ai-tutor__board">Dołączona tablica</p>
-        <MathText v-if="message.content" :text="message.content" />
+        <TutorText v-if="message.role === 'assistant'" :text="message.content" />
+        <MathText v-else-if="message.content" :text="message.content" />
       </div>
       <template v-if="pending">
         <div v-if="pending.problem" class="ai-tutor__message ai-tutor__message--assistant">
@@ -314,7 +328,7 @@ defineExpose({ open })
           </button>
         </div>
         <div v-else-if="pending.answer" class="ai-tutor__message ai-tutor__message--assistant">
-          <MathText :text="pending.answer" />
+          <TutorText :text="pending.answer" />
         </div>
         <!-- Trzy stacje zapalają się po kolei, dopóki nie przyjdzie pierwszy kawałek odpowiedzi. -->
         <div v-else class="ai-tutor__message ai-tutor__message--assistant ai-tutor__typing" role="status">
