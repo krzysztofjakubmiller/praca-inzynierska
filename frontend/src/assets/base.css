@@ -318,6 +318,13 @@ canvas {
 /* Klawiatura wzorów (MathLive) w kolorach aplikacji. Bez tego bierze jasny albo ciemny wygląd
    z ustawień systemu, a nie z motywu wybranego w profilu. :root podnosi pierwszeństwo nad
    regułami ciemnego motywu biblioteki. */
+:root math-field {
+  /* Zaznaczenie w polu wzoru jak zaznaczony tekst na stronie, ale jasne: domyślne ciemne
+     zasłaniało cyfry, np. w zaznaczonym ułamku. */
+  --selection-background-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  --selection-color: var(--ink);
+}
+
 :root .ML__keyboard {
   --keyboard-background: var(--ground);
   --keyboard-border: var(--hairline);

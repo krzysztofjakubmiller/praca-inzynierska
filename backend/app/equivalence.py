@@ -91,10 +91,11 @@ REPLACEMENTS = [
     ("√", "sqrt"),
 ]
 
-# Nazwa przed wynikiem, np. "x=", "V=", "x_1=", "x2=", "|BC|=", "P(A)=". Pomijana przy liczbach
-# i punktach.
+# Nazwa przed wynikiem, np. "x=", "V=", "x_1=", "x2=", "|BC|=", "P(A)=", także granica
+# "\lim_{n\to\infty}a_n=". Pomijana przy liczbach i punktach.
 NAME_PREFIX = re.compile(
-    r"^\s*(?:\|[A-Za-z]{1,3}\||[A-Za-z]\([^()=]*\)|[A-Za-z](?:_?\{?\w*\}?)?)\s*=\s*"
+    r"^\s*(?:\|[A-Za-z]{1,3}\||[A-Za-z]\([^()=]*\)|[A-Za-z](?:_?\{?\w*\}?)?"
+    r"|\\lim\s*_\s*\{[^{}]*\}[^=]*)\s*=\s*"
 )
 # Wzór funkcji przed wyrażeniem, np. "f(x)=". Samo "x=" zostaje, bo to nie jest wyrażenie.
 FUNCTION_PREFIX = re.compile(r"^\s*[A-Za-z]\([^()=]*\)\s*=\s*")

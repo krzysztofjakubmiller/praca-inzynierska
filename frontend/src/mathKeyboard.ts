@@ -16,6 +16,8 @@ const FRACTION: Key = { latex: '\\frac{#?}{#?}', class: 'fraction' }
 const LOGARITHM: Key = { insert: '\\log_{#?}{#0}', label: 'log' }
 const ROOT: Key = { latex: '\\sqrt[#?]{#0}', class: 'small' }
 const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
+// Granica ciągu. Wynik po znaku równości aplikacja czyta jak zwykłą liczbę.
+const LIMIT: Key = { latex: '\\lim_{n\\to\\infty}', class: 'small' }
 
 function numbers(left: Key[][], first: string): VirtualKeyboardLayout {
   const right = [
@@ -48,9 +50,9 @@ function letters(symbols: string[]): VirtualKeyboardLayout {
 const MATURA_NUMBERS = numbers(
   [
     POWER,
-    [FRACTION, '|#0|', '\\pi', '\\%'],
+    [FRACTION, '|#0|', '\\pi', '\\infty'],
     ['(', ')', '\\langle', '\\rangle'],
-    [';', '\\cup', '\\infty', '[right]'],
+    [';', '\\cup', '[left]', '[right]'],
   ],
   '=',
 )
@@ -87,7 +89,7 @@ const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
     {
       label: 'symbole',
       rows: [
-        [...FUNCTIONS, 'f(x)'],
+        [...FUNCTIONS, 'f(x)', LIMIT],
         ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
         ['\\in', '\\notin', '\\cap', '\\setminus', '\\emptyset', '\\Leftrightarrow'],
         ['\\mathbb{R}', '\\mathbb{Z}', '^{\\circ}', '[left]', '[right]', BACKSPACE],

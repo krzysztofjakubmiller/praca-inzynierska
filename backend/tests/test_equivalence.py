@@ -225,6 +225,7 @@ def test_expected_problem_names_the_result():
         ("|-3|", "liczba", "\\left|{-3}\\right|"),
         ("\\frac12|m^2-m-2|", "wyrazenie", "\\frac{1}{2} \\left|{m^{2} - m - 2}\\right|"),
         ("\\frac{26}{6}", "liczba", "\\frac{26}{6}"),
+        ("\\lim_{n\\to\\infty}\\frac{2n+1}{n}=2", "liczba", "2"),
         ("4\\frac{2}{6}", "liczba", "4\\frac{2}{6}"),
         ("x=3\\frac{4}{5}", "rownanie", "x = 3\\frac{4}{5}"),
         ("5\\frac{3}{4}+\\frac{23}{4}", "wyrazenie", "5\\frac{3}{4} + \\frac{23}{4}"),
