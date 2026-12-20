@@ -1,88 +1,119 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { loadAccount } from '@/account'
-import { EXAMS, type Exam } from '@/config/exams'
+import { EXAMS, EXAM_PAGES, type Exam } from '@/config/exams'
 import { usePageGround } from '@/landing2/pageGround'
-import { readPurchase } from '@/purchase'
-import { TICKET_NAMES, formatPrice, type TicketKind } from '@/utils/tickets'
+import { accountExamId } from '@/lastExam'
+import { profile, refreshProfile, updateProfile } from '@/profile'
+import { purchasedExam } from '@/purchase'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
+import StationMarker from '@/components/landing/StationMarker.vue'
 import SolidFigure from '@/components/landing2/SolidFigure.vue'
 
-// Wybór biletu i sposobu płatności. Na razie sam wygląd: przycisk zapłaty prowadzi do „Wkrótce”.
+// Wybór egzaminów na koncie, pokazany jak kupowanie biletów. Aplikacja jest na razie bezpłatna,
+// więc zamiast płatności jest sam odbiór.
 const route = useRoute()
 const router = useRouter()
-const purchase = readPurchase(route.query)
 
-const METHODS = [
-  { id: 'blik', name: 'BLIK', note: 'Kod z aplikacji banku' },
-  { id: 'karta', name: 'Karta', note: 'Visa albo Mastercard' },
-  { id: 'przelew', name: 'Szybki przelew', note: 'Przez twój bank' },
-]
-const KINDS: { id: TicketKind; note: string }[] = [
-  { id: 'monthly', note: 'Przedłużasz co miesiąc.' },
-  { id: 'annual', note: 'Płacisz raz, działa do końca sierpnia po egzaminie.' },
-]
+const chosen = ref<Exam['id'][]>([])
+const sending = ref(false)
+const problem = ref('')
 
-// Egzamin wybrany wcześniej, na wizytówce albo na stronie logowania, jest już ustalony.
-const examId = ref<Exam['id']>(purchase.exam?.id ?? 'matura-podstawowa')
-const kind = ref<TicketKind>(purchase.kind)
-const method = ref('blik')
+const shown = computed(
+  () => EXAMS.find((item) => item.id === chosen.value[chosen.value.length - 1]) ?? EXAMS[1]!,
+)
+const changing = computed(() => Boolean(profile.value?.exams.length))
 
-const exam = computed(() => EXAMS.find((item) => item.id === examId.value)!)
+// Uczeń przygotowuje się albo do E8, albo do matury, więc jedno wyklucza drugie.
+function blocked(id: Exam['id']): boolean {
+  if (id === 'e8') return chosen.value.some((item) => item !== 'e8')
+  return chosen.value.includes('e8')
+}
 
 usePageGround('#16224f')
 
-// Bilet kupuje się na konto, więc niezalogowany wraca stąd na logowanie z tym samym wyborem.
+// Bilet należy do konta, więc niezalogowany idzie stąd na logowanie z tym samym wyborem.
 onMounted(async () => {
-  const account = await loadAccount().catch(() => null)
-  if (!account) router.replace({ name: 'login', query: route.query })
+  try {
+    await refreshProfile()
+  } catch {
+    problem.value = 'Serwer nie odpowiada. Spróbuj za chwilę.'
+    return
+  }
+  if (!profile.value) {
+    await router.replace({ name: 'login', query: route.query })
+    return
+  }
+  chosen.value = [...profile.value.exams]
+  const wanted = purchasedExam(route.query)
+  if (!wanted || chosen.value.includes(wanted.id)) return
+  chosen.value = blocked(wanted.id) ? [wanted.id] : [...chosen.value, wanted.id]
 })
+
+async function collect() {
+  sending.value = true
+  problem.value = ''
+  try {
+    const found = await updateProfile({ exams: chosen.value })
+    if (found.length) problem.value = found.join(' ')
+    else await router.push(EXAM_PAGES[accountExamId.value])
+  } catch {
+    problem.value = 'Serwer nie odpowiada. Spróbuj za chwilę.'
+  } finally {
+    sending.value = false
+  }
+}
 </script>
 
 <template>
-  <main class="pay" :style="{ '--exam': `var(--solid-${exam.id})` }">
+  <main class="pay" :style="{ '--exam': `var(--solid-${shown.id})` }">
     <header class="pay__head">
       <div class="pay__solid" aria-hidden="true">
-        <SolidFigure :key="exam.id" :kind="exam.solid" :spin="0.2" :fill="0.9" :weight="0.04" />
+        <SolidFigure :key="shown.id" :kind="shown.solid" :spin="0.2" :fill="0.9" :weight="0.04" />
       </div>
       <div>
-        <h1 class="pay__title">Bilet</h1>
-        <p class="pay__exam">{{ exam.name }}</p>
+        <h1 class="pay__title">Bilety</h1>
+        <p class="pay__exam">Do czego się przygotowujesz?</p>
       </div>
     </header>
 
-    <form class="pay__form" @submit.prevent="router.push({ name: 'coming-soon' })">
-      <fieldset v-if="!purchase.exam" class="pay__group">
-        <legend>Egzamin</legend>
-        <label v-for="item in EXAMS" :key="item.id" class="pay__option">
-          <input v-model="examId" type="radio" name="egzamin" :value="item.id" />
-          <span class="pay__name">{{ item.name }}</span>
-          <span class="pay__note">od {{ formatPrice(item.prices.monthly) }} miesięcznie</span>
-        </label>
-      </fieldset>
-
+    <form class="pay__form" @submit.prevent="collect">
       <fieldset class="pay__group">
-        <legend>Okres</legend>
-        <label v-for="item in KINDS" :key="item.id" class="pay__option">
-          <input v-model="kind" type="radio" name="okres" :value="item.id" />
-          <span class="pay__name">{{ TICKET_NAMES[item.id] }}</span>
-          <span class="pay__note">{{ item.note }}</span>
-          <strong class="pay__price">{{ formatPrice(exam.prices[item.id]) }}</strong>
-        </label>
-      </fieldset>
-
-      <fieldset class="pay__group">
-        <legend>Płatność</legend>
-        <label v-for="item in METHODS" :key="item.id" class="pay__option">
-          <input v-model="method" type="radio" name="platnosc" :value="item.id" />
+        <legend>Egzaminy</legend>
+        <label
+          v-for="item in EXAMS"
+          :key="item.id"
+          class="pay__option"
+          :style="{ '--marker-fill': `var(--solid-${item.id})` }"
+        >
+          <input
+            v-model="chosen"
+            type="checkbox"
+            name="egzaminy"
+            :value="item.id"
+            :disabled="blocked(item.id)"
+          />
           <span class="pay__name">{{ item.name }}</span>
-          <span class="pay__note">{{ item.note }}</span>
+          <span class="pay__note">
+            <template v-if="!blocked(item.id)">bezpłatnie</template>
+            <template v-else-if="item.id === 'e8'">Nie łączy się z maturą.</template>
+            <template v-else>Nie łączy się z egzaminem ósmoklasisty.</template>
+          </span>
+          <StationMarker :shape="item.solid" class="pay__marker" />
         </label>
       </fieldset>
 
-      <button class="button pay__submit" type="submit">
-        Zapłać {{ formatPrice(exam.prices[kind]) }}
+      <p class="pay__total">
+        <span>Do zapłaty</span>
+        <strong>bezpłatnie</strong>
+      </p>
+      <p v-if="changing" class="pay__note">
+        Zmiana egzaminu nie usuwa postępu. Wróci razem z biletem.
+      </p>
+      <p v-if="problem" role="alert">{{ problem }}</p>
+
+      <button class="button pay__submit" type="submit" :disabled="!chosen.length || sending">
+        {{ chosen.length > 1 ? 'Odbierz bilety' : 'Odbierz bilet' }}
         <ArrowIcon />
       </button>
     </form>
@@ -160,7 +191,7 @@ onMounted(async () => {
   text-transform: uppercase;
 }
 
-/* Cała pozycja jest polem wyboru. Wybrana wypełnia się bielą. */
+/* Cała pozycja jest polem wyboru. Wybrana wypełnia się bielą, a zablokowana blednie. */
 .pay__option {
   position: relative;
   display: grid;
@@ -192,6 +223,15 @@ onMounted(async () => {
   color: #16224f;
 }
 
+.pay__option:has(input:disabled),
+.pay__option input:disabled {
+  cursor: not-allowed;
+}
+
+.pay__option:has(input:disabled) {
+  opacity: 0.55;
+}
+
 .pay__option:has(input:focus-visible) {
   outline: 3px solid #fff;
   outline-offset: 3px;
@@ -208,13 +248,25 @@ onMounted(async () => {
   opacity: 0.82;
 }
 
-.pay__price {
+.pay__marker {
   grid-row: 1 / span 2;
   grid-column: 2;
+  font-size: 1.6rem;
+}
+
+.pay__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 1.1rem;
+}
+
+.pay__total strong {
   font-size: 1.5rem;
   font-weight: 800;
   font-stretch: 82%;
-  font-variant-numeric: tabular-nums;
 }
 
 .pay__submit {

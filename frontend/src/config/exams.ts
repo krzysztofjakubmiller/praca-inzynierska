@@ -1,3 +1,5 @@
+import type { RouteLocationRaw } from 'vue-router'
+
 export type SolidKind = 'sphere' | 'tetrahedron' | 'cube'
 
 export interface Exam {
@@ -12,7 +14,14 @@ export interface Exam {
   prices: { monthly: number; annual: number }
 }
 
-// Cennik nie jest jeszcze ustalony, to ceny zastępcze z końcówką 9.
+/** Strony egzaminów z mapą tematów. */
+export const EXAM_PAGES: Record<Exam['id'], RouteLocationRaw> = {
+  'matura-podstawowa': { name: 'basic-matura' },
+  'matura-rozszerzona': { name: 'extended-matura' },
+  e8: { name: 'e8-exam' },
+}
+
+// Aplikacja jest na razie bezpłatna. Ceny zastępcze pokazują już tylko strony z ankiety.
 export const EXAMS: readonly Exam[] = [
   {
     id: 'e8',

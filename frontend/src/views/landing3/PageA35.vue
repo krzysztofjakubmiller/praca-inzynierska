@@ -19,7 +19,6 @@ import {
 } from '@/landing3/content'
 import { purchaseRoute } from '@/purchase'
 import { plural } from '@/utils/plural'
-import { formatPrice, type TicketKind } from '@/utils/tickets'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ConductorChat from '@/components/landing3/ConductorChat.vue'
@@ -41,7 +40,7 @@ import WhoIcon from '@/components/landing3/WhoIcon.vue'
 // Po dojechaniu do kasownika z konkretnym egzaminem jego przycisk wciska się sam po tylu ms.
 const PICK_AFTER = 400
 const BOARD_TEXT = tidy(
-  'Tablica pokazuje na zmianę, ile dni zostało do egzaminu i od ilu złotych jest bilet.',
+  'Tablica pokazuje, ile dni zostało do egzaminu. Bilety są na razie bezpłatne.',
 )
 const DEMO_TEXT = tidy(
   'Bez konta i bez logowania. Obejrzyj mapę tematów i ekran zadania tak, jak widzi je uczeń.',
@@ -71,7 +70,7 @@ const TALK = [
 const BOARD_NOTICE = 'Typy zadań z egzaminu · nowe liczby w każdej powtórce'
 
 const router = useRouter()
-const { today, year, cheapest } = useOffer()
+const { today, year } = useOffer()
 const map = ref<Exam['id']>('matura-podstawowa')
 const machine = useTemplateRef<InstanceType<typeof TicketPrinter>>('machine')
 let pickTimer = 0
@@ -93,8 +92,8 @@ async function toTickets(id?: Exam['id']) {
   if (id && arrived) pickTimer = window.setTimeout(() => machine.value?.pick(id), PICK_AFTER)
 }
 
-async function buy(exam: Exam['id'], kind: TicketKind) {
-  router.push(await purchaseRoute(exam, kind))
+async function buy(exam: Exam['id']) {
+  router.push(await purchaseRoute(exam))
 }
 
 onBeforeUnmount(() => window.clearTimeout(pickTimer))
@@ -143,8 +142,8 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
               Załóż konto
               <ArrowIcon />
             </RouterLink>
-            <a v-if="cheapest" class="va-more" href="#bilety" @click.prevent="toTickets()">
-              Bilety już od {{ formatPrice(cheapest.price) }}
+            <a class="va-more" href="#bilety" @click.prevent="toTickets()">
+              Bilety bezpłatne
               <ArrowIcon down />
             </a>
           </div>
@@ -178,7 +177,7 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
                 href="#bilety"
                 @click.prevent="toTickets(exam.id)"
               >
-                Bilet od {{ formatPrice(exam.prices.monthly) }}
+                Odbierz bilet
               </a>
             </div>
             <p v-reveal="200" class="va-station__days">

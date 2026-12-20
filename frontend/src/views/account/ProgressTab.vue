@@ -4,13 +4,13 @@ import NoDataYet from '@/components/profile/NoDataYet.vue'
 import ExamHeading from '@/components/stats/ExamHeading.vue'
 import ProgressCharts from '@/components/stats/ProgressCharts.vue'
 import type { Exam } from '@/config/exams'
-import { profile } from '@/profile'
+import { myExams, profile } from '@/profile'
 import { useStudentStats } from '@/stats/stats'
 
 const props = defineProps<{ exam: Exam['id'] }>()
 
-// Postęp drugiego egzaminu widzi tylko uczeń rozszerzenia, bo uczy się obu poziomów.
-const both = computed(() => profile.value?.level === 'rozszerzona')
+// Link do postępu drugiej matury widzi tylko uczeń, który ma bilety na obie.
+const both = computed(() => myExams.value.length > 1)
 const { stats, loaded } = useStudentStats(() => props.exam)
 </script>
 

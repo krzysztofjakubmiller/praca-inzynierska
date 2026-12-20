@@ -165,7 +165,7 @@ describe('student statistics', () => {
     backend(0.75)
     profile.value = {
       exam_year: 2027,
-      exam_dates: { podstawowa: '2027-05-05', rozszerzona: '2027-05-11' },
+      exam_dates: { 'matura-podstawowa': '2027-05-05', 'matura-rozszerzona': '2027-05-11' },
     } as Profile
 
     const { stats, loaded } = useStudentStats(() => 'matura-podstawowa')
@@ -189,7 +189,7 @@ describe('student statistics', () => {
     backend(null)
     profile.value = {
       exam_year: 2027,
-      exam_dates: { podstawowa: '2027-05-05', rozszerzona: '2027-05-11' },
+      exam_dates: { 'matura-podstawowa': '2027-05-05', 'matura-rozszerzona': '2027-05-11' },
     } as Profile
 
     const { stats, loaded } = useStudentStats(() => 'matura-podstawowa')

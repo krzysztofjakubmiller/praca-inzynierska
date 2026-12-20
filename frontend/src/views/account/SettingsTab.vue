@@ -1,40 +1,18 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
-import { EXAMS } from '@/config/exams'
 import {
-  LEVEL_EXAMS,
+  myExams,
   profile,
   updateProfile,
   type DailyReviews,
   type LearningDifficulties,
   type ProfileSettings,
 } from '@/profile'
-import { rememberExam } from '@/lastExam'
 import { setDarkShade, setTheme, type DarkShade, type Theme } from '@/theme'
 
 type Field = keyof ProfileSettings
 
-const LEVELS = [
-  {
-    value: 'podstawowa',
-    label: 'Podstawowa',
-    note: 'Tylko poziom podstawowy.',
-    exam: EXAMS.find((exam) => exam.id === 'matura-podstawowa')!,
-  },
-  {
-    value: 'rozszerzona',
-    label: 'Rozszerzona',
-    note: 'Oba poziomy, mapą jest rozszerzenie.',
-    exam: EXAMS.find((exam) => exam.id === 'matura-rozszerzona')!,
-  },
-  {
-    value: 'e8',
-    label: 'Ósmoklasisty',
-    note: 'Egzamin ósmoklasisty.',
-    exam: EXAMS.find((exam) => exam.id === 'e8')!,
-  },
-] as const
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Jasny' },
   { value: 'dark', label: 'Ciemny' },
@@ -86,15 +64,6 @@ async function save(field: Field, changes: Partial<ProfileSettings>) {
   }
 }
 
-// Zmiana poziomu to przejście na inny egzamin, więc konto przełącza się na niego od razu, tak jak
-// po otwarciu jego mapy.
-async function chooseLevel(level: (typeof LEVELS)[number]['value']) {
-  await save('level', { level })
-  if (!problems.value.level) {
-    rememberExam(LEVEL_EXAMS[level])
-  }
-}
-
 async function chooseTheme(value: Theme) {
   await setTheme(value)
   showSaved('theme')
@@ -133,38 +102,24 @@ function saveTarget() {
 <template>
   <div v-if="profile" class="settings">
     <section class="settings__group settings__group--wide" aria-labelledby="settings-learning">
-      <h2 id="settings-learning" class="settings__heading">Egzamin</h2>
+      <h2 id="settings-learning" class="settings__heading">Egzaminy</h2>
 
       <div class="settings__matura">
         <div class="settings__field">
-          <p id="settings-level" class="settings__label">Rodzaj</p>
-          <div
-            class="settings__tiles settings__tiles--three"
-            role="radiogroup"
-            aria-labelledby="settings-level"
-          >
-            <label
-              v-for="item in LEVELS"
-              :key="item.value"
-              class="settings__tile"
-              :style="{ '--marker-fill': `var(--exam-${item.exam.id})` }"
+          <p id="settings-exams" class="settings__label">Twoje egzaminy</p>
+          <ul class="settings__exams" aria-labelledby="settings-exams">
+            <li
+              v-for="exam in myExams"
+              :key="exam.id"
+              :style="{ '--marker-fill': `var(--exam-${exam.id})` }"
             >
-              <input
-                type="radio"
-                name="level"
-                :value="item.value"
-                :checked="profile.level === item.value"
-                @change="chooseLevel(item.value)"
-              />
-              <span class="settings__tile-body">
-                <StationMarker :shape="item.exam.solid" class="settings__tile-marker" />
-                <strong>{{ item.label }}</strong>
-                <span class="settings__tile-note">{{ item.note }}</span>
-              </span>
-            </label>
-          </div>
-          <p v-if="saved === 'level'" class="settings__saved" role="status">Zapisano</p>
-          <p v-if="problems.level" class="settings__problem" role="alert">{{ problems.level }}</p>
+              <StationMarker :shape="exam.solid" class="settings__exam-marker" />
+              {{ exam.name }}
+            </li>
+          </ul>
+          <RouterLink class="button button--quiet settings__change" :to="{ name: 'payment' }">
+            Zmień egzaminy
+          </RouterLink>
         </div>
 
         <div class="settings__side">
@@ -466,10 +421,6 @@ function saveTarget() {
   line-height: 1.4;
 }
 
-.settings__tile-marker {
-  margin-bottom: 0.35rem;
-  font-size: 1.6rem;
-}
 
 /* Słupki pokazują, ile powtórek przyjdzie: jeden, dwa albo trzy. */
 .settings__bars {
@@ -658,6 +609,28 @@ function saveTarget() {
   .settings__tiles--three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.settings__exams {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  font-weight: 650;
+  list-style: none;
+}
+
+.settings__exams li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.settings__exam-marker {
+  font-size: 1.3rem;
+}
+
+.settings__change {
+  justify-self: start;
 }
 
 @media (min-width: 56rem) {

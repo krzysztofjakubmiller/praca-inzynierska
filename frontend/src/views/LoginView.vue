@@ -5,7 +5,7 @@ import { logIn, logInWithGoogle, register, type Problem } from '@/account'
 import { EXAMS, type Exam } from '@/config/exams'
 import { PRODUCT_NAME } from '@/config/product'
 import { usePageGround } from '@/landing2/pageGround'
-import { readPurchase } from '@/purchase'
+import { purchasedExam } from '@/purchase'
 import GoogleButton from '@/components/account/GoogleButton.vue'
 import PasswordField from '@/components/account/PasswordField.vue'
 import SolidFigure from '@/components/landing2/SolidFigure.vue'
@@ -16,10 +16,10 @@ const props = defineProps<{ mode: 'login' | 'register' }>()
 
 const router = useRouter()
 const route = useRoute()
-// Logowanie w drodze po bilet pokazuje bryłę wybranego egzaminu, a potem prowadzi do płatności.
-const purchase = computed(() => readPurchase(route.query))
+// Logowanie w drodze po bilet pokazuje bryłę wybranego egzaminu, a potem prowadzi do biletów.
+const purchased = computed(() => purchasedExam(route.query))
 // Bez wybranego biletu ekran pokazuje bryłę matury podstawowej.
-const solid = computed(() => purchase.value.exam ?? EXAMS[1]!)
+const solid = computed(() => purchased.value ?? EXAMS[1]!)
 const SOLID_COLORS: Record<Exam['id'], string> = {
   e8: '#7fb0ff',
   'matura-podstawowa': '#4fd58d',
@@ -75,7 +75,7 @@ async function send(attempt: () => Promise<Problem | null>, onSuccess: () => unk
 
 function openAccount() {
   return router.replace(
-    purchase.value.exam ? { name: 'payment', query: route.query } : { name: 'account' },
+    purchased.value ? { name: 'payment', query: route.query } : { name: 'account' },
   )
 }
 
@@ -115,8 +115,8 @@ function submitGoogle(credential: string) {
       <h1 class="as-title login__title">
         {{ mode === 'login' ? 'Zaloguj się' : 'Załóż konto' }}
       </h1>
-      <p v-if="purchase.exam" class="login__ticket">
-        Bilet: {{ purchase.exam.name }}. Po zalogowaniu przejdziesz do płatności.
+      <p v-if="purchased" class="login__ticket">
+        Bilet: {{ purchased.name }}. Odbierzesz go po zalogowaniu.
       </p>
 
       <template v-if="sentTo">

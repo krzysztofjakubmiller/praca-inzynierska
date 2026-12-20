@@ -7,7 +7,7 @@ import SolidFigure from '@/components/landing2/SolidFigure.vue'
 import FlapText from './FlapText.vue'
 
 // Sama tablica odjazdów, do wstawienia w dowolną stronę. Klapki ruszają dopiero, gdy tablicę
-// widać, a potem co kilka sekund przełączają się między dniami do egzaminu a ceną biletu.
+// widać, a potem co kilka sekund przełączają się między dniami do egzaminu a ceną biletu, na razie zerową.
 // Kliknięty rząd zgłasza swój egzamin, a strona prowadzi z nim do kasownika.
 const props = defineProps<{ today: Date }>()
 const emit = defineEmits<{ pick: [exam: Exam['id']] }>()
@@ -32,7 +32,7 @@ let swapTimer = 0
 let observer: IntersectionObserver | undefined
 
 function info(exam: Exam): string {
-  if (showPrice.value) return `od ${exam.prices.monthly} zł mies.`
+  if (showPrice.value) return 'bezpłatnie'
   const days = daysToExam(exam.id, props.today)
   return `za ${days} ${plural(days, ['dzień', 'dni', 'dni'])}`
 }

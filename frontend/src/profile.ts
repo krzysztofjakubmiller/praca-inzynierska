@@ -1,14 +1,13 @@
 import { computed, ref } from 'vue'
 import { API_URL, authorization } from '@/access'
-import type { Exam } from '@/config/exams'
+import { EXAMS, type Exam } from '@/config/exams'
 
-/** Poziom matury albo egzamin ósmoklasisty. */
-export type Level = 'podstawowa' | 'rozszerzona' | 'e8'
 export type DailyReviews = 'malo' | 'srednio' | 'duzo'
 export type LearningDifficulties = 'brak' | 'specyficzne' | 'dyskalkulia'
 
 export interface ProfileSettings {
-  level: Level
+  /** Egzaminy, na które uczeń ma bilet; puste, dopóki żadnego nie wybrał. */
+  exams: Exam['id'][]
   exam_year: number
   target_percent: number | null
   theme: 'light' | 'dark'
@@ -19,7 +18,7 @@ export interface ProfileSettings {
 
 export interface Profile extends ProfileSettings {
   exam_years: number[]
-  exam_dates: Record<Level, string>
+  exam_dates: Record<Exam['id'], string>
   /** Ile powtórek może przyjść jednego dnia przy wybranym daily_reviews; liczby zna backend. */
   daily_review_limit: number
 }
@@ -76,22 +75,17 @@ export async function loadStats(exam: string): Promise<StatsIn> {
 // czytają i zmieniają ten sam obiekt. null, gdy nikt nie jest zalogowany.
 export const profile = ref<Profile | null>(null)
 
-export const LEVEL_EXAMS: Record<Level, Exam['id']> = {
-  podstawowa: 'matura-podstawowa',
-  rozszerzona: 'matura-rozszerzona',
-  e8: 'e8',
-}
-
-export function examLevel(examId: Exam['id']): Level {
-  return (Object.keys(LEVEL_EXAMS) as Level[]).find((level) => LEVEL_EXAMS[level] === examId)!
-}
-
-// Egzamin, który konto pokazuje i na który liczy postęp. Uczeń rozszerzenia uczy się obu
-// poziomów, ale jego mapą i postępem jest rozszerzenie. Zmiana poziomu w ustawieniach zmienia go
-// od razu, bo profil jest wspólny.
-export const profileExamId = computed<Exam['id']>(
-  () => LEVEL_EXAMS[profile.value?.level ?? 'podstawowa'],
+/** Egzaminy z konta, w stałej kolejności. Tylko między nimi przełącza menu. */
+export const myExams = computed(() =>
+  EXAMS.filter((exam) => profile.value?.exams.includes(exam.id)),
 )
+
+// Egzamin, który konto pokazuje na początku. Przy obu maturach jest nim rozszerzenie.
+export const profileExamId = computed<Exam['id']>(() => {
+  const exams = profile.value?.exams ?? []
+  if (exams.includes('matura-rozszerzona')) return 'matura-rozszerzona'
+  return exams[0] ?? 'matura-podstawowa'
+})
 
 let loading: Promise<void> | null = null
 
@@ -109,7 +103,7 @@ export function refreshProfile(): Promise<void> {
 
 function settingsOf(current: Profile): ProfileSettings {
   return {
-    level: current.level,
+    exams: current.exams,
     exam_year: current.exam_year,
     target_percent: current.target_percent,
     theme: current.theme,

@@ -6,7 +6,7 @@ import AccountStation from '@/components/account/AccountStation.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { accountExamId } from '@/lastExam'
-import { examLevel, profile, refreshProfile } from '@/profile'
+import { profile, refreshProfile } from '@/profile'
 import { ACCOUNT_STATS, currentStreak, localToday, useStudentStats } from '@/stats/stats'
 
 const router = useRouter()
@@ -17,7 +17,7 @@ const problem = ref('')
 const offline = ref(false)
 
 const exam = computed(() => EXAMS.find((item) => item.id === accountExamId.value)!)
-const examDate = computed(() => profile.value?.exam_dates[examLevel(exam.value.id)])
+const examDate = computed(() => profile.value?.exam_dates[exam.value.id])
 
 const studentStats = useStudentStats(() => exam.value.id)
 provide(ACCOUNT_STATS, studentStats)
@@ -43,7 +43,7 @@ const tabs = computed(() =>
       to: { name: 'account-progress', params: { exam: exam.value.id } },
       name: 'account-progress',
     },
-    { label: 'Płatności', to: { name: 'account-payments' }, name: 'account-payments' },
+    { label: 'Bilety', to: { name: 'account-payments' }, name: 'account-payments' },
   ].map((tab) => ({ ...tab, current: route.name === tab.name })),
 )
 

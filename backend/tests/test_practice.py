@@ -1335,7 +1335,7 @@ def set_difficulties(session, account, difficulties):
     session.add(
         Profile(
             account_id=account.id,
-            level="podstawowa",
+            exams=["matura-podstawowa"],
             exam_year=2027,
             theme="light",
             dark_shade="grey",

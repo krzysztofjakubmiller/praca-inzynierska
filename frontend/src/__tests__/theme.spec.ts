@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 const PROFILE = {
-  level: 'podstawowa',
+  exams: ['matura-podstawowa'],
   exam_year: 2027,
   target_percent: null,
   theme: 'dark',
@@ -10,7 +10,7 @@ const PROFILE = {
   daily_reviews: 'srednio',
   learning_difficulties: 'brak',
   exam_years: [2027, 2028, 2029],
-  exam_dates: { podstawowa: '2027-05-05', rozszerzona: '2027-05-11' },
+  exam_dates: { 'matura-podstawowa': '2027-05-05', 'matura-rozszerzona': '2027-05-11' },
   daily_review_limit: 20,
 }
 

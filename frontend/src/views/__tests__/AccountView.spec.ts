@@ -9,8 +9,9 @@ import { stubBrowser } from './browserStubs'
 type Answers = Record<string, [status: number, body?: unknown]>
 
 const ACCOUNT = { email: 'ola@example.com', has_password: true }
+const BOTH = ['matura-podstawowa', 'matura-rozszerzona']
 const PROFILE = {
-  level: 'podstawowa',
+  exams: ['matura-podstawowa'],
   exam_year: 2027,
   target_percent: null,
   theme: 'light',
@@ -18,7 +19,7 @@ const PROFILE = {
   daily_reviews: 'srednio',
   learning_difficulties: 'brak',
   exam_years: [2027, 2028, 2029],
-  exam_dates: { podstawowa: '2027-05-05', rozszerzona: '2027-05-11' },
+  exam_dates: { 'matura-podstawowa': '2027-05-05', 'matura-rozszerzona': '2027-05-11' },
   daily_review_limit: 20,
 }
 
@@ -58,7 +59,8 @@ afterEach(() => {
 
 async function renderAt(path: string) {
   await router.push(path)
-  wrapper = mount(App, { global: { plugins: [router] } })
+  // jsdom nie wczytuje czcionek, na które czeka mapa po odebraniu biletu.
+  wrapper = mount(App, { global: { plugins: [router], stubs: { MetroMap: true } } })
   await flushPromises()
   return wrapper
 }
@@ -132,79 +134,100 @@ describe('account page', () => {
     expect(link?.attributes('href')).toBe('/demo/postep/matura-podstawowa')
   })
 
-  it('has tabs for the profile, settings, progress and payments', async () => {
+  it('has tabs for the profile, settings, progress and tickets', async () => {
     backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
 
     const page = await renderAt('/konto/ustawienia')
 
     const tabs = page.findAll('nav[aria-label="Konto"] a')
-    expect(tabs.map((tab) => tab.text())).toEqual(['Profil', 'Ustawienia', 'Postęp', 'Płatności'])
+    expect(tabs.map((tab) => tab.text())).toEqual(['Profil', 'Ustawienia', 'Postęp', 'Bilety'])
     expect(page.find('[aria-current="page"]').text()).toBe('Ustawienia')
   })
 
-  it('takes the colour and the exam of the account from the level', async () => {
-    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+  it.each([
+    [['matura-podstawowa'], 'Matura podstawowa, 5 maja 2027'],
+    [BOTH, 'Matura rozszerzona, 11 maja 2027'],
+  ])('takes the exam of the account from the tickets %j', async (exams, text) => {
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, { ...PROFILE, exams }] })
     const page = await renderAt('/konto/ustawienia')
-    const station = () => page.find('.station')
-    expect(station().attributes('style')).toContain('--exam-matura-podstawowa')
-    expect(station().text()).toContain('Matura podstawowa, 5 maja 2027')
 
-    await page.find('input[value="rozszerzona"]').setValue(true)
-    await flushPromises()
-
-    expect(station().attributes('style')).toContain('--exam-matura-rozszerzona')
-    expect(station().text()).toContain('Matura rozszerzona, 11 maja 2027')
+    expect(page.find('.station').text()).toContain(text)
   })
 })
 
 describe('last used exam', () => {
   it('shows the account in the colours of the last opened map and goes back to it', async () => {
-    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
-    await router.push('/matura-rozszerzona')
+    backend({
+      '/api/account': [200, ACCOUNT],
+      '/api/profile': [200, { ...PROFILE, exams: BOTH }],
+    })
+    await router.push('/matura-podstawowa')
 
     const page = await renderAt('/konto')
 
-    expect(page.find('.station').attributes('style')).toContain('--exam-matura-rozszerzona')
-    expect(page.find('.station').text()).toContain('Matura rozszerzona, 11 maja 2027')
-    expect(page.find('.station__back').attributes('href')).toBe('/matura-rozszerzona')
+    expect(page.find('.station').attributes('style')).toContain('--exam-matura-podstawowa')
+    expect(page.find('.station').text()).toContain('Matura podstawowa, 5 maja 2027')
+    expect(page.find('.station__back').attributes('href')).toBe('/matura-podstawowa')
+  })
+
+  it('forgets a map without a ticket', async () => {
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+    await router.push('/e8')
+
+    const page = await renderAt('/konto')
+
+    expect(page.find('.station__back').attributes('href')).toBe('/matura-podstawowa')
   })
 })
 
-describe('payments', () => {
-  it('offers a ticket for the exam of the account and leads to the payment', async () => {
-    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+describe('tickets', () => {
+  it('shows a free ticket for every exam of the account', async () => {
+    backend({
+      '/api/account': [200, ACCOUNT],
+      '/api/profile': [200, { ...PROFILE, exams: BOTH }],
+    })
     const page = await renderAt('/konto/platnosci')
 
-    expect(page.text()).toContain('jeszcze nie kupiony')
-    // Kwotę od waluty dzieli twarda spacja.
-    expect(page.text()).toMatch(/49\szł miesięcznie/)
-    expect(page.text()).toContain('Nie ma jeszcze żadnej płatności.')
+    expect(page.findAll('.ticket h2').map((name) => name.text())).toEqual([
+      'Matura podstawowa',
+      'Matura rozszerzona',
+    ])
+    expect(page.find('.ticket').text()).toContain('bezpłatnie')
+    expect(page.text()).not.toContain('zł')
+  })
 
-    await button(page, 'Kup bilet').trigger('click')
+  it('lets both maturas go together and blocks the eighth grade exam', async () => {
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+    const page = await renderAt('/platnosc')
+    const option = (id: string) => page.find<HTMLInputElement>(`input[value="${id}"]`)
+    await vi.waitFor(() => expect(option('matura-podstawowa').element.checked).toBe(true))
+    expect(option('e8').element.disabled).toBe(true)
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('payment'))
-    expect(router.currentRoute.value.query).toEqual({
-      egzamin: 'matura-podstawowa',
-      okres: 'miesieczny',
-    })
+    await option('matura-rozszerzona').setValue(true)
+    await page.find('form').trigger('submit')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('extended-matura'))
+
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/profile',
+      expect.objectContaining({
+        method: 'PUT',
+        body: expect.stringContaining('"exams":["matura-podstawowa","matura-rozszerzona"]'),
+      }),
+    )
+  })
+
+  it('replaces the matura with the eighth grade exam chosen on the landing page', async () => {
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+    const page = await renderAt('/platnosc?egzamin=e8')
+    const option = (id: string) => page.find<HTMLInputElement>(`input[value="${id}"]`)
+
+    await vi.waitFor(() => expect(option('e8').element.checked).toBe(true))
+    expect(option('matura-podstawowa').element.checked).toBe(false)
+    expect(option('matura-podstawowa').element.disabled).toBe(true)
   })
 })
 
 describe('settings', () => {
-  it('saves the level as soon as it changes', async () => {
-    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
-    const page = await renderAt('/konto/ustawienia')
-
-    await page.find('input[value="rozszerzona"]').setValue(true)
-    await flushPromises()
-
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/profile',
-      expect.objectContaining({ method: 'PUT', body: expect.stringContaining('"rozszerzona"') }),
-    )
-    expect(page.text()).toContain('Zapisano')
-  })
-
   it('saves the number of reviews from the tiles', async () => {
     backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
     const page = await renderAt('/konto/ustawienia')
@@ -231,7 +254,7 @@ describe('settings', () => {
 })
 
 describe('progress page', () => {
-  it('links to the other exam only for the extended level', async () => {
+  it('links to the other exam only with tickets for both', async () => {
     backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
     const basic = await renderAt('/konto/postep/matura-podstawowa')
     expect(basic.text()).not.toContain('Matura rozszerzona')
@@ -239,7 +262,7 @@ describe('progress page', () => {
 
     backend({
       '/api/account': [200, ACCOUNT],
-      '/api/profile': [200, { ...PROFILE, level: 'rozszerzona' }],
+      '/api/profile': [200, { ...PROFILE, exams: BOTH }],
     })
     const extended = await renderAt('/konto/postep/matura-rozszerzona')
     const other = extended.findAll('a').find((item) => item.text() === 'Matura podstawowa')

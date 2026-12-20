@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadProfile, saveProfile, type ProfileSettings } from '@/profile'
 
 const SETTINGS: ProfileSettings = {
-  level: 'rozszerzona',
+  exams: ['matura-podstawowa', 'matura-rozszerzona'],
   exam_year: 2027,
   target_percent: 80,
   theme: 'dark',
@@ -14,7 +14,7 @@ const SETTINGS: ProfileSettings = {
 const PROFILE = {
   ...SETTINGS,
   exam_years: [2027, 2028, 2029],
-  exam_dates: { podstawowa: '2027-05-05', rozszerzona: '2027-05-11' },
+  exam_dates: { 'matura-podstawowa': '2027-05-05', 'matura-rozszerzona': '2027-05-11' },
   daily_review_limit: 40,
 }
 

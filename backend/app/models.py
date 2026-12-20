@@ -11,7 +11,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -310,7 +310,11 @@ class Attempt(Base):
 class Profile(Base):
     __tablename__ = "profile"
     __table_args__ = (
-        CheckConstraint("level in ('podstawowa', 'rozszerzona', 'e8')", name="profile_level_valid"),
+        CheckConstraint(
+            "exams <@ array['matura-podstawowa', 'matura-rozszerzona', 'e8']"
+            " and (not 'e8' = any(exams) or cardinality(exams) = 1)",
+            name="profile_exams_valid",
+        ),
         CheckConstraint("target_percent between 1 and 100", name="profile_target_percent_valid"),
         CheckConstraint("theme in ('light', 'dark')", name="profile_theme_valid"),
         CheckConstraint("dark_shade in ('grey', 'black', 'navy')", name="profile_dark_shade_valid"),
@@ -326,7 +330,9 @@ class Profile(Base):
     account_id: Mapped[int] = mapped_column(
         ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
     )
-    level: Mapped[str]
+    # Kody egzaminów, na które uczeń ma bilet: obie matury albo jedna, albo sam E8. Puste, dopóki
+    # uczeń niczego nie wybrał.
+    exams: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     exam_year: Mapped[int] = mapped_column(SmallInteger)
     target_percent: Mapped[int | None] = mapped_column(SmallInteger)
     theme: Mapped[str]

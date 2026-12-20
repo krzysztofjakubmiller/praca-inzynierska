@@ -41,7 +41,7 @@ def get_profile(client):
 
 def put_profile(client, **changes):
     profile = {
-        "level": "rozszerzona",
+        "exams": ["matura-podstawowa", "matura-rozszerzona"],
         "exam_year": default_exam_year(date.today()),
         "target_percent": 80,
         "theme": "dark",
@@ -72,7 +72,7 @@ def test_new_account_gets_the_default_profile(client, account):
 
     assert response.status_code == 200
     assert response.json() == {
-        "level": "podstawowa",
+        "exams": [],
         "exam_year": year,
         "target_percent": None,
         "theme": "light",
@@ -81,8 +81,8 @@ def test_new_account_gets_the_default_profile(client, account):
         "learning_difficulties": "brak",
         "exam_years": [year, year + 1, year + 2],
         "exam_dates": {
-            "podstawowa": exam_date(year, "podstawowa").isoformat(),
-            "rozszerzona": exam_date(year, "rozszerzona").isoformat(),
+            "matura-podstawowa": exam_date(year, "matura-podstawowa").isoformat(),
+            "matura-rozszerzona": exam_date(year, "matura-rozszerzona").isoformat(),
             "e8": exam_date(year, "e8").isoformat(),
         },
         "daily_review_limit": 20,
@@ -101,7 +101,7 @@ def test_saved_profile_comes_back(client, account):
 
     assert saved.status_code == 200
     assert read.json() == saved.json()
-    assert read.json()["level"] == "rozszerzona"
+    assert read.json()["exams"] == ["matura-podstawowa", "matura-rozszerzona"]
     assert read.json()["target_percent"] == 80
     assert read.json()["theme"] == "dark"
     assert read.json()["dark_shade"] == "black"
@@ -121,7 +121,7 @@ def test_saving_again_overwrites_the_profile(client, session, account):
 def test_profile_lists_all_problems_at_once(client, account):
     response = put_profile(
         client,
-        level="srednia",
+        exams=["matura"],
         exam_year=1999,
         target_percent=0,
         theme="niebieski",
@@ -151,20 +151,35 @@ def test_profile_is_removed_with_the_account(client, session, account):
 
 
 def test_exam_dates_come_from_the_cke_schedule():
-    assert exam_date(2027, "podstawowa") == date(2027, 5, 5)
-    assert exam_date(2027, "rozszerzona") == date(2027, 5, 11)
+    assert exam_date(2027, "matura-podstawowa") == date(2027, 5, 5)
+    assert exam_date(2027, "matura-rozszerzona") == date(2027, 5, 11)
     assert exam_date(2027, "e8") == date(2027, 5, 11)
 
 
-def test_eighth_grade_exam_is_a_level(client, account):
-    response = put_profile(client, level="e8")
+@pytest.mark.parametrize(
+    "exams",
+    [["e8"], ["matura-podstawowa"], ["matura-rozszerzona"], []],
+)
+def test_student_chooses_exams(client, account, exams):
+    response = put_profile(client, exams=exams)
 
     assert response.status_code == 200
-    assert response.json()["level"] == "e8"
+    assert get_profile(client).json()["exams"] == exams
+
+
+def test_eighth_grade_exam_does_not_go_with_a_matura(client, account):
+    response = put_profile(client, exams=["e8", "matura-podstawowa"])
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == ["Egzaminu ósmoklasisty nie da się połączyć z maturą."]
+
+
+def test_the_same_exam_twice_is_rejected(client, account):
+    assert put_profile(client, exams=["e8", "e8"]).status_code == 422
 
 
 def test_missing_exam_date_falls_back_to_the_third_of_may():
-    assert exam_date(2031, "podstawowa") == date(2031, 5, 3)
+    assert exam_date(2031, "matura-podstawowa") == date(2031, 5, 3)
 
 
 @pytest.mark.parametrize(
@@ -259,7 +274,7 @@ def test_owner_marks_studied_topics_before_the_student_saves_a_profile(client, a
     assert session.get(Profile, account.id).studied_topics == {
         "matura-podstawowa": ["ciagi", "logarytmy"]
     }
-    assert get_profile(client).json()["level"] == "podstawowa"
+    assert get_profile(client).json()["exams"] == []
     students = client.get("/api/panel/students", headers=PANEL).json()
     assert students == [
         {

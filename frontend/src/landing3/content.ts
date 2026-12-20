@@ -123,9 +123,9 @@ export const FAQ = [
     ),
   },
   {
-    question: 'Czym różnią się bilety?',
+    question: 'Ile to kosztuje?',
     answer: tidy(
-      'Bilet miesięczny przedłużasz co miesiąc. Roczny kupujesz raz i działa do końca sierpnia po egzaminie.',
+      'Na razie nic. Zakładasz konto, wybierasz egzamin i korzystasz z całej aplikacji, bez podawania karty.',
     ),
   },
 ]

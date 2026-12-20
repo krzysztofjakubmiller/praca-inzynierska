@@ -1,7 +1,8 @@
-import { beforeAll, describe, it, expect, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 
 import ExamMenu from '@/components/exam/ExamMenu.vue'
+import { profile, type Profile } from '@/profile'
 import router from '@/router'
 
 beforeAll(() => {
@@ -9,6 +10,12 @@ beforeAll(() => {
   // Router przewija stronę po każdej zmianie adresu, a jsdom nie umie przewijać.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
+
+function tickets(...exams: Profile['exams']) {
+  profile.value = { exams } as Profile
+}
+
+beforeEach(() => tickets('matura-podstawowa', 'matura-rozszerzona'))
 
 async function render(lastStation?: string) {
   await router.push('/matura-podstawowa')
@@ -33,6 +40,18 @@ describe('ExamMenu', () => {
     const current = (await render()).find('[aria-current="page"]')
     expect(current.text()).toBe('Matura podstawowa')
     expect(current.attributes('href')).toBe('/matura-podstawowa')
+  })
+
+  it('switches only between the exams of the account', async () => {
+    const maps = async () =>
+      (await render())
+        .findAll('a')
+        .map((link) => link.text())
+        .filter((text) => /^(Matura|Egzamin)/.test(text))
+    expect(await maps()).toEqual(['Matura podstawowa', 'Matura rozszerzona'])
+
+    tickets('matura-podstawowa')
+    expect(await maps()).toEqual([])
   })
 
   it('sends pages that do not exist yet to the coming soon page', async () => {

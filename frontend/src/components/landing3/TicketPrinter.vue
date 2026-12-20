@@ -2,7 +2,6 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { EXAMS, type Exam } from '@/config/exams'
 import { useOffer } from '@/landing2/offer'
-import type { TicketKind } from '@/utils/tickets'
 import FitScreen from './FitScreen.vue'
 import KeyRow from './KeyRow.vue'
 import TicketChute, { type ChutePhase } from './TicketChute.vue'
@@ -16,7 +15,7 @@ withDefaults(
   }>(),
   { take: 'pull' },
 )
-const emit = defineEmits<{ taken: [exam: Exam['id'], kind: TicketKind] }>()
+const emit = defineEmits<{ taken: [exam: Exam['id']] }>()
 
 const { today, validUntil } = useOffer()
 
@@ -34,7 +33,6 @@ const KEYS = EXAMS.map((item) => ({
 const fit = useTemplateRef<InstanceType<typeof FitScreen>>('fit')
 
 const selected = ref<Exam['id'] | null>('matura-podstawowa')
-const kind = ref<TicketKind>('monthly')
 const phase = ref<ChutePhase>('empty')
 const taken = ref(false)
 
@@ -73,7 +71,7 @@ function onTaken() {
   const id = selected.value
   taken.value = true
   selected.value = null
-  if (id) emit('taken', id, kind.value)
+  if (id) emit('taken', id)
 }
 
 defineExpose({ wait, pick, center: () => fit.value?.center() })
@@ -92,8 +90,10 @@ defineExpose({ wait, pick, center: () => fit.value?.center() })
       <KeyRow :model-value="selected" :keys="KEYS" label="Egzamin" @update:model-value="press" />
     </div>
     <TicketChute
-      v-model:kind="kind"
       class="tp__chute"
+      kind="annual"
+      :pick-kind="false"
+      buy-label="Odbierz bilet"
       :exam="exam"
       :valid-until="validUntil"
       :today="today"

@@ -5,7 +5,7 @@ import { listGroups } from '@/maps/order'
 import { effectiveness, topicState, type TopicState } from '@/maps/progress'
 import type { Difficulty, LineColor, MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
-import { examLevel, loadStats, profile } from '@/profile'
+import { loadStats, profile } from '@/profile'
 import { earnedBadges, type BadgeId } from '@/stats/badges'
 
 export interface LineStats {
@@ -198,7 +198,7 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
   return {
     examId,
     today: loaded.today,
-    examDate: profile.value!.exam_dates[examLevel(examId)],
+    examDate: profile.value!.exam_dates[examId],
     days: loaded.days,
     recentScore: loaded.recent_score,
     lines: lineStats(map, progress, taskCounts),

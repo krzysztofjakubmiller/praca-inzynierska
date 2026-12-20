@@ -2,7 +2,7 @@
 import type { Exam } from '@/config/exams'
 import { PRODUCT_NAME } from '@/config/product'
 import { plural } from '@/utils/plural'
-import { TICKET_NAMES, formatPrice, type TicketKind } from '@/utils/tickets'
+import { TICKET_NAMES, type TicketKind } from '@/utils/tickets'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
 import SolidFigure from '@/components/landing2/SolidFigure.vue'
 import TicketTrack, { type TrackMode } from './TicketTrack.vue'
@@ -127,7 +127,7 @@ function level(event: PointerEvent) {
         <dl class="tk__fields">
           <div>
             <dt>Cena</dt>
-            <dd class="tk__price">{{ formatPrice(exam.prices[kind]) }}</dd>
+            <dd class="tk__price">bezpłatnie</dd>
           </div>
           <div>
             <dt>Ważny</dt>
@@ -358,7 +358,7 @@ function level(event: PointerEvent) {
 
 .tk__price {
   min-width: 4.2ch;
-  font-size: clamp(2.5rem, 2rem + 2.6vw, 3.3rem);
+  font-size: clamp(1.7rem, 1.4rem + 1.4vw, 2.2rem);
   font-weight: 800;
   font-stretch: 82%;
   letter-spacing: -0.02em;

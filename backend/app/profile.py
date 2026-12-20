@@ -16,11 +16,10 @@ panel_router = APIRouter(
     prefix="/api/panel/students", dependencies=[Depends(require_panel_password)]
 )
 
-# Terminy z harmonogramu CKE, dopisywane co roku po komunikacie dyrektora CKE. Poziom „e8” to
-# egzamin ósmoklasisty, a dzień to dzień egzaminu z matematyki.
+# Dni egzaminu z matematyki z harmonogramu CKE, dopisywane co roku po komunikacie dyrektora CKE.
 EXAM_DATES = {
-    (2027, "podstawowa"): date(2027, 5, 5),
-    (2027, "rozszerzona"): date(2027, 5, 11),
+    (2027, "matura-podstawowa"): date(2027, 5, 5),
+    (2027, "matura-rozszerzona"): date(2027, 5, 11),
     (2027, "e8"): date(2027, 5, 11),
 }
 
@@ -31,7 +30,7 @@ READY_FOR_STUDENT = and_(
     or_(Task.answer_format != "otwarte", Task.scoring.is_not(None)),
 )
 
-LEVELS = ("podstawowa", "rozszerzona", "e8")
+EXAMS = ("matura-podstawowa", "matura-rozszerzona", "e8")
 
 # Ile powtórek może przyjść jednego dnia przy „mało”, „średnio” i „dużo”. Jedyne miejsce z tymi
 # liczbami: kolejka powtórek liczy z nich limit, a frontend dostaje liczbę razem z profilem.
@@ -44,7 +43,7 @@ LEARNING_DIFFICULTIES = ("brak", "specyficzne", "dyskalkulia")
 
 
 class ProfileData(BaseModel):
-    level: str
+    exams: list[str]
     exam_year: int
     target_percent: int | None
     theme: str
@@ -64,14 +63,16 @@ def exam_years(today: date) -> list[int]:
 
 
 # Bez terminu w słowniku odliczanie celuje w początek maja, kiedy zaczynają się egzaminy.
-def exam_date(year: int, level: str) -> date:
-    return EXAM_DATES.get((year, level), date(year, 5, 3))
+def exam_date(year: int, exam: str) -> date:
+    return EXAM_DATES.get((year, exam), date(year, 5, 3))
 
 
 def problems(data: ProfileData) -> list[str]:
     found = []
-    if data.level not in LEVELS:
+    if not set(data.exams) <= set(EXAMS) or len(set(data.exams)) < len(data.exams):
         found.append("Wybierz egzamin: maturę podstawową, rozszerzoną albo egzamin ósmoklasisty.")
+    elif "e8" in data.exams and len(data.exams) > 1:
+        found.append("Egzaminu ósmoklasisty nie da się połączyć z maturą.")
     years = exam_years(date.today())
     if data.exam_year not in years:
         found.append(f"Wybierz rok egzaminu: {years[0]}, {years[1]} albo {years[2]}.")
@@ -91,14 +92,14 @@ def problems(data: ProfileData) -> list[str]:
 def response(data: ProfileData) -> dict:
     return data.model_dump() | {
         "exam_years": exam_years(date.today()),
-        "exam_dates": {level: exam_date(data.exam_year, level).isoformat() for level in LEVELS},
+        "exam_dates": {exam: exam_date(data.exam_year, exam).isoformat() for exam in EXAMS},
         "daily_review_limit": DAILY_REVIEW_LIMITS[data.daily_reviews],
     }
 
 
 def default_profile() -> ProfileData:
     return ProfileData(
-        level="podstawowa",
+        exams=[],
         exam_year=default_exam_year(date.today()),
         target_percent=None,
         theme="light",

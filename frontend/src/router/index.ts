@@ -84,7 +84,7 @@ const router = createRouter({
           path: 'platnosci',
           name: 'account-payments',
           component: () => import('@/views/account/PaymentsTab.vue'),
-          meta: { title: 'Płatności' },
+          meta: { title: 'Bilety' },
         },
         {
           path: 'ustawienia',
@@ -333,7 +333,7 @@ const router = createRouter({
       path: '/platnosc',
       name: 'payment',
       component: () => import('@/views/PaymentView.vue'),
-      meta: { title: 'Płatność' },
+      meta: { title: 'Bilety' },
     },
     {
       path: '/wkrotce',

@@ -3,8 +3,8 @@ import { computed, ref, useId } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { logOut } from '@/account'
 import StationMarker from '@/components/landing/StationMarker.vue'
-import { EXAMS, type Exam } from '@/config/exams'
-import { profile } from '@/profile'
+import { EXAM_PAGES, type Exam } from '@/config/exams'
+import { myExams, profile } from '@/profile'
 
 // Ostatnio robiony temat; bez niego „Kontynuuj” nie ma dokąd prowadzić i znika z menu.
 const props = defineProps<{ lastStation?: string }>()
@@ -21,11 +21,6 @@ interface MenuItem {
 
 // Dopóki te strony nie powstaną, pozycje menu prowadzą do strony „Wkrótce”.
 const SOON: RouteLocationRaw = { name: 'coming-soon' }
-const EXAM_PAGES: Record<Exam['id'], RouteLocationRaw> = {
-  'matura-podstawowa': { name: 'basic-matura' },
-  'matura-rozszerzona': { name: 'extended-matura' },
-  e8: { name: 'e8-exam' },
-}
 
 const soon = (label: string): MenuItem => ({ label, to: SOON })
 
@@ -91,10 +86,18 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
       soon('Moje materiały'),
     ],
   },
-  {
-    title: 'Egzaminy',
-    items: EXAMS.map((exam) => ({ label: exam.name, to: EXAM_PAGES[exam.id], exam })),
-  },
+  ...(myExams.value.length > 1
+    ? [
+        {
+          title: 'Egzaminy',
+          items: myExams.value.map((exam) => ({
+            label: exam.name,
+            to: EXAM_PAGES[exam.id],
+            exam,
+          })),
+        },
+      ]
+    : []),
   {
     title: 'Konto',
     items: [
