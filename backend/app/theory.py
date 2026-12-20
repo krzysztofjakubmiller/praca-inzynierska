@@ -35,6 +35,9 @@ router = APIRouter(prefix="/api/theory", dependencies=[Depends(require_password)
 # Notatki leżą w plikach TOML: backend/theory/<egzamin>/<temat>/<n>-<notatka>.toml, gdzie n to
 # kolejność notatek w temacie. W TOML-u LaTeX w '''...''' nie wymaga podwajania ukośników.
 THEORY = Path(__file__).parent.parent / "theory"
+# Folder z notatkami dla wszystkich egzaminów. Leży w nim temat „fundamenty”: rzeczy bez swojej
+# stacji na mapie, np. ułamki.
+SHARED_EXAM = "wspolne"
 
 
 class Strict(BaseModel):
@@ -131,26 +134,46 @@ def read_note(path: Path) -> Note:
         return Note.model_validate(tomllib.load(file))
 
 
-# Notatki tematu po kolei: (nazwa z adresu, notatka). Pliki zmieniają się tylko przy wdrożeniu,
-# więc wystarczy przeczytać je raz.
+# Egzaminy, z których notatek korzysta dany egzamin. Na rozszerzeniu obowiązuje też materiał
+# podstawy, a fundamenty wspólne są wszędzie.
+def note_exams(exam: str) -> list[str]:
+    if exam == SHARED_EXAM:
+        return [SHARED_EXAM]
+    if exam == "matura-rozszerzona":
+        return [SHARED_EXAM, exam, "matura-podstawowa"]
+    return [SHARED_EXAM, exam]
+
+
+# Notatki tematu po kolei: (klucz, notatka), gdzie klucz to ścieżka pliku bez numeru. Ta sama
+# notatka ma jeden klucz na wszystkich egzaminach, więc zrobione zadania liczą się wszędzie.
+# Pliki zmieniają się tylko przy wdrożeniu, więc wystarczy przeczytać je raz.
 @cache
 def topic_notes(exam: str, topic: str) -> list[tuple[str, Note]]:
-    folder = THEORY / exam / topic
-    if not folder.is_dir():
-        return []
-    paths = sorted(folder.glob("*.toml"), key=lambda path: int(path.stem.split("-", 1)[0]))
-    return [(path.stem.split("-", 1)[1], read_note(path)) for path in paths]
+    notes = []
+    for folder in [f"{name}/{topic}" for name in note_exams(exam)]:
+        paths = sorted(
+            (THEORY / folder).glob("*.toml"), key=lambda path: int(path.stem.split("-", 1)[0])
+        )
+        notes += [(f"{folder}/{path.stem.split('-', 1)[1]}", read_note(path)) for path in paths]
+    return notes
 
 
-def find_note(exam: str, topic: str, slug: str) -> tuple[int, Note]:
-    for position, (name, note) in enumerate(topic_notes(exam, topic)):
-        if name == slug:
-            return position, note
+# Tematy egzaminu, które mają notatki.
+@cache
+def exam_topics(exam: str) -> list[str]:
+    topics = {folder.name for name in note_exams(exam) for folder in (THEORY / name).glob("*")}
+    return sorted(topics)
+
+
+def slug_of(key: str) -> str:
+    return key.rsplit("/", 1)[1]
+
+
+def find_note(exam: str, topic: str, slug: str) -> tuple[int, str, Note]:
+    for position, (key, note) in enumerate(topic_notes(exam, topic)):
+        if slug_of(key) == slug:
+            return position, key, note
     raise HTTPException(status_code=404, detail=["Nie ma takiej notatki."])
-
-
-def exercise_key(exam: str, topic: str, slug: str, number: int) -> str:
-    return f"{exam}/{topic}/{slug}/{number}"
 
 
 def find_exercise(key: str) -> tuple[Note, Exercise]:
@@ -158,7 +181,7 @@ def find_exercise(key: str) -> tuple[Note, Exercise]:
     if len(parts) != 4 or not parts[3].isdigit():
         raise HTTPException(status_code=404, detail=["Nie ma takiego zadania."])
     exam, topic, slug, number = parts
-    _, note = find_note(exam, topic, slug)
+    _, _, note = find_note(exam, topic, slug)
     if not 1 <= int(number) <= len(note.exercises):
         raise HTTPException(status_code=404, detail=["Nie ma takiego zadania."])
     return note, note.exercises[int(number) - 1]
@@ -182,16 +205,23 @@ def note_problems(note: Note) -> list[str]:
     return problems
 
 
-def done_keys(session: Session, account: Account, prefix: str) -> set[str]:
+def done_keys(session: Session, account: Account) -> set[str]:
     return set(
         session.scalars(
             select(TheoryAnswer.exercise_key).where(
-                TheoryAnswer.account_id == account.id,
-                TheoryAnswer.correct,
-                TheoryAnswer.exercise_key.startswith(prefix),
+                TheoryAnswer.account_id == account.id, TheoryAnswer.correct
             )
         )
     )
+
+
+def note_summary(key: str, note: Note, done: set[str]) -> dict:
+    return {
+        "slug": slug_of(key),
+        "title": note.title,
+        "exercises": len(note.exercises),
+        "done": sum(f"{key}/{number}" in done for number in range(1, len(note.exercises) + 1)),
+    }
 
 
 def figure_json(figure: Figure | None) -> dict | None:
@@ -208,6 +238,23 @@ def block_json(block: Block) -> dict:
     return data
 
 
+# Zbiór notatek egzaminu, temat po temacie.
+@router.get("/{exam}")
+def notes_in_exam(
+    exam: str,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    done = done_keys(session, account)
+    return [
+        {
+            "topic": topic,
+            "notes": [note_summary(key, note, done) for key, note in topic_notes(exam, topic)],
+        }
+        for topic in exam_topics(exam)
+    ]
+
+
 @router.get("/{exam}/{topic}")
 def notes_in_topic(
     exam: str,
@@ -215,19 +262,8 @@ def notes_in_topic(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    done = done_keys(session, account, f"{exam}/{topic}/")
-    return [
-        {
-            "slug": slug,
-            "title": note.title,
-            "exercises": len(note.exercises),
-            "done": sum(
-                exercise_key(exam, topic, slug, number) in done
-                for number in range(1, len(note.exercises) + 1)
-            ),
-        }
-        for slug, note in topic_notes(exam, topic)
-    ]
+    done = done_keys(session, account)
+    return [note_summary(key, note, done) for key, note in topic_notes(exam, topic)]
 
 
 # Zadania bez wyniku: ten przychodzi dopiero po dobrym sprawdzeniu. Kroki rozwiązania są od
@@ -240,13 +276,13 @@ def get_note(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    position, note = find_note(exam, topic, slug)
+    position, note_key, note = find_note(exam, topic, slug)
     notes = topic_notes(exam, topic)
     following = notes[position + 1] if position + 1 < len(notes) else None
-    done = done_keys(session, account, f"{exam}/{topic}/{slug}/")
+    done = done_keys(session, account)
     exercises = []
     for number, exercise in enumerate(note.exercises, 1):
-        key = exercise_key(exam, topic, slug, number)
+        key = f"{note_key}/{number}"
         exercises.append(
             {
                 "key": key,
@@ -263,7 +299,7 @@ def get_note(
         "lead": note.lead,
         "position": position + 1,
         "count": len(notes),
-        "next": {"slug": following[0], "title": following[1].title} if following else None,
+        "next": {"slug": slug_of(following[0]), "title": following[1].title} if following else None,
         "sections": [
             {
                 "title": section.title,
@@ -298,6 +334,19 @@ def check_exercise(
     )
     session.commit()
     return {"correct": correct, "answer": exercise.answer if correct else None}
+
+
+NOTES_INSTRUCTIONS = """Notatki w aplikacji, które uczeń może otworzyć: krótka teoria i zadania do przećwiczenia krok po kroku. Gdy kłopot ucznia bierze się z braków w temacie, o którym jest notatka, np. nie wie, jak dodać ułamki albo w którą stronę przesuwa się wykres, pomóż mu w zadaniu jak zwykle i dodaj jedno zdanie z linkiem do notatki. Link zapisz dokładnie tak jak na liście niżej: [tytuł](notatka:temat/nazwa). To jedyny wyjątek od zakazu Markdownu. Daj najwyżej jeden link w odpowiedzi i nie powtarzaj go w tej samej rozmowie. Przy zwykłej pomyłce w rachunku notatki nie polecaj. Nie wymyślaj notatek spoza listy."""
+
+
+# Same tytuły i adresy: treść uczeń przeczyta po kliknięciu.
+def notes_for_tutor(exam: str) -> str:
+    links = [
+        f"[{note.title}](notatka:{topic}/{slug_of(key)})"
+        for topic in exam_topics(exam)
+        for key, note in topic_notes(exam, topic)
+    ]
+    return "\n\n" + NOTES_INSTRUCTIONS + "\n" + "\n".join(links)
 
 
 # Zadanie dla Konduktora z krokami z notatki jako ściągą i z wynikami, które uczeń już sprawdzał.

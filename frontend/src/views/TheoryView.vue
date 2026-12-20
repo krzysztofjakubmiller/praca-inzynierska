@@ -11,7 +11,7 @@ import TheoryExercise from '@/components/theory/TheoryExercise.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { Rejected } from '@/practice'
-import { loadNote, notesInTopic, type Note, type NoteSummary } from '@/theory'
+import { loadNote, notesInTopic, topicName, type Note, type NoteSummary } from '@/theory'
 
 // Notatka przy stacji mapy w stylu linii metra: spis notatki to linia z przystankami (na
 // telefonie poziomy pasek u góry), metoda to odcinek linii, zadania przykładowe to ostatni
@@ -24,10 +24,14 @@ const examTasks = computed(() =>
   props.exam === 'e8' ? 'zadania z arkuszy E8' : 'zadania z matur',
 )
 const map = computed(() => TOPIC_MAPS.find((item) => item.examId === props.exam)!)
-const stationName = computed(() => map.value.graph.stations[props.topic]?.name ?? props.topic)
-const lineColor = computed(
-  () => map.value.graph.lines.find((line) => line.stations.includes(props.topic))?.color ?? 1,
-)
+const stationName = computed(() => topicName(props.exam, props.topic))
+// Fundamenty i materiał podstawy na rozszerzeniu nie mają stacji na mapie, więc nie mają też
+// linii ani zadań z arkuszy.
+const onMap = computed(() => props.topic in map.value.graph.stations)
+const lineColor = computed(() => {
+  const line = map.value.graph.lines.find((item) => item.stations.includes(props.topic))
+  return line ? `var(--line-${line.color})` : `var(--exam-${props.exam})`
+})
 
 const notes = ref<NoteSummary[] | null>(null)
 // Otwarta notatka; nazwa note należy już do parametru z adresu.
@@ -77,9 +81,9 @@ function print(grayscale: boolean) {
   <div
     class="theory"
     :style="{
-      '--theory-line': `var(--line-${lineColor})`,
-      '--theory-line-soft': `color-mix(in srgb, var(--line-${lineColor}) 12%, transparent)`,
-      '--figure-color': `var(--line-${lineColor})`,
+      '--theory-line': lineColor,
+      '--theory-line-soft': `color-mix(in srgb, ${lineColor} 12%, transparent)`,
+      '--figure-color': lineColor,
     }"
   >
     <header class="theory__top app-bar">
@@ -169,10 +173,14 @@ function print(grayscale: boolean) {
               Dalej: {{ current.next.title }}
             </RouterLink>
             <RouterLink
+              v-if="onMap"
               class="button button--quiet"
               :to="{ name: 'practice-topic', params: { exam, topic } }"
             >
               Ćwicz {{ examTasks }}
+            </RouterLink>
+            <RouterLink class="button button--quiet" :to="{ name: 'notes', params: { exam } }">
+              Wszystkie notatki
             </RouterLink>
             <button type="button" class="button button--quiet" @click="print(false)">
               Drukuj w kolorze

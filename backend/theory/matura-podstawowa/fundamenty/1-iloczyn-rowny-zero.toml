@@ -1,0 +1,102 @@
+title = "Iloczyn równy zero"
+lead = 'Gdy po lewej stronie są nawiasy mnożone przez siebie, a po prawej zero, nie wymnażaj. Iloczyn jest zerem tylko wtedy, gdy któryś czynnik jest zerem.'
+
+[[sections]]
+title = "Twierdzenie o nawiasach"
+short = "Zasada"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Jeśli $a\cdot b=0$, to $a=0$ lub $b=0$. Przy większej liczbie czynników tak samo: każdy przyrównuję do zera osobno.'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Sprawdzam, czy po prawej stronie jest $0$, a po lewej samo mnożenie.',
+  'Każdy czynnik przyrównuję do zera.',
+  'Rozwiązuję małe równania.',
+  'Zbieram wszystkie rozwiązania, powtarzające się zapisuję raz.',
+]
+
+[[sections]]
+title = "Każdy nawias osobno"
+short = "Nawiasy"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["czynnik", "równanie", "rozwiązanie"]
+rows = [
+  ['$5x$', '$5x=0$', '$x=0$'],
+  ['$x+6$', '$x+6=0$', '$x=-6$'],
+  ['$2x-4$', '$2x=4$', '$x=2$'],
+  ['$x^2-9$', '$x^2=9$', '$x=3$ lub $x=-3$'],
+  ['$x^2+16$', '$x^2=-16$', 'brak, bo kwadrat nie jest ujemny'],
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż równanie $5x(x-3)(2x-4)(x^2+16)(x^2-9)=0$.'
+steps = [
+  '$5x=0$, więc $x=0$.',
+  '$x-3=0$, więc $x=3$.',
+  '$2x-4=0$, więc $x=2$.',
+  '$x^2+16=0$ nie ma rozwiązań.',
+  '$x^2-9=0$, więc $x=3$ lub $x=-3$. Trójka już była.',
+]
+answer = '$x=-3$, $x=0$, $x=2$, $x=3$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$(x-2)(x+1)=4$: po prawej nie ma zera, więc zasada nie działa. Wymnażam i przenoszę wszystko na lewo.',
+  'Samo $x$ przed nawiasem też jest czynnikiem i daje $x=0$.',
+  '$x^2=9$ ma dwa rozwiązania, a $x^2=-9$ żadnego.',
+  'Z nawiasu $x+6$ wychodzi $-6$, a nie $6$.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $(x-5)(x+8)=0$.'
+kind = "wartosci"
+answer = '$x=5$, $x=-8$'
+steps = ['$x-5=0$, więc $x=5$.', '$x+8=0$, więc $x=-8$.']
+
+[[exercises]]
+content = 'Rozwiąż równanie $3x(2x-7)=0$.'
+kind = "wartosci"
+answer = '$x=0$, $x=\dfrac72$'
+steps = ['$3x=0$, więc $x=0$.', '$2x=7$, więc $x=\dfrac72$.']
+
+[[exercises]]
+content = 'Rozwiąż równanie $4x(x+1)(x^2+49)=0$.'
+kind = "wartosci"
+answer = '$x=0$, $x=-1$'
+steps = [
+  '$4x=0$, więc $x=0$.',
+  '$x+1=0$, więc $x=-1$.',
+  '$x^2=-49$ nie ma rozwiązań.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $(x+4)(x^2-16)=0$.'
+kind = "wartosci"
+answer = '$x=-4$, $x=4$'
+steps = [
+  '$x+4=0$, więc $x=-4$.',
+  '$x^2=16$, więc $x=4$ lub $x=-4$.',
+  '$-4$ powtarza się, zapisuję raz.',
+]
+
+[[exercises]]
+content = 'Rozwiąż równanie $(x-2)(x+1)=4$.'
+kind = "wartosci"
+answer = '$x=3$, $x=-2$'
+trap = true
+steps = [
+  'Po prawej jest $4$, a nie $0$, więc nie przyrównuję nawiasów.',
+  'Wymnażam i przenoszę: $x^2-x-2-4=0$, czyli $x^2-x-6=0$.',
+  '$\Delta=1+24=25$, $x=\dfrac{1+5}{2}=3$ lub $x=\dfrac{1-5}{2}=-2$.',
+]

@@ -1,0 +1,138 @@
+title = "Ułamki"
+lead = 'Dodawanie i mnożenie ułamków to dwa różne przepisy. Przy dodawaniu potrzebny jest wspólny mianownik, przy mnożeniu nie. Najwięcej błędów bierze się z pomylenia jednego z drugim.'
+
+[[sections]]
+title = "Które działanie, który przepis"
+short = "Przepisy"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["działanie", "co robię", "jak wolno skracać"]
+rows = [
+  ['$+$ i $-$', 'wspólny mianownik, potem dodaję tylko góry', 'górę z dołem w tym samym ułamku'],
+  ['$\cdot$', 'góra razy góra, dół razy dół', 'górę z dołem, także na skos'],
+  ['$:$', 'odwracam drugi ułamek i mnożę', 'dopiero po odwróceniu, jak przy mnożeniu'],
+]
+
+[[sections]]
+title = "Skracanie"
+
+[[sections.blocks]]
+type = "tekst"
+text = '''Góra z dołem, w jednym ułamku: $$\frac{\cancel{10}^{\,2}}{\cancel{5}_{\,1}}+\frac32=2+\frac32=3\frac12$$'''
+
+[[sections.blocks]]
+type = "tekst"
+text = '''Na skos, tylko przy mnożeniu: $$\frac{\cancel{10}^{\,2}}{3}\cdot\frac{2}{\cancel{5}_{\,1}}=\frac{2\cdot2}{3\cdot1}=\frac43$$'''
+
+[[sections]]
+title = "Dodawanie krok po kroku"
+short = "Dodawanie"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukam liczby, która dzieli się przez oba mianowniki.',
+  'Rozszerzam ułamki: górę i dół mnożę przez to samo.',
+  'Dodaję góry, dół przepisuję.',
+  'Na końcu skracam wynik, jeśli się da.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $\dfrac34+\dfrac56$.'
+steps = [
+  'Przez $4$ i przez $6$ dzieli się $12$.',
+  '$\dfrac34=\dfrac{9}{12}$ (razy $3$), $\dfrac56=\dfrac{10}{12}$ (razy $2$).',
+  '$\dfrac{9}{12}+\dfrac{10}{12}=\dfrac{19}{12}$',
+]
+answer = '$\dfrac{19}{12}=1\dfrac{7}{12}$'
+
+[[sections]]
+title = "Dzielenie i liczby mieszane"
+short = "Dzielenie"
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $2\dfrac12:\dfrac54$.'
+steps = [
+  'Liczbę mieszaną zamieniam na ułamek: $2\dfrac12=\dfrac{2\cdot2+1}{2}=\dfrac52$.',
+  'Odwracam drugi ułamek i mnożę: $\dfrac52\cdot\dfrac45$.',
+  'Skracam na skos $5$ z $5$ oraz $4$ z $2$: zostaje $\dfrac11\cdot\dfrac21$.',
+]
+answer = '$2$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$\dfrac12+\dfrac13$ to nie $\dfrac25$. Dołów nigdy się nie dodaje.',
+  'Przy dodawaniu i odejmowaniu nie wolno skracać na skos.',
+  'Przy dzieleniu odwracam tylko drugi ułamek, pierwszy zostaje.',
+  'Całość razy ułamek: $3\cdot\dfrac25=\dfrac65$. Mnożę tylko górę, bo $3=\dfrac31$.',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac23+\dfrac14$.'
+kind = "liczba"
+answer = '$\dfrac{11}{12}$'
+steps = [
+  'Wspólny mianownik: $12$.',
+  '$\dfrac23=\dfrac{8}{12}$, $\dfrac14=\dfrac{3}{12}$.',
+  '$\dfrac{8}{12}+\dfrac{3}{12}=\dfrac{11}{12}$',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac56-\dfrac38$.'
+kind = "liczba"
+answer = '$\dfrac{11}{24}$'
+steps = [
+  'Przez $6$ i przez $8$ dzieli się $24$.',
+  '$\dfrac56=\dfrac{20}{24}$, $\dfrac38=\dfrac{9}{24}$.',
+  '$\dfrac{20}{24}-\dfrac{9}{24}=\dfrac{11}{24}$',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac{9}{14}\cdot\dfrac{7}{12}$.'
+kind = "liczba"
+answer = '$\dfrac38$'
+steps = [
+  'To mnożenie, więc mogę skracać na skos.',
+  '$9$ i $12$ dzielę przez $3$: zostaje $3$ i $4$. $7$ i $14$ dzielę przez $7$: zostaje $1$ i $2$.',
+  '$\dfrac{3}{2}\cdot\dfrac{1}{4}=\dfrac38$',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac{8}{15}:\dfrac{4}{5}$.'
+kind = "liczba"
+answer = '$\dfrac23$'
+steps = [
+  'Odwracam drugi ułamek: $\dfrac{8}{15}\cdot\dfrac{5}{4}$.',
+  'Skracam na skos: $8$ z $4$ i $5$ z $15$.',
+  '$\dfrac{2}{3}\cdot\dfrac{1}{1}=\dfrac23$',
+]
+
+[[exercises]]
+content = 'Oblicz $1\dfrac13+\dfrac12\cdot\dfrac43$.'
+kind = "liczba"
+answer = '$2$'
+steps = [
+  'Najpierw mnożenie: $\dfrac12\cdot\dfrac43=\dfrac46=\dfrac23$.',
+  '$1\dfrac13=\dfrac43$',
+  '$\dfrac43+\dfrac23=\dfrac63=2$',
+]
+
+[[exercises]]
+content = 'Oblicz $\dfrac{4}{9}+\dfrac{3}{8}$.'
+kind = "liczba"
+answer = '$\dfrac{59}{72}$'
+trap = true
+steps = [
+  'Kusi, żeby skrócić $4$ z $8$ i $3$ z $9$. To dodawanie, więc na skos nie wolno.',
+  'Wspólny mianownik: $72$.',
+  '$\dfrac49=\dfrac{32}{72}$, $\dfrac38=\dfrac{27}{72}$.',
+  '$\dfrac{32}{72}+\dfrac{27}{72}=\dfrac{59}{72}$',
+]

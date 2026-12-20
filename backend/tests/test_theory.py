@@ -42,6 +42,45 @@ def test_note_shows_the_answer_only_after_a_correct_check(client, account):
     assert right["correct"] and again["answer"] == right["answer"]
 
 
+def test_extended_exam_shares_notes_and_progress_with_the_basic_one(client, account, session):
+    session.add(TheoryAnswer(account_id=account.id, exercise_key=f"{NOTE}/1", answer="x", correct=True))
+    session.flush()
+
+    topics = client.get("/api/theory/matura-rozszerzona", headers=COOKIE).json()
+    notes = {item["topic"]: {note["slug"]: note for note in item["notes"]} for item in topics}
+    shared = client.get(
+        "/api/theory/matura-rozszerzona/funkcja-kwadratowa/nierownosci-kwadratowe", headers=COOKIE
+    ).json()
+
+    assert notes["funkcja-kwadratowa"]["nierownosci-kwadratowe"]["done"] == 1
+    assert shared["exercises"][0]["key"] == f"{NOTE}/1" and shared["exercises"][0]["answer"]
+
+
+def test_e8_gets_shared_basics_without_matura_ones(client, account):
+    topics = client.get("/api/theory/e8", headers=COOKIE).json()
+    basics = next(item for item in topics if item["topic"] == "fundamenty")
+    slugs = {note["slug"] for note in basics["notes"]}
+
+    assert "ulamki" in slugs and "wektor" not in slugs
+
+
+# Notatka jest wskazywana nazwą w obrębie tematu, więc rozszerzenie nie może powtórzyć nazwy
+# z podstawy.
+@pytest.mark.parametrize("exam", ["matura-podstawowa", "matura-rozszerzona", "e8"])
+def test_note_names_do_not_repeat_within_a_topic(exam):
+    for topic in theory.exam_topics(exam):
+        slugs = [theory.slug_of(key) for key, _ in theory.topic_notes(exam, topic)]
+        assert len(slugs) == len(set(slugs))
+
+
+def test_tutor_gets_links_to_notes_of_the_exam():
+    basic = theory.notes_for_tutor("matura-podstawowa")
+
+    assert "(notatka:wykresy/przesuniecie-wykresu)" in basic
+    assert "(notatka:fundamenty/ulamki)" in basic
+    assert "wykresy/" not in theory.notes_for_tutor("e8")
+
+
 def test_unreadable_answer_is_not_saved(client, account, session):
     response = client.post(
         f"/api/theory/exercises/{NOTE}/1/check", json={"answer": "trzy"}, headers=COOKIE

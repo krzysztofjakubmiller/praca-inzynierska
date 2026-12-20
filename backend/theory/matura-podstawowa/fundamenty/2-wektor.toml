@@ -1,0 +1,104 @@
+title = "Wektor i przesuwanie"
+lead = 'Wektor $[p; q]$ to polecenie, o ile się przesunąć: pierwsza liczba to ruch w bok, druga w pionie. Przydaje się przy przesuwaniu wykresów i punktów.'
+
+[[sections]]
+title = "Jak czytać wektor"
+short = "Odczyt"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["współrzędna", "dodatnia", "ujemna"]
+rows = [
+  ['pierwsza, $p$', 'w prawo', 'w lewo'],
+  ['druga, $q$', 'w górę', 'w dół'],
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Punkt $A=(-2; 1)$ przesunięty o wektor $[5; 2]$: pięć kratek w prawo i dwie w górę.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-4, 5]
+y = [-1, 5]
+points = [[-2, 1], [3, 3]]
+segments = [
+  { from = [-2, 1], to = [3, 1], dashed = true },
+  { from = [3, 1], to = [3, 3], dashed = true },
+  { from = [-2, 1], to = [3, 3], bold = true },
+]
+texts = [
+  { at = [-2.4, 1.5], text = "A" },
+  { at = [3.4, 3.4], text = "B" },
+]
+
+[[sections]]
+title = "Punkt, wektor, punkt"
+short = "Punkty"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["znam", "szukam", "liczę"]
+rows = [
+  ['początek i wektor', 'koniec', 'początek $+$ wektor'],
+  ['początek i koniec', 'wektor', 'koniec $-$ początek'],
+  ['koniec i wektor', 'początek', 'koniec $-$ wektor'],
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'O jaki wektor przesunięto punkt $A=(4; -1)$, jeśli trafił na $B=(1; 6)$?'
+steps = [
+  'Koniec minus początek, osobno każda współrzędna.',
+  'W bok: $1-4=-3$.',
+  'W pionie: $6-(-1)=7$.',
+]
+answer = '$[-3; 7]$, czyli o $3$ w lewo i o $7$ w górę'
+
+[[sections]]
+title = "Wektor i wzór funkcji"
+short = "Wykres"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Po przesunięciu wykresu $y=f(x)$ o wektor $[p; q]$ powstaje $y=f(x-p)+q$. We wzorze $p$ zmienia znak, a $q$ nie. Więcej w notatce o przesuwaniu wykresu przy stacji Wykresy.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Koniec minus początek, nie odwrotnie: zamiana daje wektor w przeciwną stronę.',
+  'Wektor $[3; 0]$ to ruch tylko w bok, a $[0; 3]$ tylko w górę.',
+  'Wykres $y=f(x+2)$ jest przesunięty o $[-2; 0]$, czyli w lewo.',
+]
+
+[[exercises]]
+content = 'Punkt $A=(3; -2)$ przesunięto o wektor $[-5; 4]$. Podaj współrzędne nowego punktu.'
+kind = "punkt"
+answer = '$(-2; 2)$'
+steps = ['W bok: $3+(-5)=-2$.', 'W pionie: $-2+4=2$.', '$(-2; 2)$']
+
+[[exercises]]
+content = 'Po przesunięciu o wektor $[2; -3]$ punkt trafił na $B=(6; 1)$. Podaj współrzędne punktu przed przesunięciem.'
+kind = "punkt"
+answer = '$(4; 4)$'
+steps = ['Cofam się: koniec minus wektor.', '$6-2=4$, $1-(-3)=4$', '$(4; 4)$']
+
+[[exercises]]
+content = 'Parabolę $y=x^2$ przesunięto o wektor $[3; -7]$. Podaj współrzędne wierzchołka nowej paraboli.'
+kind = "punkt"
+answer = '$(3; -7)$'
+steps = ['Wierzchołek $y=x^2$ to $(0; 0)$.', '$(0+3; 0-7)=(3; -7)$']
+
+[[exercises]]
+content = 'Wykres $y=f(x)$ ma jedno miejsce zerowe $x=4$. Podaj miejsce zerowe funkcji $y=f(x+6)$.'
+kind = "liczba"
+answer = '$-2$'
+trap = true
+steps = [
+  '$x+6=x-(-6)$, więc wektor to $[-6; 0]$: w lewo.',
+  '$4-6=-2$',
+]

@@ -81,7 +81,13 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
       },
     ],
   },
-  { title: 'Materiały', items: ['Moje materiały'].map(soon) },
+  {
+    title: 'Materiały',
+    items: [
+      { label: 'Notatki', to: { name: 'notes', params: { exam: exam.value } } },
+      soon('Moje materiały'),
+    ],
+  },
   {
     title: 'Egzaminy',
     items: EXAMS.map((exam) => ({ label: exam.name, to: EXAM_PAGES[exam.id], exam })),

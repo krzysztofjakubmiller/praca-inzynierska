@@ -38,6 +38,10 @@ steps = [
 ]
 answer = '$y=2x+1$'
 
+[[sections.blocks]]
+type = "tekst"
+text = 'Z wykresu wystarczą schodki: z jednego punktu kratowego idę w prawo, a potem w górę albo w dół do drugiego. $a=\dfrac{\text{w górę}}{\text{w prawo}}$, a w dół liczę z minusem. Trzy kratki w prawo i dwie w dół to $a=-\dfrac23$.'
+
 [[sections]]
 title = "Proste równoległe i prostopadłe"
 short = "Proste"

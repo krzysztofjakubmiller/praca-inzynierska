@@ -1,0 +1,92 @@
+title = "Minus przed nawiasem"
+lead = 'Minus przed nawiasem zmienia znak każdego wyrazu w środku, nie tylko pierwszego. To jeden z najczęstszych powodów straconych punktów w równaniach.'
+
+[[sections]]
+title = "Co robi znak przed nawiasem"
+short = "Znak"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["przed nawiasem", "co robię", "przykład"]
+rows = [
+  ['plus', 'opuszczam nawias, nic się nie zmienia', '$4+(x-3)=4+x-3$'],
+  ['minus', 'zmieniam każdy znak w środku', '$4-(x-3)=4-x+3$'],
+  ['liczba', 'mnożę przez nią każdy wyraz', '$2(x-3)=2x-6$'],
+  ['liczba z minusem', 'mnożę każdy wyraz razem z minusem', '$-2(x-3)=-2x+6$'],
+]
+
+[[sections]]
+title = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Patrzę, co stoi tuż przed nawiasem, razem ze znakiem.',
+  'Mnożę przez to każdy wyraz w nawiasie po kolei.',
+  'Dodaję wyrazy podobne: osobno $x$, osobno liczby.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Uprość wyrażenie $5x-3(2x-4)+1$.'
+steps = [
+  'Przed nawiasem stoi $-3$.',
+  '$-3\cdot2x=-6x$ oraz $-3\cdot(-4)=+12$.',
+  '$5x-6x+12+1$',
+]
+answer = '$-x+13$'
+
+[[sections]]
+title = "Minus przed ułamkiem"
+short = "Ułamek"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Kreska ułamkowa działa jak nawias. Gdy usuwam ułamek, dopisuję nawias: $6-\dfrac{x+1}{2}$ po pomnożeniu przez $2$ to $12-(x+1)=12-x-1$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$7-(x-2)$ to $7-x+2$, a nie $7-x-2$.',
+  '$-(a-b)^2$: najpierw potęga, potem minus zmienia wszystkie trzy znaki: $-a^2+2ab-b^2$.',
+  'Po pomnożeniu dwóch nawiasów z minusem przed nimi wynik mnożenia zostaw w nawiasie i dopiero potem zmień znaki.',
+]
+
+[[exercises]]
+content = 'Uprość wyrażenie $8-(3-x)$.'
+kind = "wyrazenie"
+answer = '$x+5$'
+steps = ['Minus zmienia oba znaki: $8-3+x$.', '$x+5$']
+
+[[exercises]]
+content = 'Uprość wyrażenie $2(x+5)-4(x-1)$.'
+kind = "wyrazenie"
+answer = '$-2x+14$'
+steps = ['$2x+10-4x+4$', '$-2x+14$']
+
+[[exercises]]
+content = 'Rozwiąż równanie $3x-(x-6)=14$.'
+kind = "wartosci"
+answer = '$x=4$'
+steps = ['$3x-x+6=14$', '$2x=8$', '$x=4$']
+
+[[exercises]]
+content = 'Rozwiąż równanie $5-2(3-x)=7$.'
+kind = "wartosci"
+answer = '$x=4$'
+steps = ['$5-6+2x=7$', '$2x-1=7$, więc $2x=8$', '$x=4$']
+
+[[exercises]]
+content = 'Rozwiąż równanie $5-\dfrac{x-3}{2}=x$.'
+kind = "wartosci"
+answer = '$x=\dfrac{13}{3}$'
+trap = true
+steps = [
+  'Mnożę wszystko przez $2$, licznik biorę w nawias: $10-(x-3)=2x$.',
+  'Minus zmienia oba znaki: $10-x+3=2x$.',
+  '$13=3x$, więc $x=\dfrac{13}{3}$.',
+]

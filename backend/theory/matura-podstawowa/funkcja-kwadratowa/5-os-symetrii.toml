@@ -1,0 +1,98 @@
+title = "Oś symetrii paraboli"
+lead = 'Parabola ma lewą i prawą połowę takie same jak w lustrze. Lustro to prosta $x=p$ przechodząca przez wierzchołek. Dzięki temu wiele zadań da się zrobić prawie bez liczenia.'
+
+[[sections]]
+title = "Lustro"
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Miejsca zerowe $-3$ i $5$ leżą po $4$ od osi $x=1$. Punkty dla $x=-4$ i $x=6$ leżą po $5$ od osi, więc są na tej samej wysokości: $f(-4)=f(6)$.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-6, 8]
+y = [-5, 4]
+graphs = [{ kind = "wzor", formula = '\frac{1}{4}(x+3)(x-5)', from = -4.9, to = 6.9 }]
+points = [[-4, 2.25], [6, 2.25], [1, -4]]
+segments = [
+  { from = [1, -5], to = [1, 4], dashed = true },
+  { from = [-4, 2.25], to = [6, 2.25], dashed = true },
+]
+texts = [{ at = [2.4, 3.4], text = "x = 1" }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Dwa punkty symetryczne leżą tak samo daleko od osi i mają tę samą wartość $y$.',
+  'Działa to też w drugą stronę: jeśli $f(x_1)=f(x_2)$ dla różnych $x_1$ i $x_2$, to oś jest dokładnie w połowie między nimi.',
+]
+
+[[sections]]
+title = "Jak z tego korzystać"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukam osi: z wierzchołka $x=p$ albo w połowie między dwoma punktami na tej samej wysokości.',
+  'Liczę, jak daleko od osi leży punkt, który znam.',
+  'Odkładam tę samą odległość po drugiej stronie.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Osią symetrii paraboli jest prosta $x=3$, a jednym z miejsc zerowych jest $-1$. Znajdź drugie miejsce zerowe.'
+steps = [
+  'Od $-1$ do $3$ jest $4$.',
+  'Po drugiej stronie osi: $3+4=7$.',
+]
+answer = '$7$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Oś symetrii to prosta, więc zapisuję $x=3$, a nie samo $3$.',
+  '$p$ to środek między miejscami zerowymi: $\dfrac{x_1+x_2}{2}$, a nie $\dfrac{x_2-x_1}{2}$.',
+  'Punkt symetryczny liczę względem osi $x=p$, a nie względem osi $y$.',
+]
+
+[[exercises]]
+content = 'Miejscami zerowymi funkcji kwadratowej są $-2$ i $8$. Podaj pierwszą współrzędną wierzchołka jej wykresu.'
+kind = "liczba"
+answer = '$3$'
+steps = ['Wierzchołek leży w połowie: $\dfrac{-2+8}{2}=3$.']
+
+[[exercises]]
+content = 'Wierzchołek paraboli ma pierwszą współrzędną $-1$, a jedno z miejsc zerowych to $4$. Podaj drugie miejsce zerowe.'
+kind = "liczba"
+answer = '$-6$'
+steps = ['Od $-1$ do $4$ jest $5$.', '$-1-5=-6$']
+
+[[exercises]]
+content = 'Funkcja kwadratowa $f$ spełnia warunek $f(2)=f(10)$. Osią symetrii jej wykresu jest prosta $x=p$. Podaj $p$.'
+kind = "liczba"
+answer = '$6$'
+steps = ['Równe wartości, więc oś jest w połowie: $\dfrac{2+10}{2}=6$.']
+
+[[exercises]]
+content = 'Osią symetrii wykresu funkcji kwadratowej $f$ jest prosta $x=5$ i $f(1)=7$. Podaj $f(9)$.'
+kind = "liczba"
+answer = '$7$'
+steps = [
+  'Od $1$ do $5$ jest $4$, od $5$ do $9$ też $4$.',
+  'Punkty są symetryczne, więc wartości są równe: $f(9)=f(1)=7$.',
+]
+
+[[exercises]]
+content = 'Największa wartość funkcji kwadratowej $f$ jest dla $x=-2$, a $f(3)=0$. Podaj drugie miejsce zerowe.'
+kind = "liczba"
+answer = '$-7$'
+trap = true
+steps = [
+  'Oś to $x=-2$, a nie oś $y$, więc odpowiedź to nie $-3$.',
+  'Od $-2$ do $3$ jest $5$, a $-2-5=-7$.',
+]

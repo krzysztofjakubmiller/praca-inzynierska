@@ -384,6 +384,13 @@ const router = createRouter({
       meta: { title: 'Lista zadań' },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/teoria',
+      name: 'notes',
+      component: () => import('@/views/NotesView.vue'),
+      props: true,
+      meta: { title: 'Notatki' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/teoria/:topic',
       name: 'theory',
       component: () => import('@/views/TheoryView.vue'),

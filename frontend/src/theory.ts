@@ -1,4 +1,5 @@
 import type { Figure } from '@/figures'
+import { TOPIC_MAPS } from '@/maps'
 import { failure, sendTo, type ResultKind } from '@/practice'
 
 export interface NoteSummary {
@@ -6,6 +7,19 @@ export interface NoteSummary {
   title: string
   exercises: number
   done: number
+}
+
+export interface TopicNotes {
+  topic: string
+  notes: NoteSummary[]
+}
+
+/** Nazwa tematu z mapy egzaminu, a gdy go tam nie ma, z mapy innego egzaminu. */
+export function topicName(exam: string, topic: string): string {
+  if (topic === 'fundamenty') return 'Fundamenty'
+  const own = TOPIC_MAPS.find((map) => map.examId === exam)
+  const map = own?.graph.stations[topic] ? own : TOPIC_MAPS.find((item) => item.graph.stations[topic])
+  return map?.graph.stations[topic]?.name ?? topic
 }
 
 /** Szkic paraboli y = ax² + bx + c do nierówności; labels to podpisy miejsc zerowych od lewej. */
@@ -66,6 +80,10 @@ async function request<T>(url: string, body?: object): Promise<T> {
   const response = await sendTo(`/api/theory${url}`, body)
   if (!response.ok) throw await failure(response)
   return (await response.json()) as T
+}
+
+export function notesInExam(exam: string): Promise<TopicNotes[]> {
+  return request(`/${exam}`)
 }
 
 export function notesInTopic(exam: string, topic: string): Promise<NoteSummary[]> {

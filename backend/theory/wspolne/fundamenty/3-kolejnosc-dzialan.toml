@@ -1,0 +1,85 @@
+title = "Kolejność działań"
+lead = 'Nie liczę od lewej do prawej, tylko od działań najsilniejszych. Nawias, potęga, mnożenie z dzieleniem, dodawanie z odejmowaniem.'
+
+[[sections]]
+title = "Cztery przystanki"
+short = "Kolejność"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Nawiasy, od najbardziej wewnętrznego.',
+  'Potęgi i pierwiastki.',
+  'Mnożenie i dzielenie, od lewej do prawej.',
+  'Dodawanie i odejmowanie, od lewej do prawej.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $20-2\cdot(7-4)^2+6$.'
+steps = [
+  'Nawias: $7-4=3$. Zostaje $20-2\cdot3^2+6$.',
+  'Potęga: $3^2=9$. Zostaje $20-2\cdot9+6$.',
+  'Mnożenie: $20-18+6$.',
+  'Od lewej do prawej: $2+6$.',
+]
+answer = '$8$'
+
+[[sections]]
+title = "Kreska ułamkowa to też nawias"
+short = "Kreska"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Najpierw liczę całą górę, potem cały dół, a dzielę na końcu: $\dfrac{8+4}{5-2}=\dfrac{12}{3}=4$. W kalkulatorze wpisuję to z nawiasami: $(8+4):(5-2)$.'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$12:3\cdot2=4\cdot2=8$. Mnożenie nie jest przed dzieleniem, idę od lewej.',
+  '$10-4+3=6+3=9$. Dodawanie nie jest przed odejmowaniem.',
+  '$2\cdot3^2=2\cdot9=18$, a nie $6^2$. Potęga dotyczy tylko trójki.',
+]
+
+[[exercises]]
+content = 'Oblicz $18-12:3\cdot2$.'
+kind = "liczba"
+answer = '$10$'
+steps = ['Dzielenie i mnożenie od lewej: $12:3=4$, $4\cdot2=8$.', '$18-8=10$']
+
+[[exercises]]
+content = 'Oblicz $5\cdot2^3-(9-5)^2$.'
+kind = "liczba"
+answer = '$24$'
+steps = ['Nawias: $9-5=4$.', 'Potęgi: $2^3=8$, $4^2=16$.', '$5\cdot8-16=40-16=24$']
+
+[[exercises]]
+content = 'Oblicz $\dfrac{3\cdot7-1}{2+2\cdot4}$.'
+kind = "liczba"
+answer = '$2$'
+steps = ['Góra: $21-1=20$.', 'Dół: $2+8=10$.', '$20:10=2$']
+
+[[exercises]]
+content = 'Oblicz $30-[12-(8-5)]\cdot2$.'
+kind = "liczba"
+answer = '$12$'
+steps = [
+  'Nawias wewnętrzny: $8-5=3$.',
+  'Nawias zewnętrzny: $12-3=9$.',
+  'Mnożenie: $9\cdot2=18$. Wynik: $30-18=12$.',
+]
+
+[[exercises]]
+content = 'Oblicz $24:4\cdot3-2^2$.'
+kind = "liczba"
+answer = '$14$'
+trap = true
+steps = [
+  'Potęga: $2^2=4$.',
+  'Od lewej: $24:4=6$, dopiero potem $6\cdot3=18$. Nie liczę najpierw $4\cdot3$.',
+  '$18-4=14$',
+]
