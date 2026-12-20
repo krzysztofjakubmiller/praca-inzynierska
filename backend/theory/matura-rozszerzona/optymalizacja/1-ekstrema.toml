@@ -1,0 +1,66 @@
+title = "Największa wartość na przedziale"
+lead = "Po znalezieniu miejsc zerowych pochodnej mam dopiero kandydatów. Dokładam końce przedziału i porównuję wartości funkcji."
+
+[[sections]]
+title = "Gdzie szukam?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dla funkcji ciągłej na przedziale domkniętym wypisuję końce, wewnętrzne zera pochodnej oraz punkty wewnętrzne bez pochodnej.", "W każdym z tych miejsc liczę wartość pierwotnej funkcji. W zadaniu geometrycznym sprawdzam, czy wymiary są dopuszczalne."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["$f(x)=x^3-3x$", "Skąd punkt", "$f(x)$"]
+rows = [["$-2$", "Lewy koniec", "$-2$"], ["$-1$", "Pochodna zero", "2"], ["1", "Pochodna zero", "$-2$"], ["3", "Prawy koniec", "18"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz największą wartość $x^3-3x$ dla $-2\\le x\\le3$."
+steps = ["Zeruję $3x^2-3$ i dostaję $-1,1$.", "Dodaję końce jak w tabeli. Najwięcej mam dla $x=3$, bo $27-9=18$."]
+answer = "$18$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Na otwartym końcu wartość może być tylko granicą.", "Gdy pytają o wartość, podaję $f(x)$, a nie samo $x$."]
+
+[[exercises]]
+content = "Podaj minimum $x^3-3x$ dla $0\\le x\\le2$."
+kind = "liczba"
+answer = "$-2$"
+steps = ["Z zer pochodnej pasuje 1.", "Porównuję 0, $-2$, 2. Biorę $-2$."]
+trap = false
+
+[[exercises]]
+content = "Podaj maksimum $x^2(6-x)$ dla $0\\le x\\le6$."
+kind = "liczba"
+answer = "$32$"
+steps = ["Pochodna to $3x(4-x)$. Wewnątrz mam 4.", "Końce dają 0, a dla $x=4$ mam $16\\cdot2=32$."]
+trap = false
+
+[[exercises]]
+content = "Podaj minimum $x+9/x$ dla $1\\le x\\le9$."
+kind = "liczba"
+answer = "$6$"
+steps = ["$1-9/x^2=0$ daje w przedziale 3.", "Na końcach mam 10, dla 3 mam 6."]
+trap = false
+
+[[exercises]]
+content = "Podaj maksimum $x^3$ dla $-1\\le x\\le2$."
+kind = "liczba"
+answer = "$8$"
+steps = ["Pochodna zeruje się w 0.", "Porównuję $-1,0,8$. Wygrywa 8."]
+trap = false
+
+[[exercises]]
+content = "Podaj najmniejszą wartość $x^2$ dla $2\\le x\\le5$."
+kind = "liczba"
+answer = "$4$"
+steps = ["Zero pochodnej leży poza przedziałem.", "Porównuję 4 i 25. Mniejsza jest 4."]
+trap = true

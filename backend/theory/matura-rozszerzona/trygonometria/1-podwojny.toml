@@ -1,0 +1,66 @@
+title = "Kąt podwójny"
+lead = "Gdy widzę $2x$, sprawdzam, czy całe równanie da się zapisać za pomocą jednej funkcji kąta $x$."
+
+[[sections]]
+title = "Który wzór wybieram?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Szukam obok cosinusa podwojonego kąta potęgi sinusa albo cosinusa. Dobieram wzór do tego, co już mam.", "Jeśli wyłączam wspólny czynnik, rozpatruję również jego zera."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Widzę", "Podstawiam"]
+rows = [["$\\sin 2x$", "$2\\sin x\\cos x$"], ["$\\cos 2x$ i sinus", "$1-2\\sin^2x$"], ["$\\cos 2x$ i cosinus", "$2\\cos^2x-1$"], ["$\\cos 2x$ i obie funkcje", "$\\cos^2x-\\sin^2x$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Ile rozwiązań ma $\\sin 2x=\\sin x$ dla $0\\le x<2\\pi$?"
+steps = ["Przenoszę i wyłączam $\\sin x(2\\cos x-1)=0$.", "Z sinusa mam $0,\\pi$. Z cosinusa $\\pi/3,5\\pi/3$.", "Zliczam cztery różne kąty."]
+answer = "$4$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Dzieląc przez sinus, zgubiłbym jego zera.", "Przy wyciąganiu pierwiastka wybieram znak według ćwiartki."]
+
+[[exercises]]
+content = "Dla $\\cos x=3/5$ oblicz $\\cos 2x$."
+kind = "liczba"
+answer = "$-\\frac{7}{25}$"
+steps = ["Wybieram wzór z cosinusem.", "$2\\cdot9/25-1=-7/25$."]
+trap = false
+
+[[exercises]]
+content = "Kąt $x$ jest ostry i $\\sin x=5/13$. Oblicz $\\sin 2x$."
+kind = "liczba"
+answer = "$\\frac{120}{169}$"
+steps = ["Z jedynki mam $\\cos x=12/13$.", "Mnożę $2\\cdot5\\cdot12/169=120/169$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\sin^2 x$, gdy $\\cos 2x=1/3$."
+kind = "liczba"
+answer = "$\\frac{1}{3}$"
+steps = ["$1-2\\sin^2x=1/3$.", "Dzielę $2/3$ przez dwa."]
+trap = false
+
+[[exercises]]
+content = "Dla $\\tan x=2$ oblicz $\\sin 2x$."
+kind = "liczba"
+answer = "$\\frac{4}{5}$"
+steps = ["Dzielę $2\\sin x\\cos x$ przez jedynkę zapisaną jako $\\sin^2x+\\cos^2x$.", "Po podzieleniu góry i dołu przez $\\cos^2x$ mam $2\\tan x/(1+\\tan^2x)=4/5$."]
+trap = false
+
+[[exercises]]
+content = "Dla $x$ w drugiej ćwiartce i $\\sin x=3/5$ oblicz $\\sin 2x$."
+kind = "liczba"
+answer = "$-\\frac{24}{25}$"
+steps = ["Cosinus jest ujemny, więc wynosi $-4/5$.", "Mnożę $2\\cdot3/5\\cdot(-4/5)=-24/25$."]
+trap = true

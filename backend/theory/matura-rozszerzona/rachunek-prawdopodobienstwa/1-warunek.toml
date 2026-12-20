@@ -1,0 +1,66 @@
+title = "Szansa po otrzymaniu informacji"
+lead = "Słowa „wiadomo, że” zmieniają zbiór, z którego wybieram. W tabeli zakrywam niepasujące wiersze."
+
+[[sections]]
+title = "Co zostaje w mianowniku?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Zdarzenie $B$ to otrzymana informacja. Sprawdzam $P(B)>0$.", "Wśród wyników z $B$ szukam tych, które należą też do $A$. Liczę $P(A\\mid B)=P(A\\cap B)/P(B)$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Dojazd", "Na czas", "Spóźnienie"]
+rows = [["Rower", "18", "2"], ["Autobus", "12", "8"], ["Razem", "30", "10"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Losuję równomiernie jedną z osób z tabeli. Znam już informację o spóźnieniu tej osoby. Jaka jest szansa, że jechała autobusem?"
+steps = ["Zostawiam kolumnę z 10 spóźnieniami.", "W niej 8 osób jechało autobusem. Mam $8/10=4/5$."]
+answer = "$\\frac{4}{5}$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Odwrócenie warunku zwykle zmienia wynik.", "Niezależność sprawdzam równością $P(A\\cap B)=P(A)P(B)$."]
+
+[[exercises]]
+content = "Rzucam uczciwą kostką. Wynik jest parzysty. Podaj prawdopodobieństwo szóstki."
+kind = "liczba"
+answer = "$\\frac{1}{3}$"
+steps = ["Zostają 2, 4, 6.", "Pasuje jeden z trzech wyników."]
+trap = false
+
+[[exercises]]
+content = "Dla $P(B)=0{,}6$ i $P(A\\cap B)=0{,}15$ oblicz $P(A\\mid B)$."
+kind = "liczba"
+answer = "$\\frac{1}{4}$"
+steps = ["Dzielę przez $0{,}6$.", "$15/60=1/4$."]
+trap = false
+
+[[exercises]]
+content = "Dla niezależnych zdarzeń o szansach $1/2$ i $2/5$ oblicz szansę zajścia obu."
+kind = "liczba"
+answer = "$\\frac{1}{5}$"
+steps = ["Mnożę prawdopodobieństwa.", "$\\frac12\\cdot\\frac25=\\frac15$."]
+trap = false
+
+[[exercises]]
+content = "Rzucam dwiema uczciwymi kostkami. Suma wynosi 5. Podaj prawdopodobieństwo jedynki na pierwszej."
+kind = "liczba"
+answer = "$\\frac{1}{4}$"
+steps = ["Pierwsza może pokazać 1, 2, 3 albo 4. Druga jest wtedy ustalona.", "Pasuje jedna para z czterech."]
+trap = false
+
+[[exercises]]
+content = "Z 30 osób 12 pływa, 10 biega, 6 robi jedno i drugie. Losuję spośród pływających. Podaj prawdopodobieństwo biegania."
+kind = "liczba"
+answer = "$\\frac{1}{2}$"
+steps = ["Biorę 12 pływających, choć biega 10.", "Dzielę $6:12=1/2$."]
+trap = true

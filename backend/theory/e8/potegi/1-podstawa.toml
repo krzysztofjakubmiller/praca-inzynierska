@@ -1,0 +1,66 @@
+title = "Co powtarza się w potędze?"
+lead = "W zapisie $3^4$ widzę cztery trójki połączone mnożeniem."
+
+[[sections]]
+title = "Kiedy dodaję wykładniki?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Sprawdzam, czy podstawy są takie same. Jeśli trzeba, zamieniam $8$ na $2^3$.", "Przy mnożeniu liczę wszystkie czynniki. Przy dzieleniu skreślam pary z góry i z dołu."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Działanie", "Zapis", "Wynik"]
+rows = [["Iloczyn", "$2^3\\cdot2^2$", "$2^5$"], ["Iloraz", "$2^3:2^2$", "$2^1$"], ["Potęga potęgi", "$(2^3)^2$", "$2^6$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz $8^2:2^3$."
+steps = ["Zamieniam $8^2$ na $(2^3)^2=2^6$.", "Odejmuję wykładniki. $2^3=8$."]
+answer = "$8$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przy dodawaniu potęg nie dodaję wykładników.", "Każda niezerowa liczba do potęgi zero daje jeden."]
+
+[[exercises]]
+content = "Oblicz $3^2\\cdot3^2$."
+kind = "liczba"
+answer = "$81$"
+steps = ["Dodaję wykładniki.", "$3^4=81$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $5^5:5^3$."
+kind = "liczba"
+answer = "$25$"
+steps = ["Odejmuję $5-3=2$.", "$5^2=25$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $(2^2)^3$."
+kind = "liczba"
+answer = "$64$"
+steps = ["Mnożę wykładniki.", "$2^6=64$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $7^0+7^1$."
+kind = "liczba"
+answer = "$8$"
+steps = ["Pierwsza potęga daje 1.", "$1+7=8$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $2^3+2^3$."
+kind = "liczba"
+answer = "$16$"
+steps = ["Mam dwa razy tę samą ósemkę.", "$2\\cdot8=16$."]
+trap = true

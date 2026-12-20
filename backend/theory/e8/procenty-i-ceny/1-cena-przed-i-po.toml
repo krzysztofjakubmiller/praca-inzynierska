@@ -1,0 +1,66 @@
+title = "Ile kosztowało przed obniżką?"
+lead = "Na metce widzę 68 zł po obniżce o 15%. Co mam przyjąć za sto procent?"
+
+[[sections]]
+title = "Co jest całością?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Podkreślam cenę sprzed zmiany. To moje $100\\%$.", "Po obniżce o $15\\%$ płacę $85\\%$ starej ceny. Po podwyżce o tyle samo płaciłbym $115\\%$.", "Gdy znam kwotę po zmianie, dzielę ją przez liczbę procentów. Dostaję wartość $1\\%$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Część ceny", "Jak liczę", "Kwota"]
+rows = [["$85\\%$", "Z metki", "68 zł"], ["$1\\%$", "$68:85$", "80 gr"], ["$100\\%$", "$100\\cdot80$ gr", "80 zł"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Po przecenie o 15% plecak kosztuje 68 zł. Ile złotych kosztował wcześniej?"
+steps = ["Zostało $100-15=85$ procent ceny.", "Dzielę $68:85=0{,}80$ zł. Tyle wynosi jeden procent.", "Mnożę przez sto i dostaję 80 zł."]
+answer = "$80$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Obniżka o 15% nie oznacza obniżki o 15 zł.", "Przy drugiej zmianie liczę procent od kwoty na nowej metce."]
+
+[[exercises]]
+content = "Ile złotych wynosi rabat 20% od 65 zł?"
+kind = "liczba"
+answer = "$13$"
+steps = ["Zamieniam $20\\%$ na jedną piątą.", "Dzielę $65:5=13$."]
+trap = false
+
+[[exercises]]
+content = "Buty za 160 zł tanieją o 25%. Ile złotych zapłacę?"
+kind = "liczba"
+answer = "$120$"
+steps = ["Ćwierć ze 160 zł to 40 zł.", "Odejmuję $160-40=120$."]
+trap = false
+
+[[exercises]]
+content = "Bilet drożeje o 10% i kosztuje 33 zł. Ile złotych kosztował wcześniej?"
+kind = "liczba"
+answer = "$30$"
+steps = ["33 zł to $110\\%$, więc $10\\%$ to $33:11=3$ zł.", "Odejmuję podwyżkę i mam $33-3=30$ zł."]
+trap = false
+
+[[exercises]]
+content = "Cena spadła z 80 do 60 zł. O ile procent? Wpisz samą liczbę."
+kind = "liczba"
+answer = "$25$"
+steps = ["Różnica wynosi 20 zł.", "Porównuję z dawną ceną. $20:80=0{,}25$, czyli $25\\%$."]
+trap = false
+
+[[exercises]]
+content = "Cena 200 zł wzrosła o 20%, po czym spadła o 20%. Ile złotych wynosi teraz?"
+kind = "liczba"
+answer = "$192$"
+steps = ["Dodaję 40 zł, mam 240 zł.", "Teraz odejmuję piątą część z 240 zł. Zostaje $240-48=192$ zł."]
+trap = true

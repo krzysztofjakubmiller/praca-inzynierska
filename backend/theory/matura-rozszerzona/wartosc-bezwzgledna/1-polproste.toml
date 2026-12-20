@@ -1,0 +1,66 @@
+title = "Suma odległości na osi"
+lead = "Dwie wartości bezwzględne mogą dać cały odcinek rozwiązań. Sprawdzam, co dzieje się między punktami."
+
+[[sections]]
+title = "Dwa punkty podziału"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["W $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ zaznaczam 2 i 8. Między nimi odległości sumują się do 6.", "Poza odcinkiem każdy krok w bok zwiększa obie odległości o jeden."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Położenie", "Suma", "Po uproszczeniu"]
+rows = [["$x<2$", "$2-x+8-x$", "$10-2x$"], ["$2\\le x\\le8$", "$x-2+8-x$", "6"], ["$x>8$", "$x-2+x-8$", "$2x-10$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Dla $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ wyznacz, ile liczb całkowitych spełnia $f(x)\\le10$."
+steps = ["Mam zapas $10-6=4$.", "Mogę wyjść o 2 w każdą stronę, więc $0\\le x\\le10$.", "Liczę oba końce. Mam 11 liczb."]
+answer = "$11$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Gdy suma odległości ma być mniejsza od odległości między punktami, nie ma rozwiązań.", "Gdy suma jest minimalna, pasują również wszystkie punkty wewnętrzne."]
+
+[[exercises]]
+content = "Dla $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ oblicz $f(-3)$."
+kind = "liczba"
+answer = "$16$"
+steps = ["Odległości to 5 i 11.", "Dodaję i mam 16."]
+trap = false
+
+[[exercises]]
+content = "Dla $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ podaj najmniejszą wartość funkcji $f$."
+kind = "liczba"
+answer = "$6$"
+steps = ["Najkrótsza droga prowadzi od 2 do 8 bez zawracania.", "$8-2=6$."]
+trap = false
+
+[[exercises]]
+content = "Dla $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ podaj większe rozwiązanie $f(x)=14$."
+kind = "liczba"
+answer = "$12$"
+steps = ["Wybieram $x>8$.", "$2x-10=14$, więc $x=12$."]
+trap = false
+
+[[exercises]]
+content = "Dla $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ podaj długość, jaką ma zbiór rozwiązań $f(x)\\le12$."
+kind = "liczba"
+answer = "$12$"
+steps = ["Zapas 6 daje po 3 z każdej strony.", "$6+3+3=12$."]
+trap = false
+
+[[exercises]]
+content = "Dla $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ wyznacz, ile całkowitych rozwiązań ma $f(x)=6$."
+kind = "liczba"
+answer = "$7$"
+steps = ["Biorę cały odcinek od 2 do 8.", "$8-2+1=7$."]
+trap = true

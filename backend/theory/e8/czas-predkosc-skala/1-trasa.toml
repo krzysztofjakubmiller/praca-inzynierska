@@ -1,0 +1,66 @@
+title = "Z mapy na trasę"
+lead = "Najpierw liczę rzeczywistą długość trasy. Dopiero wtedy sprawdzam, ile czasu zajmie droga."
+
+[[sections]]
+title = "Którą jednostkę wybieram?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["W skali $1:50\\,000$ każdy centymetr na mapie oznacza 50 000 cm w terenie, czyli 500 m.", "Przy km/h czas wyrażam w godzinach. Minuty dzielę przez 60."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Szukam", "Wzór", "Przykład"]
+rows = [["Droga", "$s=vt$", "$12\\cdot2=24$ km"], ["Czas", "$t=s:v$", "$24:12=2$ h"], ["Prędkość", "$v=s:t$", "$24:2=12$ km/h"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Na mapie w skali $1:50\\,000$ ścieżka ma 6 cm. Ile minut zajmie marsz z prędkością 4 km/h?"
+steps = ["Liczę $6\\cdot500=3000$ m, czyli 3 km.", "Dzielę $3:4$ godziny. Trzy kwadranse to 45 minut."]
+answer = "$45$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Pół godziny to $0{,}5$ h.", "Jeden kilometr ma 100 000 cm."]
+
+[[exercises]]
+content = "Ile minut mija od 9.48 do 10.17?"
+kind = "liczba"
+answer = "$29$"
+steps = ["Do pełnej godziny zostaje 12 minut.", "Dodaję $12+17=29$."]
+trap = false
+
+[[exercises]]
+content = "Ile km przejadę w 30 minut z prędkością 18 km/h?"
+kind = "liczba"
+answer = "$9$"
+steps = ["To pół godziny.", "Połowa 18 to 9."]
+trap = false
+
+[[exercises]]
+content = "Pokonuję 15 km w 45 minut. Podaj średnią prędkość w km/h."
+kind = "liczba"
+answer = "$20$"
+steps = ["W kwadrans pokonuję średnio 5 km.", "Cztery kwadranse dają 20 km."]
+trap = false
+
+[[exercises]]
+content = "Plan w skali $1:200$ pokazuje ścianę długości 4 cm. Ile to metrów w rzeczywistości?"
+kind = "liczba"
+answer = "$8$"
+steps = ["Mnożę $4\\cdot200=800$ cm.", "Dzielę przez 100 i mam 8 m."]
+trap = false
+
+[[exercises]]
+content = "Ile minut zajmie przejazd 7 km z prędkością 10 km/h?"
+kind = "liczba"
+answer = "$42$"
+steps = ["Mam $0{,}7$ godziny.", "Mnożę przez 60 i dostaję 42 minuty."]
+trap = true

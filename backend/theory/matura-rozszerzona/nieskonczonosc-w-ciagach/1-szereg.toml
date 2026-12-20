@@ -1,0 +1,66 @@
+title = "Kiedy można dodać nieskończenie wiele wyrazów?"
+lead = "Patrzę na granicę sum częściowych. Dla szeregu geometrycznego z niezerowym pierwszym wyrazem decyduje iloraz."
+
+[[sections]]
+title = "Kiedy wolno użyć wzoru?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dzielę drugi wyraz przez pierwszy i sprawdzam $-1<q<1$. Wtedy $q^n$ dąży do zera.", "W $S_n=a_1(1-q^n)/(1-q)$ zostaje w granicy $S=a_1/(1-q)$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Iloraz", "Co robią potęgi", "Szereg dla $a_1=1$"]
+rows = [["$1/2$", "Maleją do 0", "Suma 2"], ["$-1/2$", "Zbliżają się do 0 ze zmianą znaku", "Suma $2/3$"], ["$-1$", "Skaczą między 1 a $-1$", "Rozbieżny"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz sumę szeregu geometrycznego $12-4+4/3-\\ldots$."
+steps = ["$q=-4/12=-1/3$ mieści się między $-1$ a 1.", "$S=12/(1+1/3)=9$."]
+answer = "$9$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Sam warunek $q<1$ nie wystarcza.", "Gdy pomijam kilka wyrazów, do wzoru biorę pierwszy pozostawiony wyraz."]
+
+[[exercises]]
+content = "Oblicz sumę szeregu geometrycznego $5+1+1/5+\\ldots$."
+kind = "liczba"
+answer = "$\\frac{25}{4}$"
+steps = ["$q=1/5$.", "$5:(4/5)=25/4$."]
+trap = false
+
+[[exercises]]
+content = "Szereg geometryczny ma sumę 18 i $q=1/3$. Podaj pierwszy wyraz."
+kind = "liczba"
+answer = "$12$"
+steps = ["$18=a_1/(2/3)$.", "$a_1=12$."]
+trap = false
+
+[[exercises]]
+content = "Szereg geometryczny ma sumę 8 i pierwszy wyraz 6. Oblicz $q$."
+kind = "liczba"
+answer = "$\\frac{1}{4}$"
+steps = ["$1-q=6/8$.", "$q=1/4$."]
+trap = false
+
+[[exercises]]
+content = "Dla szeregu geometrycznego o $a_1=16$, $q=1/2$ oblicz sumę od trzeciego wyrazu włącznie."
+kind = "liczba"
+answer = "$8$"
+steps = ["Zaczynam od 4.", "$4:(1/2)=8$."]
+trap = false
+
+[[exercises]]
+content = "Dla ilu całkowitych $x$ szereg geometryczny o $a_1=1$ i $q=x/3$ jest zbieżny?"
+kind = "liczba"
+answer = "$5$"
+steps = ["Mam $-3<x<3$.", "Liczę od $-2$ do 2, bez końców przedziału. Dostaję 5."]
+trap = true

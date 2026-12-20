@@ -1,0 +1,66 @@
+title = "Jak wrócić z podstawienia do miejsc zerowych?"
+lead = "Szukam fragmentu, który raz występuje sam, a raz w kwadracie. Nazywam go $t$ i zapisuję dopuszczalne wartości."
+
+[[sections]]
+title = "Dwa etapy"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Rozwiązuję równanie kwadratowe względem $t$. Przy pierwiastkach we współczynnikach szukam pary o właściwej sumie i iloczynie. Na przykład $t^2-(\\sqrt2+\\sqrt3)t+\\sqrt6=(t-\\sqrt2)(t-\\sqrt3)$.", "Wracam do definicji $t$ i zliczam różne wyniki dla $x$. Gdy widzę $\\lvert W(x)\\rvert=c$ dla $c>0$, rozwiązuję $W(x)=c$ oraz $W(x)=-c$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Podstawiam", "Warunek", "Powrót"]
+rows = [["$t=x^2$", "$t\\ge0$", "$x=\\pm\\sqrt t$"], ["$t=\\lvert x\\rvert$", "$t\\ge0$", "$x=\\pm t$"], ["$t=x^2-x$", "$t\\ge-1/4$", "$x^2-x-t=0$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Ile zer ma $x^4-5x^2+4$?"
+steps = ["Podstawiam $t=x^2$. Mam $(t-1)(t-4)=0$.", "Z 1 dostaję $-1,1$, z 4 mam $-2,2$. Liczę cztery zera."]
+answer = "$4$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przy $t=0$ dwa znaki mogą dać tę samą liczbę.", "W równaniu z parametrem sprawdzam najpierw, czy wyraz kwadratowy nie znika."]
+
+[[exercises]]
+content = "Ile rozwiązań rzeczywistych ma $x^4-9=0$?"
+kind = "liczba"
+answer = "$2$"
+steps = ["$x^2=3$ lub $x^2=-3$.", "Zostają dwa pierwiastki z pierwszej gałęzi."]
+trap = false
+
+[[exercises]]
+content = "Podaj największe rozwiązanie $x^2-7\\lvert x\\rvert+10=0$."
+kind = "liczba"
+answer = "$5$"
+steps = ["Dla $t=\\lvert x\\rvert$ mam $(t-2)(t-5)=0$.", "Największe $x$ to 5."]
+trap = false
+
+[[exercises]]
+content = "Ile rozwiązań ma $\\lvert x^2-5\\rvert=4$?"
+kind = "liczba"
+answer = "$4$"
+steps = ["$x^2=9$ albo $x^2=1$.", "Każdy przypadek daje dwa wyniki. Razem 4."]
+trap = false
+
+[[exercises]]
+content = "Dla jakiego $m$ równanie $x^2-6x+m=0$ ma jeden pierwiastek?"
+kind = "liczba"
+answer = "$9$"
+steps = ["Zeruję $\\Delta=36-4m$.", "$m=9$."]
+trap = false
+
+[[exercises]]
+content = "Ile różnych zer ma $x^4-4x^2$?"
+kind = "liczba"
+answer = "$3$"
+steps = ["$t(t-4)=0$ dla $t=x^2$.", "Zero liczę raz. Z $-2$ i 2 mam razem trzy liczby."]
+trap = true

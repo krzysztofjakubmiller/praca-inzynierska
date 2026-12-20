@@ -1,0 +1,66 @@
+title = "Trójkąt bez kąta prostego"
+lead = "Gdy znam dwa boki i kąt między nimi, do Pitagorasa dokładam jeden składnik. To twierdzenie cosinusów."
+
+[[sections]]
+title = "Który bok kładę po lewej?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Naprzeciw kąta $\\gamma$ zaznaczam bok $c$. Przy kącie leżą $a,b$.", "Piszę $c^2=a^2+b^2-2ab\\cos\\gamma$. Jeśli znam trzy boki, wyznaczam $\\cos\\gamma=(a^2+b^2-c^2)/(2ab)$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Kąt", "Cosinus", "$c^2$"]
+rows = [["$60°$", "$1/2$", "$a^2+b^2-ab$"], ["$90°$", "0", "$a^2+b^2$"], ["$120°$", "$-1/2$", "$a^2+b^2+ab$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Dwa boki długości 3 i 5 tworzą kąt 120°. Ile ma trzeci bok?"
+steps = ["Podstawiam $c^2=9+25-30(-1/2)$.", "Dodaję $34+15=49$ i biorę dodatni pierwiastek. Mam 7."]
+answer = "$7$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przy kącie rozwartym odejmuję liczbę ujemną.", "Sprawdzam, czy bok jest krótszy niż suma pozostałych."]
+
+[[exercises]]
+content = "Boki 5 i 8 tworzą kąt 60°. Oblicz trzeci bok."
+kind = "liczba"
+answer = "$7$"
+steps = ["$c^2=25+64-40=49$.", "$c=7$."]
+trap = false
+
+[[exercises]]
+content = "Boki 4 i 6 tworzą kąt 120°. Podaj kwadrat trzeciego boku."
+kind = "liczba"
+answer = "$76$"
+steps = ["Dodaję $16+36$.", "Dodaję jeszcze $4\\cdot6$, mam 76."]
+trap = false
+
+[[exercises]]
+content = "W trójkącie o bokach 3, 5, 7 podaj cosinus największego kąta."
+kind = "liczba"
+answer = "$-\\frac{1}{2}$"
+steps = ["Naprzeciw leży 7.", "$(9+25-49)/30=-1/2$."]
+trap = false
+
+[[exercises]]
+content = "Trójkąt ma boki 7, 7, 7. Podaj cosinus dowolnego kąta."
+kind = "liczba"
+answer = "$\\frac{1}{2}$"
+steps = ["Podstawiam trzy siódemki.", "$49/98=1/2$."]
+trap = false
+
+[[exercises]]
+content = "Boki 2 i 3 tworzą kąt o cosinusie $-1/4$. Oblicz trzeci bok."
+kind = "liczba"
+answer = "$4$"
+steps = ["Mam $4+9+3=16$ dla kwadratu.", "Pierwiastkuję. Bok ma długość 4."]
+trap = true

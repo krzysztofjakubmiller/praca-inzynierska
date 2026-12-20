@@ -1,0 +1,66 @@
+title = "Czy trójkąty się pokryją?"
+lead = "Obracam jeden trójkąt albo odwracam kartkę. Szukam odpowiadających sobie boków i kątów."
+
+[[sections]]
+title = "Co musi się zgadzać?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Przy dwóch danych kątach wyliczam trzeci. Oznaczam równe kąty tym samym kolorem.", "Sprawdzam położenie zaznaczonego boku. Ma łączyć kąty tych samych kolorów w obu trójkątach."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Cecha", "Co porównuję"]
+rows = [["BBB", "Trzy boki"], ["BKB", "Dwa boki i kąt między nimi"], ["KBK", "Bok i kąty na jego końcach"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Dwa trójkąty mają kąty 40°, 60°, 80°. W obu bok między 40° i 60° ma tę samą długość. Pierwszy ma obwód 19 cm. Podaj obwód drugiego w cm."
+steps = ["Bok leży między tymi samymi kątami. Mam KBK.", "Trójkąty są przystające, więc drugiemu też przypisuję 19 cm."]
+answer = "$19$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Same trzy kąty nie ustalają rozmiaru.", "Z trzech odcinków zbuduję trójkąt, gdy dwa krótsze razem są dłuższe od najdłuższego."]
+
+[[exercises]]
+content = "Trójkąt ma boki 5, 7, 9 cm. Podaj obwód przystającego w cm."
+kind = "liczba"
+answer = "$21$"
+steps = ["Przenoszę trzy długości odpowiadających sobie boków.", "$5+7+9=21$."]
+trap = false
+
+[[exercises]]
+content = "W trójkątach ABC i DEF przystających w tej kolejności $AB=4$, $BC=6$, $AC=8$. Ile wynosi $DF$?"
+kind = "liczba"
+answer = "$8$"
+steps = ["D odpowiada A, F odpowiada C.", "Biorę $AC=8$."]
+trap = false
+
+[[exercises]]
+content = "Z boków 4, 6 i $x$ buduję trójkąt. Podaj największe całkowite $x$."
+kind = "liczba"
+answer = "$9$"
+steps = ["Mam $x<10$.", "Dziewięć pasuje, bo $4+6>9$."]
+trap = false
+
+[[exercises]]
+content = "Ile stopni ma trzeci kąt trójkąta o kątach 53° i 67°?"
+kind = "liczba"
+answer = "$60$"
+steps = ["Znam razem 120°.", "Do 180° brakuje 60°."]
+trap = false
+
+[[exercises]]
+content = "Ile z zestawów długości $(2,3,5),(3,4,6),(4,4,9)$ wyznacza trójkąt?"
+kind = "liczba"
+answer = "$1$"
+steps = ["W pierwszym mam równość, w ostatnim $8<9$.", "Pasuje tylko środkowy."]
+trap = true

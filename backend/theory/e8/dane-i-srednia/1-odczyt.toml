@@ -1,0 +1,66 @@
+title = "Średnia z tabeli"
+lead = "Jeden słupek może oznaczać wiele osób. Zanim podzielę sumę, liczę wszystkie osoby."
+
+[[sections]]
+title = "Co mówi wysokość słupka?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Odczytuję jednostkę skali i liczbę wystąpień każdego wyniku.", "Mnożę wynik przez liczbę osób, dodaję iloczyny i dzielę przez liczbę osób."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Punkty", "Osoby", "Razem punktów"]
+rows = [["2", "3", "6"], ["4", "1", "4"], ["5", "2", "10"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Jaką średnią liczbę punktów uzyskały osoby z tabeli? Podaj dokładny wynik."
+steps = ["Mam $3+1+2=6$ osób.", "Razem zdobyły 20 punktów. Dzielę $20:6=\\frac{10}{3}$."]
+answer = "$\\frac{10}{3}$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Zero też jest wynikiem i wliczam je do liczby danych.", "Medianę odczytuję po uporządkowaniu. Przy parzystej liczbie danych biorę średnią dwóch środkowych."]
+
+[[exercises]]
+content = "Oblicz średnią liczb 7, 8, 12."
+kind = "liczba"
+answer = "$9$"
+steps = ["Suma wynosi 27.", "Dzielę przez 3 i mam 9."]
+trap = false
+
+[[exercises]]
+content = "Średnia pięciu liczb to 14. Podaj sumę."
+kind = "liczba"
+answer = "$70$"
+steps = ["Gdyby każda wynosiła 14, suma byłaby taka sama.", "$5\\cdot14=70$."]
+trap = false
+
+[[exercises]]
+content = "Liczby 5, 9 i pewna trzecia mają średnią 8. Podaj trzecią."
+kind = "liczba"
+answer = "$10$"
+steps = ["Potrzebuję $3\\cdot8=24$.", "Odejmuję $24-14=10$."]
+trap = false
+
+[[exercises]]
+content = "Podaj medianę liczb 12, 4, 9, 5."
+kind = "liczba"
+answer = "$7$"
+steps = ["Porządkuję 4, 5, 9, 12.", "Biorę $(5+9):2=7$."]
+trap = false
+
+[[exercises]]
+content = "Trzy osoby zdobyły po 0 punktów, jedna 8. Podaj średnią."
+kind = "liczba"
+answer = "$2$"
+steps = ["Mam łącznie 8 punktów i cztery osoby.", "$8:4=2$."]
+trap = true

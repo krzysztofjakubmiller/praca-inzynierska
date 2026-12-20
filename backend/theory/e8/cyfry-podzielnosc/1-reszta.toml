@@ -1,0 +1,66 @@
+title = "Ostatnia cyfra czy suma cyfr?"
+lead = "Nie zawsze muszę dzielić całą liczbę. Najpierw patrzę na dzielnik."
+
+[[sections]]
+title = "Które cyfry sprawdzam?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dla 2, 5 i 10 wystarcza ostatnia cyfra. Dla 4 sprawdzam liczbę z dwóch ostatnich cyfr.", "Dla 3 i 9 dodaję cyfry. Sprawdzam, czy suma dzieli się przez wybrany dzielnik."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Dzielnik", "Test dla 234"]
+rows = [["2", "4 jest parzyste"], ["3", "$2+3+4=9$"], ["4", "34 daje resztę 2"], ["6", "Przechodzi test 2 i 3"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Jaka najmniejsza cyfra zamiast gwiazdki sprawia, że $4{*}2$ dzieli się przez 9?"
+steps = ["Znane cyfry dają 6.", "Do 9 brakuje 3. Sprawdzam $432=9\\cdot48$."]
+answer = "$3$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Cyfra to jedna z liczb od 0 do 9.", "Podzielność przez 2 i 4 nie gwarantuje podzielności przez 8. Przykładem jest 12."]
+
+[[exercises]]
+content = "Ile różnych cyfr występuje w 202606?"
+kind = "liczba"
+answer = "$3$"
+steps = ["Wypisuję 2, 0 i 6.", "Każdą liczę raz. Mam 3."]
+trap = false
+
+[[exercises]]
+content = "Podaj resztę z dzielenia 738 przez 4."
+kind = "liczba"
+answer = "$2$"
+steps = ["Patrzę na 38.", "$38=9\\cdot4+2$."]
+trap = false
+
+[[exercises]]
+content = "Ile cyfr można wstawić w $71{*}$, by liczba dzieliła się przez 5?"
+kind = "liczba"
+answer = "$2$"
+steps = ["Pasują 0 i 5.", "Mam dwa wybory."]
+trap = false
+
+[[exercises]]
+content = "Jaka jest największa trzycyfrowa wielokrotność 10?"
+kind = "liczba"
+answer = "$990$"
+steps = ["Pierwsza czterocyfrowa to 1000.", "Cofam się o 10 do 990."]
+trap = false
+
+[[exercises]]
+content = "Ile cyfr pasuje w $2{*}4$, by liczba dzieliła się przez 6?"
+kind = "liczba"
+answer = "$4$"
+steps = ["Ostatnia cyfra jest parzysta, więc sprawdzam jeszcze sumę $6+x$.", "Pasują 0, 3, 6 i 9, razem 4."]
+trap = true

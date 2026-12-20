@@ -1,0 +1,66 @@
+title = "Jak wyciągam liczbę spod pierwiastka?"
+lead = "W rozkładzie na czynniki szukam par. Każda para daje jedną liczbę przed znakiem pierwiastka."
+
+[[sections]]
+title = "Rozkład"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dzielę kolejno przez małe liczby pierwsze. W $\\sqrt{72}$ mam $2\\cdot2\\cdot2\\cdot3\\cdot3$.", "Wyjmuję dwójkę i trójkę. Samotna dwójka zostaje pod znakiem. Mam $6\\sqrt2$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Liczba", "Kwadrat razy reszta", "Wynik"]
+rows = [["$\\sqrt{12}$", "$4\\cdot3$", "$2\\sqrt3$"], ["$\\sqrt{27}$", "$9\\cdot3$", "$3\\sqrt3$"], ["$\\sqrt{48}$", "$16\\cdot3$", "$4\\sqrt3$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Ile wynosi $(\\sqrt{27}+\\sqrt{12})\\sqrt3$?"
+steps = ["Z tabeli mam $3\\sqrt3+2\\sqrt3=5\\sqrt3$.", "Mnożę przez $\\sqrt3$. Dostaję $5\\cdot3=15$."]
+answer = "$15$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Dodaję współczynniki tylko przy jednakowych pierwiastkach.", "Przy pierwiastku trzeciego stopnia szukam trójek równych czynników."]
+
+[[exercises]]
+content = "Oblicz $\\sqrt{49}+\\sqrt{16}$."
+kind = "liczba"
+answer = "$11$"
+steps = ["Rozpoznaję kwadraty 7 i 4.", "Dodaję $7+4=11$."]
+trap = false
+
+[[exercises]]
+content = "Podaj $a$, jeśli $\\sqrt{50}=a\\sqrt2$."
+kind = "liczba"
+answer = "$5$"
+steps = ["Zapisuję $50=25\\cdot2$.", "Wyjmuję $\\sqrt{25}=5$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\sqrt{18}\\cdot\\sqrt8$."
+kind = "liczba"
+answer = "$12$"
+steps = ["Mnożę pod jednym znakiem.", "$\\sqrt{144}=12$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\sqrt[3]{216}$."
+kind = "liczba"
+answer = "$6$"
+steps = ["Rozkładam $216=8\\cdot27$.", "Wyjmuję $2\\cdot3=6$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\sqrt{36+64}$."
+kind = "liczba"
+answer = "$10$"
+steps = ["Najpierw dodaję pod kreską. Mam 100.", "Szukam liczby, która do kwadratu daje 100. To 10."]
+trap = true

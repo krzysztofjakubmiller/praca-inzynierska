@@ -1,0 +1,66 @@
+title = "Jak zapisać treść literami?"
+lead = "Zamiast zgadywać liczbę, nazywam ją $x$. Potem czytam swój zapis na głos."
+
+[[sections]]
+title = "Co robię najpierw?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Podkreślam wyrażenie, które mam pomnożyć w całości.", "Gdy obejmuje sumę, otaczam ją nawiasem. Na końcu podstawiam łatwą liczbę na próbę."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Słowa", "Zapis", "Dla $x=4$"]
+rows = [["O trzy więcej", "$x+3$", "7"], ["Trzy razy tyle", "$3x$", "12"], ["Podwojona suma", "$2(x+3)$", "14"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "W każdym z 5 pudełek było po $x$ kredek. Do każdego dokładam 2. Ile mam razem dla $x=6$?"
+steps = ["W jednym mam $x+2$.", "W pięciu $5(x+2)=5\\cdot8=40$."]
+answer = "$40$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["W $3x+2$ dwójkę dodaję tylko raz.", "Wyrazy $x$ i $x^2$ liczę osobno."]
+
+[[exercises]]
+content = "Oblicz $4x+7$ dla $x=3$."
+kind = "liczba"
+answer = "$19$"
+steps = ["Podstawiam $4\\cdot3+7$.", "Dodaję $12+7=19$."]
+trap = false
+
+[[exercises]]
+content = "Podaj współczynnik przy $a$ w $7a+2-3a$."
+kind = "liczba"
+answer = "$4$"
+steps = ["Zbieram tylko wyrazy z $a$.", "$7-3=4$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $2a+b$ dla $a=5,b=8$."
+kind = "liczba"
+answer = "$18$"
+steps = ["Podwajam 5.", "$10+8=18$."]
+trap = false
+
+[[exercises]]
+content = "Trzy kolejne liczby zaczynają się od $n=9$. Oblicz sumę."
+kind = "liczba"
+answer = "$30$"
+steps = ["Zapisuję $n+(n+1)+(n+2)$.", "$3n+3=27+3=30$."]
+trap = false
+
+[[exercises]]
+content = "Od potrojonej liczby 8 odejmij 5."
+kind = "liczba"
+answer = "$19$"
+steps = ["Najpierw potrajam samo 8.", "$24-5=19$."]
+trap = true

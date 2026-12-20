@@ -1,0 +1,66 @@
+title = "Ile razy bank dopisuje odsetki?"
+lead = "W zadaniu z nominalną stopą roczną liczę oddzielnie procent na okres i liczbę okresów. Pomijam podatki i zaokrąglenia pośrednie."
+
+[[sections]]
+title = "Rozbijam rok"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Przy $m$ równych okresach w roku dzielę nominalny procent $p$ przez $m$. Na każdy okres przypada mnożnik $1+p/(100m)$.", "Po $t$ latach dostaję $K_0(1+p/(100m))^{mt}$, jeśli minęła całkowita liczba okresów."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Przy 12% rocznie", "Na okres", "Okresy w 2 lata"]
+rows = [["Rocznie", "12%", "2"], ["Co pół roku", "6%", "4"], ["Kwartalnie", "3%", "8"], ["Miesięcznie", "1%", "24"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Wpłacam 1000 zł na rok przy nominalnych 8% rocznie z kapitalizacją półroczną. Ile zł otrzymam?"
+steps = ["Na półrocze mam 4%, więc po pierwszym mam 1040 zł.", "Teraz dopisuję $0{,}04\\cdot1040=41{,}60$ zł. Razem $1081{,}60$ zł."]
+answer = "$\\frac{5408}{5}$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przy częstszej kapitalizacji zmieniam i wykładnik, i stopę.", "Jeżeli pytają o odsetki, odejmuję wpłatę."]
+
+[[exercises]]
+content = "Ile kapitalizacji kwartalnych nastąpi przez 3 lata?"
+kind = "liczba"
+answer = "$12$"
+steps = ["W roku są cztery.", "$4\\cdot3=12$."]
+trap = false
+
+[[exercises]]
+content = "Podaj procent na miesiąc dla nominalnych 18% rocznie z kapitalizacją miesięczną. Wpisz samą liczbę."
+kind = "liczba"
+answer = "$\\frac{3}{2}$"
+steps = ["Dzielę przez 12.", "$18:12=1{,}5$."]
+trap = false
+
+[[exercises]]
+content = "Wpłacam 200 zł na pół roku przy nominalnych 20% rocznie i kapitalizacji kwartalnej. Podaj końcową kwotę w zł."
+kind = "liczba"
+answer = "$\\frac{441}{2}$"
+steps = ["Mam dwa razy po 5%. Po kwartale mam 210 zł.", "Dodaję $10{,}50$ zł i mam $220{,}50$ zł."]
+trap = false
+
+[[exercises]]
+content = "Po kwartale mam 515 zł przy nominalnych 12% rocznie i kwartalnej kapitalizacji. Ile zł wpłaciłem?"
+kind = "liczba"
+answer = "$500$"
+steps = ["Mnożnik to $1{,}03$.", "$515:1{,}03=500$."]
+trap = false
+
+[[exercises]]
+content = "Wpłacam 100 zł na rok przy nominalnych 10% i kapitalizacji co pół roku. Ile zł wyniosą same odsetki?"
+kind = "liczba"
+answer = "$\\frac{41}{4}$"
+steps = ["Mam $100\\cdot1{,}05^2=110{,}25$ zł.", "Odejmuję 100 zł i dostaję $10{,}25$ zł."]
+trap = true

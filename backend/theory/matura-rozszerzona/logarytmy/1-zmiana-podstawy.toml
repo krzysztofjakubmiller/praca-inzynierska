@@ -1,0 +1,66 @@
+title = "Logarytmy o różnych podstawach"
+lead = "Szukam jednej podstawy, przy której potrafię zapisać wszystkie liczby."
+
+[[sections]]
+title = "Jak zmieniam podstawę?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Piszę $x=\\log_a b$, czyli $a^x=b$. Biorę logarytm obu stron przy podstawie $c$.", "Mam $x\\log_c a=\\log_c b$. Dzielę przez $\\log_c a$. Podstawy są dodatnie i różne od 1, a $b>0$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Zapis", "Przy podstawie 2", "Wynik"]
+rows = [["$\\log_4 8$", "$3/2$", "$1{,}5$"], ["$\\log_8 4$", "$2/3$", "$\\frac23$"], ["$\\log_{1/2}8$", "$3/(-1)$", "$-3$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz $\\log_4 7\\cdot\\log_7 32$."
+steps = ["Zmieniam obie podstawy na 2. Mam $\\frac{\\log_2 7}{2}\\cdot\\frac{5}{\\log_2 7}$.", "Skracam niezerowy czynnik i dostaję $5/2$."]
+answer = "$\\frac{5}{2}$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Stara podstawa trafia do mianownika.", "Przy zamianie argumentu z podstawą dostaję odwrotność, jeśli oba logarytmy istnieją."]
+
+[[exercises]]
+content = "Oblicz $\\log_9 27$."
+kind = "liczba"
+answer = "$\\frac{3}{2}$"
+steps = ["Wybieram podstawę 3.", "Dzielę $3:2$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\log_{1/4} 8$."
+kind = "liczba"
+answer = "$-\\frac{3}{2}$"
+steps = ["Wykładniki przy 2 to $-2$ i 3.", "$3:(-2)=-3/2$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\log_5 6\\cdot\\log_6 125$."
+kind = "liczba"
+answer = "$3$"
+steps = ["Skracam logarytmy szóstki po zmianie podstawy.", "$\\log_5 125=3$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $\\log_2 7:\\log_8 7$."
+kind = "liczba"
+answer = "$3$"
+steps = ["Mianownik to $\\log_2 7/3$.", "Dzielę liczbę przez jej trzecią część. Mam 3."]
+trap = false
+
+[[exercises]]
+content = "Rozwiąż $\\log_x 16=4$."
+kind = "liczba"
+answer = "$2$"
+steps = ["$x^4=16$ daje kandydatów 2 i $-2$.", "Podstawa jest dodatnia, więc zostaje 2."]
+trap = true

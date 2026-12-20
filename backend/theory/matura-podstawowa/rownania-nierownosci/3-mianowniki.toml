@@ -1,0 +1,66 @@
+title = "Przez ile pomnożyć obie strony?"
+lead = "Gdy widzę kilka mianowników liczbowych, szukam najmniejszej dodatniej liczby całkowitej, która usunie je wszystkie."
+
+[[sections]]
+title = "Każdy wyraz dostaje mnożnik"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Rozkładam mianowniki na czynniki pierwsze i biorę każdy czynnik w największej potrzebnej potędze. To najmniejsza wspólna wielokrotność.", "Mnożę także liczby bez kreski ułamkowej. Jeśli w liczniku jest suma, zostawiam ją w nawiasie."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Mianowniki", "Wybieram", "Dlaczego"]
+rows = [["3 i 5", "15", "Nie mają wspólnego dzielnika większego od 1"], ["4 i 12", "12", "12 dzieli się przez 4"], ["6 i 8", "24", "$2^3\\cdot3$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Rozwiąż $\\frac{x+1}6+\\frac{x-1}8=2$."
+steps = ["Mnożę przez 24. Mam $4(x+1)+3(x-1)=48$.", "Zbieram $7x+1=48$. Dzielę $47$ przez $7$."]
+answer = "$\\frac{47}{7}$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["W nierówności dodatni mnożnik nie odwraca znaku.", "Gdy w mianowniku jest litera, najpierw ustalam dziedzinę. W nierówności muszę znać znak mnożnika."]
+
+[[exercises]]
+content = "Podaj NWW liczb 8 i 12."
+kind = "liczba"
+answer = "$24$"
+steps = ["Mam $2^3$ oraz $2^2\\cdot3$.", "Biorę $8\\cdot3=24$."]
+trap = false
+
+[[exercises]]
+content = "Podaj NWW liczb 3, 5 i 15."
+kind = "liczba"
+answer = "$15$"
+steps = ["15 już dzieli się przez 3 i 5.", "Mniejsza dodatnia liczba nie podzieli się przez 15."]
+trap = false
+
+[[exercises]]
+content = "Rozwiąż $x/2+x/3=10$."
+kind = "liczba"
+answer = "$12$"
+steps = ["Mnożę przez 6 i mam $3x+2x=60$.", "$x=12$."]
+trap = false
+
+[[exercises]]
+content = "Podaj najmniejsze całkowite rozwiązanie $x/3>2$."
+kind = "liczba"
+answer = "$7$"
+steps = ["Mnożę przez dodatnie 3. Mam $x>6$.", "Pierwsza liczba całkowita to 7."]
+trap = false
+
+[[exercises]]
+content = "Rozwiąż $(x+2)/4+3=8$."
+kind = "liczba"
+answer = "$18$"
+steps = ["Mnożę także trójkę. $x+2+12=32$.", "Odejmuję 14 i mam 18."]
+trap = true

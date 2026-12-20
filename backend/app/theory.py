@@ -134,12 +134,12 @@ def read_note(path: Path) -> Note:
 
 
 # Egzaminy, z których notatek korzysta dany egzamin. Na rozszerzeniu obowiązuje też materiał
-# podstawy, a fundamenty wspólne są wszędzie.
+# podstawy i stoi przed trudniejszym, a fundamenty wspólne są wszędzie.
 def note_exams(exam: str) -> list[str]:
     if exam == SHARED_EXAM:
         return [SHARED_EXAM]
     if exam == "matura-rozszerzona":
-        return [SHARED_EXAM, exam, "matura-podstawowa"]
+        return [SHARED_EXAM, "matura-podstawowa", exam]
     return [SHARED_EXAM, exam]
 
 

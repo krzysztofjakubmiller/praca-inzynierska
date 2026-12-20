@@ -1,0 +1,66 @@
+title = "Które liczby należą do zbioru?"
+lead = "Na osi sprawdzam dwie rzeczy. W którą stronę biegnie kreska i czy punkt na końcu jest zamalowany?"
+
+[[sections]]
+title = "Czytam od końca kreski"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Zapisuję liczbę przy końcu. Jeżeli jest dopuszczona, dorysowuję kreskę pod znakiem nierówności.", "Sprawdzam jedną liczbę z zaznaczonej strony. Gdy szukam liczb całkowitych, wypisuję pierwszą i ostatnią."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Warunek", "Kropka", "Kierunek"]
+rows = [["$x<3$", "Pusta", "Lewo"], ["$x\\ge3$", "Pełna", "Prawo"], ["$x\\le3$", "Pełna", "Lewo"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Ile liczb całkowitych spełnia $-2<x\\le4$?"
+steps = ["Przy $-2$ mam pustą kropkę. Zaczynam od $-1$.", "Kończę na 4. Liczę $4-(-1)+1=6$."]
+answer = "$6$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Pusta kropka wyklucza tylko sam koniec.", "Przy liczeniu punktów dodaję jeden do liczby przerw."]
+
+[[exercises]]
+content = "Podaj największą całkowitą liczbę mniejszą niż 7."
+kind = "liczba"
+answer = "$6$"
+steps = ["Siódemka ma pustą kropkę.", "Cofam się do 6."]
+trap = false
+
+[[exercises]]
+content = "Podaj najmniejsze całkowite $x\\ge-3$."
+kind = "liczba"
+answer = "$-3$"
+steps = ["Idę w prawo od pełnej kropki.", "Sam koniec pasuje, czyli $-3$."]
+trap = false
+
+[[exercises]]
+content = "Ile jest liczb całkowitych od 2 do 8 włącznie?"
+kind = "liczba"
+answer = "$7$"
+steps = ["Mam 6 przerw.", "Dodaję 1 i mam 7 punktów."]
+trap = false
+
+[[exercises]]
+content = "Podaj najmniejsze całkowite $x>-1{,}4$."
+kind = "liczba"
+answer = "$-1$"
+steps = ["Liczba $-2$ jest za mała.", "Kolejna to $-1$."]
+trap = false
+
+[[exercises]]
+content = "Ile parzystych liczb całkowitych spełnia $-4<x<4$?"
+kind = "liczba"
+answer = "$3$"
+steps = ["Skreślam oba końce.", "Zostają $-2,0,2$, czyli trzy."]
+trap = true

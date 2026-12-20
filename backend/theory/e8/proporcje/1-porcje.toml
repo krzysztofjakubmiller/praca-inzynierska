@@ -1,0 +1,66 @@
+title = "Przepis na inną liczbę porcji"
+lead = "Gdy zmieniam liczbę porcji, ilość każdego składnika zmieniam tyle samo razy."
+
+[[sections]]
+title = "Droga przez jedną porcję"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dzielę znaną ilość przez liczbę porcji.", "Mnożę wynik przez nową liczbę porcji. Sprawdzam, czy przy większej liczbie porcji zużywam więcej."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Porcje", "Mąka", "Woda"]
+rows = [["4", "300 g", "200 ml"], ["1", "75 g", "50 ml"], ["6", "450 g", "300 ml"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Ile gramów mąki z tabeli potrzebuję na 10 porcji?"
+steps = ["Na jedną liczę $300:4=75$ g.", "Na dziesięć $75\\cdot10=750$ g."]
+answer = "$750$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przy stosunku $2:3$ całość składa się z pięciu części.", "Stała opłata za dostawę nie rośnie wraz z liczbą porcji."]
+
+[[exercises]]
+content = "Trzy bułki kosztują 6 zł. Ile zł kosztuje pięć takich bułek?"
+kind = "liczba"
+answer = "$10$"
+steps = ["Jedna kosztuje $6:3=2$ zł.", "Pięć kosztuje $5\\cdot2=10$ zł."]
+trap = false
+
+[[exercises]]
+content = "Na 8 osób potrzeba 600 ml soku. Ile ml na 4 osoby?"
+kind = "liczba"
+answer = "$300$"
+steps = ["Liczbę osób dzielę przez dwa.", "Dzielę też $600:2=300$."]
+trap = false
+
+[[exercises]]
+content = "Z 12 m sznurka robię 3 identyczne siatki bez resztek. Ile siatek zrobię z 28 m?"
+kind = "liczba"
+answer = "$7$"
+steps = ["Na jedną idą 4 m.", "$28:4=7$."]
+trap = false
+
+[[exercises]]
+content = "Długości listew są w stosunku $3:5$. Krótsza ma 12 cm. Ile cm ma dłuższa?"
+kind = "liczba"
+answer = "$20$"
+steps = ["Jedna część ma $12:3=4$ cm.", "Pięć części ma 20 cm."]
+trap = false
+
+[[exercises]]
+content = "Dzielę 42 zł w stosunku $2:5$. Ile zł ma mniejsza część?"
+kind = "liczba"
+answer = "$12$"
+steps = ["Dodaję $2+5=7$. Na jedną część przypada 6 zł.", "Biorę dwie części, czyli 12 zł."]
+trap = true

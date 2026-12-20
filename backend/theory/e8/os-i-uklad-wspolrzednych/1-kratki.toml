@@ -1,0 +1,66 @@
+title = "Punkty na kratkach"
+lead = "Pierwsza liczba prowadzi mnie w bok, druga w górę lub w dół."
+
+[[sections]]
+title = "Od punktu do punktu"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Sprawdzam, ile jednostek oznacza kratka. Liczę przerwy między kreskami.", "Odległość w poziomie i w pionie daje mi dwa boki trójkąta prostokątnego. Odcinek skośny liczę z Pitagorasa."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Ruch z $(2,3)$", "Koniec"]
+rows = [["W prawo o 5", "$(7,3)$"], ["W dół o 4", "$(2,-1)$"], ["Odbicie względem osi $y$", "$(-2,3)$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Ile wynosi odległość między $(-2,1)$ a $(1,5)$?"
+steps = ["W poziomie liczę $1-(-2)=3$.", "W pionie $5-1=4$.", "Po skosie $\\sqrt{9+16}=5$."]
+answer = "$5$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Na osi $x$ druga współrzędna jest zerem.", "Przy odbiciu w osi pionowej zmieniam stronę lewą na prawą, wysokość zostaje."]
+
+[[exercises]]
+content = "Między 2 a 14 jest 6 równych przerw. Ile ma jedna?"
+kind = "liczba"
+answer = "$2$"
+steps = ["Odcinek ma $14-2=12$.", "$12:6=2$."]
+trap = false
+
+[[exercises]]
+content = "Z $(-4,7)$ idę o 9 w prawo. Podaj nowe $x$."
+kind = "liczba"
+answer = "$5$"
+steps = ["Do zera są 4 jednostki.", "Zostaje $9-4=5$."]
+trap = false
+
+[[exercises]]
+content = "Jaka liczba leży w połowie między $-7$ i $13$?"
+kind = "liczba"
+answer = "$3$"
+steps = ["Odległość to 20.", "Od lewej idę o 10. $-7+10=3$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz odległość punktów $(2,1)$ i $(8,9)$."
+kind = "liczba"
+answer = "$10$"
+steps = ["Przyprostokątne mają długości 6 i 8.", "$\\sqrt{36+64}=10$."]
+trap = false
+
+[[exercises]]
+content = "Odbijam $(6,-3)$ w osi $y$. Podaj drugą współrzędną obrazu."
+kind = "liczba"
+answer = "$-3$"
+steps = ["Przechodzę na lewo do $x=-6$.", "Wysokość zostaje równa $-3$."]
+trap = true

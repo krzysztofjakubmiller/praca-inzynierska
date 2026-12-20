@@ -1,0 +1,66 @@
+title = "Mnożenie i dzielenie pod kreską"
+lead = "Każda kolumna ma swoje miejsce. Gdy w ilorazie wypada zero, zapisuję je tak samo jak każdą inną cyfrę."
+
+[[sections]]
+title = "Dwa kierunki"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["W mnożeniu idę od prawej. Drugi wiersz zaczynam o jedno miejsce w lewo, bo mnożę przez dziesiątki.", "W dzieleniu idę od lewej. Dzielę, mnożę, odejmuję i spisuję kolejną cyfrę. Reszta musi być mniejsza od dzielnika."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["$234\\cdot23$", "Rachunek", "Pod kreską"]
+rows = [["Jedności", "$234\\cdot3$", "702"], ["Dziesiątki", "$234\\cdot20$", "4680"], ["Suma", "$702+4680$", "5382"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz pisemnie $824:4$."
+steps = ["Dzielę 8 przez 4 i piszę 2.", "Spisuję 2. Czwórka się nie mieści, więc piszę 0 i zostawiam resztę 2.", "Spisuję 4. Mam $24:4=6$, odczytuję 206."]
+answer = "$206$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Nie pomijam zera między cyframi wyniku.", "Sprawdzam, czy iloraz razy dzielnik plus reszta daje dzielną."]
+
+[[exercises]]
+content = "Oblicz $127\\cdot4$."
+kind = "liczba"
+answer = "$508$"
+steps = ["$7\\cdot4=28$, zapisuję 8 i przenoszę 2. $2\\cdot4+2=10$, piszę 0 i przenoszę 1.", "$1\\cdot4+1=5$. Odczytuję 508."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $125\\cdot32$."
+kind = "liczba"
+answer = "$4000$"
+steps = ["Wiersze mają 250 i 3750.", "Suma wynosi 4000."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $945:15$."
+kind = "liczba"
+answer = "$63$"
+steps = ["W 94 mieści się sześć piętnastek. Zostaje 4.", "Spisuję 5 i dzielę 45 przez 15. Mam 63."]
+trap = false
+
+[[exercises]]
+content = "Podaj resztę z dzielenia 743 przez 6."
+kind = "liczba"
+answer = "$5$"
+steps = ["Po 7 mam resztę 1, po 14 resztę 2.", "Z 23 odejmuję 18. Zostaje 5."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $6021:3$."
+kind = "liczba"
+answer = "$2007$"
+steps = ["Z 6 mam 2. Z 0 i potem z 2 wpisuję po jednym zerze.", "Z 21 mam 7. Wynik to 2007."]
+trap = true

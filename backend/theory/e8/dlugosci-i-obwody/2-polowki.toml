@@ -1,0 +1,66 @@
+title = "Połowa kwadratu i połowa trójkąta"
+lead = "Przekątna kwadratu daje kąty 45°. Wysokość trójkąta równobocznego daje kąty 30° i 60°."
+
+[[sections]]
+title = "Jak wybieram bok startowy?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Przy 30° szukam boku naprzeciw tego kąta. Oznaczam go przez $a$.", "Przy dwóch kątach 45° obie przyprostokątne mają długość $a$. Korzystam z Pitagorasa."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Kąty ostre", "Przyprostokątne", "Przeciwprostokątna"]
+rows = [["30° i 60°", "$a$, $a\\sqrt3$", "$2a$"], ["45° i 45°", "$a$, $a$", "$a\\sqrt2$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Trójkąt równoboczny ma wysokość $5\\sqrt3$ cm. Ile cm ma bok?"
+steps = ["Po podziale wysokością widzę $a\\sqrt3=5\\sqrt3$, czyli $a=5$.", "Odtwarzam cały bok $2a=10$ cm."]
+answer = "$10$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Bok przy kącie 30° to nie ten sam co bok naprzeciw niego.", "Przekątna kwadratu jest dłuższa od boku."]
+
+[[exercises]]
+content = "Przeciwprostokątna ma 18 cm. Ile cm ma bok naprzeciw 30°?"
+kind = "liczba"
+answer = "$9$"
+steps = ["Biorę połowę najdłuższego boku.", "$18:2=9$."]
+trap = false
+
+[[exercises]]
+content = "Przekątna kwadratu ma $7\\sqrt2$ cm. Ile cm ma bok?"
+kind = "liczba"
+answer = "$7$"
+steps = ["$a\\sqrt2=7\\sqrt2$.", "Dzielę przez $\\sqrt2$, mam 7."]
+trap = false
+
+[[exercises]]
+content = "Bok trójkąta równobocznego ma 8 cm. Ile wynosi kwadrat wysokości w cm²?"
+kind = "liczba"
+answer = "$48$"
+steps = ["Wysokość to $4\\sqrt3$ cm.", "$16\\cdot3=48$."]
+trap = false
+
+[[exercises]]
+content = "Przekątna kwadratu ma 10 cm. Podaj pole w cm²."
+kind = "liczba"
+answer = "$50$"
+steps = ["$2a^2=100$.", "$a^2=50$."]
+trap = false
+
+[[exercises]]
+content = "Dłuższa przyprostokątna w trójkącie 30°, 60°, 90° ma $6\\sqrt3$ cm. Ile cm ma przeciwprostokątna?"
+kind = "liczba"
+answer = "$12$"
+steps = ["Krótsza przyprostokątna ma 6 cm.", "Podwajam 6 i mam 12."]
+trap = true

@@ -1,0 +1,66 @@
+title = "Która cyfra się powtarza?"
+lead = "W dzieleniu pisemnym zapisuję reszty. Gdy wraca ta sama reszta, od tego miejsca wrócą też te same cyfry."
+
+[[sections]]
+title = "Dzielę 5 przez 12"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Po przecinku dopisuję zero do reszty i znów dzielę. Reszta zero kończy dzielenie.", "Przy szukaniu dalekiej cyfry pomijam cyfry przed okresem. Numer dzielę przez długość okresu. Reszta zero wskazuje ostatnią cyfrę okresu."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Dzielę", "Cyfra", "Reszta"]
+rows = [["$50:12$", "4", "2"], ["$20:12$", "1", "8"], ["$80:12$", "6", "8"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Podaj setną cyfrę po przecinku w $5:12$."
+steps = ["Z tabeli odczytuję $0{,}41(6)$. Nawias obejmuje tylko szóstkę.", "Od trzeciego miejsca pojawia się sama szóstka, więc wpisuję 6."]
+answer = "$6$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["W $0{,}(037)$ zero należy do okresu.", "Zaokrąglając do setnych, patrzę na trzecią cyfrę po przecinku."]
+
+[[exercises]]
+content = "Jaka jest trzecia cyfra po przecinku w $2:11$?"
+kind = "liczba"
+answer = "$1$"
+steps = ["Dzielę 20 przez 11, zostaje 9. Dzielę 90 przez 11, zostaje 2.", "Mam $0{,}(18)$, więc wraca 1."]
+trap = false
+
+[[exercises]]
+content = "Podaj długość najkrótszego okresu $0{,}16(204)$."
+kind = "liczba"
+answer = "$3$"
+steps = ["Pomijam 16.", "W nawiasie są trzy różne cyfry."]
+trap = false
+
+[[exercises]]
+content = "Podaj 25. cyfrę po przecinku w $0{,}(385)$."
+kind = "liczba"
+answer = "$3$"
+steps = ["$25=8\\cdot3+1$.", "Wracam do pierwszej cyfry, czyli 3."]
+trap = false
+
+[[exercises]]
+content = "Zaokrąglij $1{,}2(67)$ do setnych."
+kind = "liczba"
+answer = "$\\frac{127}{100}$"
+steps = ["Czytam początek $1{,}267$.", "Siódemka podnosi szóstkę do 7. Mam $1{,}27$."]
+trap = false
+
+[[exercises]]
+content = "Podaj 42. cyfrę po przecinku w $0{,}1(304)$."
+kind = "liczba"
+answer = "$0$"
+steps = ["Odejmuję jedną cyfrę przed okresem. Mam 41.", "$41=13\\cdot3+2$. Druga cyfra to 0."]
+trap = true

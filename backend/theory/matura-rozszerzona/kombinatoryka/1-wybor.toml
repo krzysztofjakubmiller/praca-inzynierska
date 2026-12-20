@@ -1,0 +1,66 @@
+title = "Wybieram grupę czy przydzielam role?"
+lead = "Zamieniam dwie osoby miejscami. Jeśli dostałem ten sam wynik, muszę usunąć powtórzenia."
+
+[[sections]]
+title = "Skąd bierze się silnia?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Ustawiając $k$ różnych osób w rzędzie, mam $k!$ kolejności. Przyjmuję $0!=1$.", "Każdą grupę policzyłem tyle razy, ile ma ustawień. Dzielę przez $k!$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Z pięciu osób", "Liczenie", "Wynik"]
+rows = [["Dwie różne role", "$5\\cdot4$", "20"], ["Para", "$\\binom52=20/2!$", "10"], ["Trójka", "$\\binom53=60/3!$", "10"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Z 4 gitarzystów i 5 perkusistów wybieram dwóch gitarzystów i jednego perkusistę. Ile mam zespołów?"
+steps = ["Gitarzystów wybieram na $\\binom42=6$ sposobów.", "Do każdej pary dobieram jedną z pięciu osób. $6\\cdot5=30$."]
+answer = "$30$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["W grupie funkcje są jednakowe. Kapitan i zastępca mają różne role.", "Gdy liczę kilka przypadków, sprawdzam, czy są rozłączne."]
+
+[[exercises]]
+content = "Ile czwórek wybiorę z 7 osób?"
+kind = "liczba"
+answer = "$35$"
+steps = ["Mogę wskazać trzy pominięte osoby.", "$7\\cdot6\\cdot5/6=35$."]
+trap = false
+
+[[exercises]]
+content = "Ile różnych ustawień mają litery MAMA?"
+kind = "liczba"
+answer = "$6$"
+steps = ["Zaczynam od $4!$.", "Dzielę przez $2!$ za każdą parę powtórzeń. Mam 6."]
+trap = false
+
+[[exercises]]
+content = "Ile przekątnych ma ośmiokąt wypukły?"
+kind = "liczba"
+answer = "$20$"
+steps = ["Łączę pary wierzchołków na 28 sposobów.", "Odejmuję 8 boków. Zostaje 20."]
+trap = false
+
+[[exercises]]
+content = "Z 6 osób wybieram trzy, w tym przynajmniej jedną z dwóch wyznaczonych. Ile jest grup?"
+kind = "liczba"
+answer = "$16$"
+steps = ["Wszystkich jest $\\binom63=20$.", "Odejmuję $\\binom43=4$. Mam 16."]
+trap = false
+
+[[exercises]]
+content = "Na ile sposobów wybiorę spośród 6 osób kapitana i zastępcę?"
+kind = "liczba"
+answer = "$30$"
+steps = ["Mam 6 możliwości i potem 5.", "Nie dzielę przez dwa. Dostaję 30."]
+trap = true

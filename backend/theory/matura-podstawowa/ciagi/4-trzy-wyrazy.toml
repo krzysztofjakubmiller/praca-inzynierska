@@ -1,0 +1,66 @@
+title = "Trzy kolejne wyrazy"
+lead = "Gdy znam trzy kolejne wyrazy, mogę porównać sąsiadujące różnice albo ilorazy. Nie potrzebuję numerów wyrazów."
+
+[[sections]]
+title = "Który warunek wybieram?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["W ciągu arytmetycznym $b-a=c-b$. Po przeniesieniu mam $2b=a+c$.", "W geometrycznym, gdy $a,b$ są niezerowe, porównuję $b/a=c/b$. Dostaję $b^2=ac$. Jeśli pojawia się zero, wracam do definicji $b=aq$, $c=bq$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Trójka", "Sprawdzenie", "Typ"]
+rows = [["2, 5, 8", "$10=2+8$", "Arytmetyczny"], ["2, 6, 18", "$36=2\\cdot18$", "Geometryczny"], ["2, $-6$, 18", "$q=-3$", "Geometryczny"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Dla jakiego $x$ liczby $x,7,3x+2$ są kolejnymi wyrazami ciągu arytmetycznego?"
+steps = ["Podwajam środkową liczbę. $14=x+3x+2$.", "$4x=12$, więc $x=3$. Różnice wynoszą 4."]
+answer = "$3$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["W ciągu geometrycznym środkowy wyraz może być ujemny.", "Trójka $0,0,5$ spełnia równość kwadratową, ale pomnożenie zera nie da piątki."]
+
+[[exercises]]
+content = "Wstaw środkowy wyraz arytmetyczny między 9 i 23."
+kind = "liczba"
+answer = "$16$"
+steps = ["Dodaję $9+23=32$.", "Połowa to 16."]
+trap = false
+
+[[exercises]]
+content = "Dla jakiego $a$ ciąg $a,4,10$ jest arytmetyczny?"
+kind = "liczba"
+answer = "$-2$"
+steps = ["$a+10=8$.", "Odejmuję 10 i mam $-2$."]
+trap = false
+
+[[exercises]]
+content = "Podaj dodatni środkowy wyraz geometryczny między 4 i 36."
+kind = "liczba"
+answer = "$12$"
+steps = ["$b^2=144$.", "Biorę dodatni pierwiastek 12."]
+trap = false
+
+[[exercises]]
+content = "Dla jakiego $c$ liczby $3,-6,c$ tworzą ciąg geometryczny?"
+kind = "liczba"
+answer = "$12$"
+steps = ["Iloraz to $-2$.", "$c=(-6)(-2)=12$."]
+trap = false
+
+[[exercises]]
+content = "Ile różnych wartości $b$ daje ciąg geometryczny $5,b,20$?"
+kind = "liczba"
+answer = "$2$"
+steps = ["$b^2=100$ daje 10 i $-10$.", "Sprawdzam ilorazy 2 i $-2$. Oba działają, więc mam dwa wyniki."]
+trap = true

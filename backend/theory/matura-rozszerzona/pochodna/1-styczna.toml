@@ -1,0 +1,66 @@
+title = "Styczna w punkcie"
+lead = "Pochodna mówi mi, jak nachylona jest styczna. Do jej równania potrzebuję jeszcze punktu."
+
+[[sections]]
+title = "Dwa podstawienia"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dla wykresu $y=f(x)$ w punkcie o odciętej $p$ liczę wysokość $f(p)$ i nachylenie $f'(p)$.", "Wstawiam do $y=f'(p)(x-p)+f(p)$. Przy sumie różniczkuję każdy składnik osobno."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Składnik", "Pochodna"]
+rows = [["Stała", "0"], ["$ax$", "$a$"], ["$ax^n$ dla naturalnego $n>1$", "$anx^{n-1}$"], ["$\\sqrt{x}$ dla $x>0$", "$\\frac1{2\\sqrt{x}}$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Gdzie styczna do $f(x)=x^2+3$ dla $x=2$ przecina oś pionową? Podaj rzędną."
+steps = ["Mam $f(2)=7$ i $f'(x)=2x$, więc $f'(2)=4$.", "Piszę $y=4(x-2)+7=4x-1$.", "Dla $x=0$ odczytuję $-1$."]
+answer = "$-1$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Wysokość i nachylenie to dwie różne liczby.", "Przy stycznej poziomej zeruję pochodną."]
+
+[[exercises]]
+content = "Oblicz $f'(3)$ dla $f(x)=x^2-5x$."
+kind = "liczba"
+answer = "$1$"
+steps = ["Mam $2x-5$.", "$6-5=1$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz nachylenie stycznej do $y=x^3$ dla $x=-2$."
+kind = "liczba"
+answer = "$12$"
+steps = ["Pochodna to $3x^2$.", "$3\\cdot4=12$."]
+trap = false
+
+[[exercises]]
+content = "Dla jakiego $x$ wykres $y=2x^2-12x$ ma poziomą styczną?"
+kind = "liczba"
+answer = "$3$"
+steps = ["Zeruję $4x-12$.", "Dzielę 12 przez 4 i mam 3."]
+trap = false
+
+[[exercises]]
+content = "Oblicz pochodną $\\sqrt{x}$ w 16."
+kind = "liczba"
+answer = "$\\frac{1}{8}$"
+steps = ["Wstawiam do $1/(2\\sqrt{x})$.", "Mam $1/(2\\cdot4)=1/8$."]
+trap = false
+
+[[exercises]]
+content = "Podaj wyraz wolny stycznej do $y=x^2$ dla $x=3$."
+kind = "liczba"
+answer = "$-9$"
+steps = ["Punkt to $(3,9)$, nachylenie wynosi 6.", "$9=18+b$, więc $b=-9$."]
+trap = true

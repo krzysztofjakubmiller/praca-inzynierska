@@ -1,0 +1,66 @@
+title = "Kąty przy prostych równoległych"
+lead = "Rysuję dwie poziome proste równoległe i przecinam je ukośną. Szukam litery Z."
+
+[[sections]]
+title = "Co przenoszę?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Przy literze Z kąty wewnętrzne po przeciwnych stronach siecznej są równe. To kąty naprzemianległe.", "Przy tym samym ramieniu trapezu dwa kąty wewnętrzne sumują się do 180°. Ramię przecina równoległe podstawy."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Kąt", "Zależność", "Gdy znam 68°"]
+rows = [["Naprzemianległy", "Tyle samo", "68°"], ["Odpowiadający", "Tyle samo", "68°"], ["Wewnętrzny po tej samej stronie", "Do 180°", "112°"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Trapez równoramienny ma przy dłuższej podstawie kąt 57°. Ile stopni ma kąt przy krótszej?"
+steps = ["Wybieram to samo ramię i odejmuję $180-57=123$.", "Oba kąty przy krótszej podstawie są równe, więc każdy ma 123°."]
+answer = "$123$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Najpierw sprawdzam równoległość.", "W zwykłym trapezie kąty przy jednej podstawie mogą być różne. W ćwiczeniach wpisuję liczbę stopni."]
+
+[[exercises]]
+content = "Podaj wynik w stopniach. W trapezie przy jednym ramieniu jest kąt 71°. Podaj drugi przy tym ramieniu."
+kind = "liczba"
+answer = "$109$"
+steps = ["Razem dają 180°.", "$180-71=109$."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Równoległobok ma kąt 115°. Znajdź przeciwległy."
+kind = "liczba"
+answer = "$115$"
+steps = ["Sąsiedni ma 65°.", "Następny ma $180-65=115$°."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Kąt naprzemianległy do szukanego przy dwóch równoległych ma 42°. Znajdź szukany."
+kind = "liczba"
+answer = "$42$"
+steps = ["Rozpoznaję literę Z.", "Przenoszę 42°."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. W równoległoboku jeden kąt jest dwa razy większy od sąsiedniego. Podaj mniejszy."
+kind = "liczba"
+answer = "$60$"
+steps = ["$x+2x=180$.", "Dzielę przez 3 i mam 60°."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Przekątna prostokąta tworzy z dłuższym bokiem kąt 25°. Jaki kąt ostry tworzy z krótszym?"
+kind = "liczba"
+answer = "$65$"
+steps = ["Te boki są prostopadłe.", "Do 90° brakuje 65°."]
+trap = true

@@ -1,0 +1,66 @@
+title = "Którą wysokość biorę do pola?"
+lead = "Wybieram podstawę i szukam odcinka prostopadłego do niej."
+
+[[sections]]
+title = "Od podstawy do wysokości"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["W trójkącie prowadzę wysokość z przeciwległego wierzchołka. Czasem przedłużam bok.", "W trapezie mierzę odległość między równoległymi podstawami."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Figura", "Pole"]
+rows = [["Równoległobok", "$ah$"], ["Trójkąt", "$ah:2$"], ["Trapez", "$(a+b)h:2$"], ["Romb o przekątnych $e,f$", "$ef:2$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Podstawy trapezu mają 6 i 14 cm, wysokość 5 cm. Oblicz pole w cm²."
+steps = ["Dodaję podstawy $6+14=20$.", "Mnożę przez 5 i dzielę przez 2. Mam 50 cm²."]
+answer = "$50$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Skośny bok rzadko jest wysokością.", "W trójkącie połowę biorę tylko raz."]
+
+[[exercises]]
+content = "Prostokąt 7 na 8 cm. Ile ma cm²?"
+kind = "liczba"
+answer = "$56$"
+steps = ["W rzędzie mam 7 kwadratów jednostkowych.", "W 8 rzędach mam $7\\cdot8=56$."]
+trap = false
+
+[[exercises]]
+content = "Trójkąt ma podstawę 12 cm i wysokość na nią 9 cm. Podaj pole w cm²."
+kind = "liczba"
+answer = "$54$"
+steps = ["Mnożę $12\\cdot9=108$.", "Połowa to 54."]
+trap = false
+
+[[exercises]]
+content = "Pole równoległoboku wynosi 63 cm². Podaj wysokość w cm na bok 7 cm."
+kind = "liczba"
+answer = "$9$"
+steps = ["Zapisuję $7h=63$.", "Dzielę przez 7 i mam 9."]
+trap = false
+
+[[exercises]]
+content = "Przekątne rombu mają 10 i 16 cm. Podaj pole w cm²."
+kind = "liczba"
+answer = "$80$"
+steps = ["Mnożę $10\\cdot16=160$.", "Dzielę przez 2 i mam 80."]
+trap = false
+
+[[exercises]]
+content = "Wysokość trójkąta ma 4 cm i pada na bok 10 cm. Inny bok ma 5 cm. Podaj pole w cm²."
+kind = "liczba"
+answer = "$20$"
+steps = ["Dobieram do 4 bok 10.", "$4\\cdot10:2=20$."]
+trap = true

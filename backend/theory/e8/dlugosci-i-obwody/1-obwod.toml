@@ -1,0 +1,66 @@
+title = "Obchodzę figurę dookoła"
+lead = "Prowadzę palec po brzegu. Każdy odcinek na tej trasie liczę raz."
+
+[[sections]]
+title = "Jak znajduję brakujący bok?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Przeliczam długości na jedną jednostkę.", "W trójkącie prostokątnym zaznaczam najdłuższy bok $c$ naprzeciw kąta prostego. Stosuję $a^2+b^2=c^2$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Szukam", "Liczenie"]
+rows = [["Przeciwprostokątna", "$\\sqrt{a^2+b^2}$"], ["Przyprostokątna", "$\\sqrt{c^2-a^2}$"], ["Obwód trójkąta", "$a+b+c$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Trójkąt prostokątny ma boki 8 i 15 cm przy kącie prostym. Ile cm ma obwód?"
+steps = ["Dodaję kwadraty. $64+225=289$.", "Pierwiastkuję i mam 17 cm.", "Dodaję $8+15+17=40$ cm."]
+answer = "$40$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przekątna prostokąta biegnie wewnątrz. Nie dodaję jej do obwodu.", "Wspólna krawędź sklejonych figur znika z obu obwodów."]
+
+[[exercises]]
+content = "Kwadrat ma bok 12 cm. Podaj obwód w cm."
+kind = "liczba"
+answer = "$48$"
+steps = ["Mam cztery równe boki.", "$4\\cdot12=48$."]
+trap = false
+
+[[exercises]]
+content = "Prostokąt ma boki 3 dm i 7 cm. Ile cm ma obwód?"
+kind = "liczba"
+answer = "$74$"
+steps = ["Zamieniam 3 dm na 30 cm.", "$2(30+7)=74$."]
+trap = false
+
+[[exercises]]
+content = "Podaj długość przekątnej prostokąta 5 na 12 cm w cm."
+kind = "liczba"
+answer = "$13$"
+steps = ["Rysuję trójkąt stanowiący połowę prostokąta.", "$\\sqrt{25+144}=13$."]
+trap = false
+
+[[exercises]]
+content = "Przeciwprostokątna ma 10 cm, jeden krótszy bok 6 cm. Ile cm ma drugi krótszy bok?"
+kind = "liczba"
+answer = "$8$"
+steps = ["Odejmuję kwadraty $100-36=64$.", "$\\sqrt{64}=8$."]
+trap = false
+
+[[exercises]]
+content = "Sklejam dwa kwadraty o boku 7 cm wzdłuż całego boku. Ile cm ma obwód?"
+kind = "liczba"
+answer = "$42$"
+steps = ["Dwa obwody to 56 cm.", "Odejmuję długości dwóch sklejonych brzegów. $56-14=42$."]
+trap = true

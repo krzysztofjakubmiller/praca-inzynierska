@@ -1,0 +1,66 @@
+title = "Działania pisemne z przecinkiem"
+lead = "Przy dodawaniu ustawiam przecinki pod sobą. Przy mnożeniu najpierw je zasłaniam."
+
+[[sections]]
+title = "Jak ustawiam liczby?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["W dodawaniu i odejmowaniu dopisuję zera na końcu części dziesiętnej. Liczę od prawej.", "W mnożeniu dodaję liczby miejsc po przecinku w obu czynnikach. W dzieleniu przesuwam oba przecinki o tyle samo miejsc, aż dzielnik będzie całkowity."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Dodaję", "Jedności", "Dziesiąte", "Setne"]
+rows = [["$3{,}75$", "3", "7", "5"], ["$2{,}5$", "2", "5", "0"], ["Suma", "6", "2", "5"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz $3{,}75+2{,}5$."
+steps = ["W setnych dodaję $5+0=5$.", "W dziesiątych mam $7+5=12$. Piszę 2 i przenoszę jedną całość.", "W kolumnie jedności wpisuję $3+2+1=6$. Odczytuję $6{,}25$."]
+answer = "$\\frac{25}{4}$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["W liczbie $2{,}5$ piątka oznacza pięć dziesiątych.", "Przy dzieleniu przez liczbę mniejszą od jedności wynik dodatni może wzrosnąć."]
+
+[[exercises]]
+content = "Oblicz $8{,}04+1{,}6$."
+kind = "liczba"
+answer = "$\\frac{241}{25}$"
+steps = ["Dopisuję zero do $1{,}60$.", "Dodaję setne, dziesiąte i jedności. Mam $9{,}64$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $7-2{,}35$."
+kind = "liczba"
+answer = "$\\frac{93}{20}$"
+steps = ["Piszę $7{,}00$. Rozmieniam jedność na 9 dziesiątych i 10 setnych.", "Od prawej dostaję 5, 6 i 4. Mam $4{,}65$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $1{,}2\\cdot3{,}5$."
+kind = "liczba"
+answer = "$\\frac{21}{5}$"
+steps = ["Mnożę $12\\cdot35=420$.", "Odliczam dwa miejsca i mam $4{,}20$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $15{,}6:3$."
+kind = "liczba"
+answer = "$\\frac{26}{5}$"
+steps = ["Dzielę 15 przez 3 i wpisuję 5 oraz przecinek.", "Sześć dziesiątych dzielę przez 3. Wynik to $5{,}2$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz $2{,}4:0{,}06$."
+kind = "liczba"
+answer = "$40$"
+steps = ["Przesuwam oba przecinki w prawo o dwa miejsca.", "$240:6=40$."]
+trap = true

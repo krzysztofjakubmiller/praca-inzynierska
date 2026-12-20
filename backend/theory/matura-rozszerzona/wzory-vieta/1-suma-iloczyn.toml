@@ -1,0 +1,66 @@
+title = "Co wiem bez liczenia pierwiastków?"
+lead = "Gdy pytanie dotyczy obu pierwiastków naraz, najpierw zapisuję ich sumę i iloczyn."
+
+[[sections]]
+title = "Dwie liczby wystarczą"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Dla $ax^2+bx+c=0$ sprawdzam $a\\ne0$ i $\\Delta\\ge0$. Przy dwóch różnych pierwiastkach potrzebuję $\\Delta>0$.", "Oznaczam $S=x_1+x_2=-b/a$ i $P=x_1x_2=c/a$."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Szukam", "Liczenie"]
+rows = [["$x_1^2+x_2^2$", "$S^2-2P$"], ["$(x_1-x_2)^2$", "$S^2-4P$"], ["$1/x_1+1/x_2$", "$S/P$ dla $P\\ne0$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Oblicz sumę kwadratów pierwiastków $2x^2-10x+8=0$."
+steps = ["Mam $\\Delta=36$, $S=5$, $P=4$.", "Rozwijam kwadrat sumy i odejmuję dwa iloczyny. $25-8=17$."]
+answer = "$17$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Przy sumie odwracam znak współczynnika $b$.", "Dodatni iloczyn może oznaczać dwa ujemne pierwiastki."]
+
+[[exercises]]
+content = "Podaj sumę pierwiastków $3x^2+9x+6=0$."
+kind = "liczba"
+answer = "$-3$"
+steps = ["$\\Delta=9$.", "$S=-9/3=-3$."]
+trap = false
+
+[[exercises]]
+content = "Podaj iloczyn pierwiastków $2x^2-x-3=0$."
+kind = "liczba"
+answer = "$-\\frac{3}{2}$"
+steps = ["$\\Delta=25$.", "$P=-3/2$."]
+trap = false
+
+[[exercises]]
+content = "Oblicz kwadrat różnicy pierwiastków $x^2-7x+10=0$."
+kind = "liczba"
+answer = "$9$"
+steps = ["$\\Delta=9$, $S=7$, $P=10$.", "$49-40=9$."]
+trap = false
+
+[[exercises]]
+content = "Dla $x^2-6x+8=0$ oblicz sumę odwrotności pierwiastków."
+kind = "liczba"
+answer = "$\\frac{3}{4}$"
+steps = ["$\\Delta=4$, $P=8$ jest niezerowe.", "$S/P=6/8=3/4$."]
+trap = false
+
+[[exercises]]
+content = "Dla ilu całkowitych $m$ równanie $x^2-mx+4=0$ ma dwa różne dodatnie pierwiastki, gdy $-6\\le m\\le6$?"
+kind = "liczba"
+answer = "$2$"
+steps = ["Potrzebuję $m^2>16$ i $m>0$, bo iloczyn już jest dodatni.", "Zostają 5 i 6."]
+trap = true

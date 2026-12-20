@@ -1,0 +1,66 @@
+title = "Gdzie schował się kąt?"
+lead = "Zanim zacznę liczyć, szukam prostej albo dwóch równych boków."
+
+[[sections]]
+title = "Co zaznaczam?"
+
+[[sections.blocks]]
+type = "kroki"
+steps = ["Przy przecięciu prostych koloruję kąty leżące naprzeciwko siebie. Są równe.", "W trójkącie równoramiennym oś symetrii dzieli kąt między ramionami na połowy. Kąty przy podstawie są równe."]
+
+[[sections.blocks]]
+type = "tabela"
+head = ["Układ", "Co wiem"]
+rows = [["Kąty przyległe", "Razem $180°$"], ["Pełny obrót", "$360°$"], ["Wnętrze trójkąta", "$180°$"]]
+
+[[sections]]
+title = "Przykład"
+
+[[sections.blocks]]
+type = "przyklad"
+task = "Kąt między ramionami trójkąta równoramiennego ma 74°. Ile stopni ma kąt przy podstawie?"
+steps = ["Odejmuję $180-74=106$.", "Dzielę resztę na dwa równe kąty. $106:2=53$."]
+answer = "$53$"
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = ["Kąty wierzchołkowe mają wspólny wierzchołek i leżą naprzeciw siebie. Sam wspólny wierzchołek nie wystarcza.", "W zadaniach wpisuję liczbę stopni."]
+
+[[exercises]]
+content = "Jeden kąt ma 39°. Ile stopni ma przyległy?"
+kind = "liczba"
+answer = "$141$"
+steps = ["Widzę prostą.", "Odejmuję $180-39=141$."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Trzy kąty wokół punktu wypełniają pełny obrót. Dwa mają 120° i 95°. Znajdź trzeci."
+kind = "liczba"
+answer = "$145$"
+steps = ["Dodaję $120+95=215$.", "Brakuje $360-215=145$."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Jeden kąt ostry trójkąta prostokątnego ma 32°. Znajdź drugi ostry."
+kind = "liczba"
+answer = "$58$"
+steps = ["Po odjęciu kąta prostego zostaje 90°.", "Liczę $90-32=58$."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Oś symetrii trójkąta równoramiennego dzieli kąt między ramionami na części po 28°. Znajdź cały ten kąt."
+kind = "liczba"
+answer = "$56$"
+steps = ["Mam dwie połowy.", "Dodaję $28+28=56$."]
+trap = false
+
+[[exercises]]
+content = "Podaj wynik w stopniach. Kąt przy podstawie trójkąta równoramiennego ma 74°. Znajdź kąt między ramionami."
+kind = "liczba"
+answer = "$32$"
+steps = ["Tym razem znam jeden z dwóch równych kątów.", "Odejmuję oba. $180-148=32$."]
+trap = true
