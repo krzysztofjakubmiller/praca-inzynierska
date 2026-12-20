@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { API_URL, authorization } from '@/access'
+import { API_URL } from '@/access'
 import { EXAMS, type Exam } from '@/config/exams'
 
 export type DailyReviews = 'malo' | 'srednio' | 'duzo'
@@ -27,7 +27,7 @@ function send(init: RequestInit = {}): Promise<Response> {
   return fetch(`${API_URL}/api/profile`, {
     ...init,
     credentials: 'include',
-    headers: { ...authorization('access'), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   })
 }
 
@@ -65,7 +65,6 @@ export interface StatsIn {
 export async function loadStats(exam: string): Promise<StatsIn> {
   const response = await fetch(`${API_URL}/api/profile/stats/${exam}`, {
     credentials: 'include',
-    headers: authorization('access'),
   })
   if (!response.ok) throw new Error(`backend odpowiedział kodem ${response.status}`)
   return response.json()

@@ -304,7 +304,8 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
           <ArrowIcon />
         </RouterLink>
       </div>
-      <p class="va-foot__year">{{ year }}</p>
+      <!-- Wejście do zajezdni dla administratora, celowo niepodpisane. -->
+      <RouterLink class="va-foot__year" :to="{ name: 'depot' }">{{ year }}</RouterLink>
     </footer>
   </div>
 </template>
@@ -893,8 +894,10 @@ onBeforeUnmount(() => window.clearTimeout(pickTimer))
 }
 
 .va-foot__year {
+  justify-self: start;
   color: var(--ink-soft);
   font-size: 0.9375rem;
+  text-decoration: none;
 }
 
 @media (min-width: 40rem) {

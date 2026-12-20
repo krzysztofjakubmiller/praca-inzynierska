@@ -20,7 +20,6 @@ from app import (
     survey,
     theory,
 )
-from app.access import require_password
 from app.db import get_session
 
 app = FastAPI()
@@ -50,12 +49,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["Authorization", "Content-Type"],
 )
-
-
-# Frontend sprawdza tu hasło wpisane na stronie wejścia, zanim zapamięta je w przeglądarce.
-@app.get("/api/access", status_code=204, dependencies=[Depends(require_password)])
-def check_access():
-    pass
 
 
 @app.get("/api/health")

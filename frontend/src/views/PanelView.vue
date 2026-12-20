@@ -147,7 +147,7 @@ function startReview() {
   <main class="panel">
     <header class="panel__header">
       <h1>Panel</h1>
-      <RouterLink :to="{ name: 'home' }">Wszystkie strony</RouterLink>
+      <RouterLink :to="{ name: 'depot' }">Wszystkie strony</RouterLink>
     </header>
     <PanelTabs />
 

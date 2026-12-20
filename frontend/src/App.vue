@@ -25,7 +25,7 @@ function reload() {
 // hasła i płatność mają własne, stałe kolory. Panel właściciela ma kolory aplikacji, ale zawsze
 // jasne, bo porównuje odczyt ze zdjęciem strony arkusza. Te same reguły ma skrypt w index.html.
 const FIXED_LOOK =
-  /^\/(wizytowka3?|ankieta|style|logowanie|rejestracja|platnosc|potwierdz-adres|nie-pamietam-hasla|nowe-haslo)(\/|$)/
+  /^\/($|(wizytowka3?|ankieta|style|logowanie|rejestracja|platnosc|potwierdz-adres|nie-pamietam-hasla|nowe-haslo)(\/|$))/
 const OWNER_PANEL = /^\/panel(\/|$)/
 const fixedLook = computed(() => FIXED_LOOK.test(route.path))
 const ownerPanel = computed(() => OWNER_PANEL.test(route.path))

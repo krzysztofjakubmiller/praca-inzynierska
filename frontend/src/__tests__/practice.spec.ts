@@ -46,8 +46,7 @@ afterEach(() => {
 })
 
 describe('practice api', () => {
-  it('asks for the next task of a topic with the session cookie and the access password', async () => {
-    localStorage.setItem('haslo-dostepu', 'sekret')
+  it('asks for the next task of a topic with the session cookie', async () => {
     answer(200, { task: TASK, left: 3 })
 
     await expect(
@@ -59,7 +58,7 @@ describe('practice api', () => {
         method: 'GET',
         body: undefined,
         credentials: 'include',
-        headers: { Authorization: 'Bearer sekret', 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
       },
     )
   })

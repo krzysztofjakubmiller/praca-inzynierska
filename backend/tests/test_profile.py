@@ -14,7 +14,7 @@ KEY = "klucz-sesji-testowej"
 # Profil jest za hasłem do aplikacji, a klient z conftest domyślnie wysyła hasło panelu.
 @pytest.fixture
 def client(client):
-    client.headers["Authorization"] = "Bearer haslo-testowe"
+    del client.headers["Authorization"]
     return client
 
 
@@ -57,12 +57,6 @@ def test_profile_requires_login(client):
 
     assert response.status_code == 401
     assert response.json()["detail"] == ["Nie zalogowano."]
-
-
-def test_profile_needs_the_access_password(client, account):
-    del client.headers["Authorization"]
-
-    assert get_profile(client).status_code == 401
 
 
 def test_new_account_gets_the_default_profile(client, account):

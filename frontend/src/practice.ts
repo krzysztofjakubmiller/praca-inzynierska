@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { API_URL, authorization } from '@/access'
+import { API_URL } from '@/access'
 import type { Figures } from '@/figures'
 import type { Difficulty, MapProgress } from '@/maps/types'
 
@@ -111,7 +111,7 @@ export function sendTo(url: string, body?: object): Promise<Response> {
     method: body ? 'POST' : 'GET',
     body: body ? JSON.stringify(body) : undefined,
     credentials: 'include',
-    headers: { ...authorization('access'), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   })
 }
 

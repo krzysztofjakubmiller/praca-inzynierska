@@ -24,8 +24,7 @@ afterEach(() => {
 })
 
 describe('register', () => {
-  it('sends the form with the session cookie and the access password', async () => {
-    localStorage.setItem('haslo-dostepu', 'sekret')
+  it('sends the form with the session cookie', async () => {
     answer(202, { email: 'ola@example.com' })
 
     await expect(register('ola@example.com', 'dlugie-haslo-123', true)).resolves.toBeNull()
@@ -37,7 +36,7 @@ describe('register', () => {
         accepted_terms: true,
       }),
       credentials: 'include',
-      headers: { Authorization: 'Bearer sekret', 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
     })
   })
 
@@ -115,8 +114,7 @@ describe('logOut', () => {
 })
 
 describe('logInWithGoogle', () => {
-  it('sends the Google token with the session cookie and the access password', async () => {
-    localStorage.setItem('haslo-dostepu', 'sekret')
+  it('sends the Google token with the session cookie', async () => {
     answer(204)
 
     await expect(logInWithGoogle('token-od-google')).resolves.toBeNull()
@@ -124,7 +122,7 @@ describe('logInWithGoogle', () => {
       method: 'POST',
       body: JSON.stringify({ credential: 'token-od-google' }),
       credentials: 'include',
-      headers: { Authorization: 'Bearer sekret', 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
     })
   })
 })

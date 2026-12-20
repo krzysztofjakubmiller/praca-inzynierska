@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import TopicTasksView from '../TopicTasksView.vue'
 import type { TopicTask, TopicTasks } from '@/practice'
+import { profile, type Profile } from '@/profile'
 import router from '@/router'
 
 const TASK: TopicTask = {
@@ -45,6 +46,8 @@ afterEach(() => {
 
 async function open() {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(DATA))))
+  // Router wpuszcza na strony egzaminu tylko zalogowanego ucznia z biletem.
+  profile.value = { exams: ['matura-podstawowa'] } as Profile
   await router.push({
     name: 'topic-tasks',
     params: { exam: 'matura-podstawowa', topic: 'logarytmy' },

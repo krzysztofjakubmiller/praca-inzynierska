@@ -15,7 +15,7 @@ def test_task_without_template_gives_null(client, session):
 
 def test_template_requires_panel_password(client, session):
     task = make_task(session, **POWERS)
-    client.headers["Authorization"] = "Bearer haslo-testowe"
+    client.headers["Authorization"] = "Bearer zle-haslo"
 
     assert client.get(f"/api/panel/tasks/{task.id}/template").status_code == 401
 

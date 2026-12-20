@@ -1,4 +1,4 @@
-import { API_URL, authorization } from '@/access'
+import { API_URL } from '@/access'
 import {
   failure,
   type AnswerFormat,
@@ -546,7 +546,7 @@ async function request<T>(
   const response = await fetch(`${API_URL}/api/sheets${path}`, {
     ...(send && { method: send.method, body: JSON.stringify(send.body) }),
     credentials: 'include',
-    headers: { ...authorization('access'), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   })
   if (!response.ok) throw await failure(response)
   // Usunięcie nie ma treści odpowiedzi.

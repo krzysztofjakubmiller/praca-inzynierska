@@ -42,7 +42,6 @@ describe('panelApi', () => {
   })
 
   it('sends the saved panel password', async () => {
-    localStorage.setItem('haslo-dostepu', 'sekret')
     localStorage.setItem('haslo-panelu', 'sekret-panelu')
     answer(200, [])
 
@@ -54,13 +53,11 @@ describe('panelApi', () => {
   })
 
   it('forgets a rejected panel password and asks for it again', async () => {
-    localStorage.setItem('haslo-dostepu', 'sekret')
     localStorage.setItem('haslo-panelu', 'stare')
     answer(401, { detail: ['złe hasło panelu'] })
 
     await expect(panelApi.options()).rejects.toEqual(new Rejected(['złe hasło panelu']))
     expect(localStorage.getItem('haslo-panelu')).toBeNull()
-    expect(localStorage.getItem('haslo-dostepu')).toBe('sekret')
     expect(router.currentRoute.value.name).toBe('panel-access')
   })
 

@@ -19,8 +19,6 @@ services:
         fromDatabase:
           name: matma-db
           property: connectionString
-      - key: ACCESS_PASSWORD
-        sync: false
       - key: PANEL_PASSWORD
         sync: false
       - key: FRONTEND_ORIGINS

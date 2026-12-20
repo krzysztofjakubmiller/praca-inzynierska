@@ -1,10 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { savedPassword } from '@/access'
-import type { Exam } from '@/config/exams'
+import { EXAM_PAGES, type Exam } from '@/config/exams'
 import { PRODUCT_NAME } from '@/config/product'
-import { rememberExam } from '@/lastExam'
+import { accountExamId, lastExam, rememberExam } from '@/lastExam'
 import { blockedClicks } from '@/landing2/survey'
 import { BASIC_MAP, E8_MAP, EXTENDED_MAP } from '@/maps'
+import { profile, refreshProfile } from '@/profile'
 import { BASIC_DEMO_PROGRESS, BASIC_DEMO_SHEETS } from '@/maps/basic/demoProgress'
 import { EXTENDED_DEMO_PROGRESS, EXTENDED_DEMO_SHEETS } from '@/maps/extended/demoProgress'
 import { E8_DEMO_PROGRESS, E8_DEMO_SHEETS } from '@/maps/e8/demoProgress'
@@ -14,8 +15,9 @@ declare module 'vue-router' {
     title?: string
     panel?: boolean
     exam?: Exam['id']
+    /** Strona dostępna bez logowania. */
     public?: boolean
-    /** Strona z ankiety wizytówek, oglądana bez hasła dostępu. */
+    /** Strona z ankiety wizytówek. */
     survey?: boolean
   }
 }
@@ -26,8 +28,13 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: () => import('@/views/StartView.vue'),
-      meta: { title: 'Strony' },
+      component: () => import('@/views/landing3/PageA35.vue'),
+    },
+    {
+      path: '/zajezdnia',
+      name: 'depot',
+      component: () => import('@/views/DepotView.vue'),
+      meta: { title: 'Zajezdnia', panel: true },
     },
     {
       path: '/archiwum',
@@ -36,32 +43,24 @@ const router = createRouter({
       meta: { title: 'Archiwum', panel: true },
     },
     {
-      path: '/haslo',
-      name: 'access',
-      component: () => import('@/views/AccessView.vue'),
-      props: { kind: 'access' },
-      meta: { title: 'Wejście' },
-    },
-    {
       path: '/panel/haslo',
       name: 'panel-access',
       component: () => import('@/views/AccessView.vue'),
-      props: { kind: 'panel' },
-      meta: { title: 'Panel' },
+      meta: { title: 'Panel', public: true },
     },
     {
       path: '/logowanie',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
       props: { mode: 'login' },
-      meta: { title: 'Logowanie' },
+      meta: { title: 'Logowanie', public: true },
     },
     {
       path: '/rejestracja',
       name: 'register',
       component: () => import('@/views/LoginView.vue'),
       props: { mode: 'register' },
-      meta: { title: 'Rejestracja' },
+      meta: { title: 'Rejestracja', public: true },
     },
     {
       path: '/konto',
@@ -99,20 +98,20 @@ const router = createRouter({
       name: 'account-drafts',
       component: () => import('@/views/account2/Account2View.vue'),
       props: (route) => ({ variant: route.params.variant || '1' }),
-      meta: { title: 'Wersje konta' },
+      meta: { title: 'Wersje konta', panel: true },
     },
     {
       path: '/demo/postep/:exam(matura-podstawowa|matura-rozszerzona)',
       name: 'demo-progress',
       component: () => import('@/views/DemoProgressView.vue'),
       props: true,
-      meta: { title: 'Przykładowy postęp' },
+      meta: { title: 'Przykładowy postęp', public: true },
     },
     {
       path: '/demo/zadanie',
       name: 'demo-task',
       component: () => import('@/views/DemoTaskView.vue'),
-      meta: { title: 'Przykładowe zadanie' },
+      meta: { title: 'Przykładowe zadanie', public: true },
     },
     {
       path: '/analiza/:exam(matura-podstawowa|matura-rozszerzona|e8)',
@@ -125,19 +124,19 @@ const router = createRouter({
       path: '/potwierdz-adres',
       name: 'confirm-email',
       component: () => import('@/views/ConfirmEmailView.vue'),
-      meta: { title: 'Potwierdzenie adresu' },
+      meta: { title: 'Potwierdzenie adresu', public: true },
     },
     {
       path: '/nie-pamietam-hasla',
       name: 'password-link',
       component: () => import('@/views/PasswordLinkView.vue'),
-      meta: { title: 'Ustaw hasło' },
+      meta: { title: 'Ustaw hasło', public: true },
     },
     {
       path: '/nowe-haslo',
       name: 'new-password',
       component: () => import('@/views/NewPasswordView.vue'),
-      meta: { title: 'Nowe hasło' },
+      meta: { title: 'Nowe hasło', public: true },
     },
     {
       path: '/regulamin',
@@ -152,10 +151,11 @@ const router = createRouter({
       meta: { title: 'Polityka prywatności', public: true },
     },
     {
-      // Wybrana wizytówka 3.5. Poprzednia strona została tylko w ankiecie, jako wariant E.
+      // Ta sama wizytówka co pod /, ale bez przenoszenia zalogowanego na jego mapę.
       path: '/wizytowka',
       name: 'landing',
       component: () => import('@/views/landing3/PageA35.vue'),
+      meta: { public: true },
     },
     {
       path: '/ankieta',
@@ -175,17 +175,17 @@ const router = createRouter({
       name: 'variants-3',
       component: () => import('@/views/landing3/VariantsIndex.vue'),
       props: (route) => ({ tab: route.params.tab || 'strony' }),
-      meta: { title: 'Wizytówka 3.0' },
+      meta: { title: 'Wizytówka 3.0', panel: true },
     },
     {
       path: '/wizytowka3/a',
       component: () => import('@/views/landing3/PageA.vue'),
-      meta: { title: 'Stacje w kolorze 3.0' },
+      meta: { title: 'Stacje w kolorze 3.0', panel: true },
     },
     {
       path: '/wizytowka3/a35',
       component: () => import('@/views/landing3/PageA35.vue'),
-      meta: { title: 'Stacje w kolorze 3.5' },
+      meta: { title: 'Stacje w kolorze 3.5', panel: true },
     },
     {
       // Dawne adresy dwóch wariantów kasownika, zanim wybrany został ten z przyciskami.
@@ -195,59 +195,59 @@ const router = createRouter({
     {
       path: '/wizytowka3/b',
       component: () => import('@/views/landing3/PageB.vue'),
-      meta: { title: 'Tablica odjazdów 3.0' },
+      meta: { title: 'Tablica odjazdów 3.0', panel: true },
     },
     {
       path: '/wizytowka3/zeszyt',
       component: () => import('@/views/landing3/PageNotebook.vue'),
-      meta: { title: 'Zeszyt w kratkę' },
+      meta: { title: 'Zeszyt w kratkę', panel: true },
     },
     {
       path: '/wizytowka3/telefon',
       component: () => import('@/views/landing3/PagePhone.vue'),
-      meta: { title: 'Aplikacja w telefonie' },
+      meta: { title: 'Aplikacja w telefonie', panel: true },
     },
     {
       path: '/wizytowka3/:look(a|b)/:screen(logowanie|mapa|zadanie)',
       component: () => import('@/views/landing3/AppScreen.vue'),
       props: true,
-      meta: { title: 'Ekran aplikacji' },
+      meta: { title: 'Ekran aplikacji', public: true },
     },
     {
       path: '/wizytowka3/mapa/:variant(1|2|3|4|5)',
       component: () => import('@/views/landing3/MapLab.vue'),
       props: true,
-      meta: { title: 'Mapa tematów: wariant' },
+      meta: { title: 'Mapa tematów: wariant', panel: true },
     },
     {
       path: '/wizytowka3/bilet/:variant(1|2|3|4|5|6)',
       component: () => import('@/views/landing3/TicketLab.vue'),
       props: true,
-      meta: { title: 'Bilet: wariant' },
+      meta: { title: 'Bilet: wariant', panel: true },
     },
     {
       path: '/style',
       name: 'styles',
       component: () => import('@/views/styles/StylesIndex.vue'),
-      meta: { title: 'Style stron' },
+      meta: { title: 'Style stron', panel: true },
     },
     {
       path: '/style/tablica/logowanie',
       name: 'style-board-login',
       component: () => import('@/views/styles/BoardLogin.vue'),
-      meta: { title: 'Tablica: logowanie' },
+      meta: { title: 'Tablica: logowanie', panel: true },
     },
     {
       path: '/style/tablica/mapa',
       name: 'style-board-map',
       component: () => import('@/views/styles/BoardMap.vue'),
-      meta: { title: 'Tablica: mapa' },
+      meta: { title: 'Tablica: mapa', panel: true },
     },
     {
       path: '/style/tablica/zadanie',
       name: 'style-board-task',
       component: () => import('@/views/styles/BoardTask.vue'),
-      meta: { title: 'Tablica: zadanie' },
+      meta: { title: 'Tablica: zadanie', panel: true },
     },
     {
       path: '/panel',
@@ -333,13 +333,13 @@ const router = createRouter({
       path: '/platnosc',
       name: 'payment',
       component: () => import('@/views/PaymentView.vue'),
-      meta: { title: 'Bilety' },
+      meta: { title: 'Bilety', public: true },
     },
     {
       path: '/wkrotce',
       name: 'coming-soon',
       component: () => import('@/views/ComingSoonView.vue'),
-      meta: { title: 'Wkrótce' },
+      meta: { title: 'Wkrótce', public: true },
     },
     {
       path: '/matura-podstawowa',
@@ -464,7 +464,7 @@ const router = createRouter({
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
-      meta: { title: 'Nie ma takiej strony' },
+      meta: { title: 'Nie ma takiej strony', public: true },
     },
   ],
   scrollBehavior(to, _from, savedPosition) {
@@ -478,22 +478,33 @@ const router = createRouter({
   },
 })
 
-// Do czasu logowania każda strona jest za hasłem, a panel za drugim. Tu sprawdzamy tylko, czy
-// jakieś zapamiętano; czy jest dobre, rozstrzyga backend przy wejściu i przy zapytaniach panelu.
-// Regulamin i polityka prywatności są publiczne, bo czyta się je przed założeniem konta.
-router.beforeEach((to, from) => {
-  if (!to.meta.public && to.name !== 'access' && !savedPassword('access')) {
-    // Oceniający wizytówki nie ma hasła, więc przycisk do aplikacji zostawia go na stronie,
-    // a dymek ankiety wyjaśnia dlaczego.
-    if (from.meta.survey) {
-      blockedClicks.value++
-      return false
-    }
-    return { name: 'access', query: { dalej: to.fullPath } }
-  }
-  if (to.meta.panel && !savedPassword('panel')) {
+// Z ankiety wizytówek wolno przejść tylko do tych stron. Przycisk do aplikacji zostawia
+// oceniającego na miejscu, a dymek ankiety wyjaśnia dlaczego.
+const OPEN_FROM_SURVEY = ['survey', 'survey-page', 'terms', 'privacy']
+
+// Tu sprawdzamy tylko, czy ktoś jest zalogowany i czy zapamiętano hasło panelu. Czy wolno mu
+// czytać dane, rozstrzyga backend przy każdym zapytaniu.
+router.beforeEach(async (to, from) => {
+  if (to.meta.panel) {
+    if (savedPassword()) return
     return { name: 'panel-access', query: { dalej: to.fullPath } }
   }
+  if (from.meta.survey && !profile.value && !OPEN_FROM_SURVEY.includes(String(to.name))) {
+    blockedClicks.value++
+    return false
+  }
+  // Kto na tym urządzeniu nie otworzył jeszcze mapy, widzi wizytówkę bez czekania na serwer.
+  const start = to.name === 'home'
+  if (to.meta.public || (start && !lastExam.value)) return
+  try {
+    if (!profile.value) await refreshProfile()
+  } catch {
+    // Strona sama pokaże, że serwer nie odpowiada.
+    return
+  }
+  if (start) return profile.value ? EXAM_PAGES[accountExamId.value] : undefined
+  if (!profile.value) return { name: 'login', query: { dalej: to.fullPath } }
+  if ((to.meta.exam || to.params.exam) && !profile.value.exams.length) return { name: 'payment' }
 })
 
 router.afterEach((to, _from, failure) => {

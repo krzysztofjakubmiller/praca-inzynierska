@@ -6,7 +6,6 @@ import { profile, type Profile } from '@/profile'
 import router from '@/router'
 
 beforeAll(() => {
-  localStorage.setItem('haslo-dostepu', 'sekret')
   // Router przewija stronę po każdej zmianie adresu, a jsdom nie umie przewijać.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })

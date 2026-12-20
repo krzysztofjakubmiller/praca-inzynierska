@@ -2,9 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { logIn, logInWithGoogle, register, type Problem } from '@/account'
-import { EXAMS, type Exam } from '@/config/exams'
+import { EXAMS, EXAM_PAGES, type Exam } from '@/config/exams'
 import { PRODUCT_NAME } from '@/config/product'
 import { usePageGround } from '@/landing2/pageGround'
+import { accountExamId } from '@/lastExam'
+import { refreshProfile } from '@/profile'
 import { purchasedExam } from '@/purchase'
 import GoogleButton from '@/components/account/GoogleButton.vue'
 import PasswordField from '@/components/account/PasswordField.vue'
@@ -73,15 +75,19 @@ async function send(attempt: () => Promise<Problem | null>, onSuccess: () => unk
   }
 }
 
-function openAccount() {
+// Po zalogowaniu wraca strona, z której ktoś tu trafił, a bez niej mapa.
+async function openApp() {
+  if (purchased.value) return router.replace({ name: 'payment', query: route.query })
+  await refreshProfile()
+  const next = route.query.dalej
   return router.replace(
-    purchased.value ? { name: 'payment', query: route.query } : { name: 'account' },
+    typeof next === 'string' && /^\/(?!\/)/.test(next) ? next : EXAM_PAGES[accountExamId.value],
   )
 }
 
 function submitForm() {
   if (props.mode === 'login') {
-    return send(() => logIn(email.value, password.value), openAccount)
+    return send(() => logIn(email.value, password.value), openApp)
   }
   return send(
     () => register(email.value, password.value, acceptedTerms.value),
@@ -94,11 +100,11 @@ function submitForm() {
 // Link z maila mógł zostać otwarty na telefonie, który zalogował tylko siebie. Ta karta wciąż
 // pamięta adres i hasło z formularza, więc wystarczy nimi się zalogować.
 function logInAfterConfirming() {
-  return send(() => logIn(email.value, password.value), openAccount)
+  return send(() => logIn(email.value, password.value), openApp)
 }
 
 function submitGoogle(credential: string) {
-  return send(() => logInWithGoogle(credential), openAccount)
+  return send(() => logInWithGoogle(credential), openApp)
 }
 </script>
 

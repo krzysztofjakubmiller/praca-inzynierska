@@ -28,7 +28,7 @@ COOKIE = {"Cookie": f"session={KEY}"}
 
 @pytest.fixture
 def client(client):
-    client.headers["Authorization"] = "Bearer haslo-testowe"
+    del client.headers["Authorization"]
     return client
 
 

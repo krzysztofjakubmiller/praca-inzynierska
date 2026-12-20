@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password, require_password
+from app.access import require_panel_password
 from app.accounts import current_account
 from app.db import get_session
 from app.grading import clean_explanation
@@ -45,7 +45,7 @@ from app.sheet_compositions import (
 )
 from app.variants import checked_template, is_variant, pick_variant, task_with_variant
 
-router = APIRouter(prefix="/api/sheets", dependencies=[Depends(require_password)])
+router = APIRouter(prefix="/api/sheets")
 panel_router = APIRouter(
     prefix="/api/panel/sheets", dependencies=[Depends(require_panel_password)]
 )

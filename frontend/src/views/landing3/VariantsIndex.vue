@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PRODUCT_NAME } from '@/config/product'
 import { TABS, VARIANTS, type TabId } from '@/landing3/variants'
 
 // Lista stron wizytówki 3.0, do wglądu za hasłem. Nie należy do ankiety.
@@ -19,7 +18,7 @@ const active = computed(() => TABS.find((item) => item.id === props.tab)!)
   <main class="v3">
     <header class="v3__head">
       <p class="v3__brand">
-        <RouterLink :to="{ name: 'home' }">{{ PRODUCT_NAME }}</RouterLink>
+        <RouterLink :to="{ name: 'archive' }">Archiwum</RouterLink>
       </p>
       <h1 class="v3__title">Wizytówka 3.0</h1>
     </header>

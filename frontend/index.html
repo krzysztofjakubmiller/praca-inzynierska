@@ -21,7 +21,7 @@
       // stałym wyglądem pomija ta sama reguła co w App.vue, która potem ustawia resztę.
       try {
         if (
-          !/^\/(wizytowka3?|ankieta|style|logowanie|rejestracja|platnosc|potwierdz-adres|nie-pamietam-hasla|nowe-haslo)(\/|$)/.test(
+          !/^\/($|(wizytowka3?|ankieta|style|logowanie|rejestracja|platnosc|potwierdz-adres|nie-pamietam-hasla|nowe-haslo)(\/|$))/.test(
             location.pathname,
           )
         ) {

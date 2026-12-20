@@ -25,7 +25,7 @@ const withKey = ref(false)
 const practice = computed(() => props.previewId && props.edition === 'dom' && props.exam === 'matura-podstawowa')
 const canShowKey = computed(() => owner && (!(props.previewId && props.edition === 'dom') || practice.value))
 // Klucz drukuje tylko właściciel; uczeń mógłby go pobrać w trakcie arkusza.
-const owner = savedPassword('panel') !== null
+const owner = savedPassword() !== null
 const offline = ref(false)
 // Miejsce na rozwiązanie w milimetrach, według id zadania (fitToPages).
 const room = ref<Record<number, number>>({})

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 
-// Strona tymczasowa na czas budowy aplikacji: szybkie przejście do każdej strony. Stare strony
-// są w archiwum, za hasłem panelu.
+// Skróty dla administratora: szybkie przejście do każdej strony, panelu i archiwum.
 const PAGES: { label: string; to: RouteLocationRaw }[] = [
+  { label: 'Wizytówka', to: { name: 'landing' } },
   { label: 'Matura podstawowa (mapa tematów)', to: { name: 'basic-matura' } },
   { label: 'Matura rozszerzona (mapa tematów)', to: { name: 'extended-matura' } },
   { label: 'Egzamin ósmoklasisty (mapa tematów)', to: { name: 'e8-exam' } },
@@ -18,18 +18,19 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
 </script>
 
 <template>
-  <main class="start">
-    <h1>Strony</h1>
-    <ul class="start__list">
+  <main class="depot">
+    <h1>Zajezdnia</h1>
+    <ul class="depot__list">
       <li v-for="page in PAGES" :key="page.label">
         <RouterLink :to="page.to">{{ page.label }}</RouterLink>
       </li>
     </ul>
 
-    <section class="start__admin">
-      <p>Dostęp tylko po wpisaniu hasła administratora:</p>
-      <ul class="start__list">
+    <section class="depot__admin">
+      <h2>Administrator</h2>
+      <ul class="depot__list">
         <li><RouterLink :to="{ name: 'panel' }">Panel właściciela</RouterLink></li>
+        <li><RouterLink :to="{ name: 'panel-survey' }">Wyniki ankiety</RouterLink></li>
         <li><RouterLink :to="{ name: 'archive' }">Archiwum</RouterLink></li>
       </ul>
     </section>
@@ -37,7 +38,7 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
 </template>
 
 <style scoped>
-.start {
+.depot {
   display: grid;
   gap: 1.5rem;
   max-width: 40rem;
@@ -45,12 +46,12 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
   padding: var(--gutter);
 }
 
-.start h1 {
+.depot h1 {
   font-size: 2rem;
   font-weight: 800;
 }
 
-.start__admin {
+.depot__admin {
   display: grid;
   gap: 0.75rem;
   margin-top: 1.5rem;
@@ -58,11 +59,12 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
   border-top: 1px solid var(--hairline);
 }
 
-.start__admin p {
-  color: var(--ink-soft);
+.depot__admin h2 {
+  font-size: 1.35rem;
+  font-weight: 750;
 }
 
-.start__list {
+.depot__list {
   display: grid;
   gap: 0.75rem;
   font-size: 1.15rem;

@@ -30,13 +30,12 @@ afterEach(() => {
 
 describe('loadProfile', () => {
   it('returns the profile of the logged-in student', async () => {
-    localStorage.setItem('haslo-dostepu', 'sekret')
     answer(200, PROFILE)
 
     await expect(loadProfile()).resolves.toEqual(PROFILE)
     expect(fetch).toHaveBeenCalledWith('/api/profile', {
       credentials: 'include',
-      headers: { Authorization: 'Bearer sekret', 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
     })
   })
 

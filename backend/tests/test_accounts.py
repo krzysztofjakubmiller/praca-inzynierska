@@ -16,7 +16,7 @@ PASSWORD = "dlugie-haslo-123"
 # Konta są za hasłem do aplikacji, a klient z conftest domyślnie wysyła hasło panelu.
 @pytest.fixture
 def client(client):
-    client.headers["Authorization"] = "Bearer haslo-testowe"
+    del client.headers["Authorization"]
     return client
 
 
@@ -244,14 +244,6 @@ def test_expired_session_is_rejected(client, session, mailbox):
     add_session(session, "stary-klucz", expires_in=timedelta(minutes=-1))
 
     assert account_with_key(client, "stary-klucz").status_code == 401
-
-
-def test_accounts_need_the_access_password(client):
-    client.headers["Authorization"] = ""
-    response = register(client)
-
-    assert response.status_code == 401
-    assert response.json() == {"detail": ["złe hasło"]}
 
 
 def test_login_with_correct_password(client, mailbox):

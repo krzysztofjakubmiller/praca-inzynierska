@@ -8,6 +8,7 @@ import { BASIC_DEMO_PROGRESS, BASIC_DEMO_SHEETS } from '@/maps/basic/demoProgres
 import { EXTENDED_DEMO_PROGRESS, EXTENDED_DEMO_SHEETS } from '@/maps/extended/demoProgress'
 import type { DiagnosticSheets } from '@/maps/nextStep'
 import type { MapProgress, TopicMap } from '@/maps/types'
+import { profile, type Profile } from '@/profile'
 import router from '@/router'
 import ExamView from '@/views/ExamView.vue'
 
@@ -84,6 +85,8 @@ async function render(desktop: boolean, props = BASIC) {
     addEventListener() {},
     removeEventListener() {},
   }))
+  // Router wpuszcza na strony egzaminu tylko zalogowanego ucznia z biletem.
+  profile.value = { exams: ['matura-podstawowa'] } as Profile
   await router.push('/matura-podstawowa')
   wrapper = mount(ExamView, {
     props,

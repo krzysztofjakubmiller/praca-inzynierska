@@ -9,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.access import require_password
 from app.accounts import current_account
 from app.db import get_session
 from app.equivalence import KINDS, equivalent
@@ -30,7 +29,7 @@ from app.practice import (
     streamed_answer,
 )
 
-router = APIRouter(prefix="/api/theory", dependencies=[Depends(require_password)])
+router = APIRouter(prefix="/api/theory")
 
 # Notatki leżą w plikach TOML: backend/theory/<egzamin>/<temat>/<n>-<notatka>.toml, gdzie n to
 # kolejność notatek w temacie. W TOML-u LaTeX w '''...''' nie wymaga podwajania ukośników.

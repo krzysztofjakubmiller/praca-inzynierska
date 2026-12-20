@@ -1,34 +1,35 @@
-ACCESS = {"Authorization": "Bearer haslo-testowe"}
+import re
+
+from app.main import app
+
 PANEL = {"Authorization": "Bearer haslo-panelu"}
 
-
-def test_accepts_correct_password(client):
-    assert client.get("/api/access", headers=ACCESS).status_code == 204
-
-
-def test_rejects_wrong_password(client):
-    response = client.get("/api/access", headers={"Authorization": "Bearer zle-haslo"})
-
-    assert response.status_code == 401
-    assert response.json() == {"detail": ["złe hasło"]}
+# Strony bez logowania: konto, ankieta, analiza arkuszy i zadanie na próbę z wizytówki.
+# Odczyt wpisanego wyniku nie zagląda do bazy.
+PUBLIC = ("/api/account", "/api/survey", "/api/analiza", "/api/practice/demo")
+PUBLIC_PATHS = ("/api/health", "/api/practice/read")
 
 
-def test_rejects_missing_password(client):
-    assert client.get("/api/access", headers={"Authorization": ""}).status_code == 401
+def test_everything_else_needs_an_account_or_the_panel_password(client):
+    del client.headers["Authorization"]
+    closed = [
+        (method, re.sub(r"{[^}]+}", "1", path))
+        for path, methods in app.openapi()["paths"].items()
+        for method in methods
+        if not path.startswith(PUBLIC) and path not in PUBLIC_PATHS
+    ]
 
-
-def test_rejects_everyone_when_password_is_not_set(client, monkeypatch):
-    monkeypatch.delenv("ACCESS_PASSWORD")
-
-    assert client.get("/api/access", headers=ACCESS).status_code == 401
+    assert len(closed) > 50
+    for method, path in closed:
+        assert client.request(method, path).status_code == 401, f"{method} {path}"
 
 
 def test_accepts_correct_panel_password(client):
     assert client.get("/api/panel/access", headers=PANEL).status_code == 204
 
 
-def test_access_password_does_not_open_panel(client):
-    response = client.get("/api/panel/options", headers=ACCESS)
+def test_rejects_wrong_panel_password(client):
+    response = client.get("/api/panel/options", headers={"Authorization": "Bearer zle-haslo"})
 
     assert response.status_code == 401
     assert response.json() == {"detail": ["złe hasło panelu"]}

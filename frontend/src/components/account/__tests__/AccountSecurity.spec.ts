@@ -19,7 +19,6 @@ function render(hasPassword: boolean) {
 }
 
 beforeAll(() => {
-  localStorage.setItem('haslo-dostepu', 'sekret')
   // jsdom nie obsługuje przewijania, a router przewija po każdej zmianie strony.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })

@@ -54,7 +54,6 @@ def session(engine):
 
 @pytest.fixture
 def client(session, monkeypatch):
-    monkeypatch.setenv("ACCESS_PASSWORD", "haslo-testowe")
     monkeypatch.setenv("PANEL_PASSWORD", "haslo-panelu")
     app.dependency_overrides[get_session] = lambda: session
     # Większość testów dotyczy panelu, więc domyślnie klient wysyła hasło panelu.

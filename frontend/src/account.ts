@@ -1,4 +1,4 @@
-import { API_URL, authorization } from '@/access'
+import { API_URL } from '@/access'
 
 export interface Account {
   email: string
@@ -18,7 +18,7 @@ function send(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${API_URL}/api/account${path}`, {
     ...init,
     credentials: 'include',
-    headers: { ...authorization('access'), 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   })
 }
 

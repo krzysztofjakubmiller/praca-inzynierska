@@ -27,7 +27,7 @@ const STYLES: { name: string; pages: { label: string; to: RouteLocationRaw }[] }
         </li>
       </ul>
     </section>
-    <p><RouterLink :to="{ name: 'home' }">Wróć do listy stron</RouterLink></p>
+    <p><RouterLink :to="{ name: 'archive' }">Archiwum</RouterLink></p>
   </main>
 </template>
 

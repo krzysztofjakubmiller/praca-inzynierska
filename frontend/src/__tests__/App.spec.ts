@@ -4,9 +4,10 @@ import { mount, flushPromises } from '@vue/test-utils'
 import App from '../App.vue'
 import router from '@/router'
 import { PRODUCT_NAME } from '@/config/product'
+import { lastExam } from '@/lastExam'
+import { profile, type Profile } from '@/profile'
 
 beforeAll(() => {
-  localStorage.setItem('haslo-dostepu', 'sekret')
   // jsdom nie obsługuje przewijania, a router przewija po każdej zmianie strony.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   // jsdom nie ma też obserwatorów rozmiaru i widoczności ani zapytań o media, z których
@@ -36,22 +37,12 @@ async function renderAt(path: string) {
 }
 
 describe('App', () => {
-  it('shows links to all pages at /', async () => {
-    const wrapper = await renderAt('/')
-    expect(wrapper.find('h1').text()).toBe('Strony')
-    const links = wrapper.findAll('a').map((link) => link.text())
-    expect(links).toContain('Panel właściciela')
-    expect(links).toContain('Archiwum')
-    expect(links).not.toContain('Wizytówka')
-    expect(document.title).toBe(`Strony · ${PRODUCT_NAME}`)
-  })
-
   // Wizytówka 3.5 ma płótna i animacje, których jsdom nie wyrysuje, więc sprawdzamy sam adres.
-  it('shows the chosen landing page at /wizytowka', async () => {
+  it.each(['/', '/wizytowka'])('shows the chosen landing page at %s', async (path) => {
     type Loader = () => Promise<{ default: unknown }>
-    const page = async (path: string) =>
-      (await (router.resolve(path).matched[0]!.components!.default as Loader)()).default
-    expect(await page('/wizytowka')).toBe(await page('/wizytowka3/a35'))
+    const page = async (address: string) =>
+      (await (router.resolve(address).matched[0]!.components!.default as Loader)()).default
+    expect(await page(path)).toBe(await page('/wizytowka3/a35'))
   }, 20000)
 
   it('shows a retry instead of an empty page when a page file does not load', async () => {
@@ -80,20 +71,35 @@ describe('App', () => {
     expect(document.title).toBe(`Matura podstawowa · ${PRODUCT_NAME}`)
   })
 
-  it('asks for the password before showing any page', async () => {
-    localStorage.removeItem('haslo-dostepu')
-    const wrapper = await renderAt('/wkrotce')
-    localStorage.setItem('haslo-dostepu', 'sekret')
+  it('asks a visitor to log in before showing the app', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })))
+    await router.push('/matura-podstawowa/powtorki')
 
-    expect(wrapper.find('h2').text()).toBe('Wpisz hasło dostępu')
-    expect(wrapper.find('input[type="password"]').exists()).toBe(true)
-    expect(router.currentRoute.value.query.dalej).toBe('/wkrotce')
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(router.currentRoute.value.query.dalej).toBe('/matura-podstawowa/powtorki')
+  })
+
+  it.each([
+    [['matura-podstawowa'], 'basic-matura'],
+    [[], 'payment'],
+  ])('opens the app of a student with tickets for %j', async (exams, name) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ exams }), { status: 200 })),
+    )
+    profile.value = null
+    lastExam.value = 'matura-podstawowa'
+    await router.push('/wkrotce')
+    await router.push('/')
+
+    expect(router.currentRoute.value.name).toBe(name)
   })
 
   it('shows the exam symbol as the tab icon on an exam page', async () => {
     document.head.innerHTML = '<link rel="icon" href="/favicon.svg">'
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!
 
+    profile.value = { exams: ['matura-rozszerzona'] } as Profile
     await renderAt('/matura-rozszerzona')
     expect(icon.getAttribute('href')).toBe('/favicon-matura-rozszerzona.svg')
 

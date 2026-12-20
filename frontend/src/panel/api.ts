@@ -208,14 +208,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_URL}/api/panel${path}`, {
     ...init,
     headers: {
-      ...authorization('panel'),
+      ...authorization(),
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
     },
   }).catch(() => null)
   if (response?.status === 204) return undefined as T
   if (response?.status === 401) {
     // Hasło panelu zmieniło się na serwerze, więc zapamiętane trzeba wpisać jeszcze raz.
-    forgetPassword('panel')
+    forgetPassword()
     await router.push({
       name: 'panel-access',
       query: { dalej: router.currentRoute.value.fullPath },
@@ -442,7 +442,7 @@ export interface AiGrade {
 /** Zdjęcie rozwiązania jako adres do <img>; obraz wymaga hasła panelu, więc idzie przez fetch. */
 export async function aiGradeImage(id: number): Promise<string> {
   const response = await fetch(`${API_URL}/api/panel/ai/grades/${id}/image`, {
-    headers: authorization('panel'),
+    headers: authorization(),
   })
   if (!response.ok) throw new Rejected(['nie udało się pobrać zdjęcia'])
   return URL.createObjectURL(await response.blob())

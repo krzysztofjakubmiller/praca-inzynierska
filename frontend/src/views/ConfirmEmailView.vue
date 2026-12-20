@@ -15,7 +15,7 @@ onMounted(async () => {
   try {
     const result = await confirmEmail(typeof key === 'string' ? key : '')
     if (result === null) {
-      await router.replace({ name: 'account' })
+      await router.replace({ name: 'payment' })
       return
     }
     problem.value = result.message

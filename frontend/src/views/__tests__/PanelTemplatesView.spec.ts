@@ -76,7 +76,6 @@ function button(wrapper: Awaited<ReturnType<typeof shown>>, text: string) {
 }
 
 beforeEach(() => {
-  localStorage.setItem('haslo-dostepu', 'sekret')
   localStorage.setItem('haslo-panelu', 'sekret')
 })
 

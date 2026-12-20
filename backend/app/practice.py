@@ -15,7 +15,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from app.access import require_password
 from app.accounts import current_account
 from app.db import get_session
 from app.equivalence import KINDS, equivalent, read_latex, same_with_unit
@@ -59,7 +58,7 @@ from app.profile import (
 from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_card
 from app.variants import pick_version, task_with_variant
 
-router = APIRouter(prefix="/api/practice", dependencies=[Depends(require_password)])
+router = APIRouter(prefix="/api/practice")
 
 CLOSED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dobieranie", "dwa-wybory")
 

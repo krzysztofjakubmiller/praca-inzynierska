@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 
-// Stare strony z listy na stronie głównej. Same strony działają dalej pod swoimi adresami,
+// Stare strony i wersje robocze. Same strony działają dalej pod swoimi adresami,
 // bo testerzy ankiety mają do nich bezpośrednie linki.
 const PAGES: { label: string; to: RouteLocationRaw }[] = [
-  { label: 'Wizytówka', to: { name: 'landing' } },
   { label: 'Ankieta wizytówek', to: { name: 'survey' } },
   { label: 'Style stron: wizytówka i jej podstrony', to: { name: 'styles' } },
   { label: 'Wizytówka 3.0: nowe strony, mapy i bilety', to: { name: 'variants-3' } },
@@ -15,7 +14,7 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
 
 <template>
   <main class="archive">
-    <RouterLink :to="{ name: 'home' }">Strony</RouterLink>
+    <RouterLink :to="{ name: 'depot' }">Zajezdnia</RouterLink>
     <h1>Archiwum</h1>
     <ul class="archive__list">
       <li v-for="page in PAGES" :key="page.label">

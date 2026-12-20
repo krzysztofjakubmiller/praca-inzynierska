@@ -14,12 +14,10 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app import mail
-from app.access import require_password
 from app.db import get_session
 from app.models import Account, Attempt, LoginSession, PasswordLink, Registration
 
-# Dopóki aplikacja nie wystartuje, konta też są za hasłem dostępu.
-router = APIRouter(prefix="/api/account", dependencies=[Depends(require_password)])
+router = APIRouter(prefix="/api/account")
 
 # Minimum z zaleceń OWASP. Domyślne 64 MB biblioteki przy kilku logowaniach naraz zapchałoby
 # backend, który ma 512 MB pamięci.

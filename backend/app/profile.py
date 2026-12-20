@@ -6,12 +6,12 @@ from pydantic import BaseModel
 from sqlalchemy import Date, Select, and_, cast, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
-from app.access import require_panel_password, require_password
+from app.access import require_panel_password
 from app.accounts import current_account
 from app.db import get_session
 from app.models import Account, Exam, Profile, ReviewCard, SheetAttempt, Solution, Task, Topic
 
-router = APIRouter(prefix="/api/profile", dependencies=[Depends(require_password)])
+router = APIRouter(prefix="/api/profile")
 panel_router = APIRouter(
     prefix="/api/panel/students", dependencies=[Depends(require_panel_password)]
 )

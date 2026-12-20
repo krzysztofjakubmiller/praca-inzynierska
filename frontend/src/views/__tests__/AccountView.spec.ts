@@ -40,7 +40,6 @@ function backend(answers: Answers) {
 }
 
 beforeAll(() => {
-  localStorage.setItem('haslo-dostepu', 'sekret')
   // jsdom nie przewija stron, a router przewija po każdej zmianie strony.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })

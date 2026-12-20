@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import App from '@/App.vue'
+import { profile } from '@/profile'
 import router from '@/router'
 import { stubBrowser } from './browserStubs'
 
@@ -28,18 +29,24 @@ beforeEach(() => {
   })
 })
 
+// Profil, o który router pyta przed wpuszczeniem zalogowanego na stronę aplikacji.
+const PROFILE = {
+  exams: ['matura-podstawowa'],
+  exam_years: [2027, 2028, 2029],
+  exam_dates: { 'matura-podstawowa': '2027-05-05' },
+}
+
 function backend(answers: Answers) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      const [status, body] = answers[url]!
+      const [status, body] = { '/api/profile': [200, PROFILE], ...answers }[url] as Answers[string]
       return new Response(body === undefined ? null : JSON.stringify(body), { status })
     }),
   )
 }
 
 beforeAll(() => {
-  localStorage.setItem('haslo-dostepu', 'sekret')
   // jsdom nie obsługuje przewijania, a router przewija po każdej zmianie strony.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
@@ -48,12 +55,13 @@ beforeAll(() => {
 // na zmiany adresu w następnym.
 afterEach(() => {
   wrapper?.unmount()
+  profile.value = null
   vi.unstubAllGlobals()
 })
 
 async function renderAt(path: string) {
   await router.push(path)
-  wrapper = mount(App, { global: { plugins: [router] } })
+  wrapper = mount(App, { global: { plugins: [router], stubs: { MetroMap: true } } })
   await flushPromises()
   return wrapper
 }
@@ -67,7 +75,7 @@ async function fillAndSubmit(wrapper: VueWrapper) {
 }
 
 describe('login page', () => {
-  it('logs in and shows the email on the account page', async () => {
+  it('logs in and opens the map', async () => {
     backend({
       '/api/account/login': [204],
       '/api/account': [200, { email: 'ola@example.com', has_password: true }],
@@ -76,11 +84,31 @@ describe('login page', () => {
 
     await fillAndSubmit(wrapper)
 
-    // Strona konta ładuje się przy pierwszym wejściu dłużej niż domyślna sekunda czekania.
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Zalogowano jako ola@example.com'), {
+    // Strona mapy ładuje się przy pierwszym wejściu dłużej niż domyślna sekunda czekania.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('basic-matura'), {
       timeout: 5000,
     })
-    expect(router.currentRoute.value.name).toBe('account')
+  })
+
+  it('goes back to the page that asked for the login', async () => {
+    backend({
+      '/api/account/login': [204],
+      '/api/account': [200, { email: 'ola@example.com', has_password: true }],
+    })
+    const wrapper = await renderAt('/logowanie?dalej=/konto/ustawienia')
+
+    await fillAndSubmit(wrapper)
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/konto/ustawienia'))
+  })
+
+  it('does not leave for another site after the login', async () => {
+    backend({ '/api/account/login': [204] })
+    const wrapper = await renderAt('/logowanie?dalej=//example.com')
+
+    await fillAndSubmit(wrapper)
+
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('basic-matura'))
   })
 
   it('shows why the login failed', async () => {
@@ -108,7 +136,11 @@ describe('login page', () => {
   it('sends the form only once while waiting for the backend', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => new Promise(() => {})),
+      vi.fn((url: string) =>
+        url === '/api/account/login'
+          ? new Promise(() => {})
+          : Promise.resolve(new Response(null, { status: 401 })),
+      ),
     )
     const wrapper = await renderAt('/logowanie')
 
@@ -182,7 +214,7 @@ describe('registration page', () => {
     const button = wrapper.findAll('button').find((b) => b.text() === 'Adres potwierdzony, zaloguj mnie')!
     await button.trigger('click')
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('account'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('basic-matura'))
     expect(fetch).toHaveBeenCalledWith(
       '/api/account/login',
       expect.objectContaining({
@@ -210,7 +242,7 @@ describe('registration page', () => {
 })
 
 describe('email confirmation page', () => {
-  it('creates the account from the link and opens the account page', async () => {
+  it('creates the account from the link and opens the tickets', async () => {
     backend({
       '/api/account/confirm': [204],
       '/api/account': [200, { email: 'ola@example.com', has_password: true }],
@@ -218,7 +250,7 @@ describe('email confirmation page', () => {
 
     await renderAt('/potwierdz-adres?klucz=abc')
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('account'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('payment'))
     expect(fetch).toHaveBeenCalledWith(
       '/api/account/confirm',
       expect.objectContaining({ body: JSON.stringify({ key: 'abc' }) }),
@@ -332,7 +364,7 @@ describe('Google button', () => {
 
     googleCallback!({ credential: 'dobry-token' })
 
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Zalogowano jako ola@gmail.com'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('basic-matura'))
     expect(fetch).toHaveBeenCalledWith(
       '/api/account/google',
       expect.objectContaining({ body: JSON.stringify({ credential: 'dobry-token' }) }),
@@ -395,11 +427,9 @@ describe('terms and privacy', () => {
   it.each([
     ['/regulamin', 'Regulamin'],
     ['/polityka-prywatnosci', 'Polityka prywatności'],
-  ])('shows %s without the access password', async (path, title) => {
-    localStorage.removeItem('haslo-dostepu')
+  ])('shows %s without an account', async (path, title) => {
     const wrapper = await renderAt(path)
-    localStorage.setItem('haslo-dostepu', 'sekret')
-
+  
     expect(router.currentRoute.value.path).toBe(path)
     expect(wrapper.find('h1').text()).toBe(title)
   })
