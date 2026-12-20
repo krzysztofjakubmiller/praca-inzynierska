@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { BADGES, type BadgeId } from '@/stats/badges'
 
 const props = defineProps<{ earned: readonly BadgeId[] }>()
@@ -10,12 +11,14 @@ const drawings = import.meta.glob<string>('@/assets/badges/*.svg', {
   eager: true,
 })
 
-const badges = BADGES.map((badge) => ({
-  ...badge,
-  drawing: drawings[`/src/assets/badges/${badge.id}.svg`],
-}))
-
 const has = (id: BadgeId) => props.earned.includes(id)
+
+const badges = computed(() =>
+  BADGES.filter((badge) => !badge.after || has(badge.after)).map((badge) => ({
+    ...badge,
+    drawing: drawings[`/src/assets/badges/${badge.id}.svg`],
+  })),
+)
 </script>
 
 <template>

@@ -74,7 +74,7 @@ const examOf = computed(() => (eighthGrade.value ? 'egzaminu' : 'matury'))
       <h2 id="group-badges" class="progress-charts__heading">Odznaki</h2>
       <StatCard
         :title="`Zdobyte: ${stats.badges.length} z ${BADGES.length}`"
-        note="Wyblakłe są jeszcze przed tobą. „Pusty peron” znika, gdy powtórka się spóźni."
+        note="Wyblakłe są do zdobycia teraz, a kolejne pojawią się po nich. „Pusty peron” znika, gdy powtórka się spóźni."
         :level="3"
       >
         <BadgeShelf :earned="stats.badges" />
