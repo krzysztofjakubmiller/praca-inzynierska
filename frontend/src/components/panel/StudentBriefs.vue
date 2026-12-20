@@ -4,7 +4,11 @@ import MathText from '@/components/task/MathText.vue'
 import { panelApi, type StudentBriefs } from '@/panel/api'
 import { useProblems } from '@/panel/format'
 
-const props = defineProps<{ studentId: number }>()
+// Panel i widok korepetytora pytają o te same briefy pod innymi adresami.
+type BriefsApi = Pick<typeof panelApi, 'briefs' | 'writeBrief' | 'removeBrief'>
+const props = withDefaults(defineProps<{ studentId: number; api?: BriefsApi }>(), {
+  api: () => panelApi,
+})
 
 const { problems, run } = useProblems()
 const data = ref<StudentBriefs | null>(null)
@@ -18,16 +22,16 @@ function load(request: Promise<StudentBriefs>) {
   })
 }
 
-onMounted(() => load(panelApi.briefs(props.studentId)))
+onMounted(() => load(props.api.briefs(props.studentId)))
 
 async function write() {
   busy.value = true
-  await load(panelApi.writeBrief(props.studentId))
+  await load(props.api.writeBrief(props.studentId))
   busy.value = false
 }
 
 async function remove(id: number) {
-  await load(panelApi.removeBrief(props.studentId, id))
+  await load(props.api.removeBrief(props.studentId, id))
   removing.value = null
 }
 
@@ -40,8 +44,8 @@ function day(moment: string) {
   <section class="panel__card">
     <h2>Rozmowy z Konduktorem</h2>
     <p>
-      Krótka notatka o tym, co uczeń umie, a z czym ma kłopot, napisana przez AI z jego rozmów. Uczeń
-      jej nie widzi.
+      Krótka notatka o tym, co uczeń umie, a z czym ma kłopot, napisana przez AI z jego rozmów.
+      Uczeń jej nie widzi.
     </p>
     <ul v-if="problems.length" class="panel__problems">
       <li v-for="problem in problems" :key="problem">{{ problem }}</li>

@@ -15,8 +15,9 @@ from app.accounts import (
     record_attempt,
     token_hash,
 )
+from app import briefs, profile, sheets
 from app.db import get_session
-from app.models import Account, TutorCode
+from app.models import Account, Profile, TutorCode
 
 router = APIRouter(prefix="/api/tutor")
 
@@ -91,6 +92,72 @@ def remove_student(
 ):
     detach(tutor_student(session, tutor, student_id))
     session.commit()
+
+
+# Szczegóły ucznia dla jego korepetytora. Każdy adres najpierw sprawdza, że to jego uczeń,
+# a potem woła tę samą funkcję, której używa uczeń albo panel.
+@router.get("/students/{student_id}")
+def student_details(
+    student_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    student = tutor_student(session, tutor, student_id)
+    settings = session.get(Profile, student.id)
+    return {
+        "id": student.id,
+        "email": student.email,
+        "nickname": student.nickname,
+        "exams": settings.exams if settings else [],
+    }
+
+
+@router.get("/students/{student_id}/stats/{exam}")
+def student_stats(
+    student_id: int,
+    exam: str,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    return profile.read_stats(exam, tutor_student(session, tutor, student_id), session)
+
+
+@router.get("/students/{student_id}/sheets/{exam}")
+def student_sheets(
+    student_id: int,
+    exam: sheets.ExamCode,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    return sheets.list_solved_sheets(exam, tutor_student(session, tutor, student_id), session)
+
+
+@router.get("/students/{student_id}/briefs")
+def student_briefs(
+    student_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    return briefs.get_briefs(tutor_student(session, tutor, student_id).id, session)
+
+
+@router.post("/students/{student_id}/briefs")
+def write_student_brief(
+    student_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    return briefs.write_brief(tutor_student(session, tutor, student_id).id, session)
+
+
+@router.delete("/students/{student_id}/briefs/{brief_id}")
+def delete_student_brief(
+    student_id: int,
+    brief_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    return briefs.delete_brief(tutor_student(session, tutor, student_id).id, brief_id, session)
 
 
 @router.get("/link")

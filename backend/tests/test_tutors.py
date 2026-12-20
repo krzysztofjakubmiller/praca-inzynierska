@@ -135,3 +135,17 @@ def test_tutor_sees_only_own_students(client, session, tutor, student):
 
     assert response.status_code == 404
     assert client.get("/api/tutor/students", headers=other_tutor[1]).json() == []
+
+
+def test_tutor_reads_details_of_own_student_only(client, session, tutor, student):
+    link(client, student, new_code(client, tutor))
+    other = logged_in(session, "obcy@example.com")
+    base = f"/api/tutor/students/{student[0].id}"
+
+    assert client.get(base, headers=tutor[1]).json()["exams"] == []
+    assert client.get(f"{base}/stats/matura-podstawowa", headers=tutor[1]).status_code == 200
+    assert client.get(f"{base}/sheets/matura-podstawowa", headers=tutor[1]).json() == []
+    assert client.get(f"{base}/briefs", headers=tutor[1]).json() == {"new_talks": 0, "briefs": []}
+    for path in ("", "/stats/matura-podstawowa", "/sheets/matura-podstawowa", "/briefs"):
+        url = f"/api/tutor/students/{other[0].id}{path}"
+        assert client.get(url, headers=tutor[1]).status_code == 404

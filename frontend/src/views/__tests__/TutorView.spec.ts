@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import TutorStudentView from '../TutorStudentView.vue'
 import TutorView from '../TutorView.vue'
 import TutorLink from '@/components/account/TutorLink.vue'
 import { profile, type Profile } from '@/profile'
@@ -20,6 +21,12 @@ vi.mock('@/tutor', () => ({
     unlink: vi.fn<Api['unlink']>(),
     newCode: vi.fn<Api['newCode']>(),
     students: vi.fn<Api['students']>(),
+    student: vi.fn<Api['student']>(),
+    stats: vi.fn<Api['stats']>(),
+    sheets: vi.fn<Api['sheets']>(),
+    briefs: vi.fn<Api['briefs']>(),
+    writeBrief: vi.fn<Api['writeBrief']>(),
+    removeBrief: vi.fn<Api['removeBrief']>(),
     rename: vi.fn<Api['rename']>(),
     remove: vi.fn<Api['remove']>(),
   },
@@ -37,11 +44,14 @@ async function open(isTutor: boolean) {
   const page = { template: '<div />' }
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['basic-matura', 'extended-matura', 'e8-exam'].map((name) => ({
-      path: `/${name}`,
-      name,
-      component: page,
-    })),
+    routes: [
+      ...['basic-matura', 'extended-matura', 'e8-exam'].map((name) => ({
+        path: `/${name}`,
+        name,
+        component: page,
+      })),
+      { path: '/korepetytor/:id', name: 'tutor-student', component: page },
+    ],
   })
   const view = mount(TutorView, { global: { plugins: [router] } })
   await flushPromises()
@@ -101,4 +111,51 @@ it('uczeń łączy konto kodem i widzi odmowę serwera', async () => {
   await flushPromises()
   expect(tutorApi.link).toHaveBeenLastCalledWith('k7m2qx')
   expect(link.text()).toContain('korepetytor@example.com')
+})
+
+it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
+  vi.mocked(tutorApi.student).mockResolvedValue({
+    id: 3,
+    email: 'ola@example.com',
+    nickname: 'Ola z 3b',
+    exams: ['matura-podstawowa'],
+  })
+  vi.mocked(tutorApi.stats).mockResolvedValue({
+    today: '2026-12-20',
+    days: [...Array<number>(130).fill(0), ...Array<number>(10).fill(2)],
+    recent_score: 0.64,
+    reviews_ahead: [],
+    overdue: 3,
+    badges: { solved: true, recovered: false, sheet: true, reviews: false },
+  })
+  vi.mocked(tutorApi.sheets).mockResolvedValue([
+    {
+      id: 6,
+      source: 'Maj',
+      year: 2026,
+      month: 5,
+      formula: 2023,
+      check: null,
+      variant_number: null,
+      variant_name: null,
+      points: 30,
+      max_points: 50,
+      finished_at: '2026-12-20T12:00:00Z',
+      used_seconds: 9000,
+    },
+  ])
+  vi.mocked(tutorApi.briefs).mockResolvedValue({ new_talks: 0, briefs: [] })
+  const page = { template: '<div />' }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/korepetytor', name: 'tutor', component: page }],
+  })
+  const view = mount(TutorStudentView, { props: { id: '3' }, global: { plugins: [router] } })
+  await flushPromises()
+
+  expect(view.text()).toContain('Ola z 3b')
+  expect(view.text()).toContain('20')
+  expect(view.text()).toContain('64%')
+  expect(view.text()).toContain('30/50 pkt')
+  expect(tutorApi.briefs).toHaveBeenCalledWith(3)
 })

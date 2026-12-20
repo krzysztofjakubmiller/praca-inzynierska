@@ -1,9 +1,16 @@
 import { API_URL } from '@/access'
+import type { StudentBriefs } from '@/panel/api'
+import type { StatsIn } from '@/profile'
+import type { SolvedSheet } from '@/sheets'
 
 export interface TutorStudent {
   id: number
   email: string
   nickname: string | null
+}
+
+export interface TutorStudentDetails extends TutorStudent {
+  exams: string[]
 }
 
 export interface TutorCode {
@@ -35,4 +42,11 @@ export const tutorApi = {
   rename: (id: number, nickname: string) =>
     call<void>(`/students/${id}/nickname`, 'PUT', { nickname }),
   remove: (id: number) => call<void>(`/students/${id}`, 'DELETE'),
+  student: (id: number) => call<TutorStudentDetails>(`/students/${id}`),
+  stats: (id: number, exam: string) => call<StatsIn>(`/students/${id}/stats/${exam}`),
+  sheets: (id: number, exam: string) => call<SolvedSheet[]>(`/students/${id}/sheets/${exam}`),
+  briefs: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`),
+  writeBrief: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`, 'POST'),
+  removeBrief: (id: number, briefId: number) =>
+    call<StudentBriefs>(`/students/${id}/briefs/${briefId}`, 'DELETE'),
 }
