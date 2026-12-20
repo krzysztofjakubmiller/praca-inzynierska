@@ -68,13 +68,7 @@ const scale = computed(() =>
     ]),
   ),
 )
-// Zadania, przy których uczeń najbardziej przekroczył plan: tam warto ćwiczyć tempo.
-const slowest = computed(() =>
-  [...props.result.tasks]
-    .filter((task) => task.seconds - task.plan_seconds >= 60)
-    .sort((a, b) => b.seconds - b.plan_seconds - (a.seconds - a.plan_seconds))
-    .slice(0, 3),
-)
+const hasAverages = computed(() => props.result.tasks.some((task) => task.average_seconds !== null))
 
 function given(task: SheetResultTask): string {
   if (task.photo) return 'zdjęcie rozwiązania'
@@ -96,23 +90,12 @@ function percent(part: number, whole: number): string {
 
     <SheetAnalysis :result="result" />
 
-    <section class="report__card report__plan">
-      <p v-if="slowest.length" class="report__hint">
-        Najwięcej ponad plan:
-        {{
-          slowest
-            .map(
-              (task) =>
-                `zad. ${taskNumber(task)} (+${formatTime(task.seconds - task.plan_seconds)})`,
-            )
-            .join(', ')
-        }}.
-      </p>
-      <p class="report__hint">
-        Plan to czas egzaminu rozłożony na zadania według punktów. Średnia to czas innych uczniów,
-        gdy zadanie zrobiły co najmniej 3 osoby.
-      </p>
-    </section>
+    <p class="report__hint report__plan">
+      Plan to czas egzaminu rozłożony na zadania według punktów.
+      <template v-if="hasAverages">
+        Średnia to czas innych uczniów, gdy zadanie zrobiły co najmniej 3 osoby.
+      </template>
+    </p>
 
     <ol class="report__tasks">
       <li v-for="task in result.tasks" :key="task.task_id" class="report__card">

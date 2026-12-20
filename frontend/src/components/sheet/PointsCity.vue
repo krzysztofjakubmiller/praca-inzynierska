@@ -34,7 +34,7 @@ const floor = computed(() => {
               class="city__floor"
               :class="{ 'city__floor--lit': level <= topic.points }"
             >
-              <i v-for="window in 4" :key="window" class="city__window" />
+              <i v-for="window in 2" :key="window" class="city__window" />
             </span>
           </span>
           <span class="city__name">{{ topic.name }} {{ topic.points }}/{{ topic.max_points }}</span>
@@ -149,7 +149,7 @@ const floor = computed(() => {
 
 @media print {
   .city {
-    --floor: 18px !important;
+    --floor: 16px !important;
   }
 }
 

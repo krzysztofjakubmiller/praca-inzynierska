@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import ExamClock from '@/components/sheet/ExamClock.vue'
 import PointsCity from '@/components/sheet/PointsCity.vue'
 import PointsToRecover from '@/components/sheet/PointsToRecover.vue'
+import SheetSummary from '@/components/sheet/SheetSummary.vue'
 import SheetTicket from '@/components/sheet/SheetTicket.vue'
+import TaskTimes from '@/components/sheet/TaskTimes.vue'
 import { lostPoints } from '@/sheetAnalysis'
-import { finalPoints, formatTime, type SheetResult } from '@/sheets'
+import { finalPoints, formatTime, taskNumber, type SheetResult } from '@/sheets'
 
 const props = defineProps<{ result: SheetResult }>()
 
@@ -31,6 +33,11 @@ function print() {
 
 <template>
   <div class="analysis">
+    <section class="analysis__card analysis__card--print">
+      <h2 class="analysis__title">Podsumowanie</h2>
+      <SheetSummary :result="result" :points="points" />
+    </section>
+
     <section class="analysis__card">
       <h2 class="analysis__title">{{ heading }}</h2>
       <p>
@@ -39,7 +46,7 @@ function print() {
       </p>
       <p class="analysis__note">
         Całe koło to {{ overtime ? 'cały czas przy zadaniach' : 'czas egzaminu' }}, a każde zadanie
-        zajmuje tyle koła, ile trwało. Dotknij zadania.
+        zajmuje tyle koła, ile trwało. <span class="analysis__touch">Dotknij zadania.</span>
       </p>
       <ExamClock :result="result" :points="points" />
       <ul class="analysis__legend">
@@ -57,6 +64,15 @@ function print() {
       <PointsCity :result="result" />
     </section>
 
+    <section class="analysis__card">
+      <h2 class="analysis__title">Czas na zadania</h2>
+      <p class="analysis__note">
+        Pasek to czas przy zadaniu, a kreska to plan: czas egzaminu rozłożony na zadania według
+        punktów.
+      </p>
+      <TaskTimes :tasks="result.tasks" />
+    </section>
+
     <section v-if="biggestLoss" class="analysis__card analysis__card--screen">
       <h2 class="analysis__title">Co by było, gdyby</h2>
       <p class="analysis__note">
@@ -64,6 +80,18 @@ function print() {
         żeby zobaczyć wynik po jego nadrobieniu.
       </p>
       <PointsToRecover :result="result" :points="points" />
+    </section>
+
+    <section class="analysis__card analysis__card--print">
+      <h2 class="analysis__title">Zadanie po zadaniu</h2>
+      <ol class="analysis__tasks">
+        <li v-for="task in result.tasks" :key="task.task_id">
+          <span>{{ taskNumber(task) }}</span>
+          <span>{{ task.topic_name }}</span>
+          <span>{{ finalPoints(task) }}/{{ task.max_points }} pkt</span>
+          <span>{{ formatTime(task.seconds) }}</span>
+        </li>
+      </ol>
     </section>
 
     <section class="analysis__card">
@@ -156,16 +184,62 @@ function print() {
   border: 2px solid var(--ink-soft);
 }
 
+.analysis__card--print {
+  display: none;
+}
+
+.analysis__tasks {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 2rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  list-style: none;
+}
+
+.analysis__tasks li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto 3rem;
+  gap: 0.5rem;
+  padding-block: 0.1rem;
+  border-bottom: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
+  break-inside: avoid;
+}
+
+.analysis__tasks span:last-child {
+  text-align: right;
+}
+
 @media print {
   .analysis {
     display: block;
   }
 
+  /* Ramka zamiast cienia, bo cień karty z następnej strony rysował się u dołu poprzedniej. */
   .analysis__card {
     margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--hairline);
+    box-shadow: none;
     break-inside: avoid;
   }
 
+  .analysis__title {
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+  }
+
+  .analysis__note {
+    margin-bottom: 0.25rem;
+  }
+
+  .analysis__card--print {
+    display: block;
+  }
+
+  .analysis__touch,
   .analysis__card--screen,
   .analysis__print {
     display: none;

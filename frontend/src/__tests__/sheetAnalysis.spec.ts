@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { clockArcs, fastestTask, hardestWin, longestStreak, lostPoints } from '@/sheetAnalysis'
+import {
+  clockArcs,
+  hardestWin,
+  longestStreak,
+  longestTasks,
+  lostPoints,
+  quickTasks,
+} from '@/sheetAnalysis'
 import type { SheetResultTask } from '@/sheets'
 
 function done(number: number, points: number, seconds: number, time: string | null) {
@@ -60,7 +67,7 @@ describe('analiza arkusza', () => {
     ])
   })
 
-  it('wybiera serię, najszybsze i najbardziej wywalczone zadanie tylko z kompletem punktów', () => {
+  it('do wyróżnień bierze tylko komplet punktów, a do najdłuższych każde zadanie', () => {
     const tasks = [
       done(1, 2, 40, '10:01'),
       done(2, 2, 900, '10:20'),
@@ -70,13 +77,15 @@ describe('analiza arkusza', () => {
     ]
 
     expect(longestStreak(tasks)).toBe(2)
-    expect(fastestTask(tasks)?.number).toBe(1)
+    expect(quickTasks(tasks).map((task) => task.number)).toEqual([1, 5])
+    expect(longestTasks(tasks).map((task) => task.number)).toEqual([4, 2, 5])
     expect(hardestWin(tasks)?.number).toBe(2)
   })
 
   it('nie pokazuje wyróżnień, gdy żadne zadanie nie ma kompletu punktów', () => {
     const tasks = [done(1, 1, 40, '10:01')]
 
-    expect([longestStreak(tasks), fastestTask(tasks), hardestWin(tasks)]).toEqual([0, null, null])
+    expect([longestStreak(tasks), hardestWin(tasks)]).toEqual([0, null])
+    expect(quickTasks(tasks)).toEqual([])
   })
 })

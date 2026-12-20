@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { EXAMS } from '@/config/exams'
-import { fastestTask, hardestWin, inSolvingOrder, longestStreak, outcome } from '@/sheetAnalysis'
+import { hardestWin, inSolvingOrder, longestStreak, outcome, quickTasks } from '@/sheetAnalysis'
 import { finalPoints, formatTime, sheetTitle, type SheetResult } from '@/sheets'
 import { plural } from '@/utils/plural'
 
@@ -19,7 +19,7 @@ const facts = computed(() => {
     const word = plural(streak, ['zadanie', 'zadania', 'zadań'])
     list.push({ value: `${streak}`, note: `${word} z rzędu na komplet punktów` })
   }
-  const fastest = fastestTask(tasks)
+  const fastest = quickTasks(tasks)[0]
   if (fastest) list.push({ value: formatTime(fastest.seconds), note: 'najszybsze zadanie' })
   const spare = Math.floor(minutes - used_seconds / 60)
   if (spare > 0) list.push({ value: `${spare} min`, note: 'zapasu do końca' })
@@ -215,6 +215,17 @@ function length(task: SheetResult['tasks'][number]): string {
     min-height: 1px;
     width: var(--length);
     height: auto;
+  }
+}
+
+@media print {
+  .ticket {
+    min-height: 0;
+  }
+
+  .ticket__score {
+    margin-block: 0.5rem;
+    font-size: 5rem;
   }
 }
 </style>

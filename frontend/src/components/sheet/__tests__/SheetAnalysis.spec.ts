@@ -65,4 +65,16 @@ describe('analiza po oddaniu arkusza', () => {
 
     expect(page.find('.recover').exists()).toBe(false)
   })
+
+  it('opisuje na wydruku wynik, mocne strony i tematy do nadrobienia', () => {
+    const text = analysis([task(1, 'Pola', 3, 3), task(2, 'Bryły', 0, 2)])
+      .get('.summary')
+      .text()
+      .replace(/\s+/g, ' ')
+
+    expect(text).toContain('3 z 5 punktów, czyli 60%')
+    expect(text).toContain('1 zadanie z 2 na komplet punktów. Bez żadnej straty: Pola.')
+    expect(text).toContain('Bryły (2 pkt)')
+    expect(text).toContain('byłoby 5 z 5 punktów, czyli 100%')
+  })
 })

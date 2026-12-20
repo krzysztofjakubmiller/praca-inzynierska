@@ -68,12 +68,22 @@ function highest(
   )
 }
 
-/** Zadanie na komplet punktów, które zajęło najmniejszą część planowanego czasu. */
-export function fastestTask(tasks: SheetResultTask[]): SheetResultTask | null {
-  const quick = tasks.filter(
-    (task) => outcome(task) === 'full' && task.seconds > 0 && task.seconds < task.plan_seconds,
-  )
-  return highest(quick, (task) => -task.seconds / task.plan_seconds)
+/** Zadania na komplet punktów zrobione szybciej niż plan, od najmniejszej części planu. */
+export function quickTasks(tasks: SheetResultTask[]): SheetResultTask[] {
+  return tasks
+    .filter(
+      (task) => outcome(task) === 'full' && task.seconds > 0 && task.seconds < task.plan_seconds,
+    )
+    .sort((a, b) => a.seconds / a.plan_seconds - b.seconds / b.plan_seconds)
+    .slice(0, 3)
+}
+
+/** Zadania, które zajęły najwięcej czasu, bez względu na punkty. */
+export function longestTasks(tasks: SheetResultTask[]): SheetResultTask[] {
+  return tasks
+    .filter((task) => task.seconds > 0)
+    .sort((a, b) => b.seconds - a.seconds)
+    .slice(0, 3)
 }
 
 /** Zadanie na komplet punktów, które zajęło najwięcej czasu ponad plan. */

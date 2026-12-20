@@ -9,8 +9,9 @@ const props = defineProps<{ result: SheetResult; points: number }>()
 const CENTER = 200
 const OUTER = 176
 const INNER = 112
-// Przerwa między zadaniami jako część tarczy. Krótkie zadania mają ją mniejszą, żeby nie zniknęły.
-const GAP = 0.0016
+// Odsunięcie łuku od granicy zadania i grubość ramki wybranego zadania, w jednostkach rysunku.
+const GAP = 1.5
+const FRAME = 4
 
 const picked = ref(0)
 // Zmiana klucza tworzy łuki od nowa, więc animacja rusza od początku.
@@ -18,7 +19,8 @@ const replay = ref(0)
 
 const arcs = computed(() => clockArcs(props.result.tasks, props.result.minutes * 60))
 const used = computed(() => arcs.value[arcs.value.length - 1]?.to ?? 0)
-const current = computed(() => arcs.value[picked.value]!.task)
+const pickedArc = computed(() => arcs.value[picked.value]!)
+const current = computed(() => pickedArc.value.task)
 const ticks = computed(() => {
   const seconds = props.result.tasks.reduce((sum, task) => sum + task.seconds, 0)
   const minutes = Math.max(props.result.minutes, seconds / 60)
@@ -35,18 +37,22 @@ function point(part: number, radius: number) {
   return { x: CENTER + radius * Math.cos(angle), y: CENTER + radius * Math.sin(angle) }
 }
 
-function ring(from: number, to: number, inner: number, outer: number): string {
-  const gap = Math.min(GAP, (to - from) / 5)
-  const start = from + gap
-  const end = to - gap
-  const large = end - start > 0.5 ? 1 : 0
-  const at = (part: number, radius: number) => {
-    const { x, y } = point(part, radius)
+// inset to grubość linii rysowanej na łuku. Łuk jest o jej połowę mniejszy z każdej strony, więc
+// ramka nie wychodzi na sąsiednie zadania.
+function ring(from: number, to: number, inner: number, outer: number, inset = 0): string {
+  const low = inner + inset / 2
+  const high = outer - inset / 2
+  // Krótkie zadania mają mniejszy odstęp, żeby nie zniknęły.
+  const gap = Math.min(GAP + inset / 2, ((to - from) * 2 * Math.PI * low) / 3)
+  const at = (part: number, side: number, radius: number) => {
+    // Ten sam odstęp na każdym promieniu, żeby boki ramki miały jedną grubość.
+    const { x, y } = point(part + (side * gap) / (2 * Math.PI * radius), radius)
     return `${x.toFixed(2)} ${y.toFixed(2)}`
   }
+  const large = to - from > 0.5 ? 1 : 0
   return (
-    `M${at(start, outer)}A${outer} ${outer} 0 ${large} 1 ${at(end, outer)}` +
-    `L${at(end, inner)}A${inner} ${inner} 0 ${large} 0 ${at(start, inner)}Z`
+    `M${at(from, 1, high)}A${high} ${high} 0 ${large} 1 ${at(to, -1, high)}` +
+    `L${at(to, -1, low)}A${low} ${low} 0 ${large} 0 ${at(from, 1, low)}Z`
   )
 }
 
@@ -83,14 +89,14 @@ function move(step: number) {
           v-for="(arc, index) in arcs"
           :key="arc.task.task_id"
           class="clock__task"
-          :class="[
-            `clock__task--${outcome(arc.task)}`,
-            { 'clock__task--picked': index === picked },
-          ]"
+          :class="`clock__task--${outcome(arc.task)}`"
           :style="{ animationDelay: `${(arc.from / (used || 1)) * 2}s` }"
           @click="picked = index"
         >
-          <path class="clock__back" :d="ring(arc.from, arc.to, INNER, OUTER)" />
+          <path
+            class="clock__back"
+            :d="ring(arc.from, arc.to, INNER, OUTER, outcome(arc.task) === 'none' ? 2 : 0)"
+          />
           <path
             v-if="finalPoints(arc.task) > 0"
             class="clock__points"
@@ -98,6 +104,11 @@ function move(step: number) {
           />
         </g>
       </g>
+      <path
+        class="clock__frame"
+        :stroke-width="FRAME"
+        :d="ring(pickedArc.from, pickedArc.to, INNER, OUTER, FRAME)"
+      />
       <text class="clock__score" :x="CENTER" y="214">{{ points }}</text>
       <text class="clock__max" :x="CENTER" y="244">z {{ result.max_points }} pkt</text>
     </svg>
@@ -164,9 +175,10 @@ function move(step: number) {
   fill: var(--line-1);
 }
 
-.clock__task--picked .clock__back {
+.clock__frame {
+  fill: none;
   stroke: var(--ink);
-  stroke-width: 5;
+  pointer-events: none;
 }
 
 .clock__tick,
@@ -253,18 +265,10 @@ function move(step: number) {
     max-width: 16rem;
   }
 
+  .clock__frame,
   .clock__info,
   .clock__replay {
     display: none;
-  }
-
-  .clock__task--picked .clock__back {
-    stroke: none;
-  }
-
-  .clock__task--none .clock__back {
-    stroke: var(--ink-soft);
-    stroke-width: 2;
   }
 }
 </style>
