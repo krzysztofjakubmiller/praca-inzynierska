@@ -6,14 +6,14 @@ from pydantic import BaseModel
 from sqlalchemy import Date, Select, and_, cast, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.accounts import current_account
 from app.db import get_session
 from app.models import Account, Exam, Profile, ReviewCard, SheetAttempt, Solution, Task, Topic
 
 router = APIRouter(prefix="/api/profile")
 panel_router = APIRouter(
-    prefix="/api/panel/students", dependencies=[Depends(require_panel_password)]
+    prefix="/api/panel/students", dependencies=[Depends(require_admin)]
 )
 
 # Dni egzaminu z matematyki z harmonogramu CKE, dopisywane co roku po komunikacie dyrektora CKE.
@@ -89,8 +89,10 @@ def problems(data: ProfileData) -> list[str]:
     return found
 
 
-def response(data: ProfileData) -> dict:
+def response(data: ProfileData, account: Account) -> dict:
     return data.model_dump() | {
+        "is_admin": account.is_admin,
+        "is_tutor": account.is_tutor,
         "exam_years": exam_years(date.today()),
         "exam_dates": {exam: exam_date(data.exam_year, exam).isoformat() for exam in EXAMS},
         "daily_review_limit": DAILY_REVIEW_LIMITS[data.daily_reviews],
@@ -118,7 +120,7 @@ def read_profile(
         data = default_profile()
     else:
         data = ProfileData.model_validate(profile, from_attributes=True)
-    return response(data)
+    return response(data, account)
 
 
 @router.put("")
@@ -132,7 +134,7 @@ def save_profile(
         raise HTTPException(status_code=422, detail=found)
     session.merge(Profile(account_id=account.id, **data.model_dump()))
     session.commit()
-    return response(data)
+    return response(data, account)
 
 
 # Ile dni wstecz pokazuje kalendarz nauki i ile dni naprzód wykres powtórek.

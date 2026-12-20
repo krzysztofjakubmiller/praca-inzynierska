@@ -29,7 +29,7 @@ const PAGES: { label: string; to: RouteLocationRaw }[] = [
     <section class="depot__admin">
       <h2>Administrator</h2>
       <ul class="depot__list">
-        <li><RouterLink :to="{ name: 'panel' }">Panel właściciela</RouterLink></li>
+        <li><RouterLink :to="{ name: 'panel' }">Panel</RouterLink></li>
         <li><RouterLink :to="{ name: 'panel-survey' }">Wyniki ankiety</RouterLink></li>
         <li><RouterLink :to="{ name: 'archive' }">Archiwum</RouterLink></li>
       </ul>

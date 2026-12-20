@@ -213,15 +213,22 @@ def start_session(
     set_session_cookie(response, token)
 
 
+def valid_session(session: Session, token: str | None) -> LoginSession | None:
+    login_session = session.get(LoginSession, token_hash(token)) if token else None
+    if login_session is None or login_session.expires_at <= datetime.now(UTC):
+        return None
+    return login_session
+
+
 def current_account(
     response: Response,
     token: str | None = Cookie(default=None, alias=COOKIE),
     session: Session = Depends(get_session),
 ) -> Account:
-    login_session = session.get(LoginSession, token_hash(token)) if token else None
-    now = datetime.now(UTC)
-    if login_session is None or login_session.expires_at <= now:
+    login_session = valid_session(session, token)
+    if login_session is None:
         raise HTTPException(status_code=401, detail=["Nie zalogowano."])
+    now = datetime.now(UTC)
     # Przedłużenie najwyżej raz na dzień, żeby nie zapisywać do bazy przy każdym zapytaniu.
     if login_session.expires_at < now + SESSION_LENGTH - timedelta(days=1):
         login_session.expires_at = now + SESSION_LENGTH

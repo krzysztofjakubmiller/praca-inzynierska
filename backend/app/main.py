@@ -15,6 +15,7 @@ from app import (
     practice,
     profile,
     progress,
+    roles,
     sheet_compositions,
     sheets,
     survey,
@@ -27,6 +28,7 @@ app.include_router(panel.router)
 app.include_router(panel_templates.router)
 app.include_router(panel_ai.router)
 app.include_router(briefs.router)
+app.include_router(roles.router)
 app.include_router(accounts.router)
 app.include_router(profile.router)
 app.include_router(profile.panel_router)

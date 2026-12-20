@@ -53,6 +53,14 @@ describe('ExamMenu', () => {
     expect(await maps()).toEqual([])
   })
 
+  it('shows the panel only to an administrator', async () => {
+    expect((await render()).text()).not.toContain('Administrator')
+
+    profile.value = { exams: ['matura-podstawowa'], is_admin: true } as Profile
+    const link = (await render()).findAll('a').find((item) => item.text() === 'Panel')
+    expect(link?.attributes('href')).toBe('/panel')
+  })
+
   it('sends pages that do not exist yet to the coming soon page', async () => {
     const link = (await render()).findAll('a').find((item) => item.text() === 'Moje zestawy')
     expect(link?.attributes('href')).toBe('/wkrotce')

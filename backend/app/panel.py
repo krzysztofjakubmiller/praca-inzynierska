@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.figures import Figure, figure_problems, figures_json, figures_with_points
 from app.import_scoring import import_scoring
@@ -25,7 +25,7 @@ from app.import_tasks import (
 from app.models import Exam, SourceKind, Task, TaskTemplate, TemplateComment, Topic
 from app.sheets import sheet_key
 
-router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_panel_password)])
+router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_admin)])
 
 
 class TaskUpdate(TaskIn):

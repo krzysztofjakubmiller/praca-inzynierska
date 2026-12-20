@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.equivalence import Unreadable
 from app.models import (
@@ -20,7 +20,7 @@ from app.sheet_catalog import FULL_POINTS, SOURCE_SHEETS, ExamCode, sheet_key, s
 from app.variants import pick_variant, task_with_variant
 
 router = APIRouter(
-    prefix="/api/panel/sheet-compositions", dependencies=[Depends(require_panel_password)]
+    prefix="/api/panel/sheet-compositions", dependencies=[Depends(require_admin)]
 )
 Edition = Literal["dom", "lekcja"]
 EDITIONS = {"dom": "do domu", "lekcja": "na lekcję"}

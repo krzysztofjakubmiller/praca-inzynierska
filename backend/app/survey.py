@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.models import SurveyAnswer, SurveyPodium
 
@@ -85,7 +85,7 @@ def save_podium(body: PodiumIn, session: Session = Depends(get_session)):
     session.commit()
 
 
-@router.get("/panel/survey", dependencies=[Depends(require_panel_password)])
+@router.get("/panel/survey", dependencies=[Depends(require_admin)])
 def results(session: Session = Depends(get_session)):
     answers = session.scalars(select(SurveyAnswer).order_by(SurveyAnswer.updated_at.desc())).all()
     podiums = session.scalars(select(SurveyPodium).order_by(SurveyPodium.updated_at.desc())).all()

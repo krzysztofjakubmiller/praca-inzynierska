@@ -48,15 +48,16 @@ describe('panelApi', () => {
     await panelApi.options()
 
     expect(fetch).toHaveBeenCalledWith('/api/panel/options', {
+      credentials: 'include',
       headers: { Authorization: 'Bearer sekret-panelu' },
     })
   })
 
   it('forgets a rejected panel password and asks for it again', async () => {
     localStorage.setItem('haslo-panelu', 'stare')
-    answer(401, { detail: ['złe hasło panelu'] })
+    answer(401, { detail: ['Złe hasło panelu.'] })
 
-    await expect(panelApi.options()).rejects.toEqual(new Rejected(['złe hasło panelu']))
+    await expect(panelApi.options()).rejects.toEqual(new Rejected(['Złe hasło panelu.']))
     expect(localStorage.getItem('haslo-panelu')).toBeNull()
     expect(router.currentRoute.value.name).toBe('panel-access')
   })

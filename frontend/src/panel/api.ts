@@ -207,6 +207,7 @@ export class Rejected extends Error {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_URL}/api/panel${path}`, {
     ...init,
+    credentials: 'include',
     headers: {
       ...authorization(),
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
@@ -317,6 +318,8 @@ export const panelApi = {
       `/sheets/${attemptId}/tasks/${taskId}/points`,
       json('PUT', { points }),
     ),
+  roles: () => request<AccountRoles[]>('/roles'),
+  saveRoles: (roles: AccountRoles) => request<void>('/roles', json('PUT', roles)),
   students: () => request<Student[]>('/students'),
   saveStudiedTopics: (id: number, topics: Record<string, string[]>) =>
     request<Pick<Student, 'studied_topics'>>(`/students/${id}/topics`, json('PUT', { topics })),
@@ -325,6 +328,12 @@ export const panelApi = {
     request<StudentBriefs>(`/briefs/${studentId}`, { method: 'POST' }),
   removeBrief: (studentId: number, id: number) =>
     request<StudentBriefs>(`/briefs/${studentId}/${id}`, { method: 'DELETE' }),
+}
+
+export interface AccountRoles {
+  email: string
+  is_admin: boolean
+  is_tutor: boolean
 }
 
 export interface Student {
@@ -442,6 +451,7 @@ export interface AiGrade {
 /** Zdjęcie rozwiązania jako adres do <img>; obraz wymaga hasła panelu, więc idzie przez fetch. */
 export async function aiGradeImage(id: number): Promise<string> {
   const response = await fetch(`${API_URL}/api/panel/ai/grades/${id}/image`, {
+    credentials: 'include',
     headers: authorization(),
   })
   if (!response.ok) throw new Rejected(['nie udało się pobrać zdjęcia'])

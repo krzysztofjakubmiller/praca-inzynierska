@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { savedPassword, tryPassword } from '@/access'
 
-function answer(status: number) {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })))
+function answer(status: number, body?: unknown) {
+  const text = body === undefined ? null : JSON.stringify(body)
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(text, { status })))
 }
 
 afterEach(() => {
@@ -14,17 +15,21 @@ describe('tryPassword', () => {
   it('saves a panel password accepted by the backend', async () => {
     answer(204)
 
-    await expect(tryPassword('sekret')).resolves.toBe(true)
+    await expect(tryPassword('sekret')).resolves.toBeNull()
     expect(fetch).toHaveBeenCalledWith('/api/panel/access', {
+      credentials: 'include',
       headers: { Authorization: 'Bearer sekret' },
     })
     expect(savedPassword()).toBe('sekret')
   })
 
-  it('does not save a rejected password', async () => {
-    answer(401)
+  it.each([
+    [401, 'Złe hasło panelu.'],
+    [403, 'Zaloguj się na konto z rolą administratora.'],
+  ])('returns the reason of a refusal with status %i', async (status, reason) => {
+    answer(status, { detail: [reason] })
 
-    await expect(tryPassword('zle')).resolves.toBe(false)
+    await expect(tryPassword('zle')).resolves.toBe(reason)
     expect(savedPassword()).toBeNull()
   })
 

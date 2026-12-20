@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.equivalence import Unreadable
 from app.figures import figures_with_points
@@ -13,7 +13,7 @@ from app.models import Exam, SourceKind, Task, TaskTemplate, TemplateComment, To
 from app.panel import load_task, rejected, sheet_conditions
 from app.variants import Template, check_template, draw_values, render, shuffled
 
-router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_panel_password)])
+router = APIRouter(prefix="/api/panel", dependencies=[Depends(require_admin)])
 
 # Tyle wariantów do obejrzenia obok oryginału przy akceptacji.
 PREVIEW_SEEDS = (1, 2, 3)

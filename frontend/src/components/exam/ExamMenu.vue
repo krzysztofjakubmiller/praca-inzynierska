@@ -98,6 +98,17 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
         },
       ]
     : []),
+  ...(profile.value?.is_admin
+    ? [
+        {
+          title: 'Administrator',
+          items: [
+            { label: 'Panel', to: { name: 'panel' } },
+            { label: 'Wszystkie strony', to: { name: 'depot' } },
+          ],
+        },
+      ]
+    : []),
   {
     title: 'Konto',
     items: [

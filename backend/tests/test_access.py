@@ -32,7 +32,7 @@ def test_rejects_wrong_panel_password(client):
     response = client.get("/api/panel/options", headers={"Authorization": "Bearer zle-haslo"})
 
     assert response.status_code == 401
-    assert response.json() == {"detail": ["złe hasło panelu"]}
+    assert response.json() == {"detail": ["Złe hasło panelu."]}
 
 
 def test_panel_is_closed_when_panel_password_is_not_set(client, monkeypatch):

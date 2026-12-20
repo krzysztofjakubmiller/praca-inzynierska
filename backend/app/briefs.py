@@ -2,14 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.grading import GradingUnavailable, ask
 from app.models import Account, AiRequest, Brief, Solution, Task, TheoryAnswer, Topic
 from app.practice import conversation
 from app.theory import find_exercise
 
-router = APIRouter(prefix="/api/panel/briefs", dependencies=[Depends(require_panel_password)])
+router = APIRouter(prefix="/api/panel/briefs", dependencies=[Depends(require_admin)])
 
 # Najwięcej pytań w jednym briefie, żeby rozmowy z wielu tygodni zmieściły się w zapytaniu.
 # Reszta czeka na następny brief.

@@ -5,11 +5,11 @@ from pydantic import BaseModel
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.models import Account, AiRequest, ReviewCard, Solution, Task
 
-router = APIRouter(prefix="/api/panel/ai", dependencies=[Depends(require_panel_password)])
+router = APIRouter(prefix="/api/panel/ai", dependencies=[Depends(require_admin)])
 
 # Najnowsze oceny trudności; starsze nie są potrzebne do bieżącego sprawdzania.
 RATINGS_LIMIT = 300

@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.accounts import current_account
 from app.db import get_session
 from app.grading import clean_explanation
@@ -47,7 +47,7 @@ from app.variants import checked_template, is_variant, pick_variant, task_with_v
 
 router = APIRouter(prefix="/api/sheets")
 panel_router = APIRouter(
-    prefix="/api/panel/sheets", dependencies=[Depends(require_panel_password)]
+    prefix="/api/panel/sheets", dependencies=[Depends(require_admin)]
 )
 
 # Średni czas innych uczniów dopiero od tylu osób; z jednej czy dwóch nic nie wynika.

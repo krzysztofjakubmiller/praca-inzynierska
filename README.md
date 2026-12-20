@@ -44,7 +44,7 @@ uvicorn app.main:app --reload
 
 API działa pod `http://localhost:8000`, dokumentacja pod `/docs`. Serwer deweloperski frontendu przekazuje zapytania `/api` do backendu.
 
-Panel właściciela (`/panel`, import i sprawdzanie zadań) jest za hasłem ze zmiennej `PANEL_PASSWORD` backendu. Bez tej zmiennej backend odrzuca każde hasło.
+Panel (`/panel`, import i sprawdzanie zadań) wymaga hasła ze zmiennej `PANEL_PASSWORD` backendu i konta z rolą administratora. Role nadaje się w zakładce `Role`; dopóki nie ma żadnego administratora, wystarcza samo hasło. Bez zmiennej `PANEL_PASSWORD` backend odrzuca każde hasło.
 
 ## Wdrożenie
 
@@ -53,7 +53,7 @@ Konfiguracja Rendera jest w `render.yaml`: strona statyczna z frontendem, backen
 Zmienne środowiskowe backendu:
 
 - `DATABASE_URL` - adres bazy, na Renderze podstawiany automatycznie
-- `PANEL_PASSWORD` - hasło do panelu właściciela
+- `PANEL_PASSWORD` - hasło do panelu
 - `FRONTEND_ORIGINS` - adresy frontendu oddzielone przecinkami, dla których API przyjmuje zapytania z przeglądarki
 
 Zmienna frontendu przy buildzie:

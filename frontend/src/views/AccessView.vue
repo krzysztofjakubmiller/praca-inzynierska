@@ -15,12 +15,13 @@ async function enter() {
   checking.value = true
   problem.value = ''
   try {
-    if (await tryPassword(password.value)) {
+    const refusal = await tryPassword(password.value)
+    if (!refusal) {
       const next = route.query.dalej
       await router.replace(typeof next === 'string' && next.startsWith('/') ? next : '/panel')
       return
     }
-    problem.value = 'Złe hasło.'
+    problem.value = refusal
   } catch {
     problem.value = 'Serwer nie odpowiada. Spróbuj za chwilę.'
   } finally {
@@ -31,7 +32,7 @@ async function enter() {
 
 <template>
   <AuthShell>
-    <h1 class="as-title auth__title">Panel właściciela</h1>
+    <h1 class="as-title auth__title">Panel administratora</h1>
     <p>Panel ma osobne hasło.</p>
     <form class="auth__form" @submit.prevent="enter">
       <label>

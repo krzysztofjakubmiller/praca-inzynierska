@@ -324,6 +324,12 @@ const router = createRouter({
       meta: { title: 'Uczniowie', panel: true },
     },
     {
+      path: '/panel/role',
+      name: 'panel-roles',
+      component: () => import('@/views/PanelRolesView.vue'),
+      meta: { title: 'Role', panel: true },
+    },
+    {
       path: '/panel/ankieta',
       name: 'panel-survey',
       component: () => import('@/views/PanelSurveyView.vue'),

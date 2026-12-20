@@ -11,6 +11,7 @@ const TABS = [
   { label: 'Oceny trudności', name: 'panel-ratings', pages: ['panel-ratings'] },
   { label: 'Arkusze', name: 'panel-sheets', pages: ['panel-sheets', 'panel-sheet', 'panel-progress', 'panel-sheet-compositions'] },
   { label: 'Uczniowie', name: 'panel-students', pages: ['panel-students'] },
+  { label: 'Role', name: 'panel-roles', pages: ['panel-roles'] },
   { label: 'Ankieta', name: 'panel-survey', pages: ['panel-survey'] },
 ]
 

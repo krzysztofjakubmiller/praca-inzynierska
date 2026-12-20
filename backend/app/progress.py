@@ -2,13 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.access import require_panel_password
+from app.access import require_admin
 from app.db import get_session
 from app.models import Account, Exam, SheetAttempt, Solution, SourceKind, Task, Topic
 from app.sheets import is_photo, sheet_info
 
 router = APIRouter(
-    prefix="/api/panel/progress", dependencies=[Depends(require_panel_password)]
+    prefix="/api/panel/progress", dependencies=[Depends(require_admin)]
 )
 
 # Historia ucznia rośnie przez cały rok, a właściciela interesują ostatnie tygodnie.

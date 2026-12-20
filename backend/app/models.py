@@ -9,6 +9,7 @@ from sqlalchemy import (
     SmallInteger,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -255,6 +256,9 @@ class Account(Base):
     google_id: Mapped[str | None] = mapped_column(unique=True)
     # Puste w kontach założonych, zanim aplikacja miała regulamin.
     terms_accepted_at: Mapped[datetime | None]
+    # Role dodatkowe, niezależne od siebie. Nadaje je administrator w panelu.
+    is_admin: Mapped[bool] = mapped_column(server_default=false())
+    is_tutor: Mapped[bool] = mapped_column(server_default=false())
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
