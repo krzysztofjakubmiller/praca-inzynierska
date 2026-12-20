@@ -32,8 +32,8 @@ async function enter() {
 
 <template>
   <AuthShell>
-    <h1 class="as-title auth__title">Panel administratora</h1>
-    <p>Panel ma osobne hasło.</p>
+    <h1 class="as-title auth__title">Panel</h1>
+    <p>Wejście dla administratora, za osobnym hasłem.</p>
     <form class="auth__form" @submit.prevent="enter">
       <label>
         <span class="as-label">Hasło</span>

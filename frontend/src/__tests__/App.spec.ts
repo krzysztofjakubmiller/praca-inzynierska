@@ -110,7 +110,7 @@ describe('App', () => {
   it('asks for the panel password before showing the panel', async () => {
     const wrapper = await renderAt('/panel')
 
-    expect(wrapper.find('h1').text()).toBe('Panel administratora')
+    expect(wrapper.find('h1').text()).toBe('Panel')
     expect(router.currentRoute.value.name).toBe('panel-access')
     expect(router.currentRoute.value.query.dalej).toBe('/panel')
   })
