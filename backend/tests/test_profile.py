@@ -170,6 +170,15 @@ def test_eighth_grade_exam_does_not_go_with_a_matura(client, account):
     assert response.json()["detail"] == ["Egzaminu ósmoklasisty nie da się połączyć z maturą."]
 
 
+def test_admin_has_every_exam_without_choosing(client, account):
+    account.is_admin = True
+
+    assert get_profile(client).json()["exams"] == ["matura-podstawowa", "matura-rozszerzona", "e8"]
+    response = put_profile(client, exams=["matura-podstawowa", "matura-rozszerzona", "e8"])
+    assert response.status_code == 200
+    assert response.json()["exams"] == ["matura-podstawowa", "matura-rozszerzona", "e8"]
+
+
 def test_the_same_exam_twice_is_rejected(client, account):
     assert put_profile(client, exams=["e8", "e8"]).status_code == 422
 

@@ -90,7 +90,10 @@ def problems(data: ProfileData) -> list[str]:
 
 
 def response(data: ProfileData, account: Account) -> dict:
+    # Administrator nie wybiera biletu: ma od razu wszystkie egzaminy, także E8 obok matur.
+    exams = list(EXAMS) if account.is_admin else data.exams
     return data.model_dump() | {
+        "exams": exams,
         "is_admin": account.is_admin,
         "is_tutor": account.is_tutor,
         "exam_years": exam_years(date.today()),
@@ -129,6 +132,9 @@ def save_profile(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
+    # Egzaminy administratora nie leżą w bazie, bo E8 z maturą łamałby jej ograniczenie.
+    if account.is_admin:
+        data = data.model_copy(update={"exams": []})
     found = problems(data)
     if found:
         raise HTTPException(status_code=422, detail=found)

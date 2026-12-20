@@ -117,7 +117,11 @@ function saveTarget() {
               {{ exam.name }}
             </li>
           </ul>
-          <RouterLink class="button button--quiet settings__change" :to="{ name: 'payment' }">
+          <RouterLink
+            v-if="!profile.is_admin"
+            class="button button--quiet settings__change"
+            :to="{ name: 'payment' }"
+          >
             Zmień egzaminy
           </RouterLink>
         </div>
@@ -420,7 +424,6 @@ function saveTarget() {
   font-size: 0.875rem;
   line-height: 1.4;
 }
-
 
 /* Słupki pokazują, ile powtórek przyjdzie: jeden, dwa albo trzy. */
 .settings__bars {
