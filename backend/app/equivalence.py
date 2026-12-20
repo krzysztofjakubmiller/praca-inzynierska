@@ -340,7 +340,8 @@ def read_values(text: str) -> set:
 
 
 def read_point(text: str) -> tuple:
-    found = blocks(text)
+    # Klawiatura wzorów wpisuje nawiasy dopasowane do wysokości ułamka.
+    found = blocks(text.replace("\\left", "").replace("\\right", ""))
     if len(found) > 1:
         coordinates = found
     else:
