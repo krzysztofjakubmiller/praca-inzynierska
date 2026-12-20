@@ -695,6 +695,13 @@ def typed_latex(text: str) -> str:
     )
     # Bez wyliczania 1/3 to 1 razy 1/3 i SymPy drukuje "1 \cdot \frac{1}{3}".
     shown = re.sub(r"(?<![\d.])1 \\cdot (?=\\frac\{1\})", "", shown)
+    # plain_text zamienia liczbę mieszaną na ułamek niewłaściwy, a uczeń ma zobaczyć 3 i 4/5 tak,
+    # jak wpisał. Ułamki wracają po kolei, więc ten sam ułamek wpisany osobno zostaje ułamkiem.
+    for match in MIXED_NUMBER.finditer(text):
+        whole, numerator, denominator = (part for part in match.groups() if part)
+        shown = shown.replace(
+            improper_fraction(match), f"{whole}\\frac{{{numerator}}}{{{denominator}}}", 1
+        )
     return re.sub(r"(?<=\d)\.(?=\d)", "{,}", shown)
 
 

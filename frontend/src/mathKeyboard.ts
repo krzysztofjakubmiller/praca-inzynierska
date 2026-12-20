@@ -8,10 +8,9 @@ type Key = string | Partial<VirtualKeyboardKeycap>
 const BACKSPACE: Key = { label: '[backspace]', width: 1 }
 const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
 // Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
-// Zwykły bierze do licznika zaznaczenie albo to, co stoi przed kursorem. Mieszany tego nie robi,
-// więc liczba przed kursorem zostaje całościami.
-const FRACTION: Key = { insert: '\\frac{#@}{#?}', latex: '\\frac{#?}{#?}', class: 'fraction' }
-const MIXED: Key = { insert: '\\frac{#?}{#?}', latex: '1\\frac{#?}{#?}', class: 'fraction' }
+// Ułamek zawsze zaczyna się pusty: liczba wpisana przed nim zostaje całościami, jak w zeszycie
+// (5, potem ułamek, daje 5 i 3/4). Sam ułamek wpisuje się od przycisku.
+const FRACTION: Key = { latex: '\\frac{#?}{#?}', class: 'fraction' }
 // Logarytm i pierwiastek z pustymi polami nie mieszczą się na klawiszu: logarytm ma sam napis,
 // a pierwiastek mniejszą czcionkę.
 const LOGARITHM: Key = { insert: '\\log_{#?}{#0}', label: 'log' }
@@ -49,7 +48,7 @@ function letters(symbols: string[]): VirtualKeyboardLayout {
 const MATURA_NUMBERS = numbers(
   [
     POWER,
-    [FRACTION, MIXED, '|#0|', '\\pi'],
+    [FRACTION, '|#0|', '\\pi', '\\%'],
     ['(', ')', '\\langle', '\\rangle'],
     [';', '\\cup', '\\infty', '[right]'],
   ],
@@ -62,7 +61,7 @@ const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
     numbers(
       [
         POWER,
-        [FRACTION, MIXED, ROOT, '|#0|'],
+        [FRACTION, ROOT, '|#0|', '\\pi'],
         ['(', ')', '\\%', '^{\\circ}'],
         [';', '=', '[left]', '[right]'],
       ],
