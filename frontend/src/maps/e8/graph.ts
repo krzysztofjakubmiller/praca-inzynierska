@@ -66,7 +66,7 @@ const stations = {
     name: 'Liczenie i prawdopodobieństwo',
     difficulty: 2,
     description:
-      'Liczysz, ile jest obiektów albo możliwych sytuacji, i odkrywasz reguły w ciągach liczb. Do tego proste prawdopodobieństwo.',
+      'Liczysz, ile jest obiektów albo możliwych sytuacji. Do tego proste prawdopodobieństwo.',
   },
   'katy-i-symetria': {
     name: 'Kąty i trójkąty',

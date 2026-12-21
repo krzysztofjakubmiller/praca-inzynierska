@@ -451,7 +451,7 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
         "ulamki": {
             "dzialania": (
                 "Działania na ułamkach",
-                [1265, 1282, 1283, 1300, 1332, 1369, 1429, 1446, 1447, 1492, 1507, 1567, 1568,
+                [1265, 1282, 1283, 1300, 1332, 1342, 1369, 1429, 1446, 1447, 1492, 1507, 1567, 1568,
                  1596, 1644],
             ),
             "ujemne": (
@@ -511,7 +511,7 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 "Losowanie po dołożeniu lub wyjęciu",
                 [1274, 1440, 1458, 1482, 1558],
             ),
-            "zliczanie": ("Zliczanie i reguły", [1242, 1292, 1307, 1342, 1361, 1417, 1604, 1762]),
+            "zliczanie": ("Zliczanie", [1242, 1292, 1307, 1361, 1417, 1604, 1762]),
         },
         "proporcje": {
             "stosunek": ("Podział w stosunku", [1263, 1312, 1389, 1425, 1489, 1546]),
