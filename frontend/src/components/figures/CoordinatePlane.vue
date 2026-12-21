@@ -69,7 +69,10 @@ let observer: ResizeObserver | undefined
 
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
-    if (entry) shownWidth.value = entry.contentRect.width
+    if (!entry) return
+    // Na wydruku wysoki rysunek zajmuje tylko część szerokości swojego pola.
+    const ratio = (width.value + 2 * margin.value) / (height.value + 2 * margin.value)
+    shownWidth.value = Math.min(entry.contentRect.width, entry.contentRect.height * ratio)
   })
   observer.observe(svg.value!)
 })
@@ -157,25 +160,147 @@ const graphEnds = computed(() =>
   ),
 )
 
+interface Angle {
+  vertex: Point
+  from: Point
+  to: Point
+  radius?: number
+}
+
 // Łuk zawsze po krótszej stronie, od ramienia from do ramienia to.
-function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: number }): string {
-  const radius = angle.radius ?? 1
+function angleArc(angle: Angle) {
   const start = Math.atan2(angle.from[1] - angle.vertex[1], angle.from[0] - angle.vertex[0])
   const end = Math.atan2(angle.to[1] - angle.vertex[1], angle.to[0] - angle.vertex[0])
   let sweep = end - start
   if (sweep > Math.PI) sweep -= 2 * Math.PI
   if (sweep <= -Math.PI) sweep += 2 * Math.PI
-  const [ax, ay] = screen([
-    angle.vertex[0] + radius * Math.cos(start),
-    angle.vertex[1] + radius * Math.sin(start),
-  ])
-  const [bx, by] = screen([
-    angle.vertex[0] + radius * Math.cos(start + sweep),
-    angle.vertex[1] + radius * Math.sin(start + sweep),
-  ])
+  const radius = angle.radius ?? 1
+  const at = (part: number) =>
+    screen([
+      angle.vertex[0] + radius * Math.cos(start + part * sweep),
+      angle.vertex[1] + radius * Math.sin(start + part * sweep),
+    ])
+  return { radius, sweep, at }
+}
+
+function anglePath(angle: Angle): string {
+  const { radius, sweep, at } = angleArc(angle)
+  const [ax, ay] = at(0)
+  const [bx, by] = at(1)
   // Oś y na ekranie idzie w dół, więc obrót przeciwny do wskazówek zegara ma flagę 0.
   return `M${ax} ${ay} A${radius * unit.value} ${radius * unit.value} 0 0 ${sweep > 0 ? 0 : 1} ${bx} ${by}`
 }
+
+// Punkty gęsto rozłożone na liniach rysunku, żeby sprawdzić, czy linia przechodzi przez liczbę.
+const linePoints = computed(() => {
+  const lines = [
+    ...(props.figure.graphs ?? []).map((graph) => graphPoints(graph).map(screen)),
+    ...(props.figure.segments ?? []).map(({ from, to }) => [screen(from), screen(to)]),
+    ...(props.figure.angles ?? []).map((angle) =>
+      every(1, 0, 20).map((step) => angleArc(angle).at(step / 20)),
+    ),
+  ]
+  return lines
+    .flatMap((line) =>
+      line.slice(1).flatMap(([bx, by], index) => {
+        const [ax, ay] = line[index]!
+        const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))
+        return every(1, 0, steps).map((step) => [
+          ax + ((bx - ax) * step) / steps,
+          ay + ((by - ay) * step) / steps,
+        ])
+      }),
+    )
+    .filter(
+      ([x, y]) =>
+        x! >= sx(x0.value) && x! <= sx(x1.value) && y! >= sy(y1.value) && y! <= sy(y0.value),
+    )
+})
+
+// Cyfra ma w tej czcionce pół wysokości pisma, a minus trochę więcej.
+const numberWidth = (value: number) =>
+  (String(Math.abs(value)).length * 0.5 + (value < 0 ? 0.78 : 0)) * NUMBER * textScale.value
+
+interface Box {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+// Liczba, przez którą przechodzi wykres albo ramię kąta, staje po innej stronie kreski. Gdy
+// i tam jest linia albo inna liczba, znika, chyba że zadanie samo podaje podpisane liczby.
+const axisNumbers = computed(() => {
+  const scale = textScale.value
+  // Litera przy grocie osi x stoi na wysokości liczb.
+  const letter = sx(x1.value) + OVERHANG - 4
+  const taken: Box[] = longName(props.figure.x_name)
+    ? []
+    : [
+        {
+          left: letter - 4 * scale,
+          right: letter + 4 * scale,
+          top: sy(0),
+          bottom: sy(0) + 20 * scale,
+        },
+      ]
+
+  const isCrossed = (box: Box) =>
+    linePoints.value.some(
+      ([x, y]) =>
+        x! > box.left - 2 && x! < box.right + 2 && y! > box.top - 1 && y! < box.bottom + 1,
+    )
+
+  function isFree(box: Box): boolean {
+    const gap = 3 * scale
+    return (
+      !isCrossed(box) &&
+      !taken.some(
+        (other) =>
+          box.left < other.right + gap &&
+          box.right > other.left - gap &&
+          box.top < other.bottom &&
+          box.bottom > other.top,
+      )
+    )
+  }
+
+  function place(value: number, lefts: number[], top: number, required: boolean) {
+    const boxes = lefts.map((left) => ({
+      left,
+      right: left + numberWidth(value),
+      top,
+      bottom: top + 11 * scale,
+    }))
+    return { value, boxes, required, crossed: isCrossed(boxes[0]!) }
+  }
+
+  const x = xLabels.value.map((value) => {
+    const tick = sx(value)
+    const width = numberWidth(value)
+    const lefts = [
+      tick - (value === 0 ? 8 * scale : 4) - width / 2,
+      tick - 6 * scale - width,
+      // Ujemna liczba z prawej strony kreski wyglądałaby jak podpis następnej.
+      ...(value >= 0 ? [tick + 6 * scale] : []),
+    ]
+    return place(value, lefts, sy(0) + 7 * scale, !!props.figure.x_labels)
+  })
+  const y = yLabels.value.map((value) => {
+    const gap = 8 * scale
+    const lefts = [sx(0) - gap - numberWidth(value), sx(0) + gap]
+    return place(value, lefts, sy(value) - 6 * scale, !!props.figure.y_labels)
+  })
+
+  // Liczby, które muszą się odsunąć, mają pierwszeństwo przed sąsiednimi.
+  const crossedFirst = [...x, ...y].sort((a, b) => Number(b.crossed) - Number(a.crossed))
+  return crossedFirst.flatMap(({ value, boxes, required }) => {
+    const box = boxes.find(isFree) ?? (required ? boxes[0] : undefined)
+    if (!box) return []
+    taken.push(box)
+    return [{ value, x: box.left, y: box.bottom }]
+  })
+})
 </script>
 
 <template>
@@ -189,7 +314,12 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
   >
     <defs>
       <clipPath :id="clipId">
-        <rect :x="sx(x0)" :y="sy(y1)" :width="columns * unit" :height="rows * unit" />
+        <rect
+          :x="sx(x0) - 1"
+          :y="sy(y1) - 1"
+          :width="columns * unit + 2"
+          :height="rows * unit + 2"
+        />
       </clipPath>
     </defs>
 
@@ -225,22 +355,13 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       />
 
       <text
-        v-for="x in xLabels"
-        :key="`lx${x}`"
-        :x="x === 0 ? sx(0) - 8 * textScale : sx(x) - 4"
-        :y="sy(0) + 18 * textScale"
+        v-for="(item, index) in axisNumbers"
+        :key="`n${index}`"
+        :x="item.x"
+        :y="item.y"
         class="coordinate-plane__number"
       >
-        {{ number(x) }}
-      </text>
-      <text
-        v-for="y in yLabels"
-        :key="`ly${y}`"
-        :x="sx(0) - 8 * textScale"
-        :y="sy(y) + 5 * textScale"
-        class="coordinate-plane__number coordinate-plane__number--y"
-      >
-        {{ number(y) }}
+        {{ number(item.value) }}
       </text>
       <text
         :x="sx(x1) + OVERHANG - 4"
@@ -267,6 +388,16 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
         :d="graphPath(graph)"
         class="coordinate-plane__graph"
       />
+      <path
+        v-for="(segment, index) in figure.segments"
+        :key="`s${index}`"
+        :d="`M${screen(segment.from).join(' ')} L${screen(segment.to).join(' ')}`"
+        class="coordinate-plane__line"
+        :class="{
+          'coordinate-plane__line--dashed': segment.dashed,
+          'coordinate-plane__line--bold': segment.bold,
+        }"
+      />
     </g>
     <circle
       v-for="(circle, index) in figure.circles"
@@ -275,16 +406,6 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
       :cy="sy(circle.center[1])"
       :r="circle.radius * unit"
       class="coordinate-plane__line"
-    />
-    <path
-      v-for="(segment, index) in figure.segments"
-      :key="`s${index}`"
-      :d="`M${screen(segment.from).join(' ')} L${screen(segment.to).join(' ')}`"
-      class="coordinate-plane__line"
-      :class="{
-        'coordinate-plane__line--dashed': segment.dashed,
-        'coordinate-plane__line--bold': segment.bold,
-      }"
     />
     <path
       v-for="(angle, index) in figure.angles"
@@ -347,14 +468,6 @@ function anglePath(angle: { vertex: Point; from: Point; to: Point; radius?: numb
   fill: currentColor;
   font-family: KaTeX_Main, 'Times New Roman', serif;
   font-size: calc(15px * var(--text-scale));
-}
-
-.coordinate-plane__number {
-  text-anchor: middle;
-}
-
-.coordinate-plane__number--y {
-  text-anchor: end;
 }
 
 .coordinate-plane__variable {

@@ -100,7 +100,8 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
       const sign = char === '-' ? '−' : char
       if (binary) add(`${SPACE}${sign}${SPACE}`)
       else if (char === ',' && tex[index] !== '}') add(`,${SPACE}`)
-      else add(sign, /[a-zA-Z]/.test(char))
+      // Prim pochylony razem z literą, bo prosty wchodzi na jej górę.
+      else add(sign, /[a-zA-Z']/.test(char))
     }
   }
   return pieces
@@ -108,7 +109,7 @@ function mathPieces(tex: string, style: Style): TextPiece[] {
 
 // Przybliżone szerokości znaków w wysokościach czcionki.
 function characterWidth(char: string): number {
-  if (/[\s.,·]/.test(char)) return 0.25
+  if (/[\s.,·']/.test(char)) return 0.25
   if (/[°()]/.test(char)) return 0.45
   if (char === '√') return 0.55
   if (/[mwMW]/.test(char)) return 0.95

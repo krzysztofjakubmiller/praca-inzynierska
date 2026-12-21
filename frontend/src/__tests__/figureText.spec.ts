@@ -31,6 +31,13 @@ describe('textPieces', () => {
     ])
   })
 
+  it('slants a prime together with its letter', () => {
+    expect(textPieces("$A'$").map((piece) => [piece.text, piece.italic])).toEqual([
+      ['A', true],
+      ["'", true],
+    ])
+  })
+
   it('draws a line over the number under a root', () => {
     expect(textPieces('$2\\sqrt{10}$').map((piece) => piece.line)).toEqual([
       null,

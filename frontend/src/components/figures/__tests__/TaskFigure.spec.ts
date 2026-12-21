@@ -8,15 +8,17 @@ function draw(figure: Figure) {
   return mount(TaskFigure, { props: { figure } })
 }
 
-// jsdom nie ma ResizeObserver; zapamiętany callback pozwala udawać szerokość rysunku na ekranie.
-let reportSize: (width: number) => void = () => {}
+// jsdom nie ma ResizeObserver; zapamiętany callback pozwala udawać rozmiar rysunku na ekranie.
+let reportSize: (width: number, height?: number) => void = () => {}
 
 beforeEach(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: (entries: { contentRect: { width: number } }[]) => void) {
-        reportSize = (width) => callback([{ contentRect: { width } }])
+      constructor(
+        callback: (entries: { contentRect: { width: number; height: number } }[]) => void,
+      ) {
+        reportSize = (width, height = width) => callback([{ contentRect: { width, height } }])
       }
       observe() {}
       disconnect() {}
@@ -178,6 +180,49 @@ describe('TaskFigure', () => {
     const scale = 1 - left! / 28
     expect(scale).toBeGreaterThan(1)
     expect((15 * scale * (drawnWidth / 2)) / viewWidth!).toBeCloseTo(12)
+  })
+
+  it('leaves out an axis number crossed by an arm of an angle', () => {
+    const wrapper = draw({
+      type: 'uklad-wspolrzednych',
+      x: [-4, 4],
+      y: [-3, 4],
+      angles: [{ vertex: [0, 0], from: [1, 0], to: [-1, 3], radius: 1 }],
+      graphs: [
+        {
+          kind: 'liniowa',
+          through: [
+            [0, 0],
+            [-1, 3],
+          ],
+          from: -1.3,
+          to: 0,
+        },
+      ],
+    })
+    const numbers = wrapper.findAll('.coordinate-plane__number').map((item) => item.text())
+    expect(numbers.filter((text) => text === '1')).toHaveLength(1)
+    expect(numbers.filter((text) => text === '2')).toHaveLength(2)
+  })
+
+  it('keeps the number of a zero next to a parabola going through it', () => {
+    const wrapper = draw({
+      type: 'uklad-wspolrzednych',
+      x: [-3, 5],
+      y: [-5, 10],
+      graphs: [
+        {
+          kind: 'kwadratowa',
+          through: [
+            [-2, 0],
+            [1, 9],
+            [4, 0],
+          ],
+        },
+      ],
+    })
+    const numbers = wrapper.findAll('.coordinate-plane__number').map((item) => item.text())
+    expect(numbers.filter((text) => text === '−2')).toHaveLength(2)
   })
 
   it('draws a formula graph through its counted points, with circles, segments and axis names', () => {
