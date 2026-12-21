@@ -526,10 +526,25 @@ router.beforeEach(async (to, from) => {
   if ((to.meta.exam || to.params.exam) && !profile.value.exams.length) return { name: 'payment' }
 })
 
+const homeTitle = document.title || PRODUCT_NAME
+const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+const publicPages = ['home', 'analysis', 'terms', 'privacy']
+
 router.afterEach((to, _from, failure) => {
   // Zatrzymane przejście zostawia użytkownika na starej stronie, więc tytuł też zostaje.
   if (failure) return
-  document.title = to.meta.title ? `${to.meta.title} · ${PRODUCT_NAME}` : PRODUCT_NAME
+  const title = to.meta.title ? `${to.meta.title} · ${PRODUCT_NAME}` : PRODUCT_NAME
+  document.title = to.name === 'home' ? homeTitle : title
+  if (canonical) {
+    if (publicPages.includes(String(to.name))) {
+      const url = new URL(canonical.href)
+      url.pathname = to.path.toLowerCase().replace(/\/$/, '') || '/'
+      canonical.href = url.href
+      if (!canonical.isConnected) document.head.append(canonical)
+    } else {
+      canonical.remove()
+    }
+  }
   // Na stronie egzaminu ikona karty to kształt jego stacji z mapy, wszędzie indziej litera M.
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
   if (icon) icon.href = to.meta.exam ? `/favicon-${to.meta.exam}.svg` : '/favicon.svg'

@@ -1,7 +1,8 @@
 import os
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -53,6 +54,25 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+
+@app.middleware("http")
+async def prevent_indexing(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@app.exception_handler(500)
+async def server_error(request: Request, exc: Exception):
+    return PlainTextResponse(
+        "Internal Server Error", status_code=500, headers={"X-Robots-Tag": "noindex"}
+    )
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse, include_in_schema=False)
+def robots():
+    return "User-agent: *\nDisallow: /\n"
 
 
 @app.get("/api/health")
