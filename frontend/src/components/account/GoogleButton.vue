@@ -20,6 +20,9 @@ onMounted(async () => {
   google.initialize({
     client_id: GOOGLE_CLIENT_ID,
     callback: (response) => emit('credential', response.credential),
+    // Aplikacja zainstalowana na telefonie nie otwiera okienka Google, więc wybór konta pokazuje
+    // sam Chrome (FedCM). Przeglądarka bez FedCM dostaje zwykłe okienko.
+    use_fedcm_for_button: true,
   })
   google.renderButton(container.value, {
     size: 'large',
