@@ -3,10 +3,8 @@
 # Filtr ma obejmować mniej więcej co najmniej 10% zadań tematu, mniejsze łączy się z innymi.
 # Kolejność filtrów w słowniku to kolejność przycisków.
 #
-# Bez filtrów zostają tematy z mniej niż ok. 10 zadaniami (podstawa: procenty, wielomiany,
-# wartość bezwzględna, inne funkcje; rozszerzenie: funkcja wykładnicza, kombinatoryka, ciągi,
-# granice) i tematy, w których wszystkie zadania są jednego rodzaju (podstawa: logarytmy,
-# kombinatoryka, dowody podzielności).
+# Bez filtrów zostają tematy z kilkoma zadaniami (podstawa: procenty, wielomiany, wartość
+# bezwzględna, inne funkcje; rozszerzenie: funkcja wykładnicza, kombinatoryka, ciągi).
 FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
     "matura-podstawowa": {
         "statystyka": {
@@ -23,6 +21,25 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [32, 33, 34, 37, 40, 43, 45, 47, 48, 50],
             ),
             "wzory": ("Wzory skróconego mnożenia", [35, 38, 41, 75]),
+        },
+        "logarytmy": {
+            "suma-roznica": ("Suma i różnica logarytmów", [52, 53, 55, 58, 60, 62]),
+            "jedna-liczba": ("Logarytm jednej liczby", [54, 61, 63, 262]),
+            "przeksztalcanie": ("Przekształcanie wyrażeń", [56, 57, 59, 1710]),
+        },
+        "dowody-algebra": {
+            "litery": (
+                "Wyrażenie z literą",
+                [579, 581, 582, 585, 587, 588, 589, 590, 591, 1737],
+            ),
+            "potegi": ("Potęgi i duże liczby", [580, 583, 584, 586]),
+        },
+        "kombinatoryka": {
+            "liczby": (
+                "Liczby",
+                [592, 594, 595, 596, 599, 600, 601, 602, 603, 604, 606, 607, 1733],
+            ),
+            "inne": ("Inne", [597, 598, 605]),
         },
         "rachunek-prawdopodobienstwa": {
             "kostka": ("Rzut kostką", [634, 637, 639]),
@@ -213,6 +230,10 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [877, 907, 921, 948, 976, 1005, 1020, 1080, 1139, 1182, 1223],
             ),
             "granica": ("Granica ciągu", [890, 933, 961, 1035, 1049, 1065, 1167, 1210]),
+        },
+        "granice": {
+            "nieskonczonosc": ("Granica w nieskończoności", [874, 988, 1123]),
+            "punkt": ("Granica w punkcie", [904, 947, 1017, 1092, 1109, 1151]),
         },
         "geometria-analityczna": {
             "okregi": (
