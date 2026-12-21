@@ -374,17 +374,27 @@ export function askAboutTask(
   variant?: TaskVariant | null,
   solutionId?: number | null,
 ): Promise<number> {
-  const url =
-    typeof id === 'number' ? `/api/practice/tasks/${id}` : `/api/theory/exercises/${id}`
+  const url = typeof id === 'number' ? `/api/practice/tasks/${id}` : `/api/theory/exercises/${id}`
   return readStream(
     `${url}/question`,
-    { messages, checked, strong, ...picture, ...withVariant(variant), solution_id: solutionId ?? undefined },
+    {
+      messages,
+      checked,
+      strong,
+      ...picture,
+      ...withVariant(variant),
+      solution_id: solutionId ?? undefined,
+    },
     onText,
   )
 }
 
-/** Jak serwer odczytał wpis, w LaTeX-u; null, gdy zapisu nie da się odczytać. */
-export function readAnswer(kind: ResultKind, text: string): Promise<{ latex: string | null }> {
+/** Jak serwer odczytał wpis, w LaTeX-u; null, gdy zapisu nie da się odczytać. Wtedy hint
+ * mówi, co poprawić, jeśli serwer wie, np. przy przedziale od większej liczby. */
+export function readAnswer(
+  kind: ResultKind,
+  text: string,
+): Promise<{ latex: string | null; hint?: string | null }> {
   return request('/read', { kind, text })
 }
 

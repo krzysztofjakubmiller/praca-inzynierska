@@ -1,6 +1,6 @@
 import pytest
 
-from app.equivalence import equivalent, expected_problem, read_latex
+from app.equivalence import equivalent, expected_problem, read_latex, reading_hint
 
 SERIES = "$\\frac{\\pi}{6}+2k\\pi$, $\\frac{5\\pi}{6}+2k\\pi$, gdzie $k\\in\\mathbb{Z}$"
 
@@ -248,7 +248,7 @@ def test_preview_of_unreadable_answer_is_none(student):
         (r"3\cdot1\frac{1}{3}", "4", "liczba"),
         (r"1\frac12\pi", r"\frac{3\pi}{2}", "liczba"),
         (r"(1\frac{4}{5},3)", r"(\frac{9}{5}, 3)", "przedzial"),
-        (r"(3;1\frac{4}{5})", r"(3, \frac{9}{5})", "przedzial"),
+        (r"(1\frac{4}{5};3)", r"(\frac{9}{5}, 3)", "przedzial"),
         (r"(1\frac12;2\frac13)", r"(\frac{3}{2}, \frac{7}{3})", "punkt"),
     ],
 )
@@ -262,5 +262,14 @@ def test_mixed_number_is_not_a_product():
     assert equivalent(r"x^2\frac{1}{3}", r"\frac{x^2}{3}", "wyrazenie") is True
 
 
-def test_mixed_number_preview():
-    assert read_latex(r"(1\frac{4}{5},3)", "przedzial") == r"\left(\frac{9}{5}, 3\right)"
+def test_mixed_number_preview_keeps_the_mixed_number():
+    assert read_latex(r"(1\frac{4}{5},3)", "przedzial") == r"\left(1\frac{4}{5}, 3\right)"
+    assert read_latex(r"(2;5\frac{2}{3})", "punkt") == r"(2; 5\frac{2}{3})"
+    assert read_latex(r"2; 1\frac{1}{2}", "wartosci") == r"1\frac{1}{2}; 2"
+
+
+def test_reversed_interval_gets_a_hint():
+    assert read_latex("(4;2)", "przedzial") is None
+    assert "od mniejszej liczby do większej" in reading_hint("(4;2)", "przedzial")
+    assert reading_hint("(2;4)", "przedzial") is None
+    assert reading_hint("???", "przedzial") is None

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.accounts import current_account
 from app.db import get_session
-from app.equivalence import KINDS, equivalent, read_latex, same_with_unit
+from app.equivalence import KINDS, equivalent, read_latex, reading_hint, same_with_unit
 from app.figures import figures_text, figures_with_points
 from app.formula_card import formula_card
 from app.grading import (
@@ -780,7 +780,8 @@ def give_feedback(
 def read_answer(body: ReadIn):
     if body.kind not in KINDS:
         raise HTTPException(status_code=422, detail=["Nieznany rodzaj wyniku."])
-    return {"latex": read_latex(body.text, body.kind)}
+    shown = read_latex(body.text, body.kind)
+    return {"latex": shown, "hint": None if shown else reading_hint(body.text, body.kind)}
 
 
 # Tylko filtry z zadaniami gotowymi dla ucznia, inaczej wybór filtra dawałby pustą listę.

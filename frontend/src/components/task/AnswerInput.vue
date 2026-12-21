@@ -39,6 +39,7 @@ const initial = value.value
 const ready = ref(false)
 const latex = ref<string | null>(null)
 const failed = ref(false)
+const hint = ref<string | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
 
 // Edytor zapisuje każdy nawias jako \left( ... \right), a serwer nie czyta tak zapisanego punktu.
@@ -58,6 +59,7 @@ watch(
     clearTimeout(timer)
     readable.value = null
     latex.value = null
+    hint.value = null
     failed.value = false
     if (!text.trim()) return
     timer = setTimeout(async () => {
@@ -66,6 +68,7 @@ watch(
         // Uczeń mógł w tym czasie pisać dalej; wtedy liczy się nowszy odczyt.
         if (text !== value.value) return
         latex.value = read.latex
+        hint.value = read.hint ?? null
         readable.value = read.latex !== null
       } catch {
         failed.value = true
@@ -93,6 +96,7 @@ watch(
     />
     <p class="answer-input__read" aria-live="polite">
       <template v-if="latex">Odczytano: <MathText :text="`$${latex}$`" /></template>
+      <template v-else-if="hint">{{ hint }}</template>
       <template v-else-if="readable === false"
         >Nie rozumiem tego zapisu. Wpisz go inaczej.</template
       >

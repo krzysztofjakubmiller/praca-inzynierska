@@ -142,6 +142,12 @@ class Unreadable(Exception):
     pass
 
 
+# Przedział od większej liczby do mniejszej, np. (4; 2). Matematycznie to zbiór pusty, ale
+# uczeń prawie na pewno pomylił kolejność, więc podgląd mówi mu o tym zamiast pokazać ∅.
+class ReversedInterval(Unreadable):
+    pass
+
+
 def argument(text: str, start: int) -> tuple[str, int]:
     while start < len(text) and text[start] == " ":
         start += 1
@@ -455,6 +461,8 @@ def read_set_piece(piece: str):
     if len(ends) != 2:
         raise Unreadable
     low, high = read_number(ends[0]), read_number(ends[1])
+    if low > high:
+        raise ReversedInterval
     # Przy nieskończoności nawias jest zawsze otwarty, nawet gdy ktoś napisze "[".
     return Interval(low, high, opening == "(" or low == -oo, closing == ")" or high == oo)
 
@@ -696,14 +704,18 @@ def typed_latex(text: str) -> str:
     )
     # Bez wyliczania 1/3 to 1 razy 1/3 i SymPy drukuje "1 \cdot \frac{1}{3}".
     shown = re.sub(r"(?<![\d.])1 \\cdot (?=\\frac\{1\})", "", shown)
-    # plain_text zamienia liczbę mieszaną na ułamek niewłaściwy, a uczeń ma zobaczyć 3 i 4/5 tak,
-    # jak wpisał. Ułamki wracają po kolei, więc ten sam ułamek wpisany osobno zostaje ułamkiem.
+    return re.sub(r"(?<=\d)\.(?=\d)", "{,}", with_mixed_numbers(shown, text))
+
+
+# Odczyt zamienia liczbę mieszaną na ułamek niewłaściwy, a uczeń ma zobaczyć 3 i 4/5 tak, jak
+# wpisał. Ułamki wracają po kolei, więc ten sam ułamek wpisany osobno zostaje ułamkiem.
+def with_mixed_numbers(shown: str, text: str) -> str:
     for match in MIXED_NUMBER.finditer(text):
         whole, numerator, denominator = (part for part in match.groups() if part)
         shown = shown.replace(
             improper_fraction(match), f"{whole}\\frac{{{numerator}}}{{{denominator}}}", 1
         )
-    return re.sub(r"(?<=\d)\.(?=\d)", "{,}", shown)
+    return shown
 
 
 # Podgląd pod polem odpowiedzi: uczeń widzi, co aplikacja odczytała, zanim wyśle. None, gdy
@@ -728,11 +740,24 @@ def read_latex(student: str, kind: str) -> str | None:
     except Unreadable:
         return None
     if kind == "wartosci":
-        return "; ".join(shown(number, decimal) for number in sorted(value, key=default_sort_key))
-    if kind == "punkt":
-        return shown_point(value, decimal)
-    if kind == "punkty":
-        return ", ".join(shown_point(point, decimal) for point in value)
-    if kind in ("liczba", "wyrazenie"):
-        return shown(value, decimal)
-    return latex(value)
+        result = "; ".join(shown(number, decimal) for number in sorted(value, key=default_sort_key))
+    elif kind == "punkt":
+        result = shown_point(value, decimal)
+    elif kind == "punkty":
+        result = ", ".join(shown_point(point, decimal) for point in value)
+    elif kind in ("liczba", "wyrazenie"):
+        result = shown(value, decimal)
+    else:
+        result = latex(value)
+    return with_mixed_numbers(result, text)
+
+
+# Wskazówka pod polem, gdy wpisu nie da się odczytać, a wiadomo dlaczego.
+def reading_hint(student: str, kind: str) -> str | None:
+    try:
+        read(student, kind)
+    except ReversedInterval:
+        return "Przedział zapisujemy od mniejszej liczby do większej, np. (2; 4)."
+    except Unreadable:
+        pass
+    return None

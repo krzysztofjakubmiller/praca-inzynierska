@@ -1307,7 +1307,7 @@ def test_preview_shows_what_was_read(client):
     unreadable = client.post("/api/practice/read", json={"kind": "liczba", "text": "???"}).json()
 
     assert read["latex"] == "\\frac{1}{4}"
-    assert unreadable == {"latex": None}
+    assert unreadable == {"latex": None, "hint": None}
 
 
 @pytest.fixture
