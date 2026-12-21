@@ -7,17 +7,22 @@ import FigureLabel from './FigureLabel.vue'
 const props = defineProps<{ figure: NumberLineFigure; range?: Range }>()
 
 // Jednostki układu SVG; rysunek skaluje się do szerokości kontenera.
-const UNIT = 30
+// Każda oś ma tę samą szerokość, a gęstość kresek zależy od zakresu. Dzięki temu litery, cyfry
+// i kropki są na każdej osi tej samej wielkości.
+const WIDTH = 420
 const LEFT = 12
+const RIGHT = 8
 const AXIS_Y = 48
 const TOP = 16
 const HEIGHT = 84
 
 const range = computed(() => props.range ?? numberLineRange([props.figure]))
 const step = computed(() => props.figure.step ?? 1)
-const x = (value: number) => LEFT + ((value - range.value.min) / step.value) * UNIT
-const axisEnd = computed(() => x(range.value.max) + UNIT)
-const width = computed(() => axisEnd.value + 8)
+const axisEnd = WIDTH - RIGHT
+const unit = computed(
+  () => (axisEnd - LEFT) / ((range.value.max - range.value.min) / step.value + 1),
+)
+const x = (value: number) => LEFT + ((value - range.value.min) / step.value) * unit.value
 
 const ticks = computed(() => {
   const values = []
@@ -31,7 +36,7 @@ const ticks = computed(() => {
 const intervals = computed(() =>
   (props.figure.intervals ?? []).map((interval) => ({
     left: interval.from == null ? 0 : x(interval.from),
-    right: interval.to == null ? axisEnd.value - 14 : x(interval.to),
+    right: interval.to == null ? axisEnd - 14 : x(interval.to),
     ends: [
       { value: interval.from, closed: interval.from_closed },
       { value: interval.to, closed: interval.to_closed },
@@ -48,8 +53,8 @@ function label(value: number): string {
 <template>
   <svg
     class="number-line"
-    :viewBox="`0 0 ${width} ${HEIGHT}`"
-    :style="{ maxWidth: `${width}px` }"
+    :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
+    :style="{ maxWidth: `${WIDTH}px` }"
     role="img"
     aria-label="Oś liczbowa"
   >
@@ -163,8 +168,9 @@ function label(value: number): string {
 
 .number-line__label {
   fill: currentColor;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
-  font-size: 21px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
   text-anchor: middle;
 }
 
@@ -174,7 +180,7 @@ function label(value: number): string {
 
 /* Litery i wzory pod osią tej samej wielkości co liczby. */
 .number-line__math :deep(.figure-label) {
-  font-size: 21px;
+  font-size: 18px;
 }
 
 .number-line__dot {

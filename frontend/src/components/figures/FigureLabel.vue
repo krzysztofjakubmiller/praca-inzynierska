@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { mathLines, textPieces } from '@/figureText'
 
-const props = defineProps<{ at: [number, number]; text: string }>()
+const props = defineProps<{ at: [number, number]; text: string; size?: number }>()
 
 // Napis jest zwykłym tekstem SVG, a nie KaTeX-em w foreignObject, bo Safari na iPhonie rysuje
 // taki KaTeX w złym miejscu i w złym rozmiarze.
@@ -36,6 +36,7 @@ const lines = computed(() =>
       :class="{ 'figure-label--even-digits': spans.some((span) => span.line) }"
       :x="at[0]"
       :y="at[1]"
+      :style="size ? { '--label-size': size } : undefined"
     >
       <tspan
         v-for="(span, index) in spans"
@@ -61,7 +62,7 @@ const lines = computed(() =>
   fill: var(--ink);
   font-family: var(--font-sans);
   /* Układ współrzędnych powiększa napisy, gdy rysunek na ekranie jest mniejszy niż w viewBoxie. */
-  font-size: calc(17px * var(--text-scale, 1));
+  font-size: calc(17px * var(--text-scale, 1) * var(--label-size, 1));
   text-anchor: middle;
 }
 

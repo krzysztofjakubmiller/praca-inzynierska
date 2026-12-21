@@ -28,6 +28,8 @@ export type Point = [number, number]
 export interface FigureText {
   text: string
   at: Point
+  /** Ile razy większy od zwykłego napisu. */
+  size?: number
 }
 
 interface GraphEnds {
@@ -76,6 +78,8 @@ export interface CoordinatePlaneFigure {
 export interface PlaneFigure {
   type: 'figura'
   points: Record<string, Point>
+  /** Kratka co 1 między dwoma rogami, pod całym rysunkiem. */
+  grid?: { from: Point; to: Point } | null
   names?: string[]
   polygons?: {
     points: string[]

@@ -376,3 +376,16 @@ def test_solid_hides_only_lowercase_names():
 
     assert shown["names"] == ["bez podpisu 1", "B"]
     assert list(shown["points"]) == ["P", "bez podpisu 2"]
+
+
+def test_plane_figure_keeps_its_grid_and_text_size():
+    data = {
+        "content": {
+            "type": "figura",
+            "points": {"A": [0, 0]},
+            "names": ["A"],
+            "grid": {"from": [-1, -1], "to": [2.5, 2]},
+            "texts": [{"text": "31", "at": [1, 1], "size": 4}],
+        }
+    }
+    assert figures_with_points(data) == data

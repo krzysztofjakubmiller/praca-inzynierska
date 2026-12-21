@@ -9,7 +9,7 @@ const PLOT_HEIGHT = 200
 const SLOT = 44
 // Przybliżona szerokość litery podpisu kategorii: dłuższe podpisy (np. „klasa VII”) poszerzają
 // miejsce na słupek, żeby nie nachodziły na siebie.
-const LETTER = 7
+const LETTER = 7.5
 const BAR = 20
 const TOP = 16
 const TITLE = 22
@@ -253,6 +253,7 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
 .bar-chart {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem 2rem;
 }
 
@@ -282,7 +283,7 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
 
 .bar-chart__text {
   fill: currentColor;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   text-anchor: middle;
 }

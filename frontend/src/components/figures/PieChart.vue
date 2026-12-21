@@ -5,38 +5,56 @@ import type { PieChartFigure } from '@/figures'
 const props = defineProps<{ figure: PieChartFigure }>()
 
 const RADIUS = 100
-const SIZE = 2 * RADIUS + 8
-const CENTER = SIZE / 2
 const LABEL_AT = 0.68
+// Na węższym wycinku napis się nie mieści, więc stoi obok koła.
+const NARROW = 0.07
+const OUTSIDE_AT = 1.12
+const OUTSIDE_ROOM = 46
 
 // Odcienie od najjaśniejszego do najciemniejszego w kolejności wycinków, jak w arkuszach.
 const LIGHTEST = 0.08
 const DARKEST = 0.9
 
+const total = computed(() => props.figure.slices.reduce((sum, slice) => sum + slice.value, 0))
+const isNarrow = (value: number) => value / total.value < NARROW
+const center = computed(
+  () =>
+    RADIUS +
+    (props.figure.slices.some((slice) => slice.label && isNarrow(slice.value)) ? OUTSIDE_ROOM : 4),
+)
+const size = computed(() => 2 * center.value)
+
 const point = (angle: number, distance: number): [number, number] => [
-  CENTER + distance * Math.sin(angle),
-  CENTER - distance * Math.cos(angle),
+  center.value + distance * Math.sin(angle),
+  center.value - distance * Math.cos(angle),
 ]
 
 const slices = computed(() => {
-  const total = props.figure.slices.reduce((sum, slice) => sum + slice.value, 0)
   const count = props.figure.slices.length
   let start = 0
   return props.figure.slices.map((slice, index) => {
-    const sweep = (slice.value / total) * 2 * Math.PI
+    const sweep = (slice.value / total.value) * 2 * Math.PI
     const end = start + sweep
     const [x1, y1] = point(start, RADIUS)
     const [x2, y2] = point(end, RADIUS)
     const large = sweep > Math.PI ? 1 : 0
     const shade = LIGHTEST + ((DARKEST - LIGHTEST) * index) / (count - 1)
     const middle = start + sweep / 2
+    const outside = isNarrow(slice.value)
+    const side = Math.sin(middle)
     start = end
     return {
-      path: `M${CENTER} ${CENTER} L${x1} ${y1} A${RADIUS} ${RADIUS} 0 ${large} 1 ${x2} ${y2} Z`,
+      path: `M${center.value} ${center.value} L${x1} ${y1} A${RADIUS} ${RADIUS} 0 ${large} 1 ${x2} ${y2} Z`,
       shade,
       // Na ciemnym wycinku napis jasny, żeby był czytelny.
-      dark: shade > 0.55,
-      label: slice.label ? { text: slice.label, at: point(middle, RADIUS * LABEL_AT) } : null,
+      dark: shade > 0.55 && !outside,
+      label: slice.label
+        ? {
+            text: slice.label,
+            at: point(middle, RADIUS * (outside ? OUTSIDE_AT : LABEL_AT)),
+            anchor: !outside || Math.abs(side) < 0.3 ? 'middle' : side > 0 ? 'start' : 'end',
+          }
+        : null,
       legend: slice.legend,
     }
   })
@@ -48,8 +66,8 @@ const slices = computed(() => {
     <p v-if="figure.title" class="pie-chart__title">{{ figure.title }}</p>
     <svg
       class="pie-chart__circle"
-      :viewBox="`0 0 ${SIZE} ${SIZE}`"
-      :style="{ maxWidth: `${SIZE}px` }"
+      :viewBox="`0 0 ${size} ${size}`"
+      :style="{ maxWidth: `${size}px` }"
       role="img"
       aria-label="Diagram kołowy"
     >
@@ -65,6 +83,7 @@ const slices = computed(() => {
           v-if="slice.label"
           :x="slice.label.at[0]"
           :y="slice.label.at[1] + 5"
+          :text-anchor="slice.label.anchor"
           class="pie-chart__label"
           :class="{ 'pie-chart__label--dark': slice.dark }"
         >
@@ -88,6 +107,7 @@ const slices = computed(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 1rem 1.5rem;
   color: var(--ink);
 }
@@ -95,7 +115,7 @@ const slices = computed(() => {
 .pie-chart__title {
   flex-basis: 100%;
   margin: 0;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   text-align: center;
 }
 
@@ -114,9 +134,8 @@ const slices = computed(() => {
 
 .pie-chart__label {
   fill: currentColor;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: 15px;
-  text-anchor: middle;
 }
 
 .pie-chart__label--dark {
@@ -129,7 +148,7 @@ const slices = computed(() => {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
 }
 
 .pie-chart__legend li {

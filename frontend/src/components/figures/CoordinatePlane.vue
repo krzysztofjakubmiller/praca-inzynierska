@@ -54,6 +54,8 @@ const sy = (y: number) => PAD + ((y1.value - y) / yStep.value) * unit.value
 const screen = (point: Point): [number, number] => [sx(point[0]), sy(point[1])]
 
 const width = computed(() => sx(x1.value) + OVERHANG + PAD)
+// Na wydruku szeroki układ dostaje więcej miejsca, bo inaczej podpisy osi zachodzą na siebie.
+const wide = computed(() => columns.value > 14 && columns.value > 1.4 * rows.value)
 const height = computed(() => sy(y0.value) + (longName(props.figure.x_name) ? 2 : 1) * PAD)
 
 // Na wąskim ekranie rysunek się zmniejsza, a z nim napisy. Napisy rosną więc w jednostkach SVG
@@ -307,6 +309,7 @@ const axisNumbers = computed(() => {
   <svg
     ref="svg"
     class="coordinate-plane"
+    :class="{ 'coordinate-plane--wide': wide }"
     :viewBox="viewBox"
     :style="{ maxWidth: `${width + 2 * margin}px`, '--text-scale': textScale }"
     role="img"
@@ -435,6 +438,7 @@ const axisNumbers = computed(() => {
       :key="index"
       :at="screen(text.at)"
       :text="text.text"
+      :size="text.size"
     />
   </svg>
 </template>
@@ -466,7 +470,7 @@ const axisNumbers = computed(() => {
 .coordinate-plane__number,
 .coordinate-plane__variable {
   fill: currentColor;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: calc(15px * var(--text-scale));
 }
 

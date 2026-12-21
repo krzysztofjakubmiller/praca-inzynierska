@@ -11,6 +11,7 @@ import {
   linesCross,
   spotsAround,
   spotsBeside,
+  type FigureText,
   type Line,
   type PlaneFigure,
   type Point,
@@ -24,6 +25,9 @@ const props = defineProps<{ figure: PlaneFigure; quiet?: boolean }>()
 
 // Jednostki z JSON-a są umowne, więc rysunek skalujemy do stałego rozmiaru.
 const MAX_WIDTH = 420
+// Łuki i miary kątów nie maleją razem z rysunkiem, więc kilka trójkątów w rzędzie potrzebuje
+// więcej miejsca.
+const MAX_WIDTH_ANGLES = 500
 const MAX_HEIGHT = 400
 const PAD = 40
 const LABEL_DISTANCE = 14
@@ -58,7 +62,9 @@ const bounds = computed(() => {
 
 const scale = computed(() => {
   const { minX, maxX, minY, maxY } = bounds.value
-  return Math.min(MAX_WIDTH / (maxX - minX || 1), MAX_HEIGHT / (maxY - minY || 1))
+  const wide = maxX - minX > 2.5 * (maxY - minY)
+  const maxWidth = wide && props.figure.angles?.length ? MAX_WIDTH_ANGLES : MAX_WIDTH
+  return Math.min(maxWidth / (maxX - minX || 1), MAX_HEIGHT / (maxY - minY || 1))
 })
 
 const width = computed(() => (bounds.value.maxX - bounds.value.minX) * scale.value + 2 * PAD)
@@ -68,6 +74,20 @@ const screen = (point: Point): Point => [
   PAD + (point[0] - bounds.value.minX) * scale.value,
   PAD + (bounds.value.maxY - point[1]) * scale.value,
 ]
+const gridPath = computed(() => {
+  const grid = props.figure.grid
+  if (!grid) return ''
+  const [left, bottom] = screen(grid.from)
+  const [right, top] = screen(grid.to)
+  const lines = []
+  for (let x = Math.ceil(grid.from[0]); x <= grid.to[0]; x++) {
+    lines.push(`M${screen([x, 0])[0]} ${top} V${bottom}`)
+  }
+  for (let y = Math.ceil(grid.from[1]); y <= grid.to[1]; y++) {
+    lines.push(`M${left} ${screen([0, y])[1]} H${right}`)
+  }
+  return lines.join(' ')
+})
 const at = (name: string) => screen(props.figure.points[name]!)
 const center = computed(() => centerOf(Object.values(props.figure.points).map(screen)))
 
@@ -300,10 +320,10 @@ const labels = computed(() => {
 const viewBox = computed(() => {
   const texts = [
     ...labels.value,
-    ...(props.figure.texts ?? []).map((text) => ({ text: text.text, at: screen(text.at) })),
-  ]
-  const left = Math.min(0, ...texts.map((text) => text.at[0] - halfWidth(text.text) - LABEL_GAP))
-  const right = Math.max(width.value, ...texts.map((text) => text.at[0] + halfWidth(text.text) + LABEL_GAP))
+    ...(props.figure.texts ?? []).map((text) => ({ ...text, at: screen(text.at) })),
+  ].map(({ text, at, size = 1 }: FigureText) => ({ at, room: halfWidth(text) * size + LABEL_GAP }))
+  const left = Math.min(0, ...texts.map(({ at, room }) => at[0] - room))
+  const right = Math.max(width.value, ...texts.map(({ at, room }) => at[0] + room))
   return { left, width: right - left }
 })
 
@@ -314,6 +334,7 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
 <template>
   <svg
     class="plane-figure"
+    :class="{ 'plane-figure--wide': viewBox.width > 1.8 * height }"
     :viewBox="`${viewBox.left} 0 ${viewBox.width} ${height}`"
     :style="{ maxWidth: `${viewBox.width}px` }"
     role="img"
@@ -332,6 +353,8 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
         <path d="M0 0 L10 5 L0 10 z" class="plane-figure__arrow" />
       </marker>
     </defs>
+
+    <path v-if="gridPath" :d="gridPath" class="plane-figure__grid" />
 
     <template v-for="(item, index) in circles" :key="`c${index}`">
       <ellipse
@@ -422,6 +445,7 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
       :key="`t${index}`"
       :at="screen(text.at)"
       :text="text.text"
+      :size="text.size"
     />
   </svg>
 </template>
@@ -433,6 +457,11 @@ const linePath = (from: Point, to: Point) => `M${from.join(' ')} L${to.join(' ')
   /* Podpis przy skrajnej krawędzi bywa szerszy niż margines rysunku. */
   overflow: visible;
   color: var(--ink);
+}
+
+.plane-figure__grid {
+  stroke: var(--hairline);
+  stroke-width: 1;
 }
 
 .plane-figure__line {

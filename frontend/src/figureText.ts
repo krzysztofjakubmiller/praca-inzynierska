@@ -157,11 +157,14 @@ export function mathLines(text: string): MathLine[] {
   return lines
 }
 
+// Liczba z jednostką wygląda tak samo, czy zapisano ją jako „5 cm”, czy „$5$ cm”.
+const MEASURE = /^\s*(\d.*|(mm|cm|dm|m|km)\s*)$/
+
 /** Napis z rysunku ($60^\circ$, $2\sqrt{3}$, $K_1$) podzielony na kawałki tekstu SVG. */
 export function textPieces(text: string): TextPiece[] {
   return splitMath(text).flatMap((piece) =>
     piece.kind === 'math'
       ? mathPieces(piece.tex, PLAIN)
-      : [{ text: piece.text.replace(/\s/g, SPACE), math: false, italic: false, ...PLAIN }],
+      : [{ text: piece.text.replace(/\s/g, SPACE), math: MEASURE.test(piece.text), italic: false, ...PLAIN }],
   )
 }

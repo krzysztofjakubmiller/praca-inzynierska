@@ -57,6 +57,8 @@ class Text(Strict):
     # Tekst jak treść zadania: wzory w $...$. at to środek napisu.
     text: str
     at: Point
+    # Ile razy większy od zwykłego napisu, np. data na kartce z kalendarza.
+    size: Number = Field(default=1, gt=0)
 
 
 # Wykres zadany punktami, przez które przechodzi: Gemini odczytuje je z kratki, a wzór liczy
@@ -225,9 +227,16 @@ class Circle(Strict):
     fill: bool = False
 
 
+class PlaneGrid(Strict):
+    # Kratka co 1 między dwoma rogami, gdy odległości odczytuje się z kratek.
+    from_: Point = Field(alias="from")
+    to: Point
+
+
 class PlaneFigure(Strict):
     type: Literal["figura"]
     points: dict[str, Point]
+    grid: PlaneGrid | None = None
     # Nazwy punktów wypisywane przy punktach; pozostałe punkty są tylko pomocnicze.
     names: list[str] = []
     polygons: list[Polygon] = []

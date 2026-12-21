@@ -556,4 +556,39 @@ describe('TaskFigure', () => {
   it('marks a figure without a group as missing', () => {
     expect(draw({ type: 'nieznany' }).text()).toBe('Rysunek (jeszcze niedostępny)')
   })
+
+  it('puts the label of a narrow slice outside the circle', () => {
+    const wrapper = draw({
+      type: 'diagram-kolowy',
+      slices: [
+        { value: 97, label: '97%' },
+        { value: 3, label: '3%' },
+      ],
+    })
+    const [wide, narrow] = wrapper.findAll('.pie-chart__label').map((label) => label.attributes())
+    const size = Number(wrapper.find('.pie-chart__circle').attributes('viewBox')!.split(' ')[2])
+    const fromCenter = (label: typeof wide) =>
+      Math.hypot(Number(label!.x) - size / 2, Number(label!.y) - 5 - size / 2)
+    expect(fromCenter(wide)).toBeLessThan(100)
+    expect(fromCenter(narrow)).toBeGreaterThan(100)
+  })
+
+  it('draws every number line in the same size', () => {
+    const boxes = [
+      { labels: [0, 1] },
+      { labels: [-9, 20] },
+    ].map((line) => draw({ type: 'os-liczbowa', ...line }).find('svg').attributes('viewBox'))
+    expect(boxes[0]).toBe(boxes[1])
+  })
+
+  it('draws a grid with whole lines between two corners', () => {
+    const wrapper = draw({
+      type: 'figura',
+      points: { A: [0, 0], B: [4, 0], C: [4, 3] },
+      grid: { from: [-0.5, -0.5], to: [4.5, 3.5] },
+      polygons: [{ points: ['A', 'B', 'C'] }],
+    })
+    // Pionowe w 0-4 i poziome w 0-3.
+    expect(wrapper.find('.plane-figure__grid').attributes('d')!.match(/M/g)).toHaveLength(9)
+  })
 })

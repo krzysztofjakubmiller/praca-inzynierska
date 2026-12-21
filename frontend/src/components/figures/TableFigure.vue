@@ -37,7 +37,7 @@ table {
   margin-inline: auto;
   border-collapse: collapse;
   color: var(--ink);
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: 1.1rem;
 }
 

@@ -52,7 +52,7 @@ defineProps<{ figure: Figure; range?: Range; span?: PlaneSpan; quiet?: boolean }
 
 .task-figure__item figcaption {
   margin-top: 0.5rem;
-  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   text-align: center;
 }
 
