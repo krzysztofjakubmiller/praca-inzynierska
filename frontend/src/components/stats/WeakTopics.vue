@@ -14,7 +14,7 @@ const percent = (topic: WeakTopic) => Math.round(topic.score * 100)
       <span class="weak__name">
         {{ topic.name }}
         <span class="weak__count">
-          z {{ topic.attempts }} {{ plural(topic.attempts, 'wariantu', 'wariantów', 'wariantów') }}
+          z {{ topic.attempts }} {{ plural(topic.attempts, 'zadania', 'zadań', 'zadań') }}
         </span>
       </span>
       <span class="weak__bar" aria-hidden="true">

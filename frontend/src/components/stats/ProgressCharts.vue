@@ -102,7 +102,7 @@ const examOf = computed(() => (eighthGrade.value ? 'egzaminu' : 'matury'))
         </StatCard>
         <StatCard
           title="Najsłabsze tematy"
-          note="Najniższa skuteczność w ostatnich wariantach. Warto do nich wrócić."
+          note="Najniższa skuteczność w ostatnich zadaniach. Warto do nich wrócić."
           :level="3"
         >
           <WeakTopics :topics="stats.weakest" />
