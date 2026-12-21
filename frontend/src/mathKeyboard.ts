@@ -5,6 +5,7 @@ type Key = string | Partial<VirtualKeyboardKeycap>
 
 // Klawiatura do równań, osobna dla każdego egzaminu: są na niej tylko znaki, które występują
 // w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem ⟨.
+// Na 123 są liczby, potęgi i nawiasy przedziałów, a znaki zbiorów (∪, ∩, ∈) razem w symbolach.
 const BACKSPACE: Key = { label: '[backspace]', width: 1 }
 const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
 // Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
@@ -15,6 +16,10 @@ const FRACTION: Key = { latex: '\\frac{#?}{#?}', class: 'fraction' }
 // a pierwiastek mniejszą czcionkę.
 const LOGARITHM: Key = { insert: '\\log_{#?}{#0}', label: 'log' }
 const ROOT: Key = { latex: '\\sqrt[#?]{#0}', class: 'small' }
+// Na egzaminie ósmoklasisty są tylko pierwiastki drugiego i trzeciego stopnia.
+const CUBE_ROOT: Key = { latex: '\\sqrt[3]{#0}', class: 'small' }
+// \notin rysuje się znakiem z innej czcionki niż \in, a \not\in tą samą, więc wyglądają jak para.
+const NOT_IN: Key = { latex: '\\not\\in', insert: '\\not\\in' }
 const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
 // Granica ciągu. Wynik po znaku równości aplikacja czyta jak zwykłą liczbę.
 const LIMIT: Key = { latex: '\\lim_{n\\to\\infty}', class: 'small' }
@@ -52,7 +57,7 @@ const MATURA_NUMBERS = numbers(
     POWER,
     [FRACTION, '|#0|', '\\pi', '\\infty'],
     ['(', ')', '\\langle', '\\rangle'],
-    [';', '\\cup', '[left]', '[right]'],
+    [';', '\\%', '[left]', '[right]'],
   ],
   '=',
 )
@@ -63,7 +68,7 @@ const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
     numbers(
       [
         POWER,
-        [FRACTION, ROOT, '|#0|', '\\pi'],
+        [FRACTION, CUBE_ROOT, '|#0|', '\\pi'],
         ['(', ')', '\\%', '^{\\circ}'],
         [';', '=', '[left]', '[right]'],
       ],
@@ -78,8 +83,8 @@ const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
       rows: [
         FUNCTIONS,
         ['<', '>', '\\le', '\\ge', '\\neq'],
-        ['\\in', '\\notin', '\\mathbb{R}', '^{\\circ}', '\\%'],
-        ['f(x)', 'a_{#?}', '[left]', '[right]', BACKSPACE],
+        ['\\in', NOT_IN, '\\cup', '\\emptyset', '\\mathbb{R}'],
+        ['f(x)', 'a_{#?}', '^{\\circ}', '[left]', '[right]', BACKSPACE],
       ],
     },
     MATURA_LETTERS,
@@ -91,7 +96,7 @@ const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
       rows: [
         [...FUNCTIONS, 'f(x)', LIMIT],
         ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
-        ['\\in', '\\notin', '\\cap', '\\setminus', '\\emptyset', '\\Leftrightarrow'],
+        ['\\in', NOT_IN, '\\cup', '\\cap', '\\setminus', '\\emptyset'],
         ['\\mathbb{R}', '\\mathbb{Z}', '^{\\circ}', '[left]', '[right]', BACKSPACE],
       ],
     },
