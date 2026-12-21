@@ -292,6 +292,9 @@ class BarChart(Strict):
     # Bez y_max i y_step oś dobiera się do największej wartości.
     y_max: Number | None = Field(default=None, gt=0)
     y_step: Number | None = Field(default=None, gt=0)
+    # Gęstsza siatka bez liczb, np. linie co 10 g przy liczbach co 50 g; bez niej części zadań
+    # nie da się odczytać z rysunku.
+    y_minor_step: Number | None = Field(default=None, gt=0)
     # Oś wartości może zaczynać się powyżej zera, np. wyniki skoku wzwyż od 196 cm.
     y_min: Number | None = None
     # Słupki poziome; kategorie od dołu do góry.

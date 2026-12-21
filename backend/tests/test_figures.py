@@ -243,6 +243,20 @@ def test_bar_chart_needs_one_value_per_category():
     ]
 
 
+def test_bar_chart_keeps_its_minor_grid_step():
+    data = {
+        "type": "diagram-slupkowy",
+        "categories": ["tytan", "lit"],
+        "charts": [{"values": [220, 20]}],
+        "y_max": 250,
+        "y_step": 50,
+        "y_minor_step": 10,
+    }
+
+    assert figures_json({"content": FIGURE.validate_python(data)}) == {"content": data}
+    assert problems(data) == []
+
+
 def test_pie_chart_keeps_its_json():
     data = {
         "type": "diagram-kolowy",

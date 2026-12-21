@@ -146,6 +146,7 @@ export interface BarChartFigure {
   y_label?: string | null
   y_max?: number | null
   y_step?: number | null
+  y_minor_step?: number | null
   y_min?: number | null
   horizontal?: boolean
   show_values?: boolean

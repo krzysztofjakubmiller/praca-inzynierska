@@ -469,6 +469,20 @@ describe('TaskFigure', () => {
     expect(wrapper.findAll('.bar-chart__grid path')).toHaveLength(14)
   })
 
+  it('draws unnumbered grid lines between the numbered ones', () => {
+    const wrapper = draw({
+      type: 'diagram-slupkowy',
+      categories: ['tytan', 'lit'],
+      charts: [{ values: [220, 20] }],
+      y_max: 250,
+      y_step: 50,
+      y_minor_step: 10,
+    })
+
+    expect(wrapper.findAll('.bar-chart__grid path')).toHaveLength(26)
+    expect(wrapper.findAll('.bar-chart__text--number')).toHaveLength(6)
+  })
+
   it('draws only the grid of a coordinate plane without axes', () => {
     const wrapper = draw({ type: 'uklad-wspolrzednych', x: [0, 3], y: [0, 2], axes: false })
 

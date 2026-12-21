@@ -47,6 +47,15 @@ const ticks = computed(() => {
   for (let value = yMin.value; value <= yMax.value + 1e-9; value += step.value) values.push(value)
   return values
 })
+const minorTicks = computed(() => {
+  const minor = props.figure.y_minor_step
+  if (!minor) return []
+  const values = []
+  for (let value = yMin.value + minor; value < yMax.value - 1e-9; value += minor) {
+    if (!ticks.value.some((tick) => Math.abs(tick - value) < 1e-9)) values.push(value)
+  }
+  return values
+})
 const share = (value: number) => (value - yMin.value) / (yMax.value - yMin.value)
 
 const titled = computed(() => props.figure.charts.some((chart) => chart.title))
@@ -102,7 +111,7 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
 
       <g class="bar-chart__grid">
         <path
-          v-for="tick in ticks"
+          v-for="tick in [...minorTicks, ...ticks]"
           :key="tick"
           :d="`M${x(tick)} ${top} V${top + plotHeight}`"
         />
@@ -173,7 +182,11 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
       </text>
 
       <g class="bar-chart__grid">
-        <path v-for="tick in ticks" :key="tick" :d="`M${left} ${y(tick)} H${left + plotWidth}`" />
+        <path
+          v-for="tick in [...minorTicks, ...ticks]"
+          :key="tick"
+          :d="`M${left} ${y(tick)} H${left + plotWidth}`"
+        />
       </g>
       <text
         v-for="tick in ticks"
