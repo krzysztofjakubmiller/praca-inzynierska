@@ -1,4 +1,5 @@
 import { API_URL } from '@/access'
+import type { Figures } from '@/figures'
 import {
   failure,
   type AnswerFormat,
@@ -77,6 +78,10 @@ export interface SheetResultTask {
   number: number
   subnumber: number | null
   answer_format: AnswerFormat
+  content: string
+  choices: Record<string, string> | null
+  connector: string | null
+  figures: Figures | null
   max_points: number
   /** Punkty programu albo konduktora. */
   points: number

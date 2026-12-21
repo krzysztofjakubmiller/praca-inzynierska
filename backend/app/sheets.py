@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.access import require_admin
 from app.accounts import current_account
 from app.db import get_session
+from app.figures import figures_with_points
 from app.grading import clean_explanation
 from app.models import (
     Account,
@@ -992,6 +993,11 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "number": positions[task.id]["number"] if positions else task.number,
                 "subnumber": positions[task.id]["subnumber"] if positions else task.subnumber,
                 "answer_format": task.answer_format,
+                # Treść jak na arkuszu, w arkuszu sprawdzającym z liczbami wariantu.
+                "content": shown.get(task.id, task).content,
+                "choices": shown.get(task.id, task).choices,
+                "connector": task.connector,
+                "figures": figures_with_points(shown.get(task.id, task).figures),
                 "max_points": task.max_points,
                 # Punkty programu albo konduktora; ręczne osobno, żeby dało się je porównać.
                 "points": solution.points if solution else 0,

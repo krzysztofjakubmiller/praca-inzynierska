@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import SheetAnalysis from '@/components/sheet/SheetAnalysis.vue'
+import TaskStatement from '@/components/sheet/TaskStatement.vue'
 import MathText from '@/components/task/MathText.vue'
 import {
   finalPoints,
@@ -112,6 +113,7 @@ function percent(part: number, whole: number): string {
           </span>
         </div>
         <p class="report__hint">{{ task.topic_name }}</p>
+        <TaskStatement :task="task" />
         <p v-if="task.answer_format === 'otwarte'" class="report__hint">{{ grades(task) }}</p>
         <p>
           {{ mine ? 'Twoja odpowiedź' : 'Odpowiedź ucznia' }}: <MathText :text="given(task)" />

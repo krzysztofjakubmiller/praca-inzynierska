@@ -318,6 +318,8 @@ def test_result_has_plan_and_time_used(client, account, sheet):
     assert first["answer"] == "B"
     assert first["average_seconds"] is None
     assert first["solved_at"] is not None
+    assert first["content"] == closed.content
+    assert first["choices"] == closed.choices
 
 
 def check(client, key, attempt_id=None, **answer):
