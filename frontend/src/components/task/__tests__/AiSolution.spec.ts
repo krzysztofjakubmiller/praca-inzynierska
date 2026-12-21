@@ -37,6 +37,16 @@ describe('AiSolution', () => {
     expect(wrapper.text()).toContain('Pomogło')
   })
 
+  it('waits under the heading until the first piece arrives', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    const wrapper = mount(AiSolution, { props: { taskId: 7 } })
+
+    await wrapper.find('button').trigger('click')
+
+    expect(wrapper.find('section h3').text()).toBe('Rozwiązanie krok po kroku')
+    expect(wrapper.find('section [role="status"]').text()).toBe('Chwila…')
+  })
+
   it('drops a broken solution and offers a retry', async () => {
     serverAnswers(
       stream(['delta', { text: 'Krok 1.' }], ['error', { message: 'Konduktor przerwał.' }]),

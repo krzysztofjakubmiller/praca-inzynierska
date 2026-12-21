@@ -41,9 +41,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <section v-if="text" class="ai-solution">
+  <section v-if="text || busy" class="ai-solution">
     <h3 class="ai-solution__title">Rozwiązanie krok po kroku</h3>
-    <MathText :text="text" />
+    <MathText v-if="text" :text="text" />
+    <p v-else class="ai-solution__wait" role="status">Chwila…</p>
     <AiFeedback v-if="requestId" :request-id="requestId" about="pomoc" />
   </section>
   <div v-else class="ai-solution">
@@ -51,12 +52,9 @@ onMounted(() => {
       v-if="!problem || problem.retry"
       type="button"
       class="button button--quiet ai-solution__show"
-      :disabled="busy"
       @click="show"
     >
-      <template v-if="busy">Chwila…</template>
-      <template v-else-if="problem">Spróbuj ponownie</template>
-      <template v-else>Pokaż rozwiązanie krok po kroku</template>
+      {{ problem ? 'Spróbuj ponownie' : 'Pokaż rozwiązanie krok po kroku' }}
     </button>
     <p v-if="problem" class="ai-solution__problem" role="alert">{{ problem.text }}</p>
   </div>
@@ -76,6 +74,10 @@ onMounted(() => {
 
 .ai-solution__show {
   justify-self: start;
+}
+
+.ai-solution__wait {
+  color: var(--ink-soft);
 }
 
 .ai-solution__problem {

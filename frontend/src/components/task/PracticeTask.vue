@@ -476,8 +476,8 @@ const keyText = computed(() => {
   box-shadow: var(--card-shadow);
 }
 
-/* Gotowe rozwiązanie na własnej karcie; sam przycisk zostaje na tle. */
-section.practice-task__solution {
+/* Przycisk, czekanie i gotowe rozwiązanie na jednej karcie, więc nic nie przeskakuje. */
+.practice-task__solution {
   padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
   border-radius: 1.25rem;
   background: var(--surface);
