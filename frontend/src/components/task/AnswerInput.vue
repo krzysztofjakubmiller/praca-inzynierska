@@ -9,13 +9,17 @@ import { readAnswer, type ResultKind } from '@/practice'
 // w tekście „18√3π” nie wiadomo, gdzie kończy się pierwiastek, a w edytorze pierwiastek ma
 // własne okienko i resztę dopisuje się za nim w dowolnej kolejności. Pod polem jest to, co
 // odczytał serwer, bo próba jest jedna i błąd zapisu kosztowałby punkty.
-// correct: po sprawdzeniu pole jest zielone albo czerwone; null przed sprawdzeniem.
-const props = defineProps<{
-  kind: ResultKind
-  label: string
-  disabled?: boolean
-  correct?: boolean | null
-}>()
+// correct: po sprawdzeniu pole jest zielone albo czerwone; null przed sprawdzeniem. Bez jawnego
+// null Vue zamienia brak wartości logicznej na false i puste pole byłoby od razu czerwone.
+const props = withDefaults(
+  defineProps<{
+    kind: ResultKind
+    label: string
+    disabled?: boolean
+    correct?: boolean | null
+  }>(),
+  { correct: null },
+)
 
 // Wpis w LaTeX-u, tak jak go oddaje edytor; serwer czyta LaTeX tak samo jak zwykły tekst.
 const value = defineModel<string>({ required: true })

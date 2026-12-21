@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import TaskFigure from '@/components/figures/TaskFigure.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import AnswerInput from '@/components/task/AnswerInput.vue'
@@ -31,6 +31,9 @@ const status = computed(() => {
   if (solved.value) return 'zrobione'
   return props.exercise.trap ? 'pułapka' : ''
 })
+
+// Poprawiany wynik nie jest jeszcze ani dobry, ani zły.
+watch(answer, () => (wrong.value = false))
 
 async function check() {
   if (!readable.value || busy.value) return
@@ -84,7 +87,13 @@ async function newBoard(): Promise<Picture | null> {
         </template>
       </TaskWhiteboard>
       <div class="theory-exercise__answer no-print">
-        <AnswerInput v-model="answer" v-model:readable="readable" :kind="exercise.kind" label="Twój wynik" />
+        <AnswerInput
+          v-model="answer"
+          v-model:readable="readable"
+          :kind="exercise.kind"
+          label="Twój wynik"
+          :correct="wrong ? false : null"
+        />
         <p v-if="wrong" class="theory-exercise__wrong" role="status">
           Jeszcze nie. Popraw wynik albo odsłoń kolejny krok.
         </p>

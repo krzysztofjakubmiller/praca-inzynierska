@@ -17,7 +17,7 @@ import {
   type PracticeTask,
 } from '@/practice'
 import type { Photo } from '@/photo'
-import type { SheetGiven } from '@/sheets'
+import { checkedResult, type SheetGiven } from '@/sheets'
 
 // Treść i odpowiedź zadania w arkuszu. Odpowiedź można zmieniać do sprawdzenia zadania albo do
 // oddania arkusza. checking: zadanie można sprawdzić od razu, więc zadanie otwarte przyjmuje też
@@ -63,6 +63,13 @@ function markOf(label: string): 'correct' | 'wrong' | null {
   if (key.includes(label)) return 'correct'
   return given.value.answer.includes(label) ? 'wrong' : null
 }
+
+// Przy kilku wynikach i niepełnych punktach nie wiadomo, który jest zły, więc pola zostają neutralne.
+const resultCorrect = computed(() => {
+  const result = checkedResult(props.task, given.value)
+  if (result === 'right') return true
+  return result === 'wrong' && results.value.length === 1 ? false : null
+})
 
 function label(index: number): string {
   const result = results.value[index]!
@@ -155,6 +162,7 @@ function label(index: number): string {
         :kind="result.kind"
         :label="label(index)"
         :disabled="given.checked !== undefined || busy"
+        :correct="resultCorrect"
         @update:model-value="(value) => setField(index, 'answers', value)"
         @update:readable="(value) => setField(index, 'readable', value)"
       />

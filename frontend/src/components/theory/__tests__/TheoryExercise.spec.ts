@@ -15,7 +15,7 @@ const EXERCISE: Exercise = {
 
 // Pole wyniku z edytorem wzorów zastępuje zwykłe pole, które od razu uznaje wpis za czytelny.
 const AnswerInput = {
-  props: ['modelValue', 'readable', 'kind', 'label'],
+  props: ['modelValue', 'readable', 'kind', 'label', 'correct'],
   emits: ['update:modelValue', 'update:readable'],
   template: `<input @input="$emit('update:modelValue', $event.target.value); $emit('update:readable', true)" />`,
 }
@@ -52,8 +52,11 @@ describe('TheoryExercise', () => {
     await button(wrapper, 'Sprawdź').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('Jeszcze nie')
+    expect(wrapper.findComponent(AnswerInput).props('correct')).toBe(false)
 
     await wrapper.find('input').setValue('(3; 7)')
+    expect(wrapper.text()).not.toContain('Jeszcze nie')
+    expect(wrapper.findComponent(AnswerInput).props('correct')).toBeNull()
     await button(wrapper, 'Sprawdź').trigger('click')
     await flushPromises()
 
