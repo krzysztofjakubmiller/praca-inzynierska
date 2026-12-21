@@ -17,7 +17,18 @@ export function splitMath(text: string): Piece[] {
     last = match.index + match[0].length
   }
   if (last < text.length) pieces.push(textPiece(text.slice(last)))
-  return pieces
+  return pieces.map((piece, index) => {
+    if (piece.kind === 'math') return piece
+    // Wzór w osobnej linii ma własny odstęp, a puste wiersze obok niego robiły dziury w tekście.
+    let trimmed = piece.text
+    if (isDisplay(pieces[index - 1])) trimmed = trimmed.replace(/^\s*\n/, '')
+    if (isDisplay(pieces[index + 1])) trimmed = trimmed.replace(/\n\s*$/, '')
+    return { kind: 'text', text: trimmed }
+  })
+}
+
+function isDisplay(piece: Piece | undefined): boolean {
+  return piece?.kind === 'math' && piece.display
 }
 
 // Ułamek w zdaniu KaTeX zmniejsza do ok. 70%, przez co na telefonie był nieczytelny. Arkusze CKE
@@ -41,6 +52,17 @@ export function fullSizeFractions(tex: string): string {
     out += char
   }
   return spacedCases(out)
+}
+
+// KaTeX łamie wiersz tylko przy znakach działań, więc długie wyliczenie w zdaniu wychodziło poza
+// kartę. Przecinek w klamrach (dziesiętny) i w nawiasach (punkt, przedział) zostaje w całości.
+export function breakableLists(tex: string): string {
+  let depth = 0
+  return tex.replace(/\\(?:left|right|begin|end)(?![a-zA-Z])|\\.|[{}()[\],]/g, (token) => {
+    if (/^(\{|\(|\[|\\left|\\begin)$/.test(token)) depth++
+    if (/^(\}|\)|\]|\\right|\\end)$/.test(token)) depth--
+    return token === ',' && depth === 0 ? ',\\allowbreak ' : token
+  })
 }
 
 // Wiersze pod klamrą mają stałą wysokość, więc pełne ułamki z sąsiednich wierszy nachodziły na siebie.

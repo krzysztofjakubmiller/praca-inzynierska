@@ -90,8 +90,8 @@ function onGraded(graded: Graded) {
         </template>
         <template v-else>Źle. Poprawna odpowiedź: {{ key }}</template>
       </p>
-      <p v-if="checked.explanation">Konduktor: <MathText :text="checked.explanation" /></p>
-      <details v-if="checked.reading" class="sheet-check__hint">
+      <p v-if="checked.explanation" class="scroll-wide">Konduktor: <MathText :text="checked.explanation" /></p>
+      <details v-if="checked.reading" class="sheet-check__hint scroll-wide">
         <summary>Tak AI odczytało twoje rozwiązanie</summary>
         <MathText :text="checked.reading" />
       </details>

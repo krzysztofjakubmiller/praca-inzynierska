@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { fullSizeFractions, mathTable, splitMath } from '../math'
+import { breakableLists, fullSizeFractions, mathTable, splitMath } from '../math'
+
+describe('breakableLists', () => {
+  it.each([
+    ['1, 2', '1,\\allowbreak  2'],
+    ['(1, 2), (3, 4)', '(1, 2),\\allowbreak  (3, 4)'],
+    ['0{,}5', '0{,}5'],
+    ['\\{1, 2\\}', '\\{1,\\allowbreak  2\\}'],
+    ['\\left[1, 2\\right]', '\\left[1, 2\\right]'],
+    ['x \\in (1, 2]', 'x \\in (1, 2]'],
+    ['a\\, b', 'a\\, b'],
+  ])('allows a line break after a comma between items: %s', (tex, expected) => {
+    expect(breakableLists(tex)).toBe(expected)
+  })
+})
 
 describe('splitMath', () => {
   it('leaves plain text alone', () => {
@@ -10,9 +24,16 @@ describe('splitMath', () => {
     expect(splitMath('Liczba $\\log_2 8$ to\n$$x^2$$')).toEqual([
       { kind: 'text', text: 'Liczba ' },
       { kind: 'math', tex: '\\log_2 8', display: false },
-      { kind: 'text', text: ' to\n' },
+      { kind: 'text', text: ' to' },
       { kind: 'math', tex: 'x^2', display: true },
     ])
+  })
+
+  it('drops empty lines around a display formula, but keeps other line breaks', () => {
+    const texts = splitMath('Jeden\n\nDwa:\n\n$$x$$\n\nTrzy\n$y$\nCztery').flatMap((piece) =>
+      piece.kind === 'text' ? [piece.text] : [],
+    )
+    expect(texts).toEqual(['Jeden\n\nDwa:', 'Trzy\n', '\nCztery'])
   })
 
   it('treats an escaped dollar as text', () => {

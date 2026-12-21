@@ -360,7 +360,7 @@ const keyText = computed(() => {
           </template>
           <template v-else>Źle. Poprawna odpowiedź: {{ keyText }}</template>
         </p>
-        <p v-if="graded">Konduktor: <MathText :text="graded.explanation" /></p>
+        <p v-if="graded" class="scroll-wide">Konduktor: <MathText :text="graded.explanation" /></p>
         <template v-if="grading && !demo">
           <PhotoAnswer
             :model-value="null"
@@ -426,7 +426,7 @@ const keyText = computed(() => {
     </div>
 
     <template v-if="graded">
-      <details class="practice-task__reading">
+      <details class="practice-task__reading scroll-wide">
         <summary>Tak AI odczytało twoje rozwiązanie</summary>
         <MathText :text="graded.reading" />
       </details>
@@ -538,6 +538,17 @@ section.practice-task__solution {
 
 .practice-task__choices--pairs .practice-task__sign {
   grid-column: 1;
+}
+
+/* Na wąskim telefonie litera stoi nad odpowiedzią, bo obok niej nie mieściły się dłuższe słowa. */
+@media (max-width: 26rem) {
+  .practice-task__choices--pairs .practice-task__choice {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 1rem;
+  }
 }
 
 /* Odpowiedzi w tym samym kształcie co pole wyniku: tło strony, a wybrana z obwódką tuszem. */

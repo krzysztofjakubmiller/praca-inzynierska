@@ -282,6 +282,17 @@ function label(index: number): string {
   grid-column: 1;
 }
 
+/* Na wąskim telefonie litera stoi nad odpowiedzią, bo obok niej nie mieściły się dłuższe słowa. */
+@media (max-width: 26rem) {
+  .sheet-task__choices--pairs .sheet-task__choice {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    font-size: 1rem;
+  }
+}
+
 .sheet-task__sign {
   display: grid;
   place-items: center;

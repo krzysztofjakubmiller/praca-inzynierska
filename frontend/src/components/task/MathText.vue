@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
-import { fullSizeFractions, mathTable, splitMath } from '@/panel/math'
+import { breakableLists, fullSizeFractions, mathTable, splitMath } from '@/panel/math'
 
 const props = defineProps<{ text: string }>()
 
@@ -12,7 +12,7 @@ const pieces = computed(() =>
     if (piece.kind === 'text') return { text: piece.text, html: null, table: null }
     const table = piece.display ? mathTable(piece.tex) : null
     if (table) return { text: null, html: null, table }
-    const html = katex.renderToString(fullSizeFractions(piece.tex), {
+    const html = katex.renderToString(breakableLists(fullSizeFractions(piece.tex)), {
       displayMode: piece.display,
       throwOnError: false,
     })
@@ -56,6 +56,18 @@ const pieces = computed(() =>
 </template>
 
 <style scoped>
+/* Za szeroki ułamek w zdaniu przewija się razem z tekstem, zamiast wychodzić poza kartę. Działa,
+   gdy tekst stoi w siatce jako osobny blok; w środku akapitu overflow nic nie zmienia. Zapas
+   i ujemny margines chronią przed przycięciem indeksów i kursywy na brzegu. */
+@media screen {
+  .math-text {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: -0.5rem -0.15rem;
+    padding: 0.5rem 0.15rem;
+  }
+}
+
 .math-text__plain {
   white-space: pre-line;
 }

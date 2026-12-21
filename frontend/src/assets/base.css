@@ -310,6 +310,20 @@ canvas {
   font-weight: 600;
 }
 
+/* Szeroki wzór przewija się w swojej ramce. Bez tego karta w siatce rosła do jego szerokości
+   i razem z tekstem wychodziła poza ekran. */
+:where(:has(.katex-display, .math-text__frame)) {
+  min-width: 0;
+}
+
+/* Tekst od AI w środku akapitu: szeroki ułamek przewija akapit, a nie całą stronę. */
+.scroll-wide {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.2rem;
+}
+
 /* KaTeX składa ≠ ze znaku = i kreski, którą ma tylko jego czcionka. */
 :root[data-theme] .katex .mrel:has(> .mrel .rlap) {
   font-family: KaTeX_Main;
