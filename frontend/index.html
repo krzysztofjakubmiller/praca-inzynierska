@@ -47,7 +47,24 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Opis dla wyszukiwarek i botów bez JavaScriptu. Vue zastępuje go aplikacją przy starcie. -->
+    <div id="app">
+      <main style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5">
+        <h1>Matma po kolei</h1>
+        <p>Przygotowanie do matury z matematyki na poziomie podstawowym i rozszerzonym oraz do egzaminu ósmoklasisty.</p>
+        <ul>
+          <li>Zadania z arkuszy CKE ułożone na mapie tematów.</li>
+          <li>Powtórki wracają w odstępach dobranych do tego, jak trudne było zadanie.</li>
+          <li>Pełne arkusze na czas z podsumowaniem wyniku i wydrukiem do PDF.</li>
+          <li>Konduktor podpowiada przy zadaniu i sprawdza rozwiązanie ze zdjęcia.</li>
+        </ul>
+        <p>Analiza arkuszy:
+          <a href="/analiza/matura-podstawowa">matura podstawowa</a>,
+          <a href="/analiza/matura-rozszerzona">matura rozszerzona</a>,
+          <a href="/analiza/e8">egzamin ósmoklasisty</a>.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
