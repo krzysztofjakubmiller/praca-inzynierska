@@ -82,8 +82,8 @@ function day(moment: string): string {
     <p v-if="problem" class="tutor-student__problem" role="alert">{{ problem }}</p>
 
     <template v-if="student">
-      <h1 class="tutor-student__title">{{ student.nickname ?? student.email }}</h1>
-      <p v-if="student.nickname" class="tutor-student__hint">{{ student.email }}</p>
+      <h1 class="tutor-student__title">{{ student.nickname ?? student.label }}</h1>
+      <p v-if="student.nickname" class="tutor-student__hint">{{ student.label }}</p>
       <p v-if="!student.exams.length" class="tutor-student__hint">
         Uczeń nie wybrał jeszcze egzaminu.
       </p>

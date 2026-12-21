@@ -503,11 +503,11 @@ def test_panel_lists_attempts_of_every_student(client, account, sheet, session):
     rows = client.get("/api/panel/sheets", headers=PANEL).json()
     result = client.get(f"/api/panel/sheets/{attempt_id}", headers=PANEL).json()
 
-    assert [(row["id"], row["email"], row["points"], row["max_points"]) for row in rows] == [
+    assert [(row["id"], row["student"], row["points"], row["max_points"]) for row in rows] == [
         (attempt_id, "ola@example.com", 1, 50)
     ]
     assert rows[0]["used_seconds"] == 30 * 60
-    assert result["email"] == "ola@example.com"
+    assert result["student"] == "ola@example.com"
     assert [task["seconds"] for task in result["tasks"]] == [40, 0, 0]
 
 

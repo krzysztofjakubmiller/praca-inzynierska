@@ -34,6 +34,7 @@ const email = ref('')
 const password = ref('')
 const acceptedTerms = ref(false)
 const accessCode = ref('')
+const name = ref('')
 const sending = ref(false)
 const problem = ref('')
 const noPassword = ref(false)
@@ -95,7 +96,7 @@ function submitForm() {
     return send(() => logIn(email.value, password.value), openApp, true)
   }
   return send(
-    () => register(email.value, password.value, acceptedTerms.value, accessCode.value),
+    () => register(email.value, password.value, acceptedTerms.value, accessCode.value, name.value),
     () => {
       sentTo.value = email.value.trim()
     },
@@ -152,6 +153,11 @@ function submitGoogle(credential: string) {
             <span class="auth__note">
               Na razie konto zakłada się z kodem od autora aplikacji, także przez Google.
             </span>
+          </label>
+          <label v-if="mode === 'register'">
+            <span class="as-label">Nazwa (nieobowiązkowa)</span>
+            <input v-model="name" type="text" autocomplete="name" maxlength="60" />
+            <span class="auth__note">Dowolna, np. imię. Zmienisz ją w profilu.</span>
           </label>
           <label>
             <span class="as-label">Adres e-mail</span>

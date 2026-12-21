@@ -284,7 +284,7 @@ def test_owner_marks_studied_topics_before_the_student_saves_a_profile(client, a
     assert students == [
         {
             "id": account.id,
-            "email": "ola@example.com",
+            "label": "ola@example.com",
             "studied_topics": {"matura-podstawowa": ["ciagi", "logarytmy"]},
         }
     ]

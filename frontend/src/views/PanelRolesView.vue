@@ -65,7 +65,7 @@ onMounted(load)
         Nikt nie ma jeszcze roli. Dopóki nie ma administratora, do panelu wystarcza hasło.
       </p>
       <div v-for="account in accounts" :key="account.email" class="roles__account">
-        <strong>{{ account.email }}</strong>
+        <strong>{{ account.label ?? account.email }}</strong>
         <label class="roles__role">
           <input
             type="checkbox"

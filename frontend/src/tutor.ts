@@ -5,7 +5,7 @@ import type { SolvedSheet } from '@/sheets'
 
 export interface TutorStudent {
   id: number
-  email: string
+  label: string
   nickname: string | null
 }
 

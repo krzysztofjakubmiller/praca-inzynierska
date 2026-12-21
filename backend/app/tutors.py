@@ -70,7 +70,7 @@ def students(tutor: Account = Depends(current_tutor), session: Session = Depends
         .where(Account.tutor_id == tutor.id)
         .order_by(Account.nickname.nulls_last(), Account.email)
     )
-    return [{"id": row.id, "email": row.email, "nickname": row.nickname} for row in rows]
+    return [{"id": row.id, "label": row.label, "nickname": row.nickname} for row in rows]
 
 
 @router.put("/students/{student_id}/nickname", status_code=204)
@@ -115,7 +115,7 @@ def student_details(
     ).all()
     return {
         "id": student.id,
-        "email": student.email,
+        "label": student.label,
         "nickname": student.nickname,
         "exams": exams,
         "studied_topics": (settings.studied_topics if settings else None) or {},
@@ -190,7 +190,7 @@ def delete_student_brief(
 @router.get("/link")
 def my_tutor(account: Account = Depends(current_account), session: Session = Depends(get_session)):
     tutor = session.get(Account, account.tutor_id) if account.tutor_id else None
-    return {"tutor": tutor.email if tutor else None}
+    return {"tutor": tutor.label if tutor else None}
 
 
 # Uczeń wpisuje kod od korepetytora. Kod działa raz, a nowy korepetytor zastępuje poprzedniego,
@@ -217,7 +217,7 @@ def link_tutor(
     account.nickname = None
     session.delete(code)
     session.commit()
-    return {"tutor": tutor.email}
+    return {"tutor": tutor.label}
 
 
 @router.delete("/link", status_code=204)

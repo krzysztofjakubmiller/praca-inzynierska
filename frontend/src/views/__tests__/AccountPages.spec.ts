@@ -436,6 +436,7 @@ describe('terms and privacy', () => {
           password: 'dlugie-haslo-123',
           accepted_terms: true,
           access_code: 'kod-dostepu',
+          name: '',
         }),
       }),
     )

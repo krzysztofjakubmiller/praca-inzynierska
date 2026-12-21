@@ -64,7 +64,7 @@ function when(moment: string) {
                 </RouterLink>
               </td>
               <td>{{ EXAMS[attempt.exam] ?? attempt.exam }}</td>
-              <td>{{ attempt.email }}</td>
+              <td>{{ attempt.student }}</td>
               <td>{{ when(attempt.finished_at) }}</td>
               <td>{{ attempt.points }}/{{ attempt.max_points }} pkt</td>
               <td>{{ formatTime(attempt.used_seconds) }}</td>

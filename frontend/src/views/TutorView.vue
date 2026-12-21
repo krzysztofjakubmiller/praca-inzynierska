@@ -86,7 +86,7 @@ function validUntil(at: string): string {
           <li v-for="student in students" :key="student.id" class="tutor__student">
             <label class="tutor__name">
               <RouterLink :to="{ name: 'tutor-student', params: { id: student.id } }">
-                {{ student.email }}
+                {{ student.label }}
               </RouterLink>
               <input
                 :value="student.nickname ?? ''"

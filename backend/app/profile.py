@@ -368,13 +368,13 @@ class StudiedTopics(BaseModel):
 @panel_router.get("")
 def students(session: Session = Depends(get_session)):
     rows = session.execute(
-        select(Account.id, Account.email, Profile.studied_topics)
+        select(Account, Profile.studied_topics)
         .outerjoin(Profile, Profile.account_id == Account.id)
         .order_by(Account.email)
     ).all()
     return [
-        {"id": account_id, "email": email, "studied_topics": topics or {}}
-        for account_id, email, topics in rows
+        {"id": account.id, "label": account.label, "studied_topics": topics or {}}
+        for account, topics in rows
     ]
 
 

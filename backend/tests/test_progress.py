@@ -25,7 +25,7 @@ def test_started_sheet_shows_checked_tasks_until_it_is_handed_in(client, account
     [started] = client.get("/api/panel/progress/sheets", headers=PANEL).json()
     solved = client.get(f"/api/panel/progress/sheets/{attempt_id}", headers=PANEL).json()
 
-    assert (started["id"], started["email"]) == (attempt_id, account.email)
+    assert (started["id"], started["student"]) == (attempt_id, account.email)
     assert (started["checked"], started["tasks"]) == (2, 3)
     assert (started["points"], started["checked_points"], started["max_points"]) == (1, 48, 50)
     assert [(row["number"], row["answer"], row["points"]) for row in solved] == [

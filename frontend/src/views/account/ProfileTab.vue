@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { logOut, type Account } from '@/account'
+import { accountLabel, changeName, logOut, type Account } from '@/account'
 import AccountSecurity from '@/components/account/AccountSecurity.vue'
 import NoDataYet from '@/components/profile/NoDataYet.vue'
 import ForecastRange from '@/components/stats/ForecastRange.vue'
@@ -12,10 +12,23 @@ import { accountExamId } from '@/lastExam'
 import { profile } from '@/profile'
 import { ACCOUNT_STATS } from '@/stats/stats'
 
-defineProps<{ account: Account }>()
+const props = defineProps<{ account: Account }>()
 
 const router = useRouter()
 const problem = ref('')
+const name = ref(props.account.name ?? '')
+const savedName = ref(props.account.name)
+const nameSaved = ref(false)
+
+async function saveName() {
+  try {
+    savedName.value = await changeName(name.value)
+    name.value = savedName.value ?? ''
+    nameSaved.value = true
+  } catch {
+    problem.value = 'Serwer nie odpowiada. Spróbuj za chwilę.'
+  }
+}
 
 // Dni do egzaminu są w polu na górze konta, które pobiera też statystyki dla tej zakładki.
 const { stats, loaded } = inject(ACCOUNT_STATS)!
@@ -40,7 +53,22 @@ async function logOutAndGoToLogin() {
   <div class="profile-tab">
     <section class="profile-tab__account" aria-labelledby="account-heading">
       <h2 id="account-heading" class="profile-tab__heading">Konto</h2>
-      <p>Zalogowano jako {{ account.email }}</p>
+      <p>Zalogowano jako {{ accountLabel({ name: savedName, email: account.email }) }}</p>
+      <form class="auth__form profile-tab__name" @submit.prevent="saveName">
+        <label>
+          <span class="as-label">Nazwa</span>
+          <input
+            v-model="name"
+            type="text"
+            autocomplete="name"
+            maxlength="60"
+            placeholder="np. imię"
+            @input="nameSaved = false"
+          />
+        </label>
+        <button class="button button--quiet" type="submit">Zapisz nazwę</button>
+        <p v-if="nameSaved" role="status">Zapisano.</p>
+      </form>
       <button class="button button--quiet" type="button" @click="logOutAndGoToLogin">
         Wyloguj
       </button>
@@ -112,6 +140,11 @@ async function logOutAndGoToLogin() {
   border-radius: var(--radius-small);
   background: var(--surface);
   box-shadow: var(--card-shadow);
+}
+
+.profile-tab__name {
+  width: 100%;
+  max-width: 28rem;
 }
 
 .profile-tab__heading {

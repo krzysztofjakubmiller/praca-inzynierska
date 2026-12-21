@@ -84,7 +84,7 @@ def set_tutor_points(request_id: int, body: TutorPoints, session: Session = Depe
 @router.get("/ratings")
 def ratings(changed: bool = False, session: Session = Depends(get_session)):
     query = (
-        select(Solution, Account.email, AiRequest.reply, ReviewCard.due)
+        select(Solution, Account, AiRequest.reply, ReviewCard.due)
         .join(Account, Account.id == Solution.account_id)
         .outerjoin(
             AiRequest,
@@ -107,12 +107,12 @@ def ratings(changed: bool = False, session: Session = Depends(get_session)):
         {
             "solution_id": solution.id,
             "task_id": solution.task_id,
-            "email": email,
+            "student": student.label,
             "created_at": solution.created_at.isoformat(),
             "student_rating": solution.student_rating,
             "rating": solution.rating,
             "reason": json.loads(reply)["reason"] if reply else None,
             "due": due.isoformat() if due else None,
         }
-        for solution, email, reply, due in session.execute(query)
+        for solution, student, reply, due in session.execute(query)
     ]

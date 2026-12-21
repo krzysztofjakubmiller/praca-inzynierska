@@ -290,7 +290,7 @@ export const panelApi = {
   ratings: (changed: boolean) => request<DifficultyRating[]>(`/ai/ratings?changed=${changed}`),
   survey: () => request<SurveyResults>('/survey'),
   sheetAttempts: () => request<SheetAttempt[]>('/sheets'),
-  sheetAttempt: (id: number) => request<SheetResult & { email: string }>(`/sheets/${id}`),
+  sheetAttempt: (id: number) => request<SheetResult & { student: string }>(`/sheets/${id}`),
   startedSheets: () => request<StartedSheet[]>('/progress/sheets'),
   startedSheet: (id: number) => request<SolvedTask[]>(`/progress/sheets/${id}`),
   studentHistory: (id: number) => request<SolvedTask[]>(`/progress/students/${id}`),
@@ -314,7 +314,7 @@ export const panelApi = {
     ),
   // Ocena admina przy zadaniu otwartym; null ją usuwa.
   saveAdminPoints: (attemptId: number, taskId: number, points: number | null) =>
-    request<SheetResult & { email: string }>(
+    request<SheetResult & { student: string }>(
       `/sheets/${attemptId}/tasks/${taskId}/points`,
       json('PUT', { points }),
     ),
@@ -332,13 +332,15 @@ export const panelApi = {
 
 export interface AccountRoles {
   email: string
+  /** Nazwa z adresem; przychodzi z listy, przy zapisie niepotrzebna. */
+  label?: string
   is_admin: boolean
   is_tutor: boolean
 }
 
 export interface Student {
   id: number
-  email: string
+  label: string
   /** Kody tematów według egzaminu, np. { 'matura-podstawowa': ['ciagi'] }. */
   studied_topics: Record<string, string[]>
 }
@@ -363,7 +365,7 @@ interface SheetOfStudent {
   id: number
   /** Nazwa złożonego zestawu; brak przy arkuszu CKE. */
   title?: string
-  email: string
+  student: string
   exam: string
   source: string
   year: number
@@ -418,7 +420,7 @@ export interface SolvedTask {
 export interface DifficultyRating {
   solution_id: number
   task_id: number
-  email: string
+  student: string
   created_at: string
   student_rating: Rating
   rating: Rating

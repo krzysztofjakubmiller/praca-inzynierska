@@ -1027,7 +1027,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
 @panel_router.get("")
 def panel_attempts(session: Session = Depends(get_session)):
     rows = session.execute(
-        select(SheetAttempt, Account.email)
+        select(SheetAttempt, Account)
         .join(Account, Account.id == SheetAttempt.account_id)
         .where(SheetAttempt.finished_at.is_not(None))
         .order_by(SheetAttempt.finished_at.desc())
@@ -1036,9 +1036,9 @@ def panel_attempts(session: Session = Depends(get_session)):
     return [
         {
             **finished_sheet(session, attempt, totals[attempt.id]),
-            "email": email,
+            "student": student.label,
         }
-        for attempt, email in rows
+        for attempt, student in rows
     ]
 
 
@@ -1089,8 +1089,8 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
     attempt = session.get(SheetAttempt, attempt_id)
     if attempt is None or attempt.finished_at is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
-    email = session.get(Account, attempt.account_id).email
-    return {**attempt_result(session, attempt), "variant_name": None, "email": email}
+    student = session.get(Account, attempt.account_id).label
+    return {**attempt_result(session, attempt), "variant_name": None, "student": student}
 
 
 # Klucz do wydruku arkusza tylko dla właściciela: uczeń mógłby go pobrać w trakcie arkusza.

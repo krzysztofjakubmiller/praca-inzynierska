@@ -56,7 +56,7 @@ def test_student_joins_the_tutor_with_a_code(client, tutor, student):
         "tutor": "korepetytor@example.com"
     }
     assert client.get("/api/tutor/students", headers=tutor[1]).json() == [
-        {"id": student[0].id, "email": "uczen@example.com", "nickname": None}
+        {"id": student[0].id, "label": "uczen@example.com", "nickname": None}
     ]
 
 
@@ -180,3 +180,13 @@ def test_tutor_marks_studied_topics_of_own_student(client, session, tutor, stude
         "matura-podstawowa": [code]
     }
     assert foreign.status_code == 404
+
+
+def test_tutor_sees_student_name_with_email(client, session, tutor, student):
+    link(client, student, new_code(client, tutor))
+    student[0].name = "Ola"
+    session.commit()
+
+    rows = client.get("/api/tutor/students", headers=tutor[1]).json()
+
+    assert rows[0]["label"] == "Ola (uczen@example.com)"

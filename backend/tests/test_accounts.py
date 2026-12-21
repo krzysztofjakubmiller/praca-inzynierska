@@ -597,10 +597,18 @@ def change_password(client, new="nowe-dlugie-haslo", current=PASSWORD):
 
 def test_account_tells_whether_it_has_a_password(client, google, mailbox):
     create_account(client, mailbox)
-    assert client.get("/api/account").json() == {"email": "ola@example.com", "has_password": True}
+    assert client.get("/api/account").json() == {
+        "email": "ola@example.com",
+        "name": None,
+        "has_password": True,
+    }
 
     google_log_in(client)
-    assert client.get("/api/account").json() == {"email": "ola@gmail.com", "has_password": False}
+    assert client.get("/api/account").json() == {
+        "email": "ola@gmail.com",
+        "name": None,
+        "has_password": False,
+    }
 
 
 def test_change_password_with_the_current_one(client, mailbox):
@@ -871,3 +879,42 @@ def test_google_needs_the_code_only_for_a_new_account(client, session, google):
     assert google_log_in(client).status_code == 204
     client.post("/api/account/logout")
     assert google_log_in(client, code="").status_code == 204
+
+
+def test_name_from_registration_reaches_the_account(client, mailbox):
+    client.post(
+        "/api/account/register", json={**new_account("ola@example.com"), "name": "  Ola K.  "}
+    )
+    confirm(client, link_key(mailbox))
+
+    assert client.get("/api/account").json()["name"] == "Ola K."
+
+
+def test_google_joins_first_and_last_name(client, google):
+    google.update(given_name="Ola", family_name="Kowalska")
+
+    google_log_in(client)
+
+    assert client.get("/api/account").json()["name"] == "Ola Kowalska"
+
+
+def test_google_does_not_overwrite_chosen_name(client, google):
+    google_log_in(client)
+    client.put("/api/account/name", json={"name": "Olka"})
+    google.update(given_name="Ola", family_name="Kowalska")
+    client.cookies.clear()
+
+    google_log_in(client)
+
+    assert client.get("/api/account").json()["name"] == "Olka"
+
+
+def test_name_can_be_changed_and_cleared(client, mailbox):
+    create_account(client, mailbox)
+
+    changed = client.put("/api/account/name", json={"name": "x" * 80})
+    cleared = client.put("/api/account/name", json={"name": "   "})
+
+    assert changed.json() == {"name": "x" * 60}
+    assert cleared.json() == {"name": None}
+    assert client.get("/api/account").json()["name"] is None

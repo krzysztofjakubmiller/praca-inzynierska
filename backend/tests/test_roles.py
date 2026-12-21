@@ -37,7 +37,12 @@ def test_one_account_can_have_both_roles(client, session):
     assert give(client, " Ola@Example.com ", is_admin=True, is_tutor=True).status_code == 204
 
     assert client.get(ROLES, headers=logged_in("ola@example.com")).json() == [
-        {"email": "ola@example.com", "is_admin": True, "is_tutor": True}
+        {
+            "email": "ola@example.com",
+            "label": "ola@example.com",
+            "is_admin": True,
+            "is_tutor": True,
+        }
     ]
 
 

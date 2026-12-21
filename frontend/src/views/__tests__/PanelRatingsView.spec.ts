@@ -7,7 +7,7 @@ import router from '@/router'
 const RATING: DifficultyRating = {
   solution_id: 1,
   task_id: 30,
-  email: 'ola@example.com',
+  student: 'ola@example.com',
   created_at: '2026-11-09T15:00:00+00:00',
   student_rating: 'sredni',
   rating: 'sredni',

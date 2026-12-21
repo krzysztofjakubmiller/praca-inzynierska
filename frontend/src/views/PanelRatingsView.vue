@@ -73,7 +73,7 @@ function when(moment: string) {
                   id {{ row.task_id }}
                 </RouterLink>
               </td>
-              <td>{{ row.email }}</td>
+              <td>{{ row.student }}</td>
               <td>{{ when(row.created_at) }}</td>
               <td>{{ RATING_NAMES[row.student_rating] }}</td>
               <td class="ratings__final">{{ RATING_NAMES[row.rating] }}</td>

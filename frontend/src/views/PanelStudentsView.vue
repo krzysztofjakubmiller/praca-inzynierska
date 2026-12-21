@@ -54,7 +54,7 @@ function save() {
         Uczeń
         <select v-model="studentId" @change="choose">
           <option :value="null" disabled>Wybierz ucznia</option>
-          <option v-for="row in students" :key="row.id" :value="row.id">{{ row.email }}</option>
+          <option v-for="row in students" :key="row.id" :value="row.id">{{ row.label }}</option>
         </select>
       </label>
     </section>

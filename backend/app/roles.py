@@ -18,11 +18,19 @@ class Roles(BaseModel):
 
 
 @router.get("")
-def accounts_with_roles(session: Session = Depends(get_session)) -> list[Roles]:
+def accounts_with_roles(session: Session = Depends(get_session)):
     accounts = session.scalars(
         select(Account).where(or_(Account.is_admin, Account.is_tutor)).order_by(Account.email)
     )
-    return [Roles.model_validate(account, from_attributes=True) for account in accounts]
+    return [
+        {
+            "email": account.email,
+            "label": account.label,
+            "is_admin": account.is_admin,
+            "is_tutor": account.is_tutor,
+        }
+        for account in accounts
+    ]
 
 
 @router.put("", status_code=204)

@@ -2,6 +2,7 @@ import { API_URL } from '@/access'
 
 export interface Account {
   email: string
+  name: string | null
   has_password: boolean
 }
 
@@ -40,13 +41,27 @@ export function register(
   password: string,
   acceptedTerms: boolean,
   accessCode: string,
+  name = '',
 ) {
   return submit('/register', {
     email,
     password,
     accepted_terms: acceptedTerms,
     access_code: accessCode,
+    name,
   })
+}
+
+// Nazwa z adresem, a bez nazwy sam adres, jak w panelu i u korepetytora.
+export function accountLabel(account: Pick<Account, 'name' | 'email'>): string {
+  return account.name ? `${account.name} (${account.email})` : account.email
+}
+
+/** Zwraca zapisaną nazwę: przyciętą albo null, gdy pole było puste. */
+export async function changeName(name: string): Promise<string | null> {
+  const response = await send('/name', { method: 'PUT', body: JSON.stringify({ name }) })
+  if (!response.ok) throw new Error(`backend odpowiedział kodem ${response.status}`)
+  return (await response.json()).name
 }
 
 export function confirmEmail(key: string) {

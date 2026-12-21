@@ -32,12 +32,12 @@ onMounted(() =>
 
 function showSheet(sheet: StartedSheet) {
   studentId.value = null
-  return show(`${sheetTitle(sheet)}, ${sheet.email}`, panelApi.startedSheet(sheet.id))
+  return show(`${sheetTitle(sheet)}, ${sheet.student}`, panelApi.startedSheet(sheet.id))
 }
 
 function showStudent() {
   const student = students.value.find((row) => row.id === studentId.value)!
-  return show(student.email, panelApi.studentHistory(student.id))
+  return show(student.label, panelApi.studentHistory(student.id))
 }
 
 function show(title: string, tasks: Promise<SolvedTask[]>) {
@@ -82,7 +82,7 @@ function given(task: SolvedTask): string {
           <button type="button" class="progress__open" @click="showSheet(sheet)">
             {{ sheetTitle(sheet) }}
           </button>
-          <span>{{ sheet.email }}</span>
+          <span>{{ sheet.student }}</span>
           <span>
             Sprawdzone {{ sheet.checked }} z {{ sheet.tasks }} zadań ·
             {{ sheet.points }}/{{ sheet.checked_points }} pkt
@@ -100,7 +100,7 @@ function given(task: SolvedTask): string {
         Uczeń
         <select v-model="studentId" @change="showStudent">
           <option :value="null" disabled>Wybierz ucznia</option>
-          <option v-for="row in students" :key="row.id" :value="row.id">{{ row.email }}</option>
+          <option v-for="row in students" :key="row.id" :value="row.id">{{ row.label }}</option>
         </select>
       </label>
     </section>

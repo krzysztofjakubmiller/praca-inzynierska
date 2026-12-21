@@ -10,7 +10,7 @@ import '@/assets/panel.css'
 const props = defineProps<{ id: string }>()
 
 const { problems, run } = useProblems()
-const result = ref<(SheetResult & { email: string }) | null>(null)
+const result = ref<(SheetResult & { student: string }) | null>(null)
 
 onMounted(() =>
   run(async () => {
@@ -34,7 +34,7 @@ function saveAdminPoints(taskId: number, points: number | null) {
     <div v-if="result" class="attempt">
       <p>
         <RouterLink :to="{ name: 'panel-sheets' }">Arkusze uczniów</RouterLink>
-        · {{ result.email }}
+        · {{ result.student }}
       </p>
       <SheetReport :result="result" :mine="false" :save-points="saveAdminPoints">
         <template #task="{ task }">

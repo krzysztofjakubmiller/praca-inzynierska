@@ -36,7 +36,7 @@ vi.mock('@/tutor', () => ({
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(tutorApi.students).mockResolvedValue([
-    { id: 3, email: 'ola@example.com', nickname: null },
+    { id: 3, label: 'ola@example.com', nickname: null },
   ])
 })
 
@@ -117,7 +117,7 @@ it('uczeń łączy konto kodem i widzi odmowę serwera', async () => {
 it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
   vi.mocked(tutorApi.student).mockResolvedValue({
     id: 3,
-    email: 'ola@example.com',
+    label: 'ola@example.com',
     nickname: 'Ola z 3b',
     exams: ['matura-podstawowa'],
     studied_topics: {},

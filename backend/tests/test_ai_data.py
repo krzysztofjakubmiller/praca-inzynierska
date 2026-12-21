@@ -105,7 +105,7 @@ def test_panel_lists_difficulty_ratings_with_ai_reason(client, ai_grade, session
     assert len(every) == 2
     assert [row["solution_id"] for row in only_changed] == [changed.id]
     row = only_changed[0]
-    assert row["email"] == "ola@example.com"
+    assert row["student"] == "ola@example.com"
     assert (row["student_rating"], row["rating"]) == ("latwy", "trudny")
     assert row["reason"] == "Bez podpowiedzi by nie doszedł."
     assert row["due"] == card.due.isoformat()

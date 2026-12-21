@@ -254,6 +254,8 @@ class Account(Base):
     password_hash: Mapped[str | None]
     # Stały identyfikator konta Google (sub). Adres w koncie Google może się zmienić, ten nie.
     google_id: Mapped[str | None] = mapped_column(unique=True)
+    # Dowolna nazwa, którą widać w aplikacji zamiast samego adresu. Może jej nie być.
+    name: Mapped[str | None]
     # Puste w kontach założonych, zanim aplikacja miała regulamin.
     terms_accepted_at: Mapped[datetime | None]
     # Role dodatkowe, niezależne od siebie. Nadaje je administrator w panelu.
@@ -266,6 +268,11 @@ class Account(Base):
     # Nazwa ucznia nadana przez korepetytora, widoczna tylko u niego. Znika przy odłączeniu.
     nickname: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    # Tak konto widać w panelu i u korepetytora: nazwa z adresem, a bez nazwy sam adres.
+    @property
+    def label(self) -> str:
+        return f"{self.name} ({self.email})" if self.name else self.email
 
 
 class LoginSession(Base):
@@ -285,6 +292,7 @@ class Registration(Base):
 
     email: Mapped[str] = mapped_column(primary_key=True)
     password_hash: Mapped[str]
+    name: Mapped[str | None]
     token_hash: Mapped[str] = mapped_column(unique=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     expires_at: Mapped[datetime]

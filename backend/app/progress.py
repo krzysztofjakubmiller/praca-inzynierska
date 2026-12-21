@@ -23,7 +23,7 @@ def started_sheets(session: Session = Depends(get_session)):
     rows = session.execute(
         select(
             SheetAttempt,
-            Account.email,
+            Account,
             last_at,
             func.count(),
             func.sum(Solution.points),
@@ -33,20 +33,20 @@ def started_sheets(session: Session = Depends(get_session)):
         .join(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
         .join(Task, Task.id == Solution.task_id)
         .where(SheetAttempt.finished_at.is_(None))
-        .group_by(SheetAttempt.id, Account.email)
+        .group_by(SheetAttempt.id, Account.id)
         .order_by(last_at.desc())
     ).all()
     return [
         {
             **sheet_info(session, attempt),
-            "email": email,
+            "student": student.label,
             "started_at": attempt.started_at.isoformat(),
             "last_at": last.isoformat(),
             "checked": checked,
             "points": points,
             "checked_points": checked_points,
         }
-        for attempt, email, last, checked, points, checked_points in rows
+        for attempt, student, last, checked, points, checked_points in rows
     ]
 
 

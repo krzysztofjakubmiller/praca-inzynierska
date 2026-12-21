@@ -50,6 +50,19 @@ class Credentials(BaseModel):
 class NewAccount(Credentials):
     accepted_terms: bool
     access_code: str = ""
+    name: str = ""
+
+
+class AccountName(BaseModel):
+    name: str
+
+
+NAME_LENGTH = 60
+
+
+# Pusta nazwa to brak nazwy, wtedy aplikacja pokazuje sam adres.
+def clean_name(name: str) -> str | None:
+    return name.strip()[:NAME_LENGTH] or None
 
 
 # Kod dostępu jest potrzebny tylko wtedy, gdy logowanie przez Google zakłada nowe konto.
@@ -290,6 +303,7 @@ def register(
         Registration(
             email=email,
             password_hash=hasher.hash(credentials.password),
+            name=clean_name(credentials.name),
             token_hash=token_hash(key),
             expires_at=now + REGISTRATION_LENGTH,
         )
@@ -318,6 +332,7 @@ def confirm_email(
     account = Account(
         email=registration.email,
         password_hash=registration.password_hash,
+        name=registration.name,
         terms_accepted_at=registration.created_at,
     )
     session.add(account)
@@ -394,6 +409,10 @@ def log_in_with_google(
             )
         account.google_id = claims["sub"]
         session.flush()
+    # Imię i nazwisko z Google jako jedna nazwa, tylko gdy konto jeszcze jej nie ma.
+    if account.name is None:
+        full = f"{claims.get('given_name', '')} {claims.get('family_name', '')}".strip()
+        account.name = clean_name(full or claims.get("name", ""))
     start_session(session, response, account.id, token)
     session.commit()
 
@@ -510,4 +529,19 @@ def delete_account(
 
 @router.get("")
 def account_details(account: Account = Depends(current_account)):
-    return {"email": account.email, "has_password": account.password_hash is not None}
+    return {
+        "email": account.email,
+        "name": account.name,
+        "has_password": account.password_hash is not None,
+    }
+
+
+@router.put("/name")
+def change_name(
+    body: AccountName,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    account.name = clean_name(body.name)
+    session.commit()
+    return {"name": account.name}

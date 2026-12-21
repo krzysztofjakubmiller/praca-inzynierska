@@ -35,6 +35,7 @@ describe('register', () => {
         password: 'dlugie-haslo-123',
         accepted_terms: true,
         access_code: 'kod',
+        name: '',
       }),
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
