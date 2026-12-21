@@ -99,8 +99,8 @@ describe.each([
 describe.each([
   ['basic', BASIC_MAP, BASIC_DEMO_PROGRESS, 0],
   ['extended', EXTENDED_MAP, EXTENDED_DEMO_PROGRESS, 0],
-  // Wąska mapa E8 nie mieści na telefonie trzech rysunków.
-  ['e8', E8_MAP, E8_DEMO_PROGRESS, 3],
+  // Wąska mapa E8 nie mieści na telefonie czterech rysunków.
+  ['e8', E8_MAP, E8_DEMO_PROGRESS, 4],
 ] as const)('sketches on the %s map', (_, map, progress, missingOnPhone) => {
   const plain = { ...map, sketches: undefined }
   const inside = (drawing: MapDrawing) =>

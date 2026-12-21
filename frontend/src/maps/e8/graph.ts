@@ -53,7 +53,8 @@ const stations = {
   proporcje: {
     name: 'Proporcje',
     difficulty: 1,
-    description: 'Dzielisz liczbę w danym stosunku i rozpoznajesz wielkości wprost proporcjonalne.',
+    description:
+      'Dzielisz liczbę w danym stosunku, rozpoznajesz wielkości wprost proporcjonalne i liczysz wymiary w skali.',
   },
   'dane-i-srednia': {
     name: 'Dane i średnia',
@@ -68,10 +69,10 @@ const stations = {
       'Liczysz, ile jest obiektów albo możliwych sytuacji, i odkrywasz reguły w ciągach liczb. Do tego proste prawdopodobieństwo.',
   },
   'katy-i-symetria': {
-    name: 'Kąty i symetria',
+    name: 'Kąty i trójkąty',
     difficulty: 1,
     description:
-      'Kąty w trójkątach i wielokątach oraz przy prostych równoległych. Szukasz osi symetrii figur.',
+      'Kąty w trójkątach i czworokątach oraz przy prostych równoległych. Do tego trójkąty przystające i osie symetrii.',
   },
   'dlugosci-i-obwody': {
     name: 'Długości i obwody',
@@ -91,9 +92,9 @@ const stations = {
       'Sześcian, prostopadłościan, graniastosłupy i ostrosłupy. Rysujesz siatki i liczysz objętość oraz pole powierzchni.',
   },
   'czas-predkosc-skala': {
-    name: 'Czas, prędkość, skala',
+    name: 'Czas i prędkość',
     difficulty: 1,
-    description: 'Zegar i kalendarz, droga, prędkość i czas, skala mapy oraz zamiana jednostek.',
+    description: 'Zegar i kalendarz, droga, prędkość i czas oraz zamiana jednostek.',
   },
 } satisfies Record<string, Station>
 

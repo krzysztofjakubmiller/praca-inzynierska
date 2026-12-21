@@ -2,7 +2,7 @@ import type { Sketch } from '../types'
 import type { E8StationId } from './graph'
 
 // Miejsca wyszukane tak, żeby rysunki nie wchodziły na linie, stacje i nazwy. Mapa pionowa jest
-// wąska i na telefonie trzy ostatnie rysunki nie mają gdzie stanąć, więc znikają. Stoją na końcu
+// wąska i na telefonie cztery ostatnie rysunki nie mają gdzie stanąć, więc znikają. Stoją na końcu
 // listy, bo mapa rozmieszcza rysunki po kolei i wcześniejszy mógłby zająć miejsce następnego.
 export const E8_SKETCHES: readonly Sketch<E8StationId>[] = [
   {
@@ -96,15 +96,6 @@ export const E8_SKETCHES: readonly Sketch<E8StationId>[] = [
     tilt: -1,
   },
   {
-    station: 'procenty-i-ceny',
-    drawing: 'metka',
-    width: 70,
-    height: 44,
-    portrait: { x: -0.8, y: 8.9 },
-    landscape: { x: 1.45, y: 6 },
-    tilt: -3,
-  },
-  {
     station: 'dane-i-srednia',
     drawing: 'temperatura',
     width: 58,
@@ -148,5 +139,14 @@ export const E8_SKETCHES: readonly Sketch<E8StationId>[] = [
     portrait: { x: 1, y: 8.5 },
     landscape: { x: 1, y: 6.24 },
     tilt: 2,
+  },
+  {
+    station: 'procenty-i-ceny',
+    drawing: 'metka',
+    width: 70,
+    height: 44,
+    portrait: { x: -0.8, y: 8.9 },
+    landscape: { x: 1.45, y: 6 },
+    tilt: -3,
   },
 ]

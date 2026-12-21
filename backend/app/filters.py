@@ -484,7 +484,6 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [1234, 1253, 1289, 1338, 1339, 1356, 1394, 1436, 1454, 1478, 1532, 1533, 1553,
                  1600],
             ),
-            "skala": ("Skala i jednostki", [1303, 1321, 1526, 1587, 1612, 1758]),
         },
         "procenty-i-ceny": {
             "z-liczby": (
@@ -520,6 +519,7 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 "Wielkości proporcjonalne",
                 [1263, 1279, 1371, 1465, 1473, 1488, 1529, 1583],
             ),
+            "skala": ("Skala i jednostki", [1303, 1321, 1587, 1612, 1758]),
         },
         "dane-i-srednia": {
             "srednia": (

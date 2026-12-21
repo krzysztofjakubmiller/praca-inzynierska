@@ -72,7 +72,7 @@ TOPICS = {
         "stereometria": "Stereometria",
     },
     "e8": {
-        "katy-i-symetria": "Kąty i symetria",
+        "katy-i-symetria": "Kąty i trójkąty",
         "dlugosci-i-obwody": "Długości i obwody",
         "os-i-uklad-wspolrzednych": "Oś i układ współrzędnych",
         "pierwiastki": "Pierwiastki",
@@ -83,7 +83,7 @@ TOPICS = {
         "potegi": "Potęgi",
         "ulamki": "Ułamki",
         "cyfry-podzielnosc": "Cyfry i podzielność",
-        "czas-predkosc-skala": "Czas, prędkość, skala",
+        "czas-predkosc-skala": "Czas i prędkość",
         "procenty-i-ceny": "Procenty i ceny",
         "liczenie-i-prawdopodobienstwo": "Liczenie i prawdopodobieństwo",
         "proporcje": "Proporcje",
