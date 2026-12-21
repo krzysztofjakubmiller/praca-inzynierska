@@ -67,7 +67,7 @@ async function open(key = KEY) {
   })
   const view = mount(SheetView, {
     props: { exam: EXAM, sheetKey: key },
-    global: { plugins: [router], stubs: { AiTutor: true, AiSolution: true, MathText: true } },
+    global: { plugins: [router], stubs: { AiTutor: true, AiFeedback: true, MathText: true } },
   })
   await flushPromises()
   const button = (name: string) => view.findAll('button').find((item) => item.text() === name)
@@ -82,6 +82,9 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (url, options) => {
+      if (String(url).endsWith('/ai-solution')) {
+        return new Response('event: delta\ndata: {"text":"Obliczenia"}\n\nevent: done\ndata: {"request_id":7}\n\n')
+      }
       if (!options?.body) return answer(String(url).endsWith('/rozpoczete') ? unfinished : sheet)
       const body = JSON.parse(options.body as string)
       sent.push({ url: String(url), body })
@@ -89,7 +92,7 @@ beforeEach(() => {
       return answer({
         attempt_id: 9,
         id: open ? 22 : 21,
-        points: open ? 1 : 0,
+        points: open || body.answer.answer === 'B' ? 1 : 0,
         max_points: open ? 2 : 1,
         answer: open ? 'dowód' : 'B',
         ...(body.image && {
@@ -132,6 +135,28 @@ it('sprawdza zadanie i blokuje jego odpowiedź, także po powrocie do arkusza', 
   await again.button('Wznów')!.trigger('click')
   expect(again.view.text()).toContain('Źle. Poprawna odpowiedź: B')
   expect(loadProgress(EXAM, KEY)!.attemptId).toBe(9)
+})
+
+it.each([0, 1])('pauza zachowuje sprawdzone zadanie i rozwiązanie (wybór %i)', async (index) => {
+  const { view, button } = await open()
+  await button('Zacznij arkusz')!.trigger('click')
+  await view.findAll('.sheet-task__choice')[index]!.trigger('click')
+  await button('Sprawdź odpowiedź')!.trigger('click')
+  await flushPromises()
+  expect(view.text()).toContain(index ? 'Dobrze' : 'Źle')
+  await button('Pokaż rozwiązanie krok po kroku')!.trigger('click')
+  await flushPromises()
+  await button('Zatrzymaj zegar')!.trigger('click')
+  expect(view.find('.sheet-task__choice').exists()).toBe(true)
+  expect(view.text()).toContain('Rozwiązanie krok po kroku')
+  await button('Następne')!.trigger('click')
+  expect(view.text()).not.toContain('Rozwiązanie krok po kroku')
+  await button('Zatrzymaj zegar')!.trigger('click')
+  expect(button('Poprzednie')).toBeUndefined()
+  await button('Wznów')!.trigger('click')
+  await button('Poprzednie')!.trigger('click')
+  expect(view.text()).toContain('Rozwiązanie krok po kroku')
+  view.unmount()
 })
 
 it('dowód oddaje się zdjęciem, a ocena konduktora jest ostateczna', async () => {

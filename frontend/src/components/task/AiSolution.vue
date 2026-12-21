@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { inject } from 'vue'
+import { sheetSolutions, solutionState } from './solutionState'
 import AiFeedback from '@/components/task/AiFeedback.vue'
 import MathText from '@/components/task/MathText.vue'
 import { aiProblem, showAiSolution, type TaskVariant } from '@/practice'
@@ -8,10 +9,10 @@ import { aiProblem, showAiSolution, type TaskVariant } from '@/practice'
 // Tekst dopisuje się kawałkami; reakcje ucznia pojawiają się dopiero przy całym rozwiązaniu.
 const props = defineProps<{ taskId: number; variant?: TaskVariant | null }>()
 
-const text = ref('')
-const requestId = ref<number | null>(null)
-const busy = ref(false)
-const problem = ref<{ text: string; retry: boolean } | null>(null)
+const solutions = inject(sheetSolutions, null)
+const state = solutions?.get(props.taskId) ?? solutionState()
+solutions?.set(props.taskId, state)
+const { text, requestId, busy, problem } = state
 
 async function show() {
   busy.value = true

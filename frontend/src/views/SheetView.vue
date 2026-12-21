@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { sheetSolutions } from '@/components/task/solutionState'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
@@ -83,6 +84,8 @@ async function keepScreenOn(running: boolean) {
 }
 
 const task = computed(() => sheet.value?.tasks[progress.value?.current ?? 0] ?? null)
+provide(sheetSolutions, new Map())
+const reviewed = computed(() => task.value && progress.value?.given[task.value.id]?.checked)
 const elapsed = computed(() => (progress.value ? elapsedSeconds(progress.value, now.value) : 0))
 const left = computed(() => (sheet.value ? sheet.value.minutes * 60 - elapsed.value : 0))
 const lead = computed(() =>
@@ -204,6 +207,7 @@ function start() {
 }
 
 function go(index: number) {
+  if (progress.value!.pausedAt !== null) goOn()
   openTask(progress.value!, sheet.value!.tasks, index, Date.now())
   confirming.value = false
   window.scrollTo(0, 0)
@@ -250,6 +254,7 @@ async function check() {
 }
 
 async function finish() {
+  if (progress.value!.pausedAt !== null) goOn()
   busy.value = true
   problem.value = ''
   try {
@@ -389,7 +394,9 @@ onBeforeUnmount(() => {
             ruchu.
           </p>
           <p class="sheet__hint">
-            Zostało {{ formatTime(Math.max(left, 0)) }}. Zadania są schowane do wznowienia.
+            Zostało {{ formatTime(Math.max(left, 0)) }}.
+            <template v-if="reviewed">Zmiana zadania wznowi zegar.</template>
+            <template v-else>Zadania są schowane do wznowienia.</template>
           </p>
           <div class="sheet__steps">
             <button type="button" class="button" @click="goOn">Wznów</button>
@@ -399,7 +406,7 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <template v-else-if="task">
+        <template v-if="progress && task && (progress.pausedAt === null || away || reviewed)">
           <dl v-if="checking" class="sheet__stats">
             <div v-for="stat in stats" :key="stat.name" class="sheet__stat">
               <dt>{{ stat.name }}</dt>
