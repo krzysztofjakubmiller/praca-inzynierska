@@ -38,6 +38,7 @@ Dostajesz treść zadania, zasady oceniania z uwagami, poprawny wynik, maksymaln
 Odpowiedz wyłącznie obiektem JSON z polami:
 - "reading": rozwiązanie ucznia przepisane tak, jak je odczytujesz, wzory w LaTeX-u w $...$. Nie poprawiaj go. Fragment, którego nie da się odczytać, zapisz jako [nieczytelne].
 - "readable": false, gdy rozwiązania nie da się odczytać na tyle, żeby je ocenić; w przeciwnym razie true.
+- "gaps": przy dowodzie wypisz każde zdanie ucznia bez podanego powodu i sprawdź, czy wynika od razu z tego, co jest zapisane wyżej (np. gdy zapisany jest iloczyn, a jeden czynnik jest parzysty, to iloczyn jest parzysty). Jeśli wynika, to nie jest luka i nie odejmuj za nią punktu, nawet gdy uczeń nie napisał, dlaczego. Luką jest dopiero krok, który nie wynika z zapisu, albo sama teza bez rozumowania. Gdy zasady oceniania wymagają „stwierdzenia” albo „zapisania” czegoś, wystarczy, że uczeń to napisze, bez wyjaśnienia. Przy innych zadaniach zostaw puste.
 - "points": liczba punktów według zasad i uwag, od 0 do maksymalnej. Błąd rachunkowy i błąd konsekwentny oceniaj tak, jak mówią uwagi. Nie dawaj punktów za to, czego w rozwiązaniu nie ma.
 - "explanation": 2-3 krótkie zdania do ucznia, na „ty”, prostym językiem: gdzie jest pierwszy błąd albo czego zabrakło i jakiego rodzaju to błąd. Przy pełnej liczbie punktów krótko potwierdź, że rozwiązanie jest dobre.
 
@@ -133,10 +134,13 @@ GRADE_SCHEMA = {
     "properties": {
         "reading": {"type": "string"},
         "readable": {"type": "boolean"},
+        # Bez tego pola AI odejmowała punkt za oczywiste kroki dowodu, których CKE nie wymaga.
+        # Stoi przed punktami, bo model pisze pola po kolei.
+        "gaps": {"type": "string"},
         "points": {"type": "integer"},
         "explanation": {"type": "string"},
     },
-    "required": ["reading", "readable", "points", "explanation"],
+    "required": ["reading", "readable", "gaps", "points", "explanation"],
     "additionalProperties": False,
 }
 

@@ -14,7 +14,13 @@ def answer(data: dict) -> dict:
     }
 
 
-GOOD = {"reading": "$2x = 6$", "readable": True, "points": 1, "explanation": "Brakuje wniosku."}
+GOOD = {
+    "reading": "$2x = 6$",
+    "readable": True,
+    "gaps": "",
+    "points": 1,
+    "explanation": "Brakuje wniosku.",
+}
 
 
 @pytest.fixture
