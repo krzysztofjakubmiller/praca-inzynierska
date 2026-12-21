@@ -5,7 +5,7 @@ import { PRODUCT_NAME } from '@/config/product'
 import { accountExamId, lastExam, rememberExam } from '@/lastExam'
 import { blockedClicks } from '@/landing2/survey'
 import { BASIC_MAP, E8_MAP, EXTENDED_MAP } from '@/maps'
-import { profile, refreshProfile } from '@/profile'
+import { profile, profileExamId, refreshProfile } from '@/profile'
 import { BASIC_DEMO_PROGRESS, BASIC_DEMO_SHEETS } from '@/maps/basic/demoProgress'
 import { EXTENDED_DEMO_PROGRESS, EXTENDED_DEMO_SHEETS } from '@/maps/extended/demoProgress'
 import { E8_DEMO_PROGRESS, E8_DEMO_SHEETS } from '@/maps/e8/demoProgress'
@@ -133,7 +133,7 @@ const router = createRouter({
       name: 'analysis',
       component: () => import('@/views/AnalysisView.vue'),
       props: true,
-      meta: { title: 'Analiza arkuszy', public: true },
+      meta: { title: 'Analiza arkuszy', guest: true },
     },
     {
       path: '/potwierdz-adres',
@@ -535,6 +535,10 @@ router.beforeEach(async (to, from) => {
     return to.meta.guest ? undefined : { name: 'login', query: { dalej: to.fullPath } }
   }
   if ((to.meta.exam || to.params.exam) && !profile.value.exams.length) return { name: 'payment' }
+  // Gość ogląda analizę każdego egzaminu, a uczeń tylko swoich.
+  if (to.name === 'analysis' && !profile.value.exams.some((exam) => exam === to.params.exam)) {
+    return { name: 'analysis', params: { exam: profileExamId.value } }
+  }
 })
 
 const homeTitle = document.title || PRODUCT_NAME

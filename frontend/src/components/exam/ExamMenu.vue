@@ -68,6 +68,7 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
         to: { name: 'solved-sheets', params: { exam: exam.value } },
       },
       soon('Arkusz diagnostyczny'),
+      { label: 'Analiza arkuszy', to: { name: 'analysis', params: { exam: exam.value } } },
     ],
   },
   {

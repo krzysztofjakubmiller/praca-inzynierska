@@ -53,6 +53,14 @@ describe('ExamMenu', () => {
     expect(await maps()).toEqual([])
   })
 
+  it('opens the sheet analysis of the current exam and never of an exam without a ticket', async () => {
+    const link = (await render()).findAll('a').find((item) => item.text() === 'Analiza arkuszy')!
+    expect(link.attributes('href')).toBe('/analiza/matura-podstawowa')
+
+    await router.push('/analiza/e8')
+    expect(router.currentRoute.value.path).toBe('/analiza/matura-rozszerzona')
+  })
+
   it('shows the panel only to an administrator', async () => {
     expect((await render()).text()).not.toContain('Administrator')
 
