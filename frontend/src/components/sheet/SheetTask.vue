@@ -6,6 +6,7 @@ import MatchingTable from '@/components/task/MatchingTable.vue'
 import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import MathText from '@/components/task/MathText.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
+import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
 import {
   isShortContent,
@@ -80,6 +81,15 @@ function label(index: number): string {
       :range="range"
       :span="span"
     />
+    <!-- Brudnopis jak w ćwiczeniach, ale bez Konduktora, bo na egzaminie nikt nie pomaga. -->
+    <TaskWhiteboard>
+      <template #task>
+        <MathText :text="task.content" />
+      </template>
+      <template v-if="task.figures?.content" #figure>
+        <TaskFigure :figure="task.figures.content" :range="range" :span="span" quiet />
+      </template>
+    </TaskWhiteboard>
 
     <div
       v-if="format === 'wielokrotny-wybor' || format === 'dwa-wybory'"

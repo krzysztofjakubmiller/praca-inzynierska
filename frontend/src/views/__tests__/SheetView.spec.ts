@@ -67,7 +67,7 @@ async function open(key = KEY) {
   })
   const view = mount(SheetView, {
     props: { exam: EXAM, sheetKey: key },
-    global: { plugins: [router], stubs: { AiTutor: true, AiFeedback: true, MathText: true } },
+    global: { plugins: [router], stubs: { AiTutor: true, AiFeedback: true, MathText: true, TaskWhiteboard: true } },
   })
   await flushPromises()
   const button = (name: string) => view.findAll('button').find((item) => item.text() === name)
