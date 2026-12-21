@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
@@ -121,7 +121,9 @@ async function attempt(action: () => Promise<void>): Promise<boolean> {
   }
 }
 
-onMounted(load)
+// Zakładki CKE i sprawdzające to ten sam widok, więc przy przejściu między nimi Vue go nie
+// tworzy od nowa i lista musi się wczytać ponownie.
+watch(() => [props.exam, props.check], load, { immediate: true })
 </script>
 
 <template>
