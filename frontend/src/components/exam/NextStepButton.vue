@@ -26,9 +26,10 @@ const text = computed(() => {
     }
   }
   const station = props.map.graph.stations[step.stationId]!
+  const verb = props.progress?.lastStation ? 'Kontynuuj' : 'Zacznij'
   return {
-    label: `Kontynuuj · ${station.shortName ?? station.name}`,
-    spoken: `Kontynuuj temat ${station.name}`,
+    label: `${verb} · ${station.shortName ?? station.name}`,
+    spoken: `${verb} temat ${station.name}`,
     to: { name: 'practice-topic', params: { exam: props.map.examId, topic: step.stationId } },
   }
 })

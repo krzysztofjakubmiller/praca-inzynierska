@@ -232,5 +232,13 @@ describe('ExamView for a logged-in student', () => {
 
     expect(page.text()).toContain('25%')
     expect(page.text()).not.toContain('Kontynuuj · Wielomiany')
+    expect(page.find('.next-step').text()).toBe('Kontynuuj · Potęgi')
+  })
+
+  it('invites a new student to start instead of continuing', async () => {
+    progressReply = { status: 200, body: { topics: {}, last_station: null } }
+    const page = await render(true)
+    await flushPromises()
+    expect(page.find('.next-step').text()).toBe('Zacznij · Logarytmy')
   })
 })
