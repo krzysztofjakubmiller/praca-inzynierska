@@ -396,6 +396,18 @@ describe('Google button', () => {
     )
   })
 
+  it('tells a new Google user on the login page to create an account', async () => {
+    backend({ '/api/account/google': [403, { detail: ['Zły kod dostępu.'] }] })
+    const wrapper = await renderAt('/logowanie')
+
+    googleCallback!({ credential: 'dobry-token' })
+
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain('Nie masz jeszcze konta z tym adresem.'),
+    )
+    expect(wrapper.text()).not.toContain('kod dostępu')
+  })
+
   it('shows why the backend refused the Google account', async () => {
     const refusal = 'Konto z tym adresem już istnieje. Zaloguj się hasłem.'
     backend({ '/api/account/google': [409, { detail: [refusal] }] })

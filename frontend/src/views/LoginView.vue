@@ -109,8 +109,19 @@ function logInAfterConfirming() {
   return send(() => logIn(email.value, password.value), openApp, true)
 }
 
+// Na stronie logowania nie ma pola na kod, więc 403 od Google znaczy tu, że konta jeszcze nie ma.
 function submitGoogle(credential: string) {
-  return send(() => logInWithGoogle(credential, accessCode.value), openApp)
+  if (props.mode === 'register') {
+    return send(() => logInWithGoogle(credential, accessCode.value), openApp)
+  }
+  return send(async () => {
+    const result = await logInWithGoogle(credential, '')
+    if (result?.status !== 403) return result
+    return {
+      ...result,
+      message: 'Nie masz jeszcze konta z tym adresem. Załóż je w zakładce „Załóż konto”.',
+    }
+  }, openApp)
 }
 </script>
 
