@@ -82,6 +82,8 @@ export interface TopicMap<Id extends string = string> {
 export interface TopicProgress {
   /** Wszystkie zadania tematu. Warianty jednego zadania liczą się raz. */
   total: number
+  /** Suma punktów za wszystkie zadania tematu, czyli jego waga na egzaminie. */
+  points?: number
   /** Zadania, które uczeń zrobił co najmniej raz. */
   done: number
   /** Zrobione zadania, które czekają na powtórkę. */

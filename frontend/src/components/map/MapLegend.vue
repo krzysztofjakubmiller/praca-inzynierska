@@ -41,6 +41,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
     <p class="map-legend__hint">Wybierz stację, żeby zobaczyć temat i zacząć.</p>
 
+    <p class="map-legend__hint">
+      Pasek „Przećwiczone” pokazuje, jaką część egzaminu masz już zrobioną w zadaniach. Tematy, za
+      które jest więcej punktów, liczą się bardziej.
+    </p>
+
     <div class="map-legend__group">
       <h3 class="map-legend__heading">Linie</h3>
       <ul class="map-legend__list">

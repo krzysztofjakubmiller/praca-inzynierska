@@ -14,6 +14,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import type { DiagnosticSheets } from '@/maps/nextStep'
+import { examPercent } from '@/maps/progress'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
 import { setTheme, theme } from '@/theme'
@@ -29,6 +30,7 @@ const props = defineProps<{
 const ownProgress = ref<MapProgress<string> | null>(null)
 const shownProgress = computed(() => ownProgress.value ?? props.progress)
 const offline = ref(false)
+const percent = computed(() => examPercent(shownProgress.value))
 
 // Gdy serwer nie odpowie, zalogowany uczeń widzi pustą mapę, a nie cudzy przykładowy postęp,
 // i nad nią komunikat z ponowieniem, żeby nie myślał, że postęp zniknął.
@@ -215,6 +217,19 @@ function closeOutside(event: MouseEvent) {
       </RouterLink>
     </header>
 
+    <div class="exam-page__practiced" :style="{ '--exam': `var(--exam-${exam.id})` }">
+      <span id="exam-practiced">Przećwiczone</span>
+      <div
+        class="exam-page__track"
+        role="progressbar"
+        aria-labelledby="exam-practiced"
+        :aria-valuenow="percent"
+      >
+        <div class="exam-page__fill" :style="{ width: `${percent}%` }" />
+      </div>
+      <strong>{{ percent }}%</strong>
+    </div>
+
     <div class="exam-page__body">
       <aside v-if="desktop" class="exam-side" :class="{ 'exam-side--collapsed': collapsed }">
         <button
@@ -338,7 +353,8 @@ function closeOutside(event: MouseEvent) {
 
 <style scoped>
 .exam-page {
-  --page-top: calc(2 * var(--header-h));
+  --bar-h: calc(2 * var(--header-h));
+  --page-top: calc(var(--bar-h) + 2rem);
 }
 
 .exam-page__top {
@@ -346,9 +362,33 @@ function closeOutside(event: MouseEvent) {
   flex-wrap: wrap;
   align-items: center;
   column-gap: 0.25rem;
-  height: var(--page-top);
+  height: var(--bar-h);
   padding-inline: var(--gutter);
   border-bottom: 1px solid var(--hairline);
+}
+
+.exam-page__practiced {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2rem;
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.875rem;
+}
+
+.exam-page__track {
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hairline);
+}
+
+.exam-page__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--exam);
 }
 
 .exam-page__menu-button {
@@ -612,12 +652,27 @@ function closeOutside(event: MouseEvent) {
 
 @media (min-width: 48rem) and (orientation: landscape) {
   .exam-page {
-    --page-top: var(--header-h);
+    --bar-h: var(--header-h);
+  }
+
+  .exam-page__top {
+    flex-wrap: nowrap;
+  }
+
+  /* Na telefonie w poziomie skraca się napis na przycisku następnego kroku, a reszta zostaje. */
+  .exam-page__title,
+  .exam-page__tools > :not(.next-step) {
+    flex: none;
   }
 
   .exam-page__tools {
     flex-basis: auto;
     order: 0;
+    min-width: 0;
+  }
+
+  .exam-page__tools .next-step {
+    min-width: 0;
   }
 
   .exam-page__theme {

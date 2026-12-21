@@ -221,7 +221,10 @@ describe('ExamView for a logged-in student', () => {
     progressReply = {
       status: 200,
       body: {
-        topics: { potegi: { total: 4, done: 1, due: 0, recent: { attempts: 1, correct: 1 } } },
+        topics: {
+          potegi: { total: 4, points: 20, done: 1, due: 0, recent: { attempts: 1, correct: 1 } },
+          algebra: { total: 4, points: 30, done: 0, due: 0, recent: { attempts: 0, correct: 0 } },
+        },
         last_station: 'potegi',
       },
     }
@@ -231,6 +234,7 @@ describe('ExamView for a logged-in student', () => {
     await flushPromises()
 
     expect(page.text()).toContain('25%')
+    expect(page.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('10')
     expect(page.text()).not.toContain('Kontynuuj · Wielomiany')
     expect(page.find('.next-step').text()).toBe('Kontynuuj · Potęgi')
   })

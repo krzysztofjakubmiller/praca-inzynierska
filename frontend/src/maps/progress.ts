@@ -1,4 +1,4 @@
-import type { Difficulty, TopicProgress } from './types'
+import type { Difficulty, MapProgress, TopicProgress } from './types'
 
 export const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   0: 'łatwy',
@@ -43,6 +43,23 @@ export function topicState(topic: TopicProgress | undefined): TopicState {
 export function progressShare(topic: TopicProgress | undefined): number {
   if (!topic || topic.total <= 0) return 0
   return Math.min(1, Math.max(0, topic.done / topic.total))
+}
+
+/**
+ * Ile procent egzaminu uczeń ma przećwiczone. Temat waży tyle, ile punktów dają jego zadania
+ * w arkuszach, więc planimetria przesuwa pasek bardziej niż procenty. Zaokrąglenie w dół, żeby
+ * 100% było dopiero na końcu, ale już pierwsze zadanie daje 1%.
+ */
+export function examPercent(progress: MapProgress<string>): number {
+  let all = 0
+  let practiced = 0
+  for (const topic of Object.values(progress.topics)) {
+    const points = topic?.points ?? topic?.total ?? 0
+    all += points
+    practiced += points * progressShare(topic)
+  }
+  if (!practiced) return 0
+  return Math.max(1, Math.floor((practiced / all) * 100 + 1e-9))
 }
 
 export const MAX_PASSENGERS = 4

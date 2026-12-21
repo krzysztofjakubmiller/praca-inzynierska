@@ -419,6 +419,7 @@ export function rateSolution(
 
 interface TopicProgressIn {
   total: number
+  points: number
   done: number
   due: number
   recent: { attempts: number; correct: number }

@@ -1159,15 +1159,21 @@ def progress(
     session: Session = Depends(get_session),
 ):
     totals = session.execute(
-        select(Topic.code, func.count(Task.id))
+        select(Topic.code, func.count(Task.id), func.sum(Task.max_points))
         .join(Task, Task.topic_id == Topic.id)
         .join(Exam, Exam.id == Topic.exam_id)
         .where(Exam.code == exam, READY_FOR_STUDENT)
         .group_by(Topic.code)
     ).all()
     topics = {
-        code: {"total": total, "done": 0, "due": 0, "recent": {"attempts": 0, "correct": 0}}
-        for code, total in totals
+        code: {
+            "total": total,
+            "points": points,
+            "done": 0,
+            "due": 0,
+            "recent": {"attempts": 0, "correct": 0},
+        }
+        for code, total, points in totals
     }
 
     solutions = session.execute(

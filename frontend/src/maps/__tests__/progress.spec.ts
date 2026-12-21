@@ -1,11 +1,42 @@
 import { describe, it, expect } from 'vitest'
 
-import { effectiveness, passengerCount, progressShare, topicState } from '@/maps/progress'
+import {
+  effectiveness,
+  examPercent,
+  passengerCount,
+  progressShare,
+  topicState,
+} from '@/maps/progress'
 import type { TopicProgress } from '@/maps/types'
 
 function topic(done: number, total: number, due = 0, attempts = 0, correct = 0): TopicProgress {
   return { total, done, due, recent: { attempts, correct } }
 }
+
+describe('examPercent', () => {
+  const percent = (...topics: [done: number, total: number, points: number][]) =>
+    examPercent({
+      topics: Object.fromEntries(
+        topics.map(([done, total, points], index) => [index, { ...topic(done, total), points }]),
+      ),
+    })
+
+  it('weighs topics by their points, not by the number of tasks', () => {
+    expect(percent([10, 10, 80], [0, 10, 20])).toBe(80)
+    expect(percent([5, 10, 50], [0, 30, 50])).toBe(25)
+  })
+
+  it('shows 1% after the first task and 100% only when everything is done', () => {
+    expect(percent([1, 500, 500])).toBe(1)
+    expect(percent([499, 500, 500])).toBe(99)
+    expect(percent([3, 3, 7], [7, 7, 11], [9, 9, 13])).toBe(100)
+  })
+
+  it('is 0 without any progress', () => {
+    expect(percent()).toBe(0)
+    expect(percent([0, 5, 9])).toBe(0)
+  })
+})
 
 describe('progressShare', () => {
   it('is empty for an untouched topic', () => {

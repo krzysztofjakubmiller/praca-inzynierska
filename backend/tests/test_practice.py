@@ -784,6 +784,7 @@ def test_progress_counts_tasks_done_and_due_per_topic(client, account, task, ses
 
     logarithms = response["topics"]["logarytmy"]
     assert (logarithms["total"], logarithms["done"], logarithms["due"]) == (2, 1, 1)
+    assert logarithms["points"] == 2 * task.max_points
     assert logarithms["recent"] == {"attempts": 2, "correct": 1}
     assert "last_activity" in logarithms
     assert response["last_station"] == "logarytmy"
@@ -794,6 +795,7 @@ def test_progress_without_solutions_shows_only_totals(client, account, task):
 
     assert response["topics"]["logarytmy"] == {
         "total": 1,
+        "points": task.max_points,
         "done": 0,
         "due": 0,
         "recent": {"attempts": 0, "correct": 0},
