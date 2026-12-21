@@ -1,7 +1,8 @@
 export type Piece = { kind: 'text'; text: string } | { kind: 'math'; tex: string; display: boolean }
 
-// Najpierw $$...$$ (wzór w osobnym wierszu), potem $...$. \$ to zwykły znak dolara.
-const MATH = /\$\$([\s\S]+?)\$\$|(?<!\\)\$([\s\S]+?)(?<!\\)\$/g
+// Najpierw $$...$$ (wzór w osobnym wierszu), potem $...$. \$ to zwykły znak dolara. Znak
+// przestankowy zaraz za wzorem należy do wzoru, bo inaczej potrafił sam przejść do nowego wiersza.
+const MATH = /\$\$([\s\S]+?)\$\$|(?<!\\)\$([\s\S]+?)(?<!\\)\$([,.;:!?)]*)/g
 
 function textPiece(text: string): Piece {
   return { kind: 'text', text: text.replace(/\\\$/g, () => '$') }
@@ -13,7 +14,8 @@ export function splitMath(text: string): Piece[] {
   for (const match of text.matchAll(MATH)) {
     if (match.index > last) pieces.push(textPiece(text.slice(last, match.index)))
     const display = match[1] !== undefined
-    pieces.push({ kind: 'math', tex: (display ? match[1] : match[2]) ?? '', display })
+    const mark = match[3] ? `\\text{${match[3]}}` : ''
+    pieces.push({ kind: 'math', tex: ((display ? match[1] : match[2]) ?? '') + mark, display })
     last = match.index + match[0].length
   }
   if (last < text.length) pieces.push(textPiece(text.slice(last)))
@@ -57,11 +59,15 @@ export function fullSizeFractions(tex: string): string {
 // KaTeX łamie wiersz tylko przy znakach działań, więc długie wyliczenie w zdaniu wychodziło poza
 // kartę. Przecinek w klamrach (dziesiętny) i w nawiasach (punkt, przedział) zostaje w całości.
 export function breakableLists(tex: string): string {
-  let depth = 0
+  let groups = 0
+  let brackets = 0
   return tex.replace(/\\(?:left|right|begin|end)(?![a-zA-Z])|\\.|[{}()[\],]/g, (token) => {
-    if (/^(\{|\(|\[|\\left|\\begin)$/.test(token)) depth++
-    if (/^(\}|\)|\]|\\right|\\end)$/.test(token)) depth--
-    return token === ',' && depth === 0 ? ',\\allowbreak ' : token
+    if (/^(\{|\\left|\\begin)$/.test(token)) groups++
+    else if (/^(\}|\\right|\\end)$/.test(token)) groups--
+    // Nawiasy wewnątrz klamer pomijamy, bo w \text{...} bywa sam zamykający.
+    else if (groups === 0 && /^[([]$/.test(token)) brackets++
+    else if (groups === 0 && /^[)\]]$/.test(token)) brackets--
+    return token === ',' && groups === 0 && brackets === 0 ? ',\\allowbreak ' : token
   })
 }
 

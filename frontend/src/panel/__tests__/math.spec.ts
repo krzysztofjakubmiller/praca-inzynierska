@@ -10,6 +10,7 @@ describe('breakableLists', () => {
     ['\\left[1, 2\\right]', '\\left[1, 2\\right]'],
     ['x \\in (1, 2]', 'x \\in (1, 2]'],
     ['a\\, b', 'a\\, b'],
+    ['x\\text{),}', 'x\\text{),}'],
   ])('allows a line break after a comma between items: %s', (tex, expected) => {
     expect(breakableLists(tex)).toBe(expected)
   })
@@ -34,6 +35,17 @@ describe('splitMath', () => {
       piece.kind === 'text' ? [piece.text] : [],
     )
     expect(texts).toEqual(['Jeden\n\nDwa:', 'Trzy\n', '\nCztery'])
+  })
+
+  it('keeps a punctuation mark with the formula before it', () => {
+    expect(splitMath('Punkty $S$, $T$ i $W$).')).toEqual([
+      { kind: 'text', text: 'Punkty ' },
+      { kind: 'math', tex: 'S\\text{,}', display: false },
+      { kind: 'text', text: ' ' },
+      { kind: 'math', tex: 'T', display: false },
+      { kind: 'text', text: ' i ' },
+      { kind: 'math', tex: 'W\\text{).}', display: false },
+    ])
   })
 
   it('treats an escaped dollar as text', () => {
