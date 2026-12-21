@@ -403,7 +403,8 @@ onMounted(load)
   width: 100%;
 }
 
-.print-sheet__figure :deep(svg:not(.pie-chart__swatch)) {
+/* aria-hidden mają kwadraciki legend, które zostają małe. */
+.print-sheet__figure :deep(svg:not([aria-hidden])) {
   width: 100%;
   height: auto;
   max-height: 85mm;
