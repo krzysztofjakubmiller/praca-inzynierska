@@ -63,11 +63,14 @@ function choices(task: PracticeTask) {
   return Object.entries(task.choices ?? {}).map(([label, text]) => ({ label, text }))
 }
 
+const hasDrawnChoices = (task: PracticeTask) =>
+  Object.keys(task.figures ?? {}).some((label) => label !== 'content')
+
 // Krótkie odpowiedzi bez rysunków w jednym wierszu, jak w arkuszu CKE.
 function inRow(task: PracticeTask): boolean {
   return (
     task.answer_format === 'wielokrotny-wybor' &&
-    !Object.keys(task.figures ?? {}).some((label) => label !== 'content') &&
+    !hasDrawnChoices(task) &&
     choices(task).every((choice) => choice.text.length <= 18)
   )
 }
@@ -94,7 +97,12 @@ async function fitToPages() {
   sheet.value!.tasks.forEach((task, index) => {
     const content =
       articles[index]!.getBoundingClientRect().height / millimetre - room.value[task.id]!
-    room.value[task.id] = Math.max(20, Math.min(wantedRoom(task), 262 - content))
+    const left = 262 - content
+    // Zadanie zamknięte z rysunkami w odpowiedziach zajmuje całą stronę i obywa się bez kratki.
+    room.value[task.id] =
+      left < 20 && task.answer_format !== 'otwarte'
+        ? 0
+        : Math.max(20, Math.min(wantedRoom(task), left))
   })
 }
 
@@ -170,7 +178,8 @@ onMounted(load)
           v-if="task.answer_format === 'wielokrotny-wybor' || task.answer_format === 'dwa-wybory'"
           class="print-sheet__choices"
           :class="{
-            'print-sheet__choices--pairs': task.answer_format === 'dwa-wybory',
+            'print-sheet__choices--pairs':
+              task.answer_format === 'dwa-wybory' || hasDrawnChoices(task),
             'print-sheet__choices--row': inRow(task),
           }"
         >
@@ -204,6 +213,7 @@ onMounted(load)
           <span v-else>Brak odpowiedzi w kluczu</span>
         </details>
         <div
+          v-if="room[task.id]"
           class="print-sheet__space"
           :style="{ height: `${room[task.id]}mm` }"
           aria-hidden="true"
@@ -365,6 +375,7 @@ onMounted(load)
 .print-sheet__choices {
   display: grid;
   gap: 0.35rem;
+  break-inside: avoid;
 }
 
 .print-sheet__choices--pairs {
@@ -384,11 +395,30 @@ onMounted(load)
 /* Rysunki na ekranie zajmują całą szerokość; na kartce tyle, ile w arkuszu CKE. */
 .print-sheet__figure {
   width: min(100%, 85mm);
+  margin-inline: auto;
+}
+
+/* Tabela ma szerokość z treści, a dwa rysunki obok siebie nie mieszczą się w 85 mm. */
+.print-sheet__figure:has(.table-figure, .task-figure__side-by-side) {
+  width: 100%;
 }
 
 .print-sheet__figure :deep(svg:not(.pie-chart__swatch)) {
   width: 100%;
   height: auto;
+  max-height: 70mm;
+}
+
+/* Kratka ma podobną wielkość w układzie kwadratowym i w wysokim, np. z parabolą. */
+.print-sheet__figure:has(.coordinate-plane) {
+  width: min(100%, 72mm);
+}
+
+.print-sheet__figure :deep(svg.coordinate-plane) {
+  max-height: 90mm;
+}
+
+.print-sheet__choice .print-sheet__figure :deep(svg.coordinate-plane) {
   max-height: 70mm;
 }
 
