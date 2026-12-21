@@ -2,6 +2,8 @@
 
 Aplikacja internetowa do przygotowania do matury z matematyki i egzaminu ósmoklasisty. Projekt powstaje jako praca inżynierska.
 
+Aplikacja: [matmapokolei.pl](https://matmapokolei.pl)
+
 ## Struktura
 
 - `frontend/` - Vue 3, TypeScript, Vite
