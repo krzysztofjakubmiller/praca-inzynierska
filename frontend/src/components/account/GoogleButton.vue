@@ -48,6 +48,8 @@ onMounted(async () => {
   display: grid;
   justify-items: center;
   min-height: 44px;
+  /* Ramka Google jest jasna. Przy ciemnym motywie strony Chrome zamalowałby jej tło na biało. */
+  color-scheme: light;
 }
 
 .google-button__problem {
