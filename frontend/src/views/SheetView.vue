@@ -430,6 +430,7 @@ onBeforeUnmount(() => {
               :photo="photos[task.id] ?? null"
               :checking="checking"
               :busy="busy"
+              :board-key="`tablica-${progress.startedAt}-${task.id}`"
               @update:photo="(value) => (photos[task!.id] = value)"
               @update:given="(value) => (progress!.given[task!.id] = value)"
             />

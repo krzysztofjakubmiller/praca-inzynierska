@@ -47,6 +47,28 @@ describe('TaskWhiteboard', () => {
     expect(button('Mała gumka').exists()).toBe(false)
   })
 
+  it('keeps the strokes under its key after closing, for the next time it opens', async () => {
+    vi.stubGlobal('ResizeObserver', NoResize)
+    HTMLDialogElement.prototype.close ??= () => {}
+    sessionStorage.clear()
+    const first = mount(TaskWhiteboard, { props: { storageKey: 'tablica-1' } })
+    const canvas = first.find('canvas')
+    canvas.element.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100)
+    canvas.element.setPointerCapture = () => {}
+    await canvas.trigger('pointerdown')
+    await canvas.trigger('pointerup')
+    await first.find('button[title="Gotowe"]').trigger('click')
+    first.unmount()
+
+    const again = mount(TaskWhiteboard, { props: { storageKey: 'tablica-1' } })
+    const other = mount(TaskWhiteboard, { props: { storageKey: 'tablica-2' } })
+    const version = (board: typeof again) =>
+      (board.vm as unknown as { version: () => number | null }).version()
+
+    expect(version(again)).not.toBeNull()
+    expect(version(other)).toBeNull()
+  })
+
   it('redoes what undo took back', async () => {
     const board = render()
     const button = (label: string) => board.find(`button[aria-label="${label}"]`)

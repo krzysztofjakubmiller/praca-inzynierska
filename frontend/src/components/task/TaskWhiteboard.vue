@@ -17,11 +17,12 @@ import {
 
 // Brudnopis do zadania: palcem, rysikiem albo myszą. Pisze się w osobnym widoku na cały ekran,
 // bo płótno w treści strony przejmowało przeciągnięcia i strony nie dało się przewinąć. Na
-// stronie zostaje podgląd. Nic nie zapisuje; image() daje obraz tablicy dla Konduktora, a
-// version() mówi, czy od ostatniego wysłania coś się zmieniło. Treść zadania przychodzi
-// w slocie task, a rysunek z zadania w slocie figure i leży na początku tablicy, żeby dało się
-// na nim pisać. chat pokazuje w rogu dymek Konduktora.
-defineProps<{ chat?: boolean }>()
+// stronie zostaje podgląd. image() daje obraz tablicy dla Konduktora, a version() mówi, czy od
+// ostatniego wysłania coś się zmieniło. Treść zadania przychodzi w slocie task, a rysunek
+// z zadania w slocie figure i leży na początku tablicy, żeby dało się na nim pisać. chat
+// pokazuje w rogu dymek Konduktora. storageKey: klucz, pod którym kreski zostają w karcie
+// przeglądarki (sessionStorage), np. w arkuszu przy przechodzeniu między zadaniami.
+const props = defineProps<{ chat?: boolean; storageKey?: string }>()
 const emit = defineEmits<{ ask: [] }>()
 
 // Kolor null to kolor tekstu z motywu: czarny w jasnym, jasny w ciemnym.
@@ -605,6 +606,17 @@ function open() {
 
 async function close() {
   sheet.value?.close()
+  if (props.storageKey) {
+    try {
+      sessionStorage.setItem(props.storageKey, JSON.stringify(strokes))
+    } catch {
+      // Pełna pamięć albo zablokowana przeglądarka: tablica działa dalej, tylko bez zapisu.
+    }
+  }
+  await showPreview()
+}
+
+async function showPreview() {
   const blob = await image()
   if (preview.value) URL.revokeObjectURL(preview.value)
   preview.value = blob ? URL.createObjectURL(blob) : null
@@ -615,6 +627,13 @@ defineExpose({ image, version })
 onMounted(() => {
   observer = new ResizeObserver(redraw)
   if (canvas.value) observer.observe(canvas.value)
+  if (!props.storageKey) return
+  try {
+    strokes = JSON.parse(sessionStorage.getItem(props.storageKey) ?? '[]')
+  } catch {
+    strokes = []
+  }
+  if (strokes.length) showPreview()
 })
 onBeforeUnmount(() => {
   observer?.disconnect()

@@ -22,7 +22,13 @@ import type { SheetGiven } from '@/sheets'
 // Treść i odpowiedź zadania w arkuszu. Odpowiedź można zmieniać do sprawdzenia zadania albo do
 // oddania arkusza. checking: zadanie można sprawdzić od razu, więc zadanie otwarte przyjmuje też
 // zdjęcie rozwiązania. W arkuszu sprawdzającym ocenia się je dopiero po oddaniu.
-const props = defineProps<{ task: PracticeTask; checking: boolean; busy: boolean }>()
+// boardKey: pod tym kluczem tablica zadania zostaje w karcie przeglądarki do końca arkusza.
+const props = defineProps<{
+  task: PracticeTask
+  checking: boolean
+  busy: boolean
+  boardKey: string
+}>()
 
 const photo = defineModel<Photo | null>('photo', { required: true })
 const given = defineModel<SheetGiven>('given', { required: true })
@@ -82,7 +88,7 @@ function label(index: number): string {
       :span="span"
     />
     <!-- Brudnopis jak w ćwiczeniach, ale bez Konduktora, bo na egzaminie nikt nie pomaga. -->
-    <TaskWhiteboard>
+    <TaskWhiteboard :storage-key="boardKey">
       <template #task>
         <MathText :text="task.content" />
       </template>
