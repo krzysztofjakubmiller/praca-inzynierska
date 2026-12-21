@@ -17,7 +17,7 @@ from app.accounts import (
 )
 from app import briefs, profile, sheets
 from app.db import get_session
-from app.models import Account, Profile, TutorCode
+from app.models import Account, Exam, Profile, Topic, TutorCode
 
 router = APIRouter(prefix="/api/tutor")
 
@@ -104,12 +104,39 @@ def student_details(
 ):
     student = tutor_student(session, tutor, student_id)
     settings = session.get(Profile, student.id)
+    exams = settings.exams if settings else []
+    # Tematy uczone na zajęciach zaznacza się tylko na maturach, jak w panelu.
+    studied_exams = [exam for exam in exams if exam in profile.STUDIED_EXAMS]
+    topics = session.execute(
+        select(Exam.code, Topic.code, Topic.name)
+        .join(Topic, Topic.exam_id == Exam.id)
+        .where(Exam.code.in_(studied_exams))
+        .order_by(Topic.id)
+    ).all()
     return {
         "id": student.id,
         "email": student.email,
         "nickname": student.nickname,
-        "exams": settings.exams if settings else [],
+        "exams": exams,
+        "studied_topics": (settings.studied_topics if settings else None) or {},
+        "topics": {
+            exam: [
+                {"code": code, "name": name} for owner, code, name in topics if owner == exam
+            ]
+            for exam in studied_exams
+        },
     }
+
+
+@router.put("/students/{student_id}/topics")
+def save_student_topics(
+    student_id: int,
+    body: profile.StudiedTopics,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    student = tutor_student(session, tutor, student_id)
+    return profile.save_studied_topics(student.id, body, session)
 
 
 @router.get("/students/{student_id}/stats/{exam}")

@@ -27,6 +27,7 @@ vi.mock('@/tutor', () => ({
     briefs: vi.fn<Api['briefs']>(),
     writeBrief: vi.fn<Api['writeBrief']>(),
     removeBrief: vi.fn<Api['removeBrief']>(),
+    saveTopics: vi.fn<Api['saveTopics']>(),
     rename: vi.fn<Api['rename']>(),
     remove: vi.fn<Api['remove']>(),
   },
@@ -119,6 +120,11 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
     email: 'ola@example.com',
     nickname: 'Ola z 3b',
     exams: ['matura-podstawowa'],
+    studied_topics: {},
+    topics: { 'matura-podstawowa': [{ code: 'potegi', name: 'Potęgi' }] },
+  })
+  vi.mocked(tutorApi.saveTopics).mockResolvedValue({
+    studied_topics: { 'matura-podstawowa': ['potegi'] },
   })
   vi.mocked(tutorApi.stats).mockResolvedValue({
     today: '2026-12-20',
@@ -158,4 +164,10 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
   expect(view.text()).toContain('64%')
   expect(view.text()).toContain('30/50 pkt')
   expect(tutorApi.briefs).toHaveBeenCalledWith(3)
+
+  await view.find('input[value="potegi"]').setValue(true)
+  await view.find('form').trigger('submit')
+  await flushPromises()
+  expect(tutorApi.saveTopics).toHaveBeenCalledWith(3, { 'matura-podstawowa': ['potegi'] })
+  expect(view.text()).toContain('Zapisano.')
 })

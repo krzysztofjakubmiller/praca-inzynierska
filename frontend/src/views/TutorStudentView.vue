@@ -20,6 +20,9 @@ interface ExamOverview {
 const student = ref<TutorStudentDetails | null>(null)
 const exams = ref<ExamOverview[]>([])
 const problem = ref('')
+// Zaznaczenia przed zapisem, według egzaminu.
+const studied = ref<Record<string, string[]>>({})
+const saved = ref(false)
 
 const briefsApi = {
   briefs: tutorApi.briefs,
@@ -30,6 +33,12 @@ const briefsApi = {
 onMounted(async () => {
   try {
     student.value = await tutorApi.student(studentId)
+    studied.value = Object.fromEntries(
+      Object.keys(student.value.topics).map((exam) => [
+        exam,
+        [...(student.value!.studied_topics[exam] ?? [])],
+      ]),
+    )
     exams.value = await Promise.all(
       EXAMS.filter((exam) => student.value!.exams.includes(exam.id)).map(async (exam) => ({
         id: exam.id,
@@ -42,6 +51,20 @@ onMounted(async () => {
     problem.value = (error as Error).message
   }
 })
+
+async function saveTopics() {
+  try {
+    const result = await tutorApi.saveTopics(studentId, studied.value)
+    student.value!.studied_topics = result.studied_topics
+    saved.value = true
+  } catch (error) {
+    problem.value = (error as Error).message
+  }
+}
+
+function examName(id: string): string {
+  return EXAMS.find((exam) => exam.id === id)?.name ?? id
+}
 
 // Ostatnie dwa tygodnie z kalendarza nauki, który backend podaje dzień po dniu.
 function lastTwoWeeks(stats: StatsIn): number {
@@ -103,12 +126,62 @@ function day(moment: string): string {
         </ul>
       </section>
 
+      <form
+        v-if="Object.keys(student.topics).length"
+        class="tutor-student__card"
+        @submit.prevent="saveTopics"
+      >
+        <h2>Tematy przerobione na zajęciach</h2>
+        <p class="tutor-student__hint">
+          Zaznaczony temat jest na mapie ucznia zrobiony w całości, a do powtórek dochodzą z niego
+          nowe zadania.
+        </p>
+        <fieldset v-for="(topics, exam) in student.topics" :key="exam" class="studied">
+          <legend>{{ examName(exam) }} ({{ studied[exam]!.length }})</legend>
+          <label v-for="topic in topics" :key="topic.code" class="studied__topic">
+            <input
+              v-model="studied[exam]"
+              type="checkbox"
+              :value="topic.code"
+              @change="saved = false"
+            />
+            {{ topic.name }}
+          </label>
+        </fieldset>
+        <button type="submit" class="button">Zapisz</button>
+        <p v-if="saved" role="status">Zapisano.</p>
+      </form>
+
       <StudentBriefs :student-id="studentId" :api="briefsApi" />
     </template>
   </main>
 </template>
 
 <style scoped>
+.studied {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studied legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.studied__topic {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tutor-student__card .button {
+  justify-self: start;
+}
+
 .tutor-student {
   display: grid;
   gap: 1.25rem;

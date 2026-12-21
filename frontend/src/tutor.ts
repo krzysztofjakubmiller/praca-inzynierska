@@ -11,6 +11,9 @@ export interface TutorStudent {
 
 export interface TutorStudentDetails extends TutorStudent {
   exams: string[]
+  studied_topics: Record<string, string[]>
+  // Tematy do zaznaczenia według egzaminu, tylko matury ucznia.
+  topics: Record<string, { code: string; name: string }[]>
 }
 
 export interface TutorCode {
@@ -45,6 +48,8 @@ export const tutorApi = {
   student: (id: number) => call<TutorStudentDetails>(`/students/${id}`),
   stats: (id: number, exam: string) => call<StatsIn>(`/students/${id}/stats/${exam}`),
   sheets: (id: number, exam: string) => call<SolvedSheet[]>(`/students/${id}/sheets/${exam}`),
+  saveTopics: (id: number, topics: Record<string, string[]>) =>
+    call<Pick<TutorStudentDetails, 'studied_topics'>>(`/students/${id}/topics`, 'PUT', { topics }),
   briefs: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`),
   writeBrief: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`, 'POST'),
   removeBrief: (id: number, briefId: number) =>

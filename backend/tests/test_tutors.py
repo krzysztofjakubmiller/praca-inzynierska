@@ -149,3 +149,34 @@ def test_tutor_reads_details_of_own_student_only(client, session, tutor, student
     for path in ("", "/stats/matura-podstawowa", "/sheets/matura-podstawowa", "/briefs"):
         url = f"/api/tutor/students/{other[0].id}{path}"
         assert client.get(url, headers=tutor[1]).status_code == 404
+
+
+def test_tutor_marks_studied_topics_of_own_student(client, session, tutor, student):
+    link(client, student, new_code(client, tutor))
+    client.put(
+        "/api/profile",
+        json={
+            **client.get("/api/profile", headers=student[1]).json(),
+            "exams": ["matura-podstawowa"],
+        },
+        headers=student[1],
+    )
+    base = f"/api/tutor/students/{student[0].id}"
+    details = client.get(base, headers=tutor[1]).json()
+    code = details["topics"]["matura-podstawowa"][0]["code"]
+
+    saved = client.put(
+        f"{base}/topics", json={"topics": {"matura-podstawowa": [code]}}, headers=tutor[1]
+    )
+    other = logged_in(session, "obcy2@example.com")
+    foreign = client.put(
+        f"/api/tutor/students/{other[0].id}/topics",
+        json={"topics": {"matura-podstawowa": [code]}},
+        headers=tutor[1],
+    )
+
+    assert saved.json() == {"studied_topics": {"matura-podstawowa": [code]}}
+    assert client.get(base, headers=tutor[1]).json()["studied_topics"] == {
+        "matura-podstawowa": [code]
+    }
+    assert foreign.status_code == 404
