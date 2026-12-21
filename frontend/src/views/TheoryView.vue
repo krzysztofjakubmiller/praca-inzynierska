@@ -11,6 +11,7 @@ import TheoryExercise from '@/components/theory/TheoryExercise.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { Rejected } from '@/practice'
+import { profile } from '@/profile'
 import { loadNote, notesInTopic, topicName, type Note, type NoteSummary } from '@/theory'
 
 // Notatka przy stacji mapy w stylu linii metra: spis notatki to linia z przystankami (na
@@ -39,6 +40,9 @@ const current = ref<Note | null>(null)
 const problem = ref('')
 const offline = ref(false)
 const done = ref(0)
+
+// Gość nie wejdzie na mapę, więc wraca do listy notatek.
+const home = computed(() => (profile.value ? `/${props.exam}` : `/${props.exam}/teoria`))
 
 const sectionId = (index: number) => `czesc-${index + 1}`
 
@@ -89,9 +93,9 @@ function print(grayscale: boolean) {
     <header class="theory__top app-bar">
       <a
         class="theory__back"
-        :href="`/${exam}`"
+        :href="home"
         :style="{ '--marker-fill': `var(--exam-${exam})` }"
-        @click.prevent="backTo(router, `/${exam}`)"
+        @click.prevent="backTo(router, home)"
       >
         <AppIcon name="chevron-left" class="theory__chevron" />
         <StationMarker :shape="examInfo.solid" class="theory__marker" />

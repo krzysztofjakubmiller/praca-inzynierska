@@ -17,6 +17,8 @@ declare module 'vue-router' {
     exam?: Exam['id']
     /** Strona dostępna bez logowania. */
     public?: boolean
+    /** Gość też może wejść, ale strona musi wiedzieć, czy ktoś jest zalogowany. */
+    guest?: boolean
     /** Strona z ankiety wizytówek. */
     survey?: boolean
   }
@@ -407,7 +409,7 @@ const router = createRouter({
       name: 'notes',
       component: () => import('@/views/NotesView.vue'),
       props: true,
-      meta: { title: 'Notatki' },
+      meta: { title: 'Notatki', guest: true },
     },
     {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/teoria/:topic',
@@ -421,7 +423,7 @@ const router = createRouter({
       name: 'theory-note',
       component: () => import('@/views/TheoryView.vue'),
       props: true,
-      meta: { title: 'Teoria' },
+      meta: { title: 'Teoria', guest: true },
     },
     {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/powtorki',
@@ -529,7 +531,9 @@ router.beforeEach(async (to, from) => {
     return
   }
   if (start) return profile.value ? EXAM_PAGES[accountExamId.value] : undefined
-  if (!profile.value) return { name: 'login', query: { dalej: to.fullPath } }
+  if (!profile.value) {
+    return to.meta.guest ? undefined : { name: 'login', query: { dalej: to.fullPath } }
+  }
   if ((to.meta.exam || to.params.exam) && !profile.value.exams.length) return { name: 'payment' }
 })
 

@@ -7,7 +7,15 @@ PANEL = {"Authorization": "Bearer haslo-panelu"}
 # Strony bez logowania: konto, ankieta, analiza arkuszy i zadanie na próbę z wizytówki.
 # Odczyt wpisanego wyniku nie zagląda do bazy.
 PUBLIC = ("/api/account", "/api/survey", "/api/analiza", "/api/practice/demo")
-PUBLIC_PATHS = ("/api/health", "/api/practice/read")
+# Lista notatek jest otwarta, a treść i zadania tylko w przykładowych, co sprawdza test_theory.
+PUBLIC_PATHS = (
+    "/api/health",
+    "/api/practice/read",
+    "/api/theory/{exam}",
+    "/api/theory/{exam}/{topic}",
+    "/api/theory/{exam}/{topic}/{slug}",
+    "/api/theory/exercises/{key}/check",
+)
 
 
 def test_everything_else_needs_an_account_or_the_panel_password(client):

@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import TheoryExercise from '../TheoryExercise.vue'
+import { profile, type Profile } from '@/profile'
 import type { Exercise } from '@/theory'
 
 const EXERCISE: Exercise = {
@@ -38,9 +39,21 @@ function button(wrapper: ReturnType<typeof mountExercise>, text: string) {
   return wrapper.findAll('button').find((item) => item.text().includes(text))!
 }
 
+beforeEach(() => {
+  profile.value = { exams: ['matura-podstawowa'] } as Profile
+})
 afterEach(() => vi.unstubAllGlobals())
 
 describe('TheoryExercise', () => {
+  it('lets a guest check the answer but hides the tutor', () => {
+    profile.value = null
+    const wrapper = mountExercise()
+
+    expect(button(wrapper, 'Sprawdź')).toBeDefined()
+    expect(button(wrapper, 'Zapytaj Konduktora')).toBeUndefined()
+    expect(wrapper.text()).not.toContain('zdjęcie')
+  })
+
   it('lets the student try again after a wrong answer and marks it done when right', async () => {
     const fetch = serverAnswers(
       { correct: false, answer: null },

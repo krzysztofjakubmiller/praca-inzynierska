@@ -56,7 +56,11 @@ const DEMOS = [
     text: 'Zadanie z arkusza, odpowiedź i pomoc Konduktora.',
     to: '/wizytowka3/a/zadanie',
   },
-  { name: 'Teoria', text: 'Krótkie wyjaśnienie tematu przed zadaniami.', to: '/wkrotce' },
+  {
+    name: 'Teoria',
+    text: 'Krótkie notatki do tematów, kilka otwartych bez konta.',
+    to: '/matura-podstawowa/teoria',
+  },
 ]
 const TALK = [
   { name: 'Czat', text: 'Piszesz pytanie zwykłymi słowami, tak jak do korepetytora.' },

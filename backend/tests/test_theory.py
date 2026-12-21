@@ -137,3 +137,32 @@ def test_ai_request_points_to_a_task_or_an_exercise(session, account):
     )
     with pytest.raises(IntegrityError):
         session.flush()
+
+
+def test_guest_opens_only_example_notes(client, session):
+    topics = client.get("/api/theory/matura-podstawowa").json()
+    open_notes = {note["slug"] for item in topics for note in item["notes"] if note["open"]}
+
+    assert open_notes == {"ulamki", "nierownosci-kwadratowe", "trojkaty-szczegolne"}
+    assert client.get(f"/api/theory/{NOTE}").status_code == 200
+    assert client.get("/api/theory/matura-podstawowa/logarytmy/logarytmy").status_code == 401
+
+
+def test_every_open_note_exists():
+    keys = {
+        key
+        for exam in ("e8", "matura-rozszerzona")
+        for topic in theory.exam_topics(exam)
+        for key, _ in theory.topic_notes(exam, topic)
+    }
+    assert theory.OPEN_NOTES <= keys
+
+
+def test_guest_checks_exercises_without_saving(client, session):
+    right = client.post(f"/api/theory/exercises/{NOTE}/1/check", json={"answer": "3<x<7"})
+    closed = client.post(
+        "/api/theory/exercises/matura-podstawowa/logarytmy/logarytmy/1/check", json={"answer": "2"}
+    )
+
+    assert right.json()["correct"] and closed.status_code == 401
+    assert session.scalars(select(TheoryAnswer)).all() == []

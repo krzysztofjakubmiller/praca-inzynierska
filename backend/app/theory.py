@@ -4,12 +4,12 @@ from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.accounts import current_account
+from app.accounts import COOKIE, current_account, valid_session
 from app.db import get_session
 from app.equivalence import KINDS, equivalent
 from app.figures import (
@@ -37,6 +37,14 @@ THEORY = Path(__file__).parent.parent / "theory"
 # Folder z notatkami dla wszystkich egzaminów. Leży w nim temat „fundamenty”: rzeczy bez swojej
 # stacji na mapie, np. ułamki.
 SHARED_EXAM = "wspolne"
+# Przykładowe notatki, które można przeczytać bez konta. Resztę gość widzi tylko na liście.
+OPEN_NOTES = {
+    "wspolne/fundamenty/ulamki",
+    "e8/bryly/pudelko",
+    "matura-podstawowa/funkcja-kwadratowa/nierownosci-kwadratowe",
+    "matura-podstawowa/trygonometria/trojkaty-szczegolne",
+    "matura-rozszerzona/pochodna/styczna",
+}
 
 
 class Strict(BaseModel):
@@ -204,7 +212,24 @@ def note_problems(note: Note) -> list[str]:
     return problems
 
 
-def done_keys(session: Session, account: Account) -> set[str]:
+def account_or_guest(
+    response: Response,
+    token: str | None = Cookie(default=None, alias=COOKIE),
+    session: Session = Depends(get_session),
+) -> Account | None:
+    if valid_session(session, token) is None:
+        return None
+    return current_account(response, token, session)
+
+
+def check_note_access(account: Account | None, note_key: str) -> None:
+    if account is None and note_key not in OPEN_NOTES:
+        raise HTTPException(status_code=401, detail=["Zaloguj się, żeby otworzyć tę notatkę."])
+
+
+def done_keys(session: Session, account: Account | None) -> set[str]:
+    if account is None:
+        return set()
     return set(
         session.scalars(
             select(TheoryAnswer.exercise_key).where(
@@ -218,6 +243,7 @@ def note_summary(key: str, note: Note, done: set[str]) -> dict:
     return {
         "slug": slug_of(key),
         "title": note.title,
+        "open": key in OPEN_NOTES,
         "exercises": len(note.exercises),
         "done": sum(f"{key}/{number}" in done for number in range(1, len(note.exercises) + 1)),
     }
@@ -241,7 +267,7 @@ def block_json(block: Block) -> dict:
 @router.get("/{exam}")
 def notes_in_exam(
     exam: str,
-    account: Account = Depends(current_account),
+    account: Account | None = Depends(account_or_guest),
     session: Session = Depends(get_session),
 ):
     done = done_keys(session, account)
@@ -258,7 +284,7 @@ def notes_in_exam(
 def notes_in_topic(
     exam: str,
     topic: str,
-    account: Account = Depends(current_account),
+    account: Account | None = Depends(account_or_guest),
     session: Session = Depends(get_session),
 ):
     done = done_keys(session, account)
@@ -272,10 +298,11 @@ def get_note(
     exam: str,
     topic: str,
     slug: str,
-    account: Account = Depends(current_account),
+    account: Account | None = Depends(account_or_guest),
     session: Session = Depends(get_session),
 ):
     position, note_key, note = find_note(exam, topic, slug)
+    check_note_access(account, note_key)
     notes = topic_notes(exam, topic)
     following = notes[position + 1] if position + 1 < len(notes) else None
     done = done_keys(session, account)
@@ -317,21 +344,26 @@ class AnswerIn(BaseModel):
 
 
 # Zadanie przykładowe można sprawdzać dowolnie wiele razy; liczy się, czy choć raz było dobrze.
+# Odpowiedzi gościa nie są zapisywane.
 @router.post("/exercises/{key:path}/check")
 def check_exercise(
     key: str,
     body: AnswerIn,
-    account: Account = Depends(current_account),
+    account: Account | None = Depends(account_or_guest),
     session: Session = Depends(get_session),
 ):
     _, exercise = find_exercise(key)
+    check_note_access(account, key.rsplit("/", 1)[0])
     correct = equivalent(body.answer, exercise.answer, exercise.kind)
     if correct is None:
         raise HTTPException(status_code=422, detail=["Nie da się odczytać wyniku."])
-    session.add(
-        TheoryAnswer(account_id=account.id, exercise_key=key, answer=body.answer, correct=correct)
-    )
-    session.commit()
+    if account:
+        session.add(
+            TheoryAnswer(
+                account_id=account.id, exercise_key=key, answer=body.answer, correct=correct
+            )
+        )
+        session.commit()
     return {"correct": correct, "answer": exercise.answer if correct else None}
 
 

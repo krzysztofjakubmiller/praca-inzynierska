@@ -5,6 +5,8 @@ import { failure, sendTo, type ResultKind } from '@/practice'
 export interface NoteSummary {
   slug: string
   title: string
+  /** Przykładowa notatka, którą można przeczytać bez konta. */
+  open: boolean
   exercises: number
   done: number
 }

@@ -7,10 +7,12 @@ import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { Rejected } from '@/practice'
+import { profile } from '@/profile'
 import { notesInExam, topicName, type TopicNotes } from '@/theory'
 
 // Zbiór wszystkich notatek egzaminu. Notatki są ułożone liniami jak na mapie, a tematy spoza
-// mapy mają osobne karty: fundamenty na początku, materiał z podstawy na końcu.
+// mapy mają osobne karty: fundamenty na początku, materiał z podstawy na końcu. Gość bez konta
+// widzi całą listę, a przeczyta tylko przykładowe notatki, zebrane na samej górze.
 const props = defineProps<{ exam: string }>()
 
 const router = useRouter()
@@ -45,6 +47,10 @@ function plain(text: string) {
 }
 
 const groups = computed<Group[]>(() => {
+  const examples = (topics.value ?? []).flatMap(({ topic, notes }) => {
+    const open = notes.filter((note) => note.open)
+    return open.length ? [{ topic, name: topicName(props.exam, topic), notes: open }] : []
+  })
   const left = new Map((topics.value ?? []).map((item) => [item.topic, item.notes]))
   // Stacja przesiadkowa leży na kilku liniach, a jej notatki pokazują się tylko przy pierwszej.
   const take = (ids: readonly string[]) =>
@@ -61,6 +67,11 @@ const groups = computed<Group[]>(() => {
     topics: take(line.stations),
   }))
   return [
+    {
+      name: 'Otwarte bez konta',
+      color: 'var(--marker-fill)',
+      topics: profile.value ? [] : examples,
+    },
     {
       name: 'Fundamenty',
       hint: 'Przydają się w każdym temacie.',
@@ -98,19 +109,38 @@ watch(() => props.exam, load, { immediate: true })
 <template>
   <div class="notes" :style="{ '--marker-fill': `var(--exam-${exam})` }">
     <header class="notes__top app-bar">
-      <RouterLink class="notes__back" :to="`/${exam}`">
+      <RouterLink class="notes__back" :to="profile ? `/${exam}` : '/'">
         <AppIcon name="chevron-left" class="notes__chevron" />
-        <StationMarker :shape="examInfo.solid" class="notes__marker" />
-        <span>{{ examInfo.name }}</span>
+        <template v-if="profile">
+          <StationMarker :shape="examInfo.solid" class="notes__marker" />
+          <span>{{ examInfo.name }}</span>
+        </template>
+        <span v-else>Strona główna</span>
       </RouterLink>
     </header>
 
     <main class="notes__main">
       <h1 class="notes__title">Notatki</h1>
-      <p class="notes__lead">
+      <p v-if="profile" class="notes__lead">
         Krótka teoria i zadania do przećwiczenia krok po kroku. Liczba przy notatce to zadania, które
         masz już zrobione.
       </p>
+      <template v-else>
+        <p class="notes__lead">
+          Krótka teoria i zadania do przećwiczenia krok po kroku. Kilka notatek przeczytasz bez
+          konta, pozostałe po zalogowaniu.
+        </p>
+        <nav class="notes__exams" aria-label="Egzamin">
+          <RouterLink
+            v-for="item in EXAMS"
+            :key="item.id"
+            class="notes__exam"
+            :to="{ name: 'notes', params: { exam: item.id } }"
+          >
+            {{ item.name }}
+          </RouterLink>
+        </nav>
+      </template>
 
       <ServerProblem v-if="offline" @retry="load" />
       <template v-else-if="topics">
@@ -143,7 +173,8 @@ watch(() => props.exam, load, { immediate: true })
                 >
                   <span class="notes__dot" />
                   <span class="notes__name">{{ note.title }}</span>
-                  <span class="notes__count">{{ note.done }}/{{ note.exercises }}</span>
+                  <span v-if="profile" class="notes__count">{{ note.done }}/{{ note.exercises }}</span>
+                  <span v-else-if="!note.open" class="notes__count">po zalogowaniu</span>
                 </RouterLink>
               </li>
             </ol>
@@ -214,6 +245,33 @@ watch(() => props.exam, load, { immediate: true })
 .notes__lead {
   max-width: 40rem;
   color: var(--ink-soft);
+}
+
+.notes__exams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.notes__exam {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--hairline);
+  border-radius: 999px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.notes__exam:hover {
+  border-color: var(--ink);
+}
+
+.notes__exam.router-link-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .notes__search {

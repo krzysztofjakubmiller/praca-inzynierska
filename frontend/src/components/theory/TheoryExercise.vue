@@ -8,10 +8,12 @@ import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { toBase64 } from '@/photo'
 import { Rejected, type Picture } from '@/practice'
+import { profile } from '@/profile'
 import { checkExercise, type Exercise } from '@/theory'
 
 // Zadanie przykładowe z notatki: wynik można sprawdzać wiele razy, kroki rozwiązania odsłania się
 // po jednym, a Konduktor i tablica działają jak przy zadaniach z matur. Bez punktów i powtórek.
+// Gość bez konta ma wszystko oprócz Konduktora, bo każda rozmowa z nim kosztuje.
 const props = defineProps<{ exercise: Exercise; number: number; about: string }>()
 
 const emit = defineEmits<{ done: [] }>()
@@ -78,7 +80,7 @@ async function newBoard(): Promise<Picture | null> {
       Dobrze: <MathText :text="solved" />
     </p>
     <template v-else>
-      <TaskWhiteboard ref="whiteboard" chat class="no-print" @ask="tutor?.open()">
+      <TaskWhiteboard ref="whiteboard" :chat="!!profile" class="no-print" @ask="tutor?.open()">
         <template #task>
           <MathText :text="exercise.content" />
         </template>
@@ -99,6 +101,7 @@ async function newBoard(): Promise<Picture | null> {
         </p>
         <p v-if="problem" class="theory-exercise__wrong" role="alert">{{ problem }}</p>
         <PhotoAnswer
+          v-if="profile"
           :model-value="null"
           label="Albo wyślij zdjęcie rozwiązania, a Konduktor je sprawdzi"
           @update:model-value="(photo) => photo && tutor?.sendPhoto(photo)"
@@ -124,7 +127,7 @@ async function newBoard(): Promise<Picture | null> {
       >
         {{ shownSteps ? 'Następny krok' : 'Pokaż krok po kroku' }}
       </button>
-      <button type="button" class="button button--quiet" @click="tutor?.open()">
+      <button v-if="profile" type="button" class="button button--quiet" @click="tutor?.open()">
         Zapytaj Konduktora
       </button>
     </div>
@@ -136,6 +139,7 @@ async function newBoard(): Promise<Picture | null> {
     </ol>
 
     <AiTutor
+      v-if="profile"
       ref="tutor"
       :task-id="exercise.key"
       :checked="!!solved"
