@@ -141,18 +141,7 @@ onMounted(load)
 
           <RouterLink
             class="result__link"
-            :to="
-              result.title
-                ? {
-                    name: 'sheet-print',
-                    params: { exam, sheetKey: result.key },
-                    hash: `#zadanie-${task.task_id}`,
-                  }
-                : {
-                    name: 'practice-task',
-                    params: { exam, topic: task.topic, taskId: task.task_id },
-                  }
-            "
+            :to="{ name: 'sheet-result-task', params: { exam, id, taskId: task.task_id } }"
           >
             Zobacz zadanie
           </RouterLink>

@@ -466,6 +466,13 @@ const router = createRouter({
       meta: { title: 'Wynik arkusza' },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz/wynik/:id(\\d+)/zadanie/:taskId(\\d+)',
+      name: 'sheet-result-task',
+      component: () => import('@/views/SheetTaskView.vue'),
+      props: true,
+      meta: { title: 'Zadanie z arkusza' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz/:sheetKey/druk',
       name: 'sheet-print',
       component: () => import('@/views/SheetPrintView.vue'),
