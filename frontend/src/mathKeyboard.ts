@@ -2,11 +2,14 @@ import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive'
 import type { Exam } from '@/config/exams'
 
 type Key = string | Partial<VirtualKeyboardKeycap>
+type Layout = { label: string; rows: Key[][] }
 
 // Klawiatura do równań, osobna dla każdego egzaminu: są na niej tylko znaki, które występują
 // w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem ⟨.
 // Na 123 są liczby, potęgi i nawiasy przedziałów, a znaki zbiorów (∪, ∩, ∈) razem w symbolach.
 const BACKSPACE: Key = { label: '[backspace]', width: 1 }
+// Chowa klawiaturę; MathLive daje mu szerokość 1,5, tu ma zwykłą, żeby rzędy się nie rozjechały.
+const HIDE: Key = { label: '[hide-keyboard]', width: 1 }
 const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
 // Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
 // Ułamek zawsze zaczyna się pusty: liczba wpisana przed nim zostaje całościami, jak w zeszycie
@@ -24,7 +27,7 @@ const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
 // Granica ciągu. Wynik po znaku równości aplikacja czyta jak zwykłą liczbę.
 const LIMIT: Key = { latex: '\\lim_{n\\to\\infty}', class: 'small' }
 
-function numbers(left: Key[][], first: string): VirtualKeyboardLayout {
+function numbers(left: Key[][], first: string): Layout {
   const right = [
     ['7', '8', '9', first],
     ['4', '5', '6', '\\cdot'],
@@ -34,7 +37,7 @@ function numbers(left: Key[][], first: string): VirtualKeyboardLayout {
   return { label: '123', rows: left.map((row, index) => [...row, '[separator]', ...right[index]!]) }
 }
 
-function letters(symbols: string[]): VirtualKeyboardLayout {
+function letters(symbols: string[]): Layout {
   const row = (text: string) =>
     [...text].map((letter) => ({
       label: letter,
@@ -63,7 +66,7 @@ const MATURA_NUMBERS = numbers(
 )
 const MATURA_LETTERS = letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '\\Delta', '\\Omega'])
 
-const LAYOUTS: Record<Exam['id'], VirtualKeyboardLayout[]> = {
+const LAYOUTS: Record<Exam['id'], Layout[]> = {
   e8: [
     numbers(
       [
@@ -108,9 +111,34 @@ let loading: Promise<void> | null = null
 
 // Egzamin z adresu strony, np. /e8/cwicz/ulamki. Tam, gdzie go nie ma, jest klawiatura
 // rozszerzenia, bo ma najwięcej znaków.
+// Na każdej karcie klawiatury ostatni rząd kończy się przyciskiem chowania.
 function examLayouts(): VirtualKeyboardLayout[] {
   const exam = Object.keys(LAYOUTS).find((id) => location.pathname.split('/').includes(id))
-  return LAYOUTS[(exam ?? 'matura-rozszerzona') as Exam['id']]
+  return LAYOUTS[(exam ?? 'matura-rozszerzona') as Exam['id']].map((layout) => ({
+    ...layout,
+    rows: layout.rows.map((row, index) =>
+      index === layout.rows.length - 1 ? [...row, HIDE] : row,
+    ),
+  }))
+}
+
+function closeKeyboard() {
+  const field = document.activeElement
+  if (field instanceof HTMLElement && field.tagName === 'MATH-FIELD') field.blur()
+  window.mathVirtualKeyboard.hide()
+}
+
+// Dotknięcie strony poza polem i klawiaturą kończy wpisywanie, jak przy zwykłej klawiaturze.
+function closeOnOutsideTap(event: PointerEvent) {
+  if (!window.mathVirtualKeyboard.visible) return
+  const inside = event
+    .composedPath()
+    .some(
+      (node) =>
+        node instanceof Element &&
+        (node.tagName === 'MATH-FIELD' || node.classList.contains('ML__keyboard')),
+    )
+  if (!inside) closeKeyboard()
 }
 
 // MathLive ładuje się dopiero przy pierwszym edytorze równań, żeby nie spowalniać reszty stron.
@@ -120,6 +148,7 @@ export async function loadMathLive(): Promise<void> {
     MathfieldElement.fontsDirectory = null
     MathfieldElement.soundsDirectory = null
     window.mathVirtualKeyboard.addEventListener('geometrychange', makeRoom)
+    document.addEventListener('pointerdown', closeOnOutsideTap, true)
   })
   await loading
   window.mathVirtualKeyboard.layouts = examLayouts()
@@ -155,6 +184,13 @@ function makeRoom() {
   const backdrop = room.querySelector('.MLK__backdrop')?.getBoundingClientRect()
   const height = Math.max(backdrop?.height ?? 0, keyboard.boundingRect.height)
   room.style.paddingBottom = keyboard.visible ? `${height}px` : ''
+  // Klawiatura schowana przyciskiem zostawiała zaznaczone pole. Sprawdzenie w następnej klatce,
+  // bo przy przejściu do innego pola klawiatura chowa się tylko na chwilę.
+  if (!keyboard.visible) {
+    requestAnimationFrame(() => {
+      if (!keyboard.visible) closeKeyboard()
+    })
+  }
   if (sheet) {
     sheet.toggleAttribute('data-keyboard', keyboard.visible)
     requestAnimationFrame(() => document.activeElement?.scrollIntoView({ block: 'nearest' }))
