@@ -337,10 +337,13 @@ describe('Google button', () => {
     )
   })
 
-  it('shows our own face under the button from Google', async () => {
-    const page = await renderAt('/logowanie')
+  it('shows the visible button from Google', async () => {
+    await renderAt('/logowanie')
 
-    expect(page.find('.google-button__face').text()).toBe('Kontynuuj przez Google')
+    expect(renderGoogleButton).toHaveBeenCalledWith(
+      expect.any(HTMLElement),
+      expect.objectContaining({ shape: 'pill', text: 'continue_with' }),
+    )
   })
 
   it.each([
