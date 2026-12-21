@@ -407,6 +407,16 @@ onMounted(load)
   width: 100%;
   height: auto;
   max-height: 85mm;
+  margin-inline: auto;
+}
+
+.print-sheet__figure :deep(.table-figure table) {
+  font-size: 10pt;
+}
+
+.print-sheet__figure :deep(.table-figure :is(th, td)) {
+  min-width: 2.5rem;
+  padding: 0.3rem 0.5rem;
 }
 
 /* Kratka ma podobną wielkość w układzie kwadratowym i w wysokim, np. z parabolą. */
@@ -416,6 +426,14 @@ onMounted(load)
 
 .print-sheet__figure :deep(svg.coordinate-plane) {
   max-height: 90mm;
+}
+
+/* Kilka figur w rzędzie albo długa oś czasu przy zwykłej szerokości wychodziły za małe,
+   a legenda diagramu kołowego mieści się tu obok koła. */
+.print-sheet__figure:has(.plane-figure--wide, .coordinate-plane--wide, .pie-chart):not(
+    :has(.task-figure__side-by-side)
+  ) {
+  width: min(100%, 140mm);
 }
 
 .print-sheet__choice .print-sheet__figure :deep(svg.coordinate-plane) {
