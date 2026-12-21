@@ -696,7 +696,21 @@ def shown_point(point: tuple, decimal: bool) -> str:
     return "(" + "; ".join(shown(number, decimal) for number in point) + ")"
 
 
+def nested_fraction(text: str) -> bool:
+    for match in re.finditer(r"\\frac", text):
+        numerator, end = argument(text, match.end())
+        denominator, _ = argument(text, end)
+        if "\\frac" in numerator + denominator:
+            return True
+    return False
+
+
 def typed_latex(text: str) -> str:
+    # Bez wyliczania SymPy spłaszcza ułamek piętrowy i (1/2)/3 drukuje jako 1/2 · 1/3. Odczyt
+    # liczy go dobrze, więc podgląd pokazuje wtedy ułamek tak, jak go wpisano.
+    if nested_fraction(text):
+        text = re.sub(r"\\frac\s*(\d)\s*(\d)", r"\\frac{\1}{\2}", text)
+        return re.sub(r"(?<=\d)[.,](?=\d)", "{,}", text)
     # Bez wyliczania: kto wpisał 3^2, widzi 3^2, a nie 9. Wywoływane dopiero po read, więc wpis
     # przeszedł już wszystkie sprawdzenia, a bez wyliczania potęgi nie liczą się wcale.
     shown = latex(

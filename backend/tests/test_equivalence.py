@@ -229,10 +229,20 @@ def test_expected_problem_names_the_result():
         ("4\\frac{2}{6}", "liczba", "4\\frac{2}{6}"),
         ("x=3\\frac{4}{5}", "rownanie", "x = 3\\frac{4}{5}"),
         ("5\\frac{3}{4}+\\frac{23}{4}", "wyrazenie", "5\\frac{3}{4} + \\frac{23}{4}"),
+        ("\\frac{\\frac12}{3}", "liczba", "\\frac{\\frac{1}{2}}{3}"),
+        ("\\frac{1+\\frac{1}{2}}{0,75}", "liczba", "\\frac{1+\\frac{1}{2}}{0{,}75}"),
     ],
 )
 def test_preview_shows_what_was_read(student, kind, shown):
     assert read_latex(student, kind) == shown
+
+
+@pytest.mark.parametrize(
+    "student, expected",
+    [("\\frac{\\frac12}{3}", "\\frac{1}{6}"), ("\\frac{1}{\\frac{2}{3}}", "1{,}5")],
+)
+def test_nested_fraction_is_read_as_one_fraction(student, expected):
+    assert equivalent(student, expected, "liczba")
 
 
 @pytest.mark.parametrize("student", ["", "nie wiem", "pi.n(20)", "1" * 300])
