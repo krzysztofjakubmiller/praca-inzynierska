@@ -300,6 +300,7 @@ const keyText = computed(() => {
         ref="openAnswer"
         :task="task"
         :sent="busy || checked !== null"
+        :correct="checked?.correct ?? null"
         @done="check"
       />
 

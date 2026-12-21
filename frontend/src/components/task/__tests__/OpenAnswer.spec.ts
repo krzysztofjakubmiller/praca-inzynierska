@@ -83,6 +83,17 @@ describe('OpenAnswer', () => {
     ])
   })
 
+  it('marks each checked result as right or wrong', async () => {
+    const wrapper = mount(OpenAnswer, { props: { task: TASK, sent: true, correct: [true, false] } })
+    await flushPromises()
+
+    const fields = wrapper.findAll('math-field')
+    expect(fields[0]!.classes()).toContain('answer-input__field--correct')
+    expect(fields[1]!.classes()).toContain('answer-input__field--wrong')
+    expect(wrapper.text()).toContain('✓ dobrze')
+    expect(wrapper.text()).toContain('✗ źle')
+  })
+
   it('names the fields of several results without parts', () => {
     const results: Task['results'] = [
       { label: 'Objętość', kind: 'liczba' },

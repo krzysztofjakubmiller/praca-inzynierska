@@ -124,7 +124,9 @@ def test_right_answer_scores_full_points(client, account, task, session):
     response = solve(client, task.id, answer="C")
 
     assert response.status_code == 200
-    assert response.json() | {"id": 0} == {"id": 0, "points": 1, "max_points": 1, "answer": "C"}
+    assert response.json() | {"id": 0} == {
+        "id": 0, "points": 1, "max_points": 1, "answer": "C", "correct": None
+    }
     saved = session.scalar(select(Solution))
     assert (saved.account_id, saved.mode, saved.answer, saved.points) == (
         account.id,
@@ -182,6 +184,7 @@ def test_wrong_open_result_scores_nothing_and_shows_the_key(client, account, ope
 
     assert response.json()["points"] == 0
     assert response.json()["answer"] == "$x = 3$"
+    assert response.json()["correct"] == [False]
 
 
 @pytest.mark.parametrize(
@@ -217,7 +220,9 @@ def test_parts_score_their_own_points(client, account, session):
         },
     )
 
-    assert solve(client, task.id, answers=["6,38", "7"]).json()["points"] == 1
+    first = solve(client, task.id, answers=["6,38", "7"]).json()
+    assert first["points"] == 1
+    assert first["correct"] == [True, False]
     assert solve(client, task.id, answers=["6,38", "6,5"]).json()["points"] == 2
 
 

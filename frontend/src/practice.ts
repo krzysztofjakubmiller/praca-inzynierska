@@ -70,6 +70,8 @@ export interface Checked {
   answer: string
   /** Odpowiedź wysłana jako zdjęcie: ostateczna, bez ponownej oceny. */
   photo?: boolean
+  /** Zadanie otwarte: czy każdy wpisany wynik jest dobry, w kolejności pól. */
+  correct?: boolean[] | null
 }
 
 // Odpowiedź serwera z komunikatami do pokazania uczniowi, np. przy złych punktach. Status 401

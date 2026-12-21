@@ -8,7 +8,7 @@ import type { PracticeTask } from '@/practice'
 // Zadanie otwarte: uczeń rozwiązuje w zeszycie albo na tablicy i raz wpisuje wynik końcowy albo
 // wysyła zdjęcie całego rozwiązania. Wynik sprawdza program, zdjęcie ocenia AI. Dowód nie ma
 // wyniku do wpisania. sent: odpowiedź poszła i nie da się jej zmienić.
-const props = defineProps<{ task: PracticeTask; sent: boolean }>()
+const props = defineProps<{ task: PracticeTask; sent: boolean; correct?: boolean[] | null }>()
 
 const emit = defineEmits<{ done: [given: { answers: string[] } | { photo: Photo }] }>()
 
@@ -53,6 +53,7 @@ defineExpose({ ready, send })
         :kind="result.kind"
         :label="label(index)"
         :disabled="sent"
+        :correct="correct?.[index] ?? null"
       />
     </template>
     <p v-else-if="!results.length" class="open-answer__intro">

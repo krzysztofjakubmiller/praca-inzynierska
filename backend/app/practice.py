@@ -308,11 +308,19 @@ def save_solution(
     )
     session.add(solution)
     session.commit()
+    # Który wpisany wynik jest dobry, żeby pole zrobiło się zielone albo czerwone.
+    correct = None
+    if task.answer_format == "otwarte" and task.scoring["results"] and not body.gave_up:
+        correct = [
+            lost_points(given, result) == 0
+            for given, result in zip(body.answers, task.scoring["results"])
+        ]
     return {
         "id": solution.id,
         "points": solution.points,
         "max_points": task.max_points,
         "answer": answer_key(task),
+        "correct": correct,
     }
 
 

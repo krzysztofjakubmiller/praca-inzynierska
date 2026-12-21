@@ -9,7 +9,13 @@ import { readAnswer, type ResultKind } from '@/practice'
 // w tekście „18√3π” nie wiadomo, gdzie kończy się pierwiastek, a w edytorze pierwiastek ma
 // własne okienko i resztę dopisuje się za nim w dowolnej kolejności. Pod polem jest to, co
 // odczytał serwer, bo próba jest jedna i błąd zapisu kosztowałby punkty.
-const props = defineProps<{ kind: ResultKind; label: string; disabled?: boolean }>()
+// correct: po sprawdzeniu pole jest zielone albo czerwone; null przed sprawdzeniem.
+const props = defineProps<{
+  kind: ResultKind
+  label: string
+  disabled?: boolean
+  correct?: boolean | null
+}>()
 
 // Wpis w LaTeX-u, tak jak go oddaje edytor; serwer czyta LaTeX tak samo jak zwykły tekst.
 const value = defineModel<string>({ required: true })
@@ -81,11 +87,19 @@ watch(
 
 <template>
   <div class="answer-input">
-    <label :for="id" class="answer-input__label">{{ label }}</label>
+    <label :for="id" class="answer-input__label">
+      {{ label }}
+      <span v-if="correct === true" class="answer-input__sign answer-input__sign--correct">✓ dobrze</span>
+      <span v-else-if="correct === false" class="answer-input__sign answer-input__sign--wrong">✗ źle</span>
+    </label>
     <math-field
       v-if="ready"
       :id="id"
       class="answer-input__field"
+      :class="{
+        'answer-input__field--correct': correct === true,
+        'answer-input__field--wrong': correct === false,
+      }"
       math-virtual-keyboard-policy="auto"
       :menuItems.prop="[]"
       :placeholder="PLACEHOLDERS[kind]"
@@ -132,6 +146,33 @@ watch(
   background: var(--ground);
   color: var(--ink);
   font-size: 1.4rem;
+}
+
+/* Kolor nie jest jedynym sygnałem: przy etykiecie stoi też ✓ albo ✗. */
+.answer-input__field--correct,
+.answer-input__field--wrong {
+  --result: var(--correct);
+
+  border-color: var(--result);
+  outline: 2px solid var(--result);
+  outline-offset: -5px;
+}
+
+.answer-input__field--wrong {
+  --result: var(--danger);
+}
+
+.answer-input__sign {
+  margin-left: 0.4rem;
+  font-weight: 700;
+}
+
+.answer-input__sign--correct {
+  color: var(--correct);
+}
+
+.answer-input__sign--wrong {
+  color: var(--danger);
 }
 
 .answer-input__field:focus-within {
