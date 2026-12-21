@@ -392,13 +392,13 @@ onMounted(load)
   gap: 0.4rem;
 }
 
-/* Rysunki na ekranie zajmują całą szerokość; na kartce tyle, ile w arkuszu CKE. */
+/* Trochę ponad pół kartki: rysunek jest czytelny, a pod nim zostaje miejsce na rozwiązanie. */
 .print-sheet__figure {
-  width: min(100%, 85mm);
+  width: min(100%, 100mm);
   margin-inline: auto;
 }
 
-/* Tabela ma szerokość z treści, a dwa rysunki obok siebie nie mieszczą się w 85 mm. */
+/* Tabela ma szerokość z treści, a dwa rysunki obok siebie nie mieszczą się w 100 mm. */
 .print-sheet__figure:has(.table-figure, .task-figure__side-by-side) {
   width: 100%;
 }
@@ -406,12 +406,12 @@ onMounted(load)
 .print-sheet__figure :deep(svg:not(.pie-chart__swatch)) {
   width: 100%;
   height: auto;
-  max-height: 70mm;
+  max-height: 85mm;
 }
 
 /* Kratka ma podobną wielkość w układzie kwadratowym i w wysokim, np. z parabolą. */
 .print-sheet__figure:has(.coordinate-plane) {
-  width: min(100%, 72mm);
+  width: min(100%, 86mm);
 }
 
 .print-sheet__figure :deep(svg.coordinate-plane) {
