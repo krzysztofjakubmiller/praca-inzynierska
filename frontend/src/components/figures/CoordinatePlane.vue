@@ -391,17 +391,17 @@ const axisNumbers = computed(() => {
         :d="graphPath(graph)"
         class="coordinate-plane__graph"
       />
-      <path
-        v-for="(segment, index) in figure.segments"
-        :key="`s${index}`"
-        :d="`M${screen(segment.from).join(' ')} L${screen(segment.to).join(' ')}`"
-        class="coordinate-plane__line"
-        :class="{
-          'coordinate-plane__line--dashed': segment.dashed,
-          'coordinate-plane__line--bold': segment.bold,
-        }"
-      />
     </g>
+    <path
+      v-for="(segment, index) in figure.segments"
+      :key="`s${index}`"
+      :d="`M${screen(segment.from).join(' ')} L${screen(segment.to).join(' ')}`"
+      class="coordinate-plane__line"
+      :class="{
+        'coordinate-plane__line--dashed': segment.dashed,
+        'coordinate-plane__line--bold': segment.bold,
+      }"
+    />
     <circle
       v-for="(circle, index) in figure.circles"
       :key="`c${index}`"

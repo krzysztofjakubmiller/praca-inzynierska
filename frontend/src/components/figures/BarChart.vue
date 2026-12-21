@@ -11,6 +11,7 @@ const SLOT = 44
 // miejsce na słupek, żeby nie nachodziły na siebie.
 const LETTER = 7.5
 const BAR = 20
+const BAR_GAP = 4
 const TOP = 16
 const TITLE = 22
 const AXIS_NUMBERS = 34
@@ -58,11 +59,31 @@ const minorTicks = computed(() => {
 })
 const share = (value: number) => (value - yMin.value) / (yMax.value - yMin.value)
 
-const titled = computed(() => props.figure.charts.some((chart) => chart.title))
+// Osobny panel na każdą serię albo jeden wspólny ze słupkami obok siebie i legendą.
+const panels = computed(() =>
+  props.figure.grouped
+    ? [{ title: null, series: props.figure.charts.map((chart) => chart.values) }]
+    : props.figure.charts.map((chart) => ({ title: chart.title, series: [chart.values] })),
+)
+const bars = computed(() => panels.value[0]!.series.length)
+// Kolejne serie są coraz ciemniejsze, żeby dało się je odróżnić także na czarno-białym wydruku.
+function shade(series: number) {
+  if (!props.figure.grouped) return {}
+  const strength = 25 + (75 * series) / Math.max(1, bars.value - 1)
+  return {
+    fill: `color-mix(in srgb, var(--figure-color, currentColor) ${strength}%, var(--surface))`,
+  }
+}
+
+const titled = computed(() => panels.value.some((panel) => panel.title))
 const left = computed(() => AXIS_NUMBERS + (props.figure.y_label ? AXIS_TITLE : 0))
 const top = computed(() => TOP + (titled.value ? TITLE : 0))
 const slot = computed(() =>
-  Math.max(SLOT, ...props.figure.categories.map((category) => category.length * LETTER + 10)),
+  Math.max(
+    SLOT,
+    bars.value * (BAR + BAR_GAP) + 24,
+    ...props.figure.categories.map((category) => category.length * LETTER + 10),
+  ),
 )
 const plotWidth = computed(() => props.figure.categories.length * slot.value)
 const width = computed(() => left.value + plotWidth.value + 12)
@@ -72,6 +93,8 @@ const height = computed(
 
 const y = (value: number) => top.value + PLOT_HEIGHT * (1 - share(value))
 const slotCenter = (index: number) => left.value + slot.value * (index + 0.5)
+const barCenter = (index: number, series: number) =>
+  slotCenter(index) + (series - (bars.value - 1) / 2) * (BAR + BAR_GAP)
 
 const sideLeft = computed(
   () =>
@@ -169,16 +192,16 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
   </div>
   <div v-else class="bar-chart">
     <svg
-      v-for="(chart, chartIndex) in figure.charts"
-      :key="chartIndex"
+      v-for="(panel, panelIndex) in panels"
+      :key="panelIndex"
       class="bar-chart__panel"
       :viewBox="`0 0 ${width} ${height}`"
       :style="{ maxWidth: `${width}px` }"
       role="img"
-      :aria-label="chart.title ?? 'Diagram słupkowy'"
+      :aria-label="panel.title ?? 'Diagram słupkowy'"
     >
-      <text v-if="chart.title" :x="left + plotWidth / 2" :y="TOP + 6" class="bar-chart__text">
-        {{ chart.title }}
+      <text v-if="panel.title" :x="left + plotWidth / 2" :y="TOP + 6" class="bar-chart__text">
+        {{ panel.title }}
       </text>
 
       <g class="bar-chart__grid">
@@ -198,25 +221,26 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
         {{ number(tick) }}
       </text>
 
-      <rect
-        v-for="(value, index) in chart.values"
-        :key="`b${index}`"
-        :x="slotCenter(index) - BAR / 2"
-        :y="y(value)"
-        :width="BAR"
-        :height="y(yMin) - y(value)"
-        class="bar-chart__bar"
-      />
-      <template v-if="figure.show_values">
-        <text
-          v-for="(value, index) in chart.values"
-          :key="`v${index}`"
-          :x="slotCenter(index)"
-          :y="y(value) - 6"
-          class="bar-chart__text"
-        >
-          {{ number(value) }}
-        </text>
+      <template v-for="(values, series) in panel.series" :key="`s${series}`">
+        <template v-for="(value, index) in values" :key="`b${index}`">
+          <rect
+            :x="barCenter(index, series) - BAR / 2"
+            :y="y(value)"
+            :width="BAR"
+            :height="y(yMin) - y(value)"
+            class="bar-chart__bar"
+            :class="{ 'bar-chart__bar--outlined': figure.grouped }"
+            :style="shade(series)"
+          />
+          <text
+            v-if="figure.show_values"
+            :x="barCenter(index, series)"
+            :y="y(value) - 6"
+            class="bar-chart__text"
+          >
+            {{ number(value) }}
+          </text>
+        </template>
       </template>
 
       <path :d="`M${left} ${top - 6} V${y(yMin)} H${left + plotWidth}`" class="bar-chart__axis" />
@@ -246,6 +270,21 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
         {{ figure.y_label }}
       </text>
     </svg>
+    <ul v-if="figure.grouped" class="bar-chart__legend">
+      <li v-for="(chart, series) in figure.charts" :key="series">
+        <svg class="bar-chart__swatch" viewBox="0 0 16 16" aria-hidden="true">
+          <rect
+            x="1"
+            y="1"
+            width="14"
+            height="14"
+            class="bar-chart__bar bar-chart__bar--outlined"
+            :style="shade(series)"
+          />
+        </svg>
+        {{ chart.title }}
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -279,6 +318,37 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
 .bar-chart__bar {
   fill: var(--figure-color, currentColor);
   fill-opacity: 0.75;
+}
+
+.bar-chart__bar--outlined {
+  fill-opacity: 1;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.bar-chart__legend {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  list-style: none;
+}
+
+.bar-chart__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar-chart__swatch {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
 }
 
 .bar-chart__text {

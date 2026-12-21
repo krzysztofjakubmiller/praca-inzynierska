@@ -146,6 +146,7 @@ export interface BarChartFigure {
   type: 'diagram-slupkowy'
   categories: string[]
   charts: { title?: string | null; values: number[] }[]
+  grouped?: boolean
   x_label?: string | null
   y_label?: string | null
   y_max?: number | null

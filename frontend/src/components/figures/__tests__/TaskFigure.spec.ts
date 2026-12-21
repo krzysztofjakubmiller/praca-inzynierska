@@ -388,6 +388,29 @@ describe('TaskFigure', () => {
     expect(wrapper.text()).toContain('klasa IV B')
   })
 
+  it('draws grouped bars side by side in one chart with a legend', () => {
+    const wrapper = draw({
+      type: 'diagram-slupkowy',
+      categories: ['poniedziałek', 'wtorek'],
+      charts: [
+        { title: 'dostawa', values: [60, 100] },
+        { title: 'sprzedaż', values: [45, 85] },
+      ],
+      grouped: true,
+    })
+
+    expect(wrapper.findAll('svg.bar-chart__panel')).toHaveLength(1)
+    const lefts = wrapper
+      .findAll('.bar-chart__panel .bar-chart__bar')
+      .map((bar) => Number(bar.attributes('x')))
+    expect(lefts).toHaveLength(4)
+    expect(new Set(lefts).size).toBe(4)
+    expect(wrapper.findAll('.bar-chart__legend li').map((item) => item.text())).toEqual([
+      'dostawa',
+      'sprzedaż',
+    ])
+  })
+
   it('draws a pie slice for every value with its legend', () => {
     const wrapper = draw({
       type: 'diagram-kolowy',

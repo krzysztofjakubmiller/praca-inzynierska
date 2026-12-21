@@ -257,6 +257,17 @@ def test_bar_chart_keeps_its_minor_grid_step():
     assert problems(data) == []
 
 
+def test_bar_chart_keeps_grouped_bars():
+    data = {
+        "type": "diagram-slupkowy",
+        "categories": ["wtorek"],
+        "charts": [{"title": "dostawa", "values": [100]}, {"title": "sprzedaż", "values": [85]}],
+        "grouped": True,
+    }
+
+    assert figures_json({"content": FIGURE.validate_python(data)}) == {"content": data}
+
+
 def test_pie_chart_keeps_its_json():
     data = {
         "type": "diagram-kolowy",

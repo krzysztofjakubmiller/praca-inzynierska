@@ -296,6 +296,8 @@ class BarChart(Strict):
     type: Literal["diagram-slupkowy"]
     categories: list[str] = Field(min_length=1)
     charts: list[BarChartPanel] = Field(min_length=1)
+    # Zamiast osobnych paneli słupki stoją obok siebie w jednym diagramie, a tytuły są legendą.
+    grouped: bool = False
     x_label: str | None = None
     y_label: str | None = None
     # Bez y_max i y_step oś dobiera się do największej wartości.
