@@ -22,6 +22,8 @@ const router = useRouter()
 const sheet = ref<Sheet | null>(null)
 const answers = ref<Record<number, string>>({})
 const withKey = ref(false)
+// Domyślnie czarno-biały, bo tak drukuje większość szkolnych drukarek.
+const inColor = ref(false)
 const practice = computed(() => props.previewId && props.edition === 'dom' && props.exam === 'matura-podstawowa')
 const canShowKey = computed(() => owner && (!(props.previewId && props.edition === 'dom') || practice.value))
 // Klucz drukuje tylko właściciel; uczeń mógłby go pobrać w trakcie arkusza.
@@ -104,7 +106,11 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="print-sheet">
+  <div
+    class="print-sheet"
+    :class="{ 'print-sheet--color': inColor }"
+    :style="inColor ? { '--figure-color': `var(--exam-${exam})` } : undefined"
+  >
     <div class="print-sheet__controls no-print">
       <RouterLink
         class="print-sheet__back"
@@ -116,6 +122,10 @@ onMounted(load)
       <label v-if="canShowKey" class="print-sheet__toggle">
         <input v-model="withKey" type="checkbox" />
         Klucz odpowiedzi na końcu
+      </label>
+      <label class="print-sheet__toggle">
+        <input v-model="inColor" type="checkbox" />
+        Drukuj w kolorze
       </label>
       <button type="button" class="button" :disabled="!sheet" @click="print">Drukuj</button>
     </div>
@@ -380,6 +390,12 @@ onMounted(load)
   width: 100%;
   height: auto;
   max-height: 70mm;
+}
+
+/* Bez exact przeglądarka może wydrukować kolorowe rysunki na szaro. */
+.print-sheet--color .print-sheet__figure {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 
 /* Kratka 5 mm jak w zeszycie. print-color-adjust, bo bez niego przeglądarka pomija tła

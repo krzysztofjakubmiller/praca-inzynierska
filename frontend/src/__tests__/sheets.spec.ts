@@ -93,8 +93,13 @@ it.each([true, false])('drukuje zestaw bez klucza (podgląd szkicu: %s)', async 
     expect(wrapper.findAll('article')).toHaveLength(2)
     expect(wrapper.find('.print-sheet__key').exists()).toBe(false)
     expect(wrapper.findAll('details.no-print')).toHaveLength(draft ? 2 : 0)
-    const toggle = wrapper.find('input[type="checkbox"]')
-    expect(toggle.exists()).toBe(draft)
+    const boxes = wrapper.findAll('input[type="checkbox"]')
+    expect(boxes).toHaveLength(draft ? 2 : 1)
+    const toggle = boxes[0]!
+    const color = boxes[boxes.length - 1]!
+    expect(wrapper.find('.print-sheet--color').exists()).toBe(false)
+    await color.setValue(true)
+    expect(wrapper.find('.print-sheet--color').exists()).toBe(true)
     if (draft) await toggle.setValue(true)
     expect(wrapper.findAll('.print-sheet__key tbody tr')).toHaveLength(draft ? 2 : 0)
     if (draft) await toggle.setValue(false)
