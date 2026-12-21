@@ -1,7 +1,7 @@
 # Filtry zadań w tematach i przypisane do nich zadania, każde sprawdzone ręcznie po treści.
 # Zadania trafiają na produkcję z tym samym id co w bazie lokalnej, więc id działają w obu.
 # Filtr ma obejmować mniej więcej co najmniej 10% zadań tematu, mniejsze łączy się z innymi.
-# Kolejność filtrów w słowniku to kolejność przycisków.
+# Zadanie może należeć do kilku filtrów. Kolejność filtrów w słowniku to kolejność przycisków.
 #
 # Bez filtrów zostają tematy z kilkoma zadaniami (podstawa: procenty, wielomiany, wartość
 # bezwzględna, inne funkcje; rozszerzenie: funkcja wykładnicza, kombinatoryka, ciągi).
@@ -283,6 +283,255 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [896, 911, 954, 983, 1070, 1086, 1117],
             ),
             "walec-stozek": ("Walec i stożek", [1140, 1215]),
+        },
+    },
+    "e8": {
+        "katy-i-symetria": {
+            "trojkat": (
+                "Kąty w trójkącie",
+                [1240, 1241, 1257, 1324, 1341, 1360, 1416, 1439, 1457, 1539, 1557, 1576, 1591,
+                 1602, 1752],
+            ),
+            "czworokat": ("Kąty w czworokącie", [1306, 1401, 1481, 1515, 1538, 1616, 1640]),
+            "rownoramienny": (
+                "Trójkąt równoramienny i równoboczny",
+                [1240, 1241, 1257, 1306, 1360, 1401, 1457, 1539, 1576, 1591, 1616],
+            ),
+            "proste": ("Proste równoległe i prostopadłe", [1257, 1360, 1575, 1615]),
+            "przystawanie": ("Przystawanie i symetria", [1240, 1359, 1400, 1576]),
+        },
+        "dlugosci-i-obwody": {
+            "trojkat": (
+                "Boki i obwód trójkąta",
+                [1237, 1238, 1256, 1273, 1399, 1415, 1537, 1574, 1629, 1759],
+            ),
+            "czworokat": (
+                "Boki i obwód czworokąta",
+                [1239, 1255, 1273, 1291, 1323, 1358, 1397, 1398, 1399, 1456, 1499, 1556, 1590,
+                 1614, 1635, 1647],
+            ),
+            "pitagoras": (
+                "Twierdzenie Pitagorasa",
+                [1237, 1358, 1398, 1399, 1456, 1537, 1614, 1635, 1647],
+            ),
+            "katy-szczegolne": (
+                "Trójkąty o kątach 30°, 45° i 60°",
+                [1255, 1256, 1291, 1415, 1624, 1635, 1647],
+            ),
+            "z-czesci": (
+                "Figury dzielone i układane z części",
+                [1238, 1239, 1273, 1323, 1397, 1399, 1499, 1556, 1590, 1647],
+            ),
+        },
+        "os-i-uklad-wspolrzednych": {
+            "os": (
+                "Oś liczbowa i liczby ujemne",
+                [1326, 1327, 1344, 1381, 1418, 1459, 1501, 1578, 1592],
+            ),
+            "uklad": (
+                "Układ współrzędnych",
+                [1243, 1328, 1343, 1362, 1402, 1483, 1502, 1516, 1540, 1605],
+            ),
+            "srodek": ("Środek odcinka", [1243, 1402, 1605]),
+        },
+        "pierwiastki": {
+            "obliczanie": (
+                "Obliczanie pierwiastków",
+                [1275, 1363, 1372, 1383, 1471, 1503, 1517, 1559, 1744],
+            ),
+            "szacowanie": (
+                "Szacowanie i porównywanie",
+                [1244, 1293, 1382, 1403, 1441, 1460, 1579, 1636],
+            ),
+            "dzialania": ("Działania na pierwiastkach", [1419, 1606, 1636, 1744]),
+            "szescienny": ("Pierwiastek sześcienny", [1363, 1382, 1383, 1559]),
+        },
+        "pola": {
+            "prostokat": (
+                "Prostokąt i kwadrat",
+                [1245, 1276, 1294, 1309, 1329, 1345, 1404, 1422, 1442, 1485, 1519, 1527, 1561,
+                 1580, 1607, 1618, 1641, 1642, 1754, 1755, 1756],
+            ),
+            "trojkat": (
+                "Trójkąt",
+                [1245, 1258, 1276, 1277, 1309, 1346, 1421, 1442, 1461, 1484, 1485, 1504, 1518,
+                 1519, 1541, 1542, 1560, 1619, 1642, 1753, 1755, 1756],
+            ),
+            "rownoleglobok": (
+                "Równoległobok i romb",
+                [1277, 1308, 1345, 1420, 1560, 1562, 1581, 1637],
+            ),
+            "trapez": ("Trapez", [1258, 1294, 1364, 1387, 1461, 1485, 1542, 1607, 1630, 1648]),
+            "pitagoras": (
+                "Z twierdzeniem Pitagorasa",
+                [1277, 1346, 1387, 1442, 1461, 1485, 1504, 1562, 1630, 1637],
+            ),
+            "tresc": ("Zadania z treścią", [1294, 1329, 1404, 1422, 1527, 1641, 1648]),
+        },
+        "wyrazenia-i-wzory": {
+            "upraszczanie": (
+                "Upraszczanie i mnożenie",
+                [1249, 1284, 1379, 1410, 1494, 1523, 1584, 1597, 1746],
+            ),
+            "zapis": ("Zapisywanie wyrażeń", [1316, 1317, 1352, 1385, 1509, 1598, 1622]),
+            "wartosc": (
+                "Wartość wyrażenia i wzoru",
+                [1377, 1379, 1449, 1450, 1469, 1475, 1523, 1569],
+            ),
+            "przeksztalcanie": ("Przekształcanie wzorów", [1267, 1301, 1430, 1493, 1508, 1523]),
+            "rysunek": ("Wyrażenia na rysunkach", [1250, 1268, 1431, 1508, 1550]),
+        },
+        "bryly": {
+            "szescian": (
+                "Sześcian",
+                [1232, 1251, 1318, 1334, 1335, 1353, 1390, 1411, 1477, 1510, 1551, 1626, 1645],
+            ),
+            "prostopadloscian": (
+                "Prostopadłościan",
+                [1231, 1252, 1302, 1335, 1432, 1495, 1510, 1524, 1530, 1551, 1585, 1586, 1611,
+                 1623, 1626],
+            ),
+            "graniastoslup": (
+                "Graniastosłup",
+                [1270, 1286, 1319, 1354, 1380, 1451, 1570, 1610, 1625, 1627, 1633, 1760, 1761],
+            ),
+            "ostroslup": (
+                "Ostrosłup",
+                [1269, 1285, 1318, 1336, 1391, 1412, 1433, 1476, 1477, 1610, 1625, 1639, 1645],
+            ),
+            "siatki": ("Siatki", [1231, 1251, 1270, 1302, 1353, 1391, 1411, 1412, 1451, 1627]),
+            "objetosc": (
+                "Objętość",
+                [1302, 1319, 1334, 1335, 1336, 1354, 1412, 1432, 1451, 1477, 1530, 1570, 1585,
+                 1611, 1623, 1633, 1645, 1760, 1761],
+            ),
+            "pole": (
+                "Pole powierzchni",
+                [1232, 1252, 1270, 1334, 1353, 1380, 1433, 1476, 1495, 1510, 1551, 1586, 1625,
+                 1627, 1633, 1760],
+            ),
+        },
+        "rownania-i-zadania-tekstowe": {
+            "rownanie": (
+                "Zapis i rozwiązanie równania",
+                [1280, 1297, 1298, 1349, 1367, 1466, 1548, 1608, 1747],
+            ),
+            "porownywanie": (
+                "O ile i ile razy więcej",
+                [1248, 1264, 1281, 1314, 1331, 1368, 1378, 1408, 1426, 1522, 1547, 1548, 1565,
+                 1566, 1609, 1621, 1632, 1638, 1643, 1650, 1747, 1748],
+            ),
+            "pieniadze": (
+                "Ceny i pieniądze",
+                [1247, 1248, 1264, 1299, 1313, 1408, 1445, 1467, 1548, 1549, 1565, 1621, 1632,
+                 1747, 1749],
+            ),
+            "czesc-calosci": (
+                "Część całości",
+                [1248, 1281, 1409, 1426, 1466, 1490, 1565, 1608, 1609],
+            ),
+            "krok-po-kroku": ("Rachunki krok po kroku", [1313, 1374, 1427, 1467, 1474, 1595]),
+        },
+        "potegi": {
+            "ta-sama-podstawa": (
+                "Potęgi o tej samej podstawie",
+                [1310, 1347, 1373, 1405, 1423, 1463, 1486, 1520, 1582],
+            ),
+            "zamiana-podstawy": (
+                "Zamiana na wspólną podstawę",
+                [1295, 1347, 1365, 1376, 1423, 1486, 1505, 1620, 1745],
+            ),
+            "ten-sam-wykladnik": (
+                "Potęga iloczynu i ilorazu",
+                [1310, 1330, 1405, 1443, 1563, 1582, 1620],
+            ),
+            "liczba-10": ("Potęgi liczby 10", [1405, 1443, 1463, 1594, 1620]),
+            "obliczanie": ("Obliczanie wartości", [1330, 1462, 1543, 1544, 1582, 1593]),
+        },
+        "ulamki": {
+            "dzialania": (
+                "Działania na ułamkach",
+                [1265, 1282, 1283, 1300, 1332, 1369, 1429, 1446, 1447, 1492, 1507, 1567, 1568,
+                 1596, 1644],
+            ),
+            "ujemne": (
+                "Liczby ujemne",
+                [1266, 1283, 1300, 1332, 1369, 1429, 1446, 1447, 1492, 1507, 1596],
+            ),
+            "porownywanie": (
+                "Porównywanie liczb",
+                [1265, 1266, 1282, 1300, 1446, 1447, 1491, 1492, 1567],
+            ),
+            "tresc": ("Zadania z treścią", [1315, 1333, 1350, 1351, 1370, 1428, 1448, 1468]),
+        },
+        "cyfry-podzielnosc": {
+            "podzielnosc": (
+                "Podzielność",
+                [1288, 1320, 1337, 1355, 1375, 1434, 1453, 1512, 1531, 1552],
+            ),
+            "nww-nwd": ("Wspólne dzielniki i wielokrotności", [1435, 1470, 1511, 1525, 1628]),
+            "reszta": ("Dzielenie z resztą", [1287, 1393, 1496, 1751]),
+            "cyfry": ("Cyfry i zaokrąglanie", [1233, 1392, 1452, 1531, 1599]),
+        },
+        "czas-predkosc-skala": {
+            "predkosc": (
+                "Prędkość i droga",
+                [1234, 1253, 1271, 1304, 1339, 1356, 1395, 1413, 1436, 1454, 1497, 1526, 1532,
+                 1534, 1554, 1571, 1600, 1613, 1634, 1646, 1757],
+            ),
+            "czas": (
+                "Godziny i kalendarz",
+                [1234, 1253, 1289, 1338, 1339, 1356, 1394, 1436, 1454, 1478, 1532, 1533, 1553,
+                 1600],
+            ),
+            "skala": ("Skala i jednostki", [1303, 1321, 1526, 1587, 1612, 1758]),
+        },
+        "procenty-i-ceny": {
+            "z-liczby": (
+                "Procent danej liczby",
+                [1246, 1260, 1311, 1384, 1444, 1487, 1528, 1631, 1750],
+            ),
+            "jaki-procent": ("Jaki to procent", [1262, 1384, 1406, 1506, 1564, 1649]),
+            "z-procentu": ("Liczba z jej procentu", [1261, 1296, 1407, 1464, 1472, 1564]),
+            "obnizki": (
+                "Obniżki i podwyżki",
+                [1260, 1262, 1278, 1296, 1348, 1366, 1424, 1521, 1564],
+            ),
+            "ceny": (
+                "Ceny i zakupy",
+                [1246, 1259, 1260, 1278, 1296, 1348, 1366, 1424, 1487, 1521, 1545, 1564],
+            ),
+        },
+        "liczenie-i-prawdopodobienstwo": {
+            "prawdopodobienstwo": (
+                "Prawdopodobieństwo",
+                [1274, 1307, 1325, 1386, 1388, 1440, 1458, 1482, 1500, 1558, 1577, 1603, 1617,
+                 1762],
+            ),
+            "zmiana-zawartosci": (
+                "Losowanie po dołożeniu lub wyjęciu",
+                [1274, 1440, 1458, 1482, 1558],
+            ),
+            "zliczanie": ("Zliczanie i reguły", [1242, 1292, 1307, 1342, 1361, 1417, 1604, 1762]),
+        },
+        "proporcje": {
+            "stosunek": ("Podział w stosunku", [1263, 1312, 1389, 1425, 1489, 1546]),
+            "proporcjonalne": (
+                "Wielkości proporcjonalne",
+                [1263, 1279, 1371, 1465, 1473, 1488, 1529, 1583],
+            ),
+        },
+        "dane-i-srednia": {
+            "srednia": (
+                "Średnia arytmetyczna",
+                [1322, 1340, 1357, 1396, 1414, 1437, 1438, 1480, 1498, 1514, 1536, 1573, 1589,
+                 1601, 1743],
+            ),
+            "slupkowy": (
+                "Diagram słupkowy",
+                [1235, 1236, 1254, 1290, 1305, 1357, 1414, 1437, 1479, 1588, 1742],
+            ),
+            "kolowy": ("Diagram kołowy", [1235, 1236, 1272, 1455, 1513, 1535, 1555, 1572]),
         },
     },
 }
