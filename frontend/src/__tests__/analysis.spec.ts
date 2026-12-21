@@ -24,6 +24,7 @@ const POINTS: [string, number[]][] = [
   ['rachunek-prawdopodobienstwa', [2, 2, 1, 1]],
   ['dowody-algebra', [2, 2, 2, 2]],
 ]
+const OLDER_WEIGHT = 0.5
 const SHEETS = [
   { kind: 'maj', year: 2023, month: 5 },
   { kind: 'maj', year: 2024, month: 5 },
@@ -38,14 +39,18 @@ function sampleAnalysis(): Analysis {
     tasks: POINTS.flatMap(([, points], index) =>
       SHEETS.map((sheet, column) => ({
         ...sheet,
+        id: index * 10 + column,
         topic_id: index + 1,
+        number: index + 1,
+        subnumber: null,
         points: points[column]!,
+        closed: true,
+        checked: true,
       })),
     ),
     params: {
-      full_points: 50,
       full_weight_from: 2025,
-      older_weight: 0.5,
+      older_weight: OLDER_WEIGHT,
     },
   }
 }
@@ -53,28 +58,29 @@ function sampleAnalysis(): Analysis {
 describe('rankTopics', () => {
   it('liczy punkty ze starszych lat z mniejszą wagą', () => {
     const analysis = sampleAnalysis()
-    const ranked = rankTopics(analysis, analysis.tasks)
-    const points = (code: string) => ranked.find((topic) => topic.code === code)!.points
+    const ranked = rankTopics(analysis, analysis.tasks, OLDER_WEIGHT)
+    const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
 
     // Ciągi: (4 + 4) * 0,5 + 6 + 5 = 15, trygonometria: (4 + 3,5) * 0,5 + 4,5 + 3,5 = 11,75.
-    expect(ranked[0]!.code).toBe('ciagi')
-    expect(points('trygonometria') / points('ciagi')).toBeCloseTo(11.75 / 15, 5)
+    expect(ranked[0]!.name).toBe('ciagi')
+    expect(tier('ciagi')).toBe(10)
+    expect(tier('trygonometria')).toBeCloseTo((11.75 / 15) * 10, 5)
+    expect(tier('wartosc-bezwzgledna')).toBe(0)
   })
 
-  it('przelicza punkty na cały arkusz, więc razem dają jego maksimum', () => {
+  it('przy zerowej wadze liczą się tylko nowsze arkusze', () => {
     const analysis = sampleAnalysis()
-    const total = rankTopics(analysis, analysis.tasks).reduce((sum, topic) => sum + topic.points, 0)
-    expect(total).toBeCloseTo(50, 5)
+    const ranked = rankTopics(analysis, analysis.tasks, 0)
+
+    // Ciągi mają w 2025 i 2026 razem 11 punktów, wykresy 10.
+    const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
+    expect(tier('ciagi')).toBe(10)
+    expect(tier('wykresy')).toBeCloseTo((10 / 11) * 10, 5)
   })
 
-  it('podaje, w ilu arkuszach był temat, a tematy bez punktów pomija', () => {
+  it('bez punktów wszystkie tematy mają zero', () => {
     const analysis = sampleAnalysis()
-    const tasks = analysis.tasks.filter((task) => task.points > 0)
-    const ranked = rankTopics(analysis, tasks)
-
-    expect(ranked.find((topic) => topic.code === 'wykresy')!.sheets).toBe(3)
-    expect(ranked.some((topic) => topic.code === 'wartosc-bezwzgledna')).toBe(false)
-    expect(rankTopics(analysis, [])).toEqual([])
+    expect(rankTopics(analysis, [], OLDER_WEIGHT).every((topic) => topic.tier === 0)).toBe(true)
   })
 })
 

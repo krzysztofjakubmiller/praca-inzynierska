@@ -6,21 +6,30 @@ from app.models import Exam, SourceKind, Topic
 from tests.test_task import make_task, row_id
 
 
-def test_tasks_are_listed_with_topic_sheet_and_points(client, session):
+def test_checked_tasks_are_listed(client, session):
     ciagi = row_id(session, Topic, "matura-podstawowa", "ciagi")
     probny = row_id(session, SourceKind, "matura-podstawowa", "probny")
-    make_task(
+    task = make_task(
         session, topic_id=ciagi, source_kind_id=probny, year=2026, month=3,
         number=7, max_points=2, answer_format="otwarte", choices=None, answer="4",
         review_status="sprawdzone",
     )
+    make_task(session, number=8, review_status="sprawdzone")
 
-    data = client.get("/api/analiza/matura-podstawowa").json()
+    tasks = client.get("/api/analiza/matura-podstawowa").json()["tasks"]
 
-    assert data["tasks"] == [
-        {"topic_id": ciagi, "kind": "probny", "year": 2026, "month": 3, "points": 2}
-    ]
-    assert data["params"]["full_points"] == 50
+    assert {"id": task.id, "topic_id": ciagi, "kind": "probny", "year": 2026, "month": 3,
+            "number": 7, "subnumber": None, "points": 2, "closed": False,
+            "checked": True} in tasks
+    assert [item["closed"] for item in tasks if item["number"] == 8] == [True]
+
+
+def test_unchecked_tasks_are_listed_as_unchecked(client, session):
+    make_task(session, review_status="do-sprawdzenia")
+
+    tasks = client.get("/api/analiza/matura-podstawowa").json()["tasks"]
+
+    assert [task["checked"] for task in tasks] == [False]
 
 
 def test_sheets_before_2023_are_left_out(client, session):

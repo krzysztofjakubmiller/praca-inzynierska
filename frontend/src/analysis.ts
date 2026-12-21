@@ -2,11 +2,16 @@ import { API_URL } from '@/access'
 import type { Exam } from '@/config/exams'
 
 export interface AnalysisTask {
+  id: number
   topic_id: number
   kind: string
   year: number
   month: number
+  number: number
+  subnumber: number | null
   points: number
+  closed: boolean
+  checked: boolean
 }
 
 export interface Analysis {
@@ -14,7 +19,6 @@ export interface Analysis {
   kinds: { code: string; name: string }[]
   tasks: AnalysisTask[]
   params: {
-    full_points: number
     full_weight_from: number
     older_weight: number
   }
@@ -29,12 +33,10 @@ export interface Sheet {
 
 export interface RankedTopic {
   id: number
-  code: string
   name: string
-  /** Punkty z tematu w typowym arkuszu, np. 4,5 z 50. */
+  tasks: number
   points: number
-  /** W ilu arkuszach temat się pojawił. */
-  sheets: number
+  tier: number
 }
 
 export async function loadAnalysis(exam: Exam['id']): Promise<Analysis> {
@@ -55,22 +57,24 @@ export function sheetsOf(tasks: AnalysisTask[]): Sheet[] {
   return [...sheets.values()].sort((a, b) => a.year - b.year || a.month - b.month)
 }
 
-// Starsze arkusze mają w bazie mniej punktów, bo nie ma w nich zadań spoza obecnej podstawy.
-// Dlatego temat dostaje swój udział w punktach przeliczony na cały arkusz, a nie zwykłą średnią.
-export function rankTopics({ topics, params }: Analysis, tasks: AnalysisTask[]): RankedTopic[] {
-  const weighted = (task: AnalysisTask) =>
-    task.points * (task.year >= params.full_weight_from ? 1 : params.older_weight)
-  const sum = (list: AnalysisTask[]) => list.reduce((total, task) => total + weighted(task), 0)
-  const all = sum(tasks)
-  return topics
-    .map((topic) => {
-      const own = tasks.filter((task) => task.topic_id === topic.id)
-      return {
-        ...topic,
-        points: all ? (sum(own) / all) * params.full_points : 0,
-        sheets: sheetsOf(own).length,
-      }
-    })
-    .filter((topic) => topic.points > 0)
-    .sort((a, b) => b.points - a.points)
+// Punkty tematu ze wszystkich arkuszy, starsze lata z mniejszą wagą. Najlepszy temat dostaje 10.
+export function rankTopics(
+  analysis: Analysis,
+  tasks: AnalysisTask[],
+  olderWeight: number,
+): RankedTopic[] {
+  const weight = (year: number) => (year >= analysis.params.full_weight_from ? 1 : olderWeight)
+  const ranked = analysis.topics.map((topic) => {
+    const own = tasks.filter((task) => task.topic_id === topic.id)
+    return {
+      id: topic.id,
+      name: topic.name,
+      tasks: own.length,
+      points: own.reduce((sum, task) => sum + task.points, 0),
+      tier: own.reduce((sum, task) => sum + task.points * weight(task.year), 0),
+    }
+  })
+  const best = Math.max(...ranked.map((topic) => topic.tier))
+  for (const topic of ranked) topic.tier = best > 0 ? (topic.tier / best) * 10 : 0
+  return ranked.sort((a, b) => b.tier - a.tier)
 }
