@@ -376,7 +376,7 @@ onMounted(load)
   width: min(100%, 85mm);
 }
 
-.print-sheet__figure :deep(svg) {
+.print-sheet__figure :deep(svg:not(.pie-chart__swatch)) {
   width: 100%;
   height: auto;
   max-height: 70mm;
