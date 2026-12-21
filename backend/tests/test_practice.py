@@ -396,6 +396,17 @@ def test_shown_solution_makes_the_rating_at_least_hard_even_without_the_model(
     assert difficulty_request(session) is None
 
 
+def test_giving_up_scores_zero_and_rates_very_hard(client, account, task, session, judge):
+    judge[1].clear()
+    response = solve(client, task.id, gave_up=True)
+
+    assert response.status_code == 200
+    assert response.json()["points"] == 0
+    assert rate(client, response.json()["id"], "bardzo-trudny").status_code == 200
+    saved = session.get(Solution, response.json()["id"])
+    assert (saved.answer, saved.rating) == (None, "bardzo-trudny")
+
+
 def test_student_rating_stays_when_the_model_does_not_answer(client, account, task, session, judge):
     judge[1].clear()
     add_help(session, account, task, "pytanie")

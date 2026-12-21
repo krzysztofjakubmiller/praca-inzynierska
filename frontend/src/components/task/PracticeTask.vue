@@ -63,6 +63,8 @@ const picked = ref(
 const checked = ref<Checked | null>(null)
 const rated = ref(false)
 const afterExam = ref(false)
+// Rozwiązanie pokazane bez odpowiedzi: 0 pkt i od razu „bardzo trudne”.
+const gaveUp = ref(false)
 const busy = ref(false)
 const problems = ref<string[]>([])
 const graded = ref<Graded | null>(null)
@@ -175,6 +177,18 @@ function rate(rating: Rating) {
     rated.value = true
     afterExam.value = scheduled.after_exam
     if (!scheduled.after_exam) emit('next')
+  })
+}
+
+function giveUp() {
+  return send(async () => {
+    const result = await checkSolution(props.task.id, props.mode, { gave_up: true }, props.task.variant)
+    await rateSolution(result.id, 'bardzo-trudny')
+    rated.value = true
+    gaveUp.value = true
+    checked.value = result
+    emit('checked')
+    showOutcome()
   })
 }
 
@@ -316,6 +330,15 @@ const keyText = computed(() => {
         >
           Zapytaj Konduktora
         </button>
+        <button
+          v-if="!demo"
+          type="button"
+          class="button button--quiet"
+          :disabled="busy"
+          @click="giveUp"
+        >
+          Pokaż rozwiązanie
+        </button>
         <slot name="actions" />
       </div>
 
@@ -325,7 +348,10 @@ const keyText = computed(() => {
           :class="correct ? 'practice-task__result--right' : 'practice-task__result--wrong'"
           role="status"
         >
-          <template v-if="correct">Dobrze</template>
+          <template v-if="gaveUp">
+            Bez odpowiedzi, 0 pkt. Zadanie wraca w powtórkach jako bardzo trudne.
+          </template>
+          <template v-else-if="correct">Dobrze</template>
           <template v-else-if="isOpen">
             {{ checked.points }} z {{ checked.max_points }} pkt<template v-if="!isProof"
               >. Poprawny wynik: <MathText :text="checked.answer"
@@ -356,7 +382,15 @@ const keyText = computed(() => {
           Zapytaj Konduktora
         </button>
 
-        <template v-if="afterExam">
+        <button
+          v-if="gaveUp"
+          type="button"
+          class="button practice-task__next"
+          @click="emit('next')"
+        >
+          Dalej
+        </button>
+        <template v-else-if="afterExam">
           <p class="practice-task__after-exam" role="status">
             Opanowane. To zadanie nie wróci już przed maturą.
           </p>
@@ -401,6 +435,7 @@ const keyText = computed(() => {
     <AiSolution
       v-if="checked && !demo"
       class="practice-task__solution"
+      :autostart="gaveUp"
       :task-id="task.id"
       :variant="task.variant"
     />

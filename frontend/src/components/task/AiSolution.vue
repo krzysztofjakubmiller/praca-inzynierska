@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject } from 'vue'
+import { inject, onMounted } from 'vue'
 import { sheetSolutions, solutionState } from './solutionState'
 import AiFeedback from '@/components/task/AiFeedback.vue'
 import MathText from '@/components/task/MathText.vue'
@@ -7,7 +7,7 @@ import { aiProblem, showAiSolution, type TaskVariant } from '@/practice'
 
 // Pełne rozwiązanie od AI na prośbę ucznia, dostępne dopiero po sprawdzeniu odpowiedzi.
 // Tekst dopisuje się kawałkami; reakcje ucznia pojawiają się dopiero przy całym rozwiązaniu.
-const props = defineProps<{ taskId: number; variant?: TaskVariant | null }>()
+const props = defineProps<{ taskId: number; variant?: TaskVariant | null; autostart?: boolean }>()
 
 const solutions = inject(sheetSolutions, null)
 const state = solutions?.get(props.taskId) ?? solutionState()
@@ -33,6 +33,11 @@ async function show() {
     busy.value = false
   }
 }
+
+// Uczeń poprosił o rozwiązanie bez odpowiadania, więc nie musi klikać drugi raz.
+onMounted(() => {
+  if (props.autostart && !text.value && !busy.value) show()
+})
 </script>
 
 <template>

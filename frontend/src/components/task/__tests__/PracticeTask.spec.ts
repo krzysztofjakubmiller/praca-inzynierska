@@ -147,6 +147,28 @@ describe('PracticeTask', () => {
     expect(wrapper.emitted('next')).toHaveLength(1)
   })
 
+  it('shows the solution without an answer and rates the task very hard', async () => {
+    const fetch = serverAnswers(
+      { id: 3, points: 0, max_points: 1, answer: 'C' },
+      { due: '2026-10-27T12:00:00+00:00', after_exam: false },
+    )
+    const wrapper = mount(PracticeTask, {
+      global: { stubs: { ...stubs, AiSolution: true } },
+      props: { task: TASK, mode: 'cwiczenie' },
+    })
+
+    await button(wrapper, 'Pokaż rozwiązanie').trigger('click')
+    await flushPromises()
+
+    expect(sentBody(fetch, 0)).toEqual({ mode: 'cwiczenie', gave_up: true })
+    expect(sentBody(fetch, 1)).toEqual({ rating: 'bardzo-trudny' })
+    expect(wrapper.text()).toContain('wraca w powtórkach jako bardzo trudne')
+    expect(wrapper.find('ai-solution-stub').attributes('autostart')).toBe('true')
+    expect(wrapper.emitted('next')).toBeUndefined()
+    await button(wrapper, 'Dalej').trigger('click')
+    expect(wrapper.emitted('next')).toHaveLength(1)
+  })
+
   it('says when the task will not come back before the exam', async () => {
     serverAnswers(
       { id: 3, points: 1, max_points: 1, answer: 'C' },

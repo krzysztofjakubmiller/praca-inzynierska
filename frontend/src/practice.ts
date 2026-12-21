@@ -257,7 +257,7 @@ export function randomTask(
 export function checkSolution(
   id: number,
   mode: PracticeMode,
-  given: { answer: string } | { answers: string[] },
+  given: { answer: string } | { answers: string[] } | { gave_up: true },
   variant?: TaskVariant | null,
 ): Promise<Checked> {
   return request(`/tasks/${id}/solution`, { mode, ...given, ...withVariant(variant) })

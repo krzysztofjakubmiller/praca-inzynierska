@@ -71,6 +71,8 @@ class SolutionIn(BaseModel):
     answers: list[str] | None = None
     # Liczby wariantu, który uczeń widział; puste przy oryginale.
     variant: dict | None = None
+    # Uczeń chce zobaczyć rozwiązanie bez odpowiadania: 0 pkt, jak zła odpowiedź.
+    gave_up: bool = False
 
 
 class VariantIn(BaseModel):
@@ -291,12 +293,14 @@ def save_solution(
         task_id=task.id,
         mode=body.mode,
         variant=body.variant,
-        answer=body.answer if task.answer_format in CLOSED_FORMATS else None,
-        points=scored_points(task, body.answer, body.answers),
+        answer=body.answer if task.answer_format in CLOSED_FORMATS and not body.gave_up else None,
+        points=0 if body.gave_up else scored_points(task, body.answer, body.answers),
         open_answer=(
             {
-                "answers": body.answers or [],
-                "checked": "program" if task.scoring["results"] else "bez-oceny",
+                "answers": [] if body.gave_up else body.answers or [],
+                "checked": (
+                    "program" if task.scoring["results"] and not body.gave_up else "bez-oceny"
+                ),
             }
             if task.answer_format == "otwarte"
             else None
