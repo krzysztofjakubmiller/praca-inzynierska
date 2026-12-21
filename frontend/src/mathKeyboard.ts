@@ -8,8 +8,9 @@ type Layout = { label: string; rows: Key[][] }
 // w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem ⟨.
 // Na 123 są liczby, potęgi i nawiasy przedziałów, a znaki zbiorów (∪, ∩, ∈) razem w symbolach.
 const BACKSPACE: Key = { label: '[backspace]', width: 1 }
-// Chowa klawiaturę; MathLive daje mu szerokość 1,5, tu ma zwykłą, żeby rzędy się nie rozjechały.
-const HIDE: Key = { label: '[hide-keyboard]', width: 1 }
+// W symbolach ostatni rząd ma mniej klawiszy, więc są szersze i rząd jest równy z resztą.
+const wide = (label: string): Key => ({ label, width: 2 })
+const WIDE_ACTIONS = ['[left]', '[right]', '[backspace]'].map(wide)
 const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
 // Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
 // Ułamek zawsze zaczyna się pusty: liczba wpisana przed nim zostaje całościami, jak w zeszycie
@@ -84,10 +85,10 @@ const LAYOUTS: Record<Exam['id'], Layout[]> = {
     {
       label: 'symbole',
       rows: [
-        FUNCTIONS,
-        ['<', '>', '\\le', '\\ge', '\\neq'],
-        ['\\in', NOT_IN, '\\cup', '\\emptyset', '\\mathbb{R}'],
-        ['f(x)', 'a_{#?}', '^{\\circ}', '[left]', '[right]', BACKSPACE],
+        [...FUNCTIONS, 'f(x)'],
+        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
+        ['\\in', NOT_IN, '\\cup', '\\emptyset', '\\mathbb{R}', '^{\\circ}'],
+        WIDE_ACTIONS,
       ],
     },
     MATURA_LETTERS,
@@ -98,9 +99,9 @@ const LAYOUTS: Record<Exam['id'], Layout[]> = {
       label: 'symbole',
       rows: [
         [...FUNCTIONS, 'f(x)', LIMIT],
-        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
-        ['\\in', NOT_IN, '\\cup', '\\cap', '\\setminus', '\\emptyset'],
-        ['\\mathbb{R}', '\\mathbb{Z}', '^{\\circ}', '[left]', '[right]', BACKSPACE],
+        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}', '^{\\circ}'],
+        ['\\in', NOT_IN, '\\cup', '\\cap', '\\setminus', '\\emptyset', '\\mathbb{R}'],
+        ['\\mathbb{Z}', ...WIDE_ACTIONS],
       ],
     },
     MATURA_LETTERS,
@@ -111,21 +112,30 @@ let loading: Promise<void> | null = null
 
 // Egzamin z adresu strony, np. /e8/cwicz/ulamki. Tam, gdzie go nie ma, jest klawiatura
 // rozszerzenia, bo ma najwięcej znaków.
-// Na każdej karcie klawiatury ostatni rząd kończy się przyciskiem chowania.
 function examLayouts(): VirtualKeyboardLayout[] {
   const exam = Object.keys(LAYOUTS).find((id) => location.pathname.split('/').includes(id))
-  return LAYOUTS[(exam ?? 'matura-rozszerzona') as Exam['id']].map((layout) => ({
-    ...layout,
-    rows: layout.rows.map((row, index) =>
-      index === layout.rows.length - 1 ? [...row, HIDE] : row,
-    ),
-  }))
+  return LAYOUTS[(exam ?? 'matura-rozszerzona') as Exam['id']]
 }
 
 function closeKeyboard() {
   const field = document.activeElement
   if (field instanceof HTMLElement && field.tagName === 'MATH-FIELD') field.blur()
   window.mathVirtualKeyboard.hide()
+}
+
+// Przycisk chowania stoi na górze, za nazwami kart. MathLive nie pozwala dodać tam własnego
+// przycisku, a klawiaturę buduje od nowa przy każdym otwarciu, więc za każdym razem go wstawiamy.
+export function addHideButton() {
+  for (const tabs of document.querySelectorAll('.MLK__toolbar > .left')) {
+    if (tabs.querySelector('.keyboard-hide')) continue
+    const button = document.createElement('div')
+    button.className = 'keyboard-hide'
+    button.setAttribute('role', 'button')
+    button.setAttribute('aria-label', 'Schowaj klawiaturę')
+    button.innerHTML = '<svg><use href="#svg-keyboard-down" /></svg>'
+    button.addEventListener('click', () => window.mathVirtualKeyboard.hide())
+    tabs.append(button)
+  }
 }
 
 // Dotknięcie strony poza polem i klawiaturą kończy wpisywanie, jak przy zwykłej klawiaturze.
@@ -148,6 +158,7 @@ export async function loadMathLive(): Promise<void> {
     MathfieldElement.fontsDirectory = null
     MathfieldElement.soundsDirectory = null
     window.mathVirtualKeyboard.addEventListener('geometrychange', makeRoom)
+    window.mathVirtualKeyboard.addEventListener('virtual-keyboard-toggle', addHideButton)
     document.addEventListener('pointerdown', closeOnOutsideTap, true)
   })
   await loading
