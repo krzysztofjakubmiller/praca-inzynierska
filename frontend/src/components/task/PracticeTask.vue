@@ -398,7 +398,12 @@ const keyText = computed(() => {
       <AiFeedback :request-id="graded.request_id" about="ocena" />
     </template>
 
-    <AiSolution v-if="checked && !demo" :task-id="task.id" :variant="task.variant" />
+    <AiSolution
+      v-if="checked && !demo"
+      class="practice-task__solution"
+      :task-id="task.id"
+      :variant="task.variant"
+    />
 
     <!-- Przed sprawdzeniem AI tylko podpowiada, po sprawdzeniu może wyjaśnić wszystko. -->
     <AiTutor
@@ -429,6 +434,14 @@ const keyText = computed(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+  padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+/* Gotowe rozwiązanie na własnej karcie; sam przycisk zostaje na tle. */
+section.practice-task__solution {
   padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
   border-radius: 1.25rem;
   background: var(--surface);
