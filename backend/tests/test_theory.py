@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import theory
 from app.models import AiRequest, TheoryAnswer
+from app.seed import TOPICS
 from tests.test_practice import COOKIE, account, client, model_reply, sse_events  # noqa: F401
 
 NOTE = "matura-podstawowa/funkcja-kwadratowa/nierownosci-kwadratowe"
@@ -75,6 +76,16 @@ def test_e8_gets_shared_basics_without_matura_ones(client, account):
     slugs = {note["slug"] for note in basics["notes"]}
 
     assert "ulamki" in slugs and "wektor" not in slugs
+
+
+# Po zmianie kodu tematu folder ze starą nazwą znika z mapy, a uczeń nie widzi notatki.
+@pytest.mark.parametrize("exam", TOPICS)
+def test_note_folders_are_named_after_topics(exam):
+    folders = {folder.name for folder in (theory.THEORY / exam).glob("*")}
+    known = {"fundamenty"} | set(TOPICS[exam])
+    if exam == "matura-rozszerzona":
+        known |= set(TOPICS["matura-podstawowa"])
+    assert folders <= known
 
 
 # Notatka jest wskazywana nazwą w obrębie tematu, więc rozszerzenie nie może powtórzyć nazwy
