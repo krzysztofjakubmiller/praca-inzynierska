@@ -5,7 +5,8 @@ from sqlalchemy.orm import Session
 from app.access import require_admin
 from app.db import get_session
 from app.models import Account, Exam, SheetAttempt, Solution, SourceKind, Task, Topic
-from app.sheets import is_photo, sheet_info
+from app.practice import sent_as
+from app.sheets import sheet_info
 
 router = APIRouter(
     prefix="/api/panel/progress", dependencies=[Depends(require_admin)]
@@ -78,7 +79,7 @@ def solved_tasks(session: Session, condition) -> list[dict]:
             "answer_format": task.answer_format,
             "answer": solution.answer,
             "answers": (solution.open_answer or {}).get("answers"),
-            "photo": is_photo(solution),
+            **sent_as(solution),
             "points": solution.points,
             "max_points": task.max_points,
             "seconds": solution.seconds,

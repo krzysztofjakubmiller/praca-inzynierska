@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -1001,6 +1002,14 @@ def test_proof_without_ai_grading_gets_no_points_and_can_be_rated(
     assert rate(client, saved.id, "bardzo-trudny").status_code == 200
 
 
+PHOTO = {"image": "aGVq", "image_type": "image/jpeg"}
+
+
+def said(*texts):
+    roles = ["user", "assistant"]
+    return [{"role": roles[i % 2], "content": text} for i, text in enumerate(texts)]
+
+
 def grade(client, task_id, **body):
     return client.post(
         f"/api/practice/tasks/{task_id}/grade", json={"mode": "cwiczenie"} | body, headers=COOKIE
@@ -1008,15 +1017,15 @@ def grade(client, task_id, **body):
 
 
 def test_grading_is_unavailable_until_ai_is_connected(client, account, proof, session):
-    response = grade(client, proof.id, text="Wyłączam 2 przed nawias.")
+    response = grade(client, proof.id, messages=said("Wyłączam 2 przed nawias."))
 
     assert response.status_code == 503
     assert response.json()["detail"] == [practice.AI_UNAVAILABLE]
     assert session.scalar(select(Solution)) is None
 
 
-@pytest.mark.parametrize("body", [{}, {"text": "opis", "image": "aGVq"}])
-def test_grading_needs_either_a_photo_or_a_text(client, account, proof, body):
+@pytest.mark.parametrize("body", [{}, {"messages": said("opis"), "image": "aGVq"}])
+def test_grading_needs_either_a_photo_or_a_description(client, account, proof, body):
     response = grade(client, proof.id, **body)
 
     assert response.status_code == 422
@@ -1195,14 +1204,89 @@ def test_regrading_a_wrong_solution_keeps_the_best_points(
 
 def test_photo_sent_as_the_answer_is_graded_once(client, account, open_task, session, monkeypatch):
     fake_grades(monkeypatch, 1, 2)
-    photo = {"image": "aGVq", "image_type": "image/jpeg"}
 
-    sent = grade(client, open_task.id, photo_answer=True, **photo).json()
+    sent = grade(client, open_task.id, photo_answer=True, **PHOTO).json()
 
     assert (sent["points"], sent["photo"], sent["explanation"]) == (1, True, "Za 1 pkt.")
-    again = grade(client, open_task.id, solution_id=sent["id"], **photo)
+    again = grade(client, open_task.id, solution_id=sent["id"], **PHOTO)
     assert again.status_code == 409
     assert session.get(Solution, sent["id"]).points == 1
+
+
+def test_stronger_model_reads_the_saved_photo_once_more(
+    client, account, open_task, session, monkeypatch
+):
+    monkeypatch.setenv("AI_STRONG_MODELS", "mocny,zapasowy")
+    seen = []
+
+    def fake_grade(*args, image, models, **details):
+        seen.append((image, models))
+        strong = models is not None
+        text = json.dumps({"readable": True, "points": 2 if strong else 1, "reading": "x"})
+        reply = replace(model_reply(text), model="mocny" if strong else "model")
+        return Grade(2 if strong else 1, "Wyjaśnienie.", "x", reply.model, reply)
+
+    monkeypatch.setattr(practice, "grade", fake_grade)
+    sent = grade(client, open_task.id, photo_answer=True, **PHOTO).json()
+    reread = grade(client, open_task.id, solution_id=sent["id"], strong=True).json()
+    again = grade(client, open_task.id, solution_id=sent["id"], strong=True)
+
+    assert (sent["points"], sent["can_reread"]) == (1, True)
+    assert (reread["points"], reread["can_reread"], reread["photo"]) == (2, False, True)
+    assert seen == [(b"hej", None), (b"hej", ["mocny", "zapasowy"])]
+    assert again.status_code == 409
+    assert session.get(Solution, sent["id"]).points == 2
+
+
+def test_solution_told_in_the_chat_is_graded_after_the_questions(
+    client, account, open_task, session, monkeypatch
+):
+    seen = []
+
+    def fake_grade(*args, result_shown, **details):
+        seen.append((args[4], result_shown))
+        question = "Ile wynosi pole?" if len(args[4]) == 1 else ""
+        return Grade(1, "Dobrze.", "bok 3, pole 9", "model", model_reply("{}"), question)
+
+    monkeypatch.setattr(practice, "grade_conversation", fake_grade)
+    first = grade(client, open_task.id, messages=said("Bok ma 3."))
+
+    assert first.json() == {"question": "Ile wynosi pole?"}
+    assert session.scalar(select(Solution)) is None
+
+    whole = said("Bok ma 3.", "Ile wynosi pole?", "9")
+    sent = grade(client, open_task.id, messages=whole).json()
+
+    assert (sent["points"], sent["chat"], sent["can_reread"]) == (1, True, False)
+    assert seen == [(said("Bok ma 3."), False), (whole, False)]
+    requests = session.scalars(select(AiRequest).order_by(AiRequest.id)).all()
+    assert [(request.kind, request.solution_id) for request in requests] == [
+        ("dopytanie", None),
+        ("ocena", sent["id"]),
+    ]
+    assert requests[1].text == "Uczeń: Bok ma 3.\nKonduktor: Ile wynosi pole?\nUczeń: 9"
+    again = grade(client, open_task.id, solution_id=sent["id"], messages=whole)
+    assert again.status_code == 409
+
+
+def test_wrong_result_is_explained_in_the_chat_once_and_keeps_the_typed_answer(
+    client, account, open_task, session, monkeypatch
+):
+    def fake_grade(*args, result_shown, **details):
+        assert result_shown
+        return Grade(1, "Dobrze.", "opis", "model", model_reply("{}"))
+
+    monkeypatch.setattr(practice, "grade_conversation", fake_grade)
+    fake_grades(monkeypatch, 1)
+    solution_id = solve(client, open_task.id, answers=["5"]).json()["id"]
+    sent = grade(client, open_task.id, solution_id=solution_id, messages=said("2x = 6")).json()
+
+    assert (sent["id"], sent["points"], sent["chat"], sent["told"]) == (solution_id, 1, False, True)
+    assert session.get(Solution, solution_id).open_answer["answers"] == ["5"]
+
+    corrected = grade(client, open_task.id, solution_id=solution_id, messages=said("x = 3"))
+    assert corrected.status_code == 409
+    assert grade(client, open_task.id, solution_id=solution_id, **PHOTO).status_code == 200
 
 
 def test_regrading_needs_the_students_own_solution(client, account, open_task, session):
@@ -1213,7 +1297,7 @@ def test_regrading_needs_the_students_own_solution(client, account, open_task, s
     session.add(solution)
     session.flush()
 
-    response = grade(client, open_task.id, solution_id=solution.id, text="opis")
+    response = grade(client, open_task.id, solution_id=solution.id, **PHOTO)
 
     assert response.status_code == 404
 
@@ -1230,8 +1314,8 @@ def test_checked_question_knows_the_student_answer_and_every_ai_grade(
     fake_grades(monkeypatch, 0, 1)
     monkeypatch.setattr(practice, "answer_question", fake_answer)
     solution_id = solve(client, open_task.id, answers=["2"]).json()["id"]
-    grade(client, open_task.id, solution_id=solution_id, text="tablica")
-    grade(client, open_task.id, solution_id=solution_id, text="kartka")
+    grade(client, open_task.id, solution_id=solution_id, **PHOTO)
+    grade(client, open_task.id, solution_id=solution_id, **PHOTO)
 
     sse_events(ask(client, open_task.id, checked=True))
 
@@ -1390,7 +1474,7 @@ def text_sent_to_model(client, monkeypatch, task, path, body):
     return sent[0]
 
 
-GRADE_BODY = {"mode": "cwiczenie", "text": "Moje rozwiązanie."}
+GRADE_BODY = {"mode": "cwiczenie", **PHOTO}
 SPECIAL_WORDS = ("Kryterium-S", "Kryterium-D", "Uwaga-D", "dyskalkul", "specyficzn", "opinię")
 
 

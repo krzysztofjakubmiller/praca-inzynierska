@@ -512,7 +512,7 @@ class AiRequest(Base):
     __tablename__ = "ai_request"
     __table_args__ = (
         CheckConstraint(
-            "kind in ('ocena', 'rozwiazanie', 'pytanie', 'ocena-trudnosci')",
+            "kind in ('ocena', 'dopytanie', 'rozwiazanie', 'pytanie', 'ocena-trudnosci')",
             name="ai_request_kind_valid",
         ),
         CheckConstraint(
@@ -537,7 +537,8 @@ class AiRequest(Base):
     kind: Mapped[str]
     image: Mapped[bytes | None]
     image_type: Mapped[str | None]
-    # Tekst od ucznia: opis rozwiązania albo pytanie w „Dopytaj się”.
+    # Tekst od ucznia: rozwiązanie opisane na czacie, z pytaniami Konduktora, albo pytanie
+    # w „Dopytaj się”.
     text: Mapped[str | None]
     # Odpowiedź modelu bez zmian: JSON oceny albo tekst rozwiązania czy odpowiedzi.
     reply: Mapped[str]

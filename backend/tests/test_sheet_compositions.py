@@ -249,7 +249,7 @@ def test_tutor_points_from_before_handing_in_stay_in_the_result(client, checkabl
 
     graded = client.post(
         f"/api/practice/tasks/{december.id}/grade", headers=COOKIE,
-        json={"mode": "arkusz", "solution_id": checked["id"], "text": "opis"},
+        json={"mode": "arkusz", "solution_id": checked["id"], "image": "aGVq"},
     )
 
     assert graded.json()["points"] == 1
@@ -280,7 +280,7 @@ def test_unfinished_sheet_comes_back_from_the_server(client, session, checkable,
     for _ in range(2):
         client.post(
             f"/api/practice/tasks/{december.id}/grade", headers=COOKIE,
-            json={"mode": "arkusz", "solution_id": proof["id"], "text": "opis"},
+            json={"mode": "arkusz", "solution_id": proof["id"], "image": "aGVq"},
         )
 
     saved = client.get(f"{path}/rozpoczete", headers=COOKIE).json()
@@ -313,6 +313,27 @@ def test_only_the_latest_unfinished_attempt_of_the_student_comes_back(client, se
     assert client.get(f"{path}/rozpoczete", headers=COOKIE).json() is None
 
 
+def test_sheet_answer_written_in_the_chat_waits_for_the_grade(
+    client, session, checkable, monkeypatch
+):
+    _, december, path = checkable
+    said = [{"role": "user", "content": "x = 3"}]
+    body = {**STARTED, "messages": said, "answer": {"task_id": december.id, "seconds": 40}}
+    reply = '{"readable": true, "points": 1, "explanation": "Dobrze.", "reading": "x = 3"}'
+    questions = iter(["Skąd to 3?", ""])
+    monkeypatch.setattr(practice, "grade_conversation", lambda *args, **details: Grade(
+        1, "Dobrze.", "x = 3", "model", model_reply(reply), next(questions),
+    ))
+
+    asked = client.post(f"{path}/sprawdz", json=body, headers=COOKIE).json()
+    assert asked == {"question": "Skąd to 3?"}
+    assert session.scalar(select(SheetAttempt)) is None
+
+    sent = client.post(f"{path}/sprawdz", json=body, headers=COOKIE).json()
+    assert (sent["points"], sent["chat"], sent["can_reread"]) == (1, True, False)
+    assert sent["explanation"] == "Dobrze."
+
+
 def test_photo_instead_of_a_typed_answer_is_graded_at_once(
     client, session, checkable, monkeypatch
 ):
@@ -336,6 +357,7 @@ def test_photo_instead_of_a_typed_answer_is_graded_at_once(
     sent = client.post(f"{path}/sprawdz", json=body, headers=COOKIE).json()
 
     assert (sent["points"], sent["photo"], sent["explanation"]) == (1, True, "Dobrze.")
+    assert sent["can_reread"]
     closed = client.post(
         f"{path}/sprawdz", headers=COOKIE,
         json=body | {"attempt_id": sent["attempt_id"], "answer": {"task_id": may.id, "seconds": 1}},

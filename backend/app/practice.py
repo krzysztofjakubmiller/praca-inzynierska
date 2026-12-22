@@ -30,10 +30,13 @@ from app.grading import (
     StreamBroken,
     UnreadableSolution,
     answer_question,
+    conversation_text,
     describe_task,
     grade,
+    grade_conversation,
     judge_difficulty,
     show_solution,
+    strong_models,
 )
 from app.models import (
     AiRequest,
@@ -79,25 +82,28 @@ class VariantIn(BaseModel):
     variant: dict | None = None
 
 
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
 class GradeIn(BaseModel):
     # „arkusz” tylko z solution_id: ocena zadania z oddanego arkusza na ekranie wyniku.
     mode: Literal["cwiczenie", "losowe", "powtorka", "arkusz"]
     answers: list[str] | None = None
     # Złe rozwiązanie, które już jest: kolejna ocena do niego, a liczy się najlepsza.
     solution_id: int | None = None
-    # Zdjęcie albo obraz tablicy w base64, bez zapisu na dysku; albo opis rozwiązania tekstem.
+    # Zdjęcie albo obraz tablicy w base64, bez zapisu na dysku; albo rozwiązanie opisane na czacie.
     image: str | None = None
     image_type: Literal["image/jpeg", "image/png"] | None = None
-    text: str | None = None
+    messages: list[ChatMessage] | None = Field(default=None, min_length=1, max_length=20)
     # Zdjęcie wysłane jako odpowiedź, zamiast wpisania wyniku: jedna próba, jak przy wpisaniu.
     photo_answer: bool = False
+    # Uczeń kliknął, że odczyt się nie zgadza: czyta mocniejszy model. Bez nowego obrazu czyta
+    # jeszcze raz ostatni obraz tego rozwiązania.
+    strong: bool = False
     # Liczby wariantu, który uczeń rozwiązywał; przy solution_id liczą się te zapisane w bazie.
     variant: dict | None = None
-
-
-class ChatMessage(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=2000)
 
 
 class QuestionIn(BaseModel):
@@ -477,9 +483,9 @@ def save_ai_request(
     return request
 
 
-# Ocena zdjęcia, tablicy albo opisu według zasad CKE. Przy nieczytelnym zdjęciu zapisuje się samo
-# zapytanie, bez rozwiązania, więc uczeń nie traci próby. shown to zadanie z liczbami, które widzi
-# uczeń; original tylko przy wariancie.
+# Ocena zdjęcia, tablicy albo opisu z czatu według zasad CKE. Przy nieczytelnym zdjęciu zapisuje
+# się samo zapytanie, bez rozwiązania, więc uczeń nie traci próby. shown to zadanie z liczbami,
+# które widzi uczeń; original tylko przy wariancie.
 def grade_by_ai(
     session: Session,
     account: Account,
@@ -487,25 +493,38 @@ def grade_by_ai(
     original: Task | None,
     image: bytes | None,
     image_type: str | None,
-    text: str | None = None,
+    messages: list[ChatMessage] | None = None,
     solution: Solution | None = None,
+    strong: bool = False,
 ) -> Grade:
+    task = (
+        shown.content + figures_text(shown.figures),
+        grading_text(shown, learning_difficulties(session, account)),
+        shown.answer,
+        shown.max_points,
+    )
+    solutions = solutions_text(shown, original)
     try:
+        if messages:
+            return grade_conversation(
+                *task,
+                [message.model_dump() for message in messages],
+                solutions=solutions,
+                result_shown=solution is not None,
+            )
         return grade(
-            shown.content + figures_text(shown.figures),
-            grading_text(shown, learning_difficulties(session, account)),
-            shown.answer,
-            shown.max_points,
+            *task,
             image=image,
             image_type=image_type,
-            text=text,
-            solutions=solutions_text(shown, original),
+            solutions=solutions,
+            models=strong_models() if strong else None,
         )
     except GradingUnavailable:
         raise HTTPException(status_code=503, detail=[AI_UNAVAILABLE]) from None
     except UnreadableSolution as unreadable:
         save_ai_request(
-            session, account, shown, "ocena", unreadable.reply, image, image_type, text, solution
+            session, account, shown, "ocena", unreadable.reply, image, image_type,
+            solution=solution,
         )
         session.commit()
         raise HTTPException(
@@ -514,12 +533,56 @@ def grade_by_ai(
         ) from None
 
 
+def chat_text(messages: list[ChatMessage] | None) -> str | None:
+    return conversation_text([message.model_dump() for message in messages]) if messages else None
+
+
+# Pytanie zamiast oceny. Zapisuje się samo zapytanie, bez rozwiązania, więc uczeń nie traci próby.
+def grading_question(
+    session: Session, account: Account, task: Task, result: Grade, messages: list[ChatMessage]
+) -> dict:
+    save_ai_request(
+        session, account, task, "dopytanie", result.reply, text=chat_text(messages)
+    )
+    session.commit()
+    return {"question": result.question}
+
+
 # Pola oceny AI w Solution.open_answer.
 def ai_answer(result: Grade) -> dict:
     return {"checked": "ai", "model": result.model, "reading": result.reading}
 
 
-# Zły wynik, dowód albo zdjęcie zamiast wpisanego wyniku: rozwiązanie ocenia AI.
+# Odpowiedź oddana jako zdjęcie (photo) albo opis na czacie (chat), zamiast wpisania wyniku:
+# ostateczna, bez kolejnych ocen. told: opis na czacie po złym wyniku, też oceniany raz, bo
+# z wyjaśnieniem oceny dałoby się go po prostu poprawić.
+def sent_as(solution: Solution | None) -> dict:
+    given = (solution and solution.open_answer) or {}
+    return {kind: given.get(kind, False) for kind in ("photo", "chat", "told")}
+
+
+def last_graded_image(session: Session, solution: Solution) -> AiRequest | None:
+    return session.scalar(
+        select(AiRequest)
+        .where(
+            AiRequest.solution_id == solution.id,
+            AiRequest.kind == "ocena",
+            AiRequest.image.is_not(None),
+        )
+        .order_by(AiRequest.id.desc())
+        .limit(1)
+    )
+
+
+# Czy ostatni obraz tego rozwiązania może jeszcze przeczytać mocniejszy model.
+def can_reread(session: Session, solution: Solution) -> bool:
+    if (solution.open_answer or {}).get("checked") != "ai":
+        return False
+    last = last_graded_image(session, solution)
+    return last is not None and last.model != strong_models()[0]
+
+
+# Zły wynik, dowód, zdjęcie albo opis zamiast wpisanego wyniku: rozwiązanie ocenia AI.
 # Zdjęcie zostaje w ai_request do analizy w pracy, w rozwiązaniu jest tylko odczyt.
 @router.post("/tasks/{task_id}/grade")
 def grade_solution(
@@ -532,14 +595,15 @@ def grade_solution(
 
     solution = None
     variant = body.variant
+    reread = body.strong and body.image is None and body.messages is None
     if body.solution_id is not None:
         solution = session.get(Solution, body.solution_id)
         if solution is None or solution.account_id != account.id or solution.task_id != task_id:
             raise HTTPException(status_code=404, detail=["Nie ma takiego rozwiązania."])
-        if (solution.open_answer or {}).get("photo"):
-            raise HTTPException(
-                status_code=409, detail=["Odpowiedź ze zdjęcia jest już ostateczna."]
-            )
+        given = sent_as(solution)
+        final = given["photo"] or given["chat"] or (given["told"] and body.messages)
+        if final and not reread:
+            raise HTTPException(status_code=409, detail=["Ta odpowiedź jest już oceniona."])
         variant = solution.variant
     stored = task_from_solution(session, solution)
     task = task_for_ai(session, task_id, account) if stored is None else stored
@@ -548,13 +612,23 @@ def grade_solution(
     shown = stored if stored is not None else shown_task(session, task, variant)
     if shown.answer_format != "otwarte":
         raise HTTPException(status_code=422, detail=["AI ocenia tylko zadania otwarte."])
-    if (body.image is None) == (body.text is None):
+    if reread:
+        if solution is None or not can_reread(session, solution):
+            raise HTTPException(
+                status_code=409, detail=["Tego zdjęcia nie da się już przeczytać jeszcze raz."]
+            )
+        last = last_graded_image(session, solution)
+        image, image_type = last.image, last.image_type
+    elif (body.image is None) == (body.messages is None):
         raise HTTPException(status_code=422, detail=["Wyślij zdjęcie albo opis rozwiązania."])
-    image = decoded_image(body.image)
+    else:
+        image, image_type = decoded_image(body.image), body.image_type
     original = task if variant and stored is None else None
     result = grade_by_ai(
-        session, account, shown, original, image, body.image_type, body.text, solution
+        session, account, shown, original, image, image_type, body.messages, solution, body.strong
     )
+    if result.question:
+        return grading_question(session, account, task, result, body.messages)
     if solution is None:
         solution = Solution(
             account_id=account.id,
@@ -562,10 +636,13 @@ def grade_solution(
             mode=body.mode,
             points=result.points,
             open_answer={"answers": body.answers or []}
-            | ({"photo": True} if body.photo_answer else {}),
+            | ({"photo": True} if body.photo_answer else {})
+            | ({"chat": True} if body.messages else {}),
             variant=variant,
         )
         session.add(solution)
+    elif body.messages:
+        solution.open_answer = solution.open_answer | {"told": True}
     # Uczeń może wytłumaczyć się i wysłać lepsze zdjęcie po złej ocenie tablicy, więc kolejna
     # ocena nie obniża punktów. W rozwiązaniu zostaje odczyt z najlepszej oceny.
     if result.points >= solution.points:
@@ -573,7 +650,8 @@ def grade_solution(
         solution.open_answer = solution.open_answer | ai_answer(result)
     session.flush()
     request = save_ai_request(
-        session, account, task, "ocena", result.reply, image, body.image_type, body.text, solution
+        session, account, task, "ocena", result.reply, image, image_type,
+        chat_text(body.messages), solution,
     )
     session.commit()
     return {
@@ -584,7 +662,8 @@ def grade_solution(
         "answer": answer_key(shown),
         "explanation": result.explanation,
         "reading": result.reading,
-        "photo": body.photo_answer,
+        "can_reread": can_reread(session, solution),
+        **sent_as(solution),
     }
 
 
@@ -650,6 +729,10 @@ def attempt_text(session: Session, task: Task, solution: Solution) -> str:
         given = f"Odpowiedź zaznaczona przez ucznia: {solution.answer}"
     elif solution.open_answer and solution.open_answer["answers"]:
         given = "Wyniki wpisane przez ucznia: " + "; ".join(solution.open_answer["answers"])
+    elif sent_as(solution)["photo"]:
+        given = "Uczeń oddał zdjęcie rozwiązania zamiast wpisywać wynik."
+    elif sent_as(solution)["chat"]:
+        given = "Uczeń opisał rozwiązanie na czacie zamiast wpisywać wynik."
     else:
         given = "Uczeń nie wpisał wyniku końcowego."
     text = f"\n\n{given}\nPunkty po sprawdzeniu: {solution.points} z {task.max_points}"

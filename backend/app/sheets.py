@@ -31,13 +31,18 @@ from app.models import (
 from app.practice import (
     CLOSED_FORMATS,
     READY_FOR_STUDENT,
+    ChatMessage,
     ai_answer,
     answer_key,
+    can_reread,
+    chat_text,
     check_ai_budget,
     decoded_image,
     grade_by_ai,
+    grading_question,
     save_ai_request,
     scored_points,
+    sent_as,
     task_for_student,
 )
 from app.sheet_catalog import FULL_POINTS, ExamCode, sheet_key, sheet_minutes
@@ -84,9 +89,10 @@ class CheckIn(BaseModel):
     attempt_id: int | None = None
     started_at: datetime
     answer: SheetAnswer
-    # Zadanie otwarte: zdjęcie rozwiązania w base64 zamiast wpisanego wyniku.
+    # Zadanie otwarte: zdjęcie rozwiązania w base64 albo opis na czacie zamiast wpisanego wyniku.
     image: str | None = None
     image_type: Literal["image/jpeg", "image/png"] | None = None
+    messages: list[ChatMessage] | None = Field(default=None, min_length=1, max_length=20)
 
 
 # Puste punkty usuwają tę ocenę; zostają pozostałe.
@@ -731,16 +737,21 @@ def check_task(
         if solution is None and attempt.finished_at:
             raise HTTPException(status_code=409, detail=["Ten arkusz jest już oddany."])
     if solution is None:
-        # Ocena przed zapisem: nieczytelne zdjęcie nie zabiera próby i nie zaczyna podejścia.
+        # Ocena przed zapisem: nieczytelne zdjęcie i pytanie Konduktora nie zabierają próby i nie
+        # zaczynają podejścia.
         image = decoded_image(body.image)
         graded = None
-        if image:
+        if image or body.messages:
             if task.answer_format != "otwarte":
                 raise HTTPException(status_code=422, detail=["AI ocenia tylko zadania otwarte."])
             check_ai_budget(session, account)
             changed = variants.get(task.id) and not sheet["composition_key"]
             original = session.get(Task, task.id) if changed else None
-            graded = grade_by_ai(session, account, task, original, image, body.image_type)
+            graded = grade_by_ai(
+                session, account, task, original, image, body.image_type, body.messages
+            )
+            if graded.question:
+                return grading_question(session, account, task, graded, body.messages)
         if attempt is None:
             attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
             session.add(attempt)
@@ -749,11 +760,12 @@ def check_task(
         session.add(solution)
         if graded:
             solution.points = graded.points
-            solution.open_answer = {"answers": [], "photo": True} | ai_answer(graded)
+            sent = {"photo": True} if image else {"chat": True}
+            solution.open_answer = {"answers": []} | sent | ai_answer(graded)
             session.flush()
             save_ai_request(
                 session, account, task, "ocena", graded.reply, image, body.image_type,
-                solution=solution,
+                chat_text(body.messages), solution,
             )
     session.commit()
     return {"attempt_id": attempt.id, **checked_view(session, solution, task)}
@@ -766,14 +778,10 @@ def checked_view(session: Session, solution: Solution, task: Task) -> dict:
         "points": solution.points,
         "max_points": task.max_points,
         "answer": answer_key(task),
-        "photo": is_photo(solution),
+        "can_reread": can_reread(session, solution),
+        **sent_as(solution),
         **best_grade(session, solution),
     }
-
-
-# Odpowiedź wysłana jako zdjęcie: ostateczna, bez ponownej oceny.
-def is_photo(solution: Solution | None) -> bool:
-    return bool(solution and solution.open_answer and solution.open_answer.get("photo"))
 
 
 # Nieoddane podejście ze sprawdzonymi zadaniami, gdy przeglądarka nie ma swojego zapisu: uczeń
@@ -1010,7 +1018,8 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                     and solution.open_answer
                     and solution.open_answer.get("checked") == "ai"
                 ),
-                "photo": is_photo(solution),
+                "can_reread": bool(solution and can_reread(session, solution)),
+                **sent_as(solution),
                 "student_points": manual.get(task.id, {}).get("uczen"),
                 "admin_points": manual.get(task.id, {}).get("admin"),
                 "answer": solution.answer if solution else None,

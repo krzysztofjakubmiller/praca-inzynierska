@@ -4,7 +4,15 @@ import httpx2
 import pytest
 
 from app import grading
-from app.grading import GradingUnavailable, UnreadableSolution, grade, judge_difficulty
+from app.grading import (
+    LAST_GRADING_QUESTION,
+    MAX_GRADING_QUESTIONS,
+    GradingUnavailable,
+    UnreadableSolution,
+    grade,
+    grade_conversation,
+    judge_difficulty,
+)
 
 
 def answer(data: dict) -> dict:
@@ -17,6 +25,7 @@ def answer(data: dict) -> dict:
 GOOD = {
     "reading": "$2x = 6$",
     "readable": True,
+    "conclusion": "brak",
     "gaps": "",
     "points": 1,
     "explanation": "Brakuje wniosku.",
@@ -41,6 +50,30 @@ def openrouter(monkeypatch):
 
 def grade_text():
     return grade("Treść", "2 pkt – dowód.", "$x = 3$", 2, text="2x = 6")
+
+
+def grade_chat(questions=0):
+    messages = [{"role": "user", "content": "Bok ma 3."}]
+    messages += [{"role": "assistant", "content": "Ile?"}, {"role": "user", "content": "9"}] * questions
+    return grade_conversation("Treść", "2 pkt", "$9$", 2, messages)
+
+
+def test_chat_grade_waits_until_the_question_is_answered(openrouter):
+    sent, replies = openrouter
+    replies["pierwszy"] = (200, answer(GOOD | {"missing": "pole", "question": "Ile wynosi pole?"}))
+
+    assert grade_chat().question == "Ile wynosi pole?"
+    assert "Uczeń: Bok ma 3." in sent[0]["messages"][1]["content"]
+
+
+def test_chat_grade_comes_after_the_last_allowed_question(openrouter):
+    sent, replies = openrouter
+    replies["pierwszy"] = (200, answer(GOOD | {"missing": "pole", "question": "Ile wynosi pole?"}))
+
+    result = grade_chat(questions=MAX_GRADING_QUESTIONS)
+
+    assert (result.question, result.points) == ("", 1)
+    assert LAST_GRADING_QUESTION in sent[0]["messages"][1]["content"]
 
 
 def test_second_model_answers_when_the_first_fails(openrouter):

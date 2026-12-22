@@ -168,7 +168,7 @@ def test_photo_of_a_variant_is_graded_with_the_variant_numbers(
 
     response = client.post(
         f"/api/practice/tasks/{task.id}/grade",
-        json={"mode": "cwiczenie", "text": "x = 3/4", "variant": {"a": 4, "b": 3}},
+        json={"mode": "cwiczenie", "image": "aGVq", "variant": {"a": 4, "b": 3}},
         headers=COOKIE,
     )
 
@@ -199,7 +199,7 @@ def test_saved_solution_is_graded_with_its_own_variant(client, account, session,
 
     client.post(
         f"/api/practice/tasks/{task.id}/grade",
-        json={"mode": "cwiczenie", "text": "x = 2/5", "solution_id": solution.id, "variant": None},
+        json={"mode": "cwiczenie", "image": "aGVq", "solution_id": solution.id, "variant": None},
         headers=COOKIE,
     )
 
@@ -212,7 +212,7 @@ def test_original_gets_the_cke_solutions_without_a_warning(client, account, sess
 
     client.post(
         f"/api/practice/tasks/{task.id}/grade",
-        json={"mode": "cwiczenie", "text": "x = 1,5"},
+        json={"mode": "cwiczenie", "image": "aGVq"},
         headers=COOKIE,
     )
 
