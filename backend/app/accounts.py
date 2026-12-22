@@ -47,6 +47,9 @@ class Credentials(BaseModel):
     password: str
 
 
+TERMS_NOT_ACCEPTED = "Zaakceptuj regulamin i politykę prywatności."
+
+
 class NewAccount(Credentials):
     accepted_terms: bool
     access_code: str = ""
@@ -65,10 +68,11 @@ def clean_name(name: str) -> str | None:
     return name.strip()[:NAME_LENGTH] or None
 
 
-# Kod dostępu jest potrzebny tylko wtedy, gdy logowanie przez Google zakłada nowe konto.
+# Kod dostępu i zgoda są potrzebne tylko wtedy, gdy logowanie przez Google zakłada nowe konto.
 class GoogleCredential(BaseModel):
     credential: str
     access_code: str = ""
+    accepted_terms: bool = False
 
 
 class LinkKey(BaseModel):
@@ -275,7 +279,7 @@ def register(
     email = normalized(credentials.email)
     problems = credential_problems(email, credentials.password)
     if not credentials.accepted_terms:
-        problems.append("Zaakceptuj regulamin i politykę prywatności.")
+        problems.append(TERMS_NOT_ACCEPTED)
     if problems:
         raise HTTPException(status_code=422, detail=problems)
     if session.scalar(select(Account).where(Account.email == email)):
@@ -398,7 +402,8 @@ def log_in_with_google(
         account = session.scalar(select(Account).where(Account.email == email))
         if account is None:
             check_access_code(session, google.access_code, email, client_ip(request))
-            # Pod przyciskiem Google jest zdanie, że kontynuując, akceptuje się regulamin.
+            if not google.accepted_terms:
+                raise HTTPException(status_code=422, detail=[TERMS_NOT_ACCEPTED])
             account = Account(email=email, terms_accepted_at=datetime.now(UTC))
             session.add(account)
             # Google potwierdził adres, więc czekająca rejestracja hasłem nie jest już potrzebna.

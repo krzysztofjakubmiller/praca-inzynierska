@@ -33,6 +33,8 @@ usePageGround('#16224f')
 const email = ref('')
 const password = ref('')
 const acceptedTerms = ref(false)
+// Przycisku Google nie da się wyłączyć, więc do czasu zgody cały jego obszar nie reaguje.
+const needsConsent = computed(() => props.mode === 'register' && !acceptedTerms.value)
 const accessCode = ref('')
 const name = ref('')
 const sending = ref(false)
@@ -109,14 +111,17 @@ function logInAfterConfirming() {
   return send(() => logIn(email.value, password.value), openApp, true)
 }
 
-// Na stronie logowania nie ma pola na kod, więc 403 od Google znaczy tu, że konta jeszcze nie ma.
+// Na stronie logowania nie ma kodu ani zgody, więc odmowa z ich braku znaczy, że konta jeszcze nie ma.
 function submitGoogle(credential: string) {
   if (props.mode === 'register') {
-    return send(() => logInWithGoogle(credential, accessCode.value), openApp)
+    return send(
+      () => logInWithGoogle(credential, accessCode.value, acceptedTerms.value),
+      openApp,
+    )
   }
   return send(async () => {
-    const result = await logInWithGoogle(credential, '')
-    if (result?.status !== 403) return result
+    const result = await logInWithGoogle(credential)
+    if (!result || ![403, 422].includes(result.status)) return result
     return {
       ...result,
       message: 'Nie masz jeszcze konta z tym adresem. Załóż je w zakładce „Załóż konto”.',
@@ -200,11 +205,10 @@ function submitGoogle(credential: string) {
         <p v-if="noPassword"><RouterLink :to="passwordLink">Dodaj hasło</RouterLink></p>
 
         <div class="login__google">
-          <GoogleButton @credential="submitGoogle" />
-          <p class="auth__note">
-            Kontynuując przez Google, akceptujesz
-            <RouterLink :to="{ name: 'terms' }" target="_blank">regulamin</RouterLink> i
-            <RouterLink :to="{ name: 'privacy' }" target="_blank">politykę prywatności</RouterLink>.
+          <GoogleButton :inert="needsConsent" @credential="submitGoogle" />
+          <p v-if="needsConsent" class="auth__note">
+            Żeby założyć konto przez Google, zaznacz najpierw zgodę na regulamin i politykę
+            prywatności.
           </p>
         </div>
 
@@ -254,6 +258,10 @@ function submitGoogle(credential: string) {
 
 .login__enter {
   width: 100%;
+}
+
+.login__google [inert] {
+  opacity: 0.45;
 }
 
 .login__google {

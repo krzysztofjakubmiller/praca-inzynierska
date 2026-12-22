@@ -374,15 +374,20 @@ describe('Google button', () => {
     expect(fetch).toHaveBeenCalledWith(
       '/api/account/google',
       expect.objectContaining({
-        body: JSON.stringify({ credential: 'dobry-token', access_code: '' }),
+        body: JSON.stringify({
+          credential: 'dobry-token',
+          access_code: '',
+          accepted_terms: false,
+        }),
       }),
     )
   })
 
-  it('sends the access code when Google creates the account', async () => {
+  it('sends the access code and consent when Google creates the account', async () => {
     backend({ '/api/account/google': [204] })
     const wrapper = await renderAt('/rejestracja')
     await wrapper.find('input[type="text"]').setValue('kod-dostepu')
+    await wrapper.find('input[type="checkbox"]').setValue(true)
 
     googleCallback!({ credential: 'dobry-token' })
 
@@ -390,14 +395,21 @@ describe('Google button', () => {
       expect(fetch).toHaveBeenCalledWith(
         '/api/account/google',
         expect.objectContaining({
-          body: JSON.stringify({ credential: 'dobry-token', access_code: 'kod-dostepu' }),
+          body: JSON.stringify({
+            credential: 'dobry-token',
+            access_code: 'kod-dostepu',
+            accepted_terms: true,
+          }),
         }),
       ),
     )
   })
 
-  it('tells a new Google user on the login page to create an account', async () => {
-    backend({ '/api/account/google': [403, { detail: ['Zły kod dostępu.'] }] })
+  it.each([
+    [403, 'Zły kod dostępu.'],
+    [422, 'Zaakceptuj regulamin i politykę prywatności.'],
+  ])('tells a new Google user on the login page to create an account (%i)', async (status, text) => {
+    backend({ '/api/account/google': [status, { detail: [text] }] })
     const wrapper = await renderAt('/logowanie')
 
     googleCallback!({ credential: 'dobry-token' })
@@ -405,7 +417,7 @@ describe('Google button', () => {
     await vi.waitFor(() =>
       expect(wrapper.text()).toContain('Nie masz jeszcze konta z tym adresem.'),
     )
-    expect(wrapper.text()).not.toContain('kod dostępu')
+    expect(wrapper.text()).not.toContain(text)
   })
 
   it('shows why the backend refused the Google account', async () => {
@@ -457,10 +469,23 @@ describe('terms and privacy', () => {
     )
   })
 
-  it('tells that continuing with Google accepts the terms', async () => {
+  it('blocks the Google button until the terms are accepted', async () => {
+    const wrapper = await renderAt('/rejestracja')
+    const hint = 'zaznacz najpierw zgodę'
+    const blocked = () => wrapper.find('.google-button').attributes('inert') !== 'false'
+    expect(blocked()).toBe(true)
+    expect(wrapper.text()).toContain(hint)
+
+    await wrapper.find('input[type="checkbox"]').setValue(true)
+    expect(blocked()).toBe(false)
+    expect(wrapper.text()).not.toContain(hint)
+  })
+
+  it('does not ask for consent on the login page', async () => {
     const wrapper = await renderAt('/logowanie')
 
-    expect(wrapper.text()).toContain('Kontynuując przez Google, akceptujesz regulamin')
+    expect(wrapper.find('.google-button').attributes('inert')).toBe('false')
+    expect(wrapper.text()).not.toContain('zgodę')
   })
 
   it.each([

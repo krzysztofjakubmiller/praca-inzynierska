@@ -119,10 +119,14 @@ describe('logInWithGoogle', () => {
   it('sends the Google token with the session cookie', async () => {
     answer(204)
 
-    await expect(logInWithGoogle('token-od-google', 'kod')).resolves.toBeNull()
+    await expect(logInWithGoogle('token-od-google', 'kod', true)).resolves.toBeNull()
     expect(fetch).toHaveBeenCalledWith('/api/account/google', {
       method: 'POST',
-      body: JSON.stringify({ credential: 'token-od-google', access_code: 'kod' }),
+      body: JSON.stringify({
+        credential: 'token-od-google',
+        access_code: 'kod',
+        accepted_terms: true,
+      }),
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     })

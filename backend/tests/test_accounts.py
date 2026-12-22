@@ -364,8 +364,9 @@ def google(monkeypatch):
     return claims
 
 
-def google_log_in(client, credential="dobry-token", code=CODE):
-    return client.post("/api/account/google", json={"credential": credential, "access_code": code})
+def google_log_in(client, credential="dobry-token", code=CODE, accepted_terms=True):
+    body = {"credential": credential, "access_code": code, "accepted_terms": accepted_terms}
+    return client.post("/api/account/google", json=body)
 
 
 def test_google_creates_account_without_password(client, session, google):
@@ -879,6 +880,18 @@ def test_google_needs_the_code_only_for_a_new_account(client, session, google):
     assert google_log_in(client).status_code == 204
     client.post("/api/account/logout")
     assert google_log_in(client, code="").status_code == 204
+
+
+def test_google_needs_accepted_terms_only_for_a_new_account(client, session, google):
+    response = google_log_in(client, accepted_terms=False)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == ["Zaakceptuj regulamin i politykę prywatności."]
+    assert session.scalar(select(func.count()).select_from(Account)) == 0
+    assert google_log_in(client).status_code == 204
+    assert session.scalar(select(Account)).terms_accepted_at is not None
+    client.post("/api/account/logout")
+    assert google_log_in(client, accepted_terms=False).status_code == 204
 
 
 def test_name_from_registration_reaches_the_account(client, mailbox):

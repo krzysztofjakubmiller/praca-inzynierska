@@ -73,9 +73,13 @@ export function logIn(email: string, password: string) {
 }
 
 // credential to token, który przycisk Google przekazuje stronie po wyborze konta.
-// Kod dostępu jest potrzebny tylko wtedy, gdy Google zakłada nowe konto.
-export function logInWithGoogle(credential: string, accessCode = '') {
-  return submit('/google', { credential, access_code: accessCode })
+// Kod dostępu i zgoda są potrzebne tylko wtedy, gdy Google zakłada nowe konto.
+export function logInWithGoogle(credential: string, accessCode = '', acceptedTerms = false) {
+  return submit('/google', {
+    credential,
+    access_code: accessCode,
+    accepted_terms: acceptedTerms,
+  })
 }
 
 export function requestPasswordLink(email: string) {
