@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { sheetKey, sheetsOf, type Analysis, type AnalysisTask, type Sheet } from '@/analysis'
+import { sheetsOf, type Analysis, type AnalysisTask } from '@/analysis'
 
 // Zestawienia do obejrzenia: te, które się przydadzą, zostaną dopracowane, resztę się usunie.
 const props = defineProps<{
@@ -8,14 +8,8 @@ const props = defineProps<{
   tasks: AnalysisTask[]
 }>()
 
-const MONTHS = ['', 'sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru']
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
-const topicName = (id: number) => props.analysis.topics.find((topic) => topic.id === id)!.name
-const kindName = (code: string) =>
-  props.analysis.kinds.find((kind) => kind.code === code)?.name ?? code
-const sheetLabel = (sheet: { kind: string; year: number; month: number }) =>
-  `${kindName(sheet.kind)} ${sheet.kind === 'maj' ? '' : MONTHS[sheet.month] + ' '}${sheet.year}`
 const sum = (tasks: AnalysisTask[]) => tasks.reduce((total, task) => total + task.points, 0)
 
 // Trend: średnio punktów z tematu na arkusz w kolejnych latach, żeby rok z większą liczbą
@@ -54,64 +48,6 @@ const formats = computed(() =>
     .sort((a, b) => b.closed + b.open - (a.closed + a.open)),
 )
 const formatsMax = computed(() => Math.max(1, ...formats.value.map((row) => row.closed + row.open)))
-
-// Dwie dowolne grupy arkuszy, liczone niezależnie od filtra rodzaju na górze strony, bo inaczej
-// porównanie znikałoby po odznaczeniu jednego z rodzajów.
-const groupA = ref(new Set(['maj']))
-const groupB = ref(new Set(['probny']))
-const pool = computed(() => {
-  const years = new Set(props.tasks.map((task) => task.year))
-  return props.analysis.tasks.filter((task) => years.has(task.year))
-})
-const kindsInPool = computed(() =>
-  props.analysis.kinds.filter((kind) => pool.value.some((task) => task.kind === kind.code)),
-)
-const versus = computed(() => {
-  const average = (group: Set<string>, topicId: number) => {
-    const ofGroup = pool.value.filter((task) => group.has(task.kind))
-    const sheets = sheetsOf(ofGroup).length
-    return sheets ? sum(ofGroup.filter((task) => task.topic_id === topicId)) / sheets : 0
-  }
-  return props.analysis.topics
-    .map((topic) => ({
-      name: topic.name,
-      first: average(groupA.value, topic.id),
-      second: average(groupB.value, topic.id),
-    }))
-    .filter((row) => row.first + row.second > 0)
-    .sort((a, b) => b.first - a.first)
-})
-const versusMax = computed(() =>
-  Math.max(1, ...versus.value.flatMap((row) => [row.first, row.second])),
-)
-
-function toggle(group: Set<string>, kind: string) {
-  const next = new Set(group)
-  if (!next.delete(kind)) next.add(kind)
-  return next
-}
-
-const sheets = computed(() => sheetsOf(props.tasks))
-const chosenSheet = ref('')
-// Bez wyboru albo po odfiltrowaniu wybranego arkusza pokazuje najnowszy.
-const sheet = computed<Sheet | undefined>(
-  () => sheets.value.find((item) => item.key === chosenSheet.value) ?? sheets.value[sheets.value.length - 1],
-)
-const sheetChoice = computed({
-  get: () => sheet.value?.key ?? '',
-  set: (key: string) => (chosenSheet.value = key),
-})
-const structure = computed(() => {
-  if (!sheet.value) return []
-  const own = props.tasks.filter((task) => sheetKey(task) === sheet.value!.key)
-  const total = sum(own)
-  const byTopic = new Map<number, number>()
-  for (const task of own) byTopic.set(task.topic_id, (byTopic.get(task.topic_id) ?? 0) + task.points)
-  return [...byTopic.entries()]
-    .map(([id, points]) => ({ name: topicName(id), points, share: points / total }))
-    .sort((a, b) => b.points - a.points)
-})
-const structureMax = computed(() => Math.max(0.01, ...structure.value.map((row) => row.share)))
 
 const perTask = computed(() =>
   props.analysis.topics
@@ -175,81 +111,6 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
               />
             </span>
             <span class="demo__number">{{ row.closed }} / {{ row.open }}</span>
-          </li>
-        </ul>
-      </article>
-
-      <article class="demo__card">
-        <h3>Porównanie dwóch grup arkuszy</h3>
-        <div class="demo__groups">
-          <div class="demo__group">
-            <span class="demo__swatch demo__swatch--closed" />
-            <button
-              v-for="kind in kindsInPool"
-              :key="kind.code"
-              type="button"
-              class="demo__chip"
-              :aria-pressed="groupA.has(kind.code)"
-              @click="groupA = toggle(groupA, kind.code)"
-            >
-              {{ kind.name }}
-            </button>
-          </div>
-          <div class="demo__group">
-            <span class="demo__swatch demo__swatch--trial" />
-            <button
-              v-for="kind in kindsInPool"
-              :key="kind.code"
-              type="button"
-              class="demo__chip"
-              :aria-pressed="groupB.has(kind.code)"
-              @click="groupB = toggle(groupB, kind.code)"
-            >
-              {{ kind.name }}
-            </button>
-          </div>
-        </div>
-        <p class="demo__hint">Średnio punktów z tematu na jeden arkusz w każdej z grup.</p>
-        <ul class="demo__bars">
-          <li v-for="row in versus" :key="row.name">
-            <span class="demo__name">{{ row.name }}</span>
-            <span class="demo__pair">
-              <span
-                class="demo__part demo__part--closed"
-                :style="{ width: `${(row.first / versusMax) * 100}%` }"
-              />
-              <span
-                class="demo__part demo__part--trial"
-                :style="{ width: `${(row.second / versusMax) * 100}%` }"
-              />
-            </span>
-            <span class="demo__number">
-              {{ decimal.format(row.first) }} / {{ decimal.format(row.second) }}
-            </span>
-          </li>
-        </ul>
-      </article>
-
-      <article class="demo__card">
-        <div class="demo__head">
-          <h3>Z czego składa się arkusz</h3>
-          <select v-model="sheetChoice" aria-label="Arkusz">
-            <option v-for="item in sheets" :key="item.key" :value="item.key">
-              {{ sheetLabel(item) }}
-            </option>
-          </select>
-        </div>
-        <p class="demo__hint">Udział tematów w punktach wybranego arkusza.</p>
-        <ul class="demo__bars">
-          <li v-for="row in structure" :key="row.name">
-            <span class="demo__name">{{ row.name }}</span>
-            <span class="demo__stack">
-              <span
-                class="demo__part demo__part--closed"
-                :style="{ width: `${(row.share / structureMax) * 100}%` }"
-              />
-            </span>
-            <span class="demo__number">{{ Math.round(row.share * 100) }}%</span>
           </li>
         </ul>
       </article>
@@ -405,16 +266,6 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   overflow: hidden;
 }
 
-.demo__pair {
-  display: grid;
-  gap: 2px;
-}
-
-.demo__pair .demo__part {
-  height: 0.4rem;
-  border-radius: 999px;
-}
-
 .demo__part {
   display: block;
   height: 100%;
@@ -430,11 +281,6 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   background: color-mix(in srgb, var(--accent) 40%, var(--track));
 }
 
-.demo__part--trial,
-.demo__swatch--trial {
-  background: var(--map-last);
-}
-
 .demo__swatch {
   display: inline-block;
   width: 0.75rem;
@@ -447,36 +293,5 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-.demo__groups {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.demo__group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.demo__chip {
-  min-height: 2rem;
-  padding: 0 0.7rem;
-  border: 1.5px solid var(--hairline);
-  border-radius: 999px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.demo__chip[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--surface);
 }
 </style>
