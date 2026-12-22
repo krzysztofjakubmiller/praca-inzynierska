@@ -84,15 +84,14 @@ export async function loadHomework(): Promise<Homework[]> {
   return response.json()
 }
 
-/** Najbliższe zajęcia po podanej chwili albo te o weeks tygodni później. */
+/** Pierwsze zajęcia po dzisiejszym dniu albo te o weeks tygodni później. Dzisiejsze nie liczą się
+    o żadnej godzinie, bo pracę zadaje się w trakcie zajęć, także przełożonych na wcześniej. */
 export function nextLesson(lesson: Lesson, now: Date, weeks = 0): Date {
   const [hours, minutes] = lesson.time.split(':').map(Number) as [number, number]
-  // W JS tydzień zaczyna się od niedzieli.
-  const days = (lesson.weekday + 1 - now.getDay() + 7) % 7
-  const later = 7 * weeks
-  const date = (shift: number) =>
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() + shift, hours, minutes)
-  return date(days) > now ? date(days + later) : date(days + 7 + later)
+  // W JS tydzień zaczyna się od niedzieli. Wychodzi od 1 (jutro) do 7 (ten sam dzień za tydzień).
+  const days = ((lesson.weekday + 1 - now.getDay() + 6) % 7) + 1
+  const day = now.getDate() + days + 7 * weeks
+  return new Date(now.getFullYear(), now.getMonth(), day, hours, minutes)
 }
 
 /** Wartość pola datetime-local, które nie zna stref czasowych. */

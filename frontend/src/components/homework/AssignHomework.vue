@@ -236,7 +236,7 @@ function remove(work: Homework) {
       </label>
       <button type="submit" class="button button--quiet">Zapisz termin</button>
       <p v-if="lesson" class="assign__hint assign__wide">
-        Najbliższe zajęcia: {{ nextLessonText }}. Ten termin wpisuje się sam przy zadawaniu.
+        Następne zajęcia: {{ nextLessonText }}. Ten termin wpisuje się sam przy zadawaniu.
       </p>
     </form>
 

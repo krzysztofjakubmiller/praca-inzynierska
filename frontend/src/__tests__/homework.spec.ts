@@ -35,8 +35,9 @@ const TUESDAY = new Date(2026, 11, 22, 16, 0)
 
 describe('termin zajęć', () => {
   it.each([
-    ['tego samego dnia przed zajęciami', 1, '17:30', new Date(2026, 11, 22, 17, 30)],
-    ['tydzień później, gdy zajęcia już się zaczęły', 1, '16:00', new Date(2026, 11, 29, 16, 0)],
+    ['za tydzień, gdy dzisiejsze są dopiero za godzinę', 1, '17:00', new Date(2026, 11, 29, 17, 0)],
+    ['za tydzień, gdy dzisiejsze już były', 1, '15:00', new Date(2026, 11, 29, 15, 0)],
+    ['jutro', 2, '10:00', new Date(2026, 11, 23, 10, 0)],
     ['w niedzielę', 6, '10:00', new Date(2026, 11, 27, 10, 0)],
     ['w poniedziałek w następnym tygodniu', 0, '08:15', new Date(2026, 11, 28, 8, 15)],
     ['w piątek tego samego tygodnia', 4, '12:00', new Date(2026, 11, 25, 12, 0)],
@@ -44,9 +45,9 @@ describe('termin zajęć', () => {
     expect(nextLesson({ weekday, time }, TUESDAY)).toEqual(expected)
   })
 
-  it('może być o tydzień późniejszy', () => {
+  it('za dwa tygodnie wypada w ten sam dzień za 14 dni', () => {
     const later = nextLesson({ weekday: 1, time: '17:30' }, TUESDAY, 1)
-    expect(later).toEqual(new Date(2026, 11, 29, 17, 30))
+    expect(later).toEqual(new Date(2027, 0, 5, 17, 30))
   })
 
   it('wpisuje się w pole w czasie lokalnym', () => {
