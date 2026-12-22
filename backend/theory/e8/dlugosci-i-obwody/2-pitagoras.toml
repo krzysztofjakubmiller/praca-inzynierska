@@ -1,0 +1,336 @@
+title = "Twierdzenie Pitagorasa"
+lead = 'Znam dwa boki trójkąta prostokątnego, więc policzę trzeci. Najtrudniejsze jest zauważyć, gdzie ten trójkąt jest.'
+
+[[sections]]
+title = "Wzór"
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Najdłuższy bok $c$ leży naprzeciw kąta prostego.'
+
+[sections.blocks.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [0, 3] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$a$' },
+  { from = "A", to = "C", label = '$b$' },
+  { from = "B", to = "C", label = '$c$', bold = true },
+]
+angles = [{ vertex = "A", from = "B", to = "C", right = true }]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'W trójkącie prostokątnym $a^2+b^2=c^2$. Boki $a$ i $b$ przy kącie prostym to przyprostokątne, a $c$ to przeciwprostokątna.'
+
+[[sections]]
+title = "Jak liczyć"
+short = "Metoda"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Znajduję kąt prosty. Bok naprzeciw niego to $c$.',
+  'Wstawiam znane boki do $a^2+b^2=c^2$.',
+  'Liczę kwadraty i zostawiam niewiadomą samą.',
+  'Wyciągam pierwiastek i sprawdzam, czy $c$ jest najdłuższe.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Drabina o długości $6{,}5$ m sięga na ścianie do wysokości $6$ m. Jak daleko od ściany stoi?'
+steps = [
+  'Kąt prosty jest między ścianą a podłogą, więc drabina to $c$.',
+  '$a^2+6^2=6{,}5^2$',
+  '$a^2+36=42{,}25$, więc $a^2=6{,}25$.',
+  '$a=\sqrt{6{,}25}=2{,}5$',
+]
+answer = '$2{,}5$ m'
+
+[[sections]]
+title = "Gdzie szukać trójkąta prostokątnego"
+short = "Gdzie"
+
+[[sections.blocks]]
+type = "tabela"
+head = ['sytuacja', 'przyprostokątne', 'przeciwprostokątna']
+rows = [
+  ['odcinek w układzie współrzędnych', 'różnica pierwszych i różnica drugich współrzędnych', 'ten odcinek'],
+  ['wysokość trójkąta równoramiennego', 'połowa podstawy i wysokość', 'ramię'],
+  ['przekątna prostokąta lub kwadratu', 'dwa boki', 'przekątna'],
+  ['ostrosłup prawidłowy czworokątny', 'połowa krawędzi podstawy i wysokość ostrosłupa', 'wysokość ściany bocznej'],
+]
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Gdy szukam przyprostokątnej, odejmuję kwadraty, a nie dodaję.',
+  '$\sqrt{a^2+b^2}$ to nie $a+b$: $\sqrt{9+16}=5$, a nie $7$.',
+  'W trójkącie równoramiennym do wzoru wchodzi połowa podstawy, nie cała.',
+  '$12$ i $6\sqrt2$ nie da się dodać w jeden wyraz, zostaje $12+6\sqrt2$.',
+]
+
+[[exercises]]
+content = 'Przyprostokątne mają $7$ cm i $24$ cm. Ile cm ma przeciwprostokątna?'
+kind = "liczba"
+answer = '$25$'
+steps = [
+  '$c^2=7^2+24^2=49+576=625$',
+  '$c=25$',
+]
+
+[[exercises]]
+content = 'Przeciwprostokątna ma $26$ cm, a jedna z przyprostokątnych $10$ cm. Ile cm ma druga?'
+kind = "liczba"
+answer = '$24$'
+steps = [
+  '$b^2=26^2-10^2=676-100=576$',
+  '$b=24$',
+]
+
+[[exercises]]
+content = 'Bok kwadratu ma $8$ cm. Ile cm ma jego przekątna? Wyłącz czynnik przed pierwiastek.'
+kind = "liczba"
+answer = '$8\sqrt2$'
+steps = [
+  '$d^2=8^2+8^2=128$',
+  '$d=\sqrt{64\cdot2}=8\sqrt2$',
+]
+
+[[exercises]]
+content = 'Oblicz długość odcinka o końcach $(-1, 2)$ i $(8, 14)$.'
+kind = "liczba"
+answer = '$15$'
+steps = [
+  'Różnice współrzędnych: $8-(-1)=9$ i $14-2=12$.',
+  '$\sqrt{81+144}=\sqrt{225}=15$',
+]
+
+[[exercises]]
+content = 'Trójkąt równoramienny ma podstawę $14$ cm i ramiona po $25$ cm. Ile cm ma wysokość opuszczona na podstawę?'
+kind = "liczba"
+answer = '$24$'
+trap = true
+steps = [
+  'Wysokość dzieli podstawę na pół: $14:2=7$.',
+  '$h^2=25^2-7^2=625-49=576$, więc $h=24$.',
+]
+
+[[practice]]
+title = "Szukam najdłuższego boku"
+task = 'Podane są przyprostokątne trójkąta prostokątnego. Oblicz przeciwprostokątną.'
+items = [
+  { content = '$3$ i $4$', solution = '$c^2=9+16=25$, więc $c=5$.' },
+  { content = '$5$ i $12$', solution = '$c^2=25+144=169$, więc $c=13$.' },
+  { content = '$8$ i $15$', solution = '$c^2=64+225=289$, więc $c=17$.' },
+  { content = '$9$ i $12$', solution = '$c^2=81+144=225$, więc $c=15$.' },
+  { content = '$1$ i $2$', solution = '$c^2=1+4=5$, więc $c=\sqrt5$.' },
+  { content = '$4$ i $4$', solution = '$c^2=16+16=32$, więc $c=\sqrt{16\cdot2}=4\sqrt2$.' },
+]
+
+[practice.example]
+task = 'Przyprostokątne mają długości $6$ i $8$. Oblicz przeciwprostokątną.'
+steps = [
+  'Szukam $c$, więc dodaję kwadraty: $c^2=6^2+8^2$.',
+  '$c^2=36+64=100$',
+  '$c=\sqrt{100}=10$',
+]
+answer = '$10$'
+
+[practice.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [0, 3] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$8$' },
+  { from = "A", to = "C", label = '$6$' },
+  { from = "B", to = "C", label = '$c$', bold = true },
+]
+angles = [{ vertex = "A", from = "B", to = "C", right = true }]
+
+[[practice]]
+title = "Szukam boku przy kącie prostym"
+task = 'Podana jest jedna przyprostokątna $a$ i przeciwprostokątna $c$. Oblicz drugą przyprostokątną.'
+items = [
+  { content = '$a=3$, $c=5$', solution = '$b^2=25-9=16$, więc $b=4$.' },
+  { content = '$a=8$, $c=10$', solution = '$b^2=100-64=36$, więc $b=6$.' },
+  { content = '$a=15$, $c=17$', solution = '$b^2=289-225=64$, więc $b=8$.' },
+  { content = '$a=12$, $c=20$', solution = '$b^2=400-144=256$, więc $b=16$.' },
+  { content = '$a=1{,}5$, $c=2{,}5$', solution = '$b^2=6{,}25-2{,}25=4$, więc $b=2$.' },
+  { content = '$a=2$, $c=\sqrt{13}$', solution = '$b^2=13-4=9$, więc $b=3$.' },
+]
+
+[practice.example]
+task = 'Przeciwprostokątna ma długość $13$, a jedna z przyprostokątnych $5$. Oblicz drugą.'
+steps = [
+  'Najdłuższy bok jest znany, więc odejmuję: $5^2+b^2=13^2$.',
+  '$b^2=169-25=144$',
+  '$b=\sqrt{144}=12$',
+]
+answer = '$12$'
+
+[practice.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [4.8, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$b$', bold = true },
+  { from = "A", to = "C", label = '$5$' },
+  { from = "B", to = "C", label = '$13$' },
+]
+angles = [{ vertex = "A", from = "B", to = "C", right = true }]
+
+[[practice]]
+title = "Zadania z treścią"
+task = 'Narysuj trójkąt prostokątny, podpisz boki i oblicz.'
+items = [
+  { content = 'Sznurek latawca ma $50$ m i jest napięty. Latawiec wisi nad punktem oddalonym o $30$ m. Na jakiej jest wysokości?', solution = 'Sznurek to przeciwprostokątna. $h^2=2500-900=1600$, więc $h=40$ m.' },
+  { content = 'Maszt ma $8$ m. Linę od jego czubka zaczepiono w ziemi $6$ m od masztu. Ile metrów ma lina?', solution = 'Lina to przeciwprostokątna. $c^2=64+36=100$, więc $c=10$ m.' },
+  { content = 'Boisko ma wymiary $80$ m na $60$ m. O ile metrów krótsza jest droga po przekątnej niż wzdłuż dwóch boków?', solution = 'Wzdłuż boków: $80+60=140$ m. Przekątna: $\sqrt{6400+3600}=100$ m. Różnica: $40$ m.' },
+  { content = 'Ekran ma $120$ cm szerokości i $50$ cm wysokości. Ile centymetrów ma jego przekątna?', solution = '$d^2=14400+2500=16900$, więc $d=130$ cm.' },
+]
+
+[practice.example]
+task = 'Drzewo złamało się na wysokości $5$ m, a jego czubek dotknął ziemi $12$ m od pnia. Jaką wysokość miało drzewo?'
+steps = [
+  'Stojąca część pnia i ziemia tworzą kąt prosty, więc złamana część to przeciwprostokątna.',
+  '$c^2=5^2+12^2=25+144=169$, więc $c=13$ m.',
+  'Całe drzewo: $5+13=18$ m.',
+]
+answer = '$18$ m'
+
+[practice.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [4.8, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$12$ m' },
+  { from = "A", to = "C", label = '$5$ m' },
+  { from = "B", to = "C", label = '$c$', bold = true },
+]
+angles = [{ vertex = "A", from = "B", to = "C", right = true }]
+
+[[practice]]
+title = "Odcinek w układzie współrzędnych"
+task = 'Oblicz długość odcinka $AB$.'
+items = [
+  { content = '$A=(0, 0)$, $B=(6, 8)$', solution = 'Różnice: $6$ i $8$. $|AB|=\sqrt{36+64}=10$' },
+  { content = '$A=(-3, 1)$, $B=(2, 13)$', solution = 'Różnice: $2-(-3)=5$ i $13-1=12$. $|AB|=\sqrt{25+144}=13$' },
+  { content = '$A=(-1, -2)$, $B=(3, 2)$', solution = 'Różnice: $4$ i $4$. $|AB|=\sqrt{16+16}=\sqrt{32}=4\sqrt2$' },
+  { content = '$A=(-4, 3)$, $B=(4, -3)$', solution = 'Różnice: $8$ i $6$. $|AB|=\sqrt{64+36}=10$' },
+  { content = '$A=(2, 7)$, $B=(2, -1)$', solution = 'Pierwsze współrzędne są równe, więc odcinek jest pionowy i Pitagoras jest niepotrzebny: $7-(-1)=8$.' },
+]
+
+[practice.example]
+task = 'Oblicz długość odcinka o końcach $A=(1, 2)$ i $B=(5, 5)$.'
+steps = [
+  'Rysuję trójkąt prostokątny o bokach równoległych do osi.',
+  'Poziomo: $5-1=4$. Pionowo: $5-2=3$.',
+  '$|AB|^2=4^2+3^2=16+9=25$',
+]
+answer = '$5$'
+
+[practice.example.figure]
+type = "uklad-wspolrzednych"
+x = [-1, 6]
+y = [-1, 6]
+segments = [
+  { from = [1, 2], to = [5, 5], bold = true },
+  { from = [1, 2], to = [5, 2], dashed = true },
+  { from = [5, 2], to = [5, 5], dashed = true },
+]
+texts = [{ text = "A", at = [0.6, 1.7] }, { text = "B", at = [5.4, 5.3] }]
+
+[[practice]]
+title = "Trójkąt równoramienny"
+task = 'Zrób rysunek z wysokością opuszczoną na podstawę i oblicz.'
+items = [
+  { content = 'Podstawa $10$, ramiona po $13$. Oblicz wysokość i pole.', solution = 'Połowa podstawy: $5$. $h^2=169-25=144$, $h=12$. $P=\frac12\cdot10\cdot12=60$' },
+  { content = 'Podstawa $6$, ramiona po $5$. Oblicz wysokość i pole.', solution = 'Połowa podstawy: $3$. $h^2=25-9=16$, $h=4$. $P=\frac12\cdot6\cdot4=12$' },
+  { content = 'Podstawa $30$, ramiona po $17$. Oblicz wysokość i pole.', solution = 'Połowa podstawy: $15$. $h^2=289-225=64$, $h=8$. $P=\frac12\cdot30\cdot8=120$' },
+  { content = 'Podstawa $24$, wysokość $5$. Oblicz ramię i obwód.', solution = 'Połowa podstawy: $12$. Ramię: $\sqrt{144+25}=13$. Obwód: $24+13+13=50$' },
+]
+
+[practice.example]
+task = 'Trójkąt równoramienny ma podstawę $12$ cm i ramiona po $10$ cm. Oblicz jego wysokość i pole.'
+steps = [
+  'Wysokość dzieli podstawę na pół: $12:2=6$ cm.',
+  'Ramię to przeciwprostokątna: $6^2+h^2=10^2$.',
+  '$h^2=100-36=64$, więc $h=8$ cm.',
+  '$P=\frac12\cdot12\cdot8=48$',
+]
+answer = '$h=8$ cm, $P=48$ cm²'
+
+[practice.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [3, 4], D = [3, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "D", label = '$6$' },
+  { from = "A", to = "C", label = '$10$' },
+  { from = "D", to = "C", label = '$h$', bold = true },
+]
+angles = [{ vertex = "D", from = "A", to = "C", right = true }]
+
+[[practice]]
+title = "Przekątna i pierwiastek"
+task = 'Oblicz. Jeśli wyjdzie pierwiastek, wyłącz czynnik przed jego znak.'
+items = [
+  { content = 'Bok kwadratu ma $3$ cm. Przekątna dzieli go na dwa trójkąty. Oblicz obwód jednego z nich.', solution = 'Przekątna: $\sqrt{9+9}=\sqrt{18}=3\sqrt2$. Obwód: $3+3+3\sqrt2=6+3\sqrt2$ cm' },
+  { content = 'Prostokąt ma boki $2$ cm i $6$ cm. Oblicz przekątną.', solution = '$d=\sqrt{4+36}=\sqrt{40}=2\sqrt{10}$ cm' },
+  { content = 'Prostokąt ma boki $9$ cm i $40$ cm. Oblicz przekątną.', solution = '$d=\sqrt{81+1600}=\sqrt{1681}=41$ cm' },
+  { content = 'Przekątna prostokąta ma $15$ cm, a jeden bok $9$ cm. Oblicz pole.', solution = 'Drugi bok: $\sqrt{225-81}=\sqrt{144}=12$ cm. $P=9\cdot12=108$ cm²' },
+]
+
+[practice.example]
+task = 'Kwadrat ma bok $5$ cm. Przekątna dzieli go na dwa trójkąty. Oblicz obwód jednego z nich.'
+steps = [
+  'Przekątna to przeciwprostokątna: $d^2=5^2+5^2=50$.',
+  '$d=\sqrt{50}=\sqrt{25\cdot2}=5\sqrt2$',
+  'Obwód to $5+5+5\sqrt2$. Liczby i pierwiastka nie dodaję do siebie.',
+]
+answer = '$10+5\sqrt2$ cm'
+
+[practice.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [3, 0], C = [3, 3], D = [0, 3] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "B", label = '$5$' },
+  { from = "B", to = "C", label = '$5$' },
+  { from = "A", to = "C", label = '$d$', bold = true },
+]
+angles = [{ vertex = "B", from = "A", to = "C", right = true }]
+
+[[practice]]
+title = "Ostrosłup"
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $a$, wysokość ściany bocznej $h$ i wysokość $H$. Oblicz.'
+items = [
+  { content = '$a=16$ cm, $h=10$ cm. Oblicz objętość.', solution = '$8^2+H^2=10^2$, $H=6$. $V=\frac13\cdot16^2\cdot6=512$ cm³' },
+  { content = '$a=12$ cm, $h=10$ cm. Oblicz objętość.', solution = '$6^2+H^2=10^2$, $H=8$. $V=\frac13\cdot12^2\cdot8=384$ cm³' },
+  { content = '$a=18$ cm, $H=12$ cm. Oblicz wysokość ściany bocznej.', solution = '$h^2=9^2+12^2=81+144=225$, $h=15$ cm' },
+]
+
+[practice.example]
+task = 'Krawędź podstawy ma $10$ cm, a wysokość ściany bocznej $13$ cm. Oblicz objętość ostrosłupa.'
+steps = [
+  'Trójkąt prostokątny tworzą: połowa krawędzi podstawy $10:2=5$, wysokość ostrosłupa $H$ i wysokość ściany bocznej $13$.',
+  '$5^2+H^2=13^2$, więc $H^2=169-25=144$ i $H=12$ cm.',
+  '$V=\frac13\cdot P_p\cdot H=\frac13\cdot100\cdot12$',
+]
+answer = '$400$ cm³'
+
+[practice.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [2, 0], C = [0, 4.8] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$5$' },
+  { from = "A", to = "C", label = '$H$', bold = true },
+  { from = "B", to = "C", label = '$13$' },
+]
+angles = [{ vertex = "A", from = "B", to = "C", right = true }]
