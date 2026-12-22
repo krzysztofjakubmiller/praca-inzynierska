@@ -72,8 +72,12 @@ onMounted(() => {
   font-weight: 700;
 }
 
+/* Długi napis na wąskim telefonie zawija się, zamiast wychodzić poza kartę. */
 .ai-solution__show {
   justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .ai-solution__wait {
