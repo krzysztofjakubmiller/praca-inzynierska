@@ -78,6 +78,12 @@ export function topicChoices(exam: string): Choice[] {
     .sort((a, b) => a.name.localeCompare(b.name, 'pl'))
 }
 
+/** Uczeń otworzył listę, więc kropka przy „Praca domowa” znika, także na innych urządzeniach. */
+export async function markHomeworkSeen(): Promise<void> {
+  const response = await sendTo('/api/homework/seen', {})
+  if (!response.ok) throw await failure(response)
+}
+
 export async function loadHomework(): Promise<Homework[]> {
   const response = await sendTo('/api/homework')
   if (!response.ok) throw await failure(response)

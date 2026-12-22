@@ -3,13 +3,23 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import Date, Select, and_, cast, func, or_, select
+from sqlalchemy import Date, Select, and_, cast, exists, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.access import require_admin
 from app.accounts import current_account
 from app.db import get_session
-from app.models import Account, Exam, Profile, ReviewCard, SheetAttempt, Solution, Task, Topic
+from app.models import (
+    Account,
+    Exam,
+    Homework,
+    Profile,
+    ReviewCard,
+    SheetAttempt,
+    Solution,
+    Task,
+    Topic,
+)
 
 router = APIRouter(prefix="/api/profile")
 panel_router = APIRouter(
@@ -89,14 +99,21 @@ def problems(data: ProfileData) -> list[str]:
     return found
 
 
-def response(data: ProfileData, account: Account) -> dict:
+def response(session: Session, data: ProfileData, account: Account) -> dict:
     # Administrator nie wybiera biletu: ma od razu wszystkie egzaminy, także E8 obok matur.
     exams = list(EXAMS) if account.is_admin else data.exams
+    # Prace poprzedniego korepetytora znikają z listy, więc nie zapalają też kropki.
+    new_homework = exists().where(
+        Homework.account_id == account.id,
+        Homework.tutor_id == account.tutor_id,
+        Homework.seen_at.is_(None),
+    )
     return data.model_dump() | {
         "exams": exams,
         "is_admin": account.is_admin,
         "is_tutor": account.is_tutor,
         "has_tutor": account.tutor_id is not None,
+        "new_homework": session.scalar(select(new_homework)),
         "exam_years": exam_years(date.today()),
         "exam_dates": {exam: exam_date(data.exam_year, exam).isoformat() for exam in EXAMS},
         "daily_review_limit": DAILY_REVIEW_LIMITS[data.daily_reviews],
@@ -124,7 +141,7 @@ def read_profile(
         data = default_profile()
     else:
         data = ProfileData.model_validate(profile, from_attributes=True)
-    return response(data, account)
+    return response(session, data, account)
 
 
 @router.put("")
@@ -141,7 +158,7 @@ def save_profile(
         raise HTTPException(status_code=422, detail=found)
     session.merge(Profile(account_id=account.id, **data.model_dump()))
     session.commit()
-    return response(data, account)
+    return response(session, data, account)
 
 
 # Ile dni wstecz pokazuje kalendarz nauki i ile dni naprzód wykres powtórek.

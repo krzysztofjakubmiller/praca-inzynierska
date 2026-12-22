@@ -72,6 +72,21 @@ describe('ExamMenu', () => {
     expect((await homework())?.attributes('href')).toBe('/matura-podstawowa/praca-domowa')
   })
 
+  it('marks homework the student has not seen yet', async () => {
+    const marked = async () =>
+      (await render())
+        .findAll('a')
+        .find((item) => item.text() === 'Praca domowa')!
+        .find('[aria-label="nowość"]')
+        .exists()
+    const student = { exams: ['matura-podstawowa'], has_tutor: true } as Profile
+
+    profile.value = { ...student, new_homework: true }
+    expect(await marked()).toBe(true)
+    profile.value = { ...student, new_homework: false }
+    expect(await marked()).toBe(false)
+  })
+
   it('shows the panel only to an administrator', async () => {
     expect((await render()).text()).not.toContain('Administrator')
 

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app import practice, sheets, theory
@@ -272,6 +272,18 @@ def my_homework(
     account: Account = Depends(current_account), session: Session = Depends(get_session)
 ):
     return homework_list(session, account)
+
+
+@router.post("/homework/seen", status_code=204)
+def mark_homework_seen(
+    account: Account = Depends(current_account), session: Session = Depends(get_session)
+):
+    session.execute(
+        update(Homework)
+        .where(Homework.account_id == account.id, Homework.seen_at.is_(None))
+        .values(seen_at=func.now())
+    )
+    session.commit()
 
 
 @router.get(STUDENT_HOMEWORK)

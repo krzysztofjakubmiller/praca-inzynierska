@@ -69,6 +69,7 @@ def test_new_account_gets_the_default_profile(client, account):
         "is_admin": False,
         "is_tutor": False,
         "has_tutor": False,
+        "new_homework": False,
         "exams": [],
         "exam_year": year,
         "target_percent": None,

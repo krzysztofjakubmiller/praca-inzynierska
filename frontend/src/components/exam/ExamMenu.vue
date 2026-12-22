@@ -3,6 +3,7 @@ import { computed, ref, useId } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { logOut } from '@/account'
 import StationMarker from '@/components/landing/StationMarker.vue'
+import NewsDot from '@/components/NewsDot.vue'
 import { EXAM_PAGES, type Exam } from '@/config/exams'
 import { isNew } from '@/news'
 import { myExams, profile } from '@/profile'
@@ -32,7 +33,13 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
     items: [
       { label: 'Powtórki', to: { name: 'reviews', params: { exam: exam.value } } },
       ...(profile.value?.has_tutor
-        ? [{ label: 'Praca domowa', to: { name: 'homework', params: { exam: exam.value } } }]
+        ? [
+            {
+              label: 'Praca domowa',
+              to: { name: 'homework', params: { exam: exam.value } },
+              isNew: profile.value.new_homework,
+            },
+          ]
         : []),
       ...(props.lastStation
         ? [
@@ -159,7 +166,7 @@ async function leave() {
           >
             <StationMarker v-if="item.exam" :shape="item.exam.solid" class="exam-menu__marker" />
             {{ item.label }}
-            <span v-if="item.isNew" class="exam-menu__new" role="img" aria-label="nowość"></span>
+            <NewsDot v-if="item.isNew" label="nowość" />
           </RouterLink>
         </li>
         <li v-if="index === groups.length - 1">
@@ -229,13 +236,6 @@ async function leave() {
 
 .exam-menu__marker {
   font-size: 1.1rem;
-}
-
-.exam-menu__new {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--danger);
 }
 
 @media (pointer: fine) {

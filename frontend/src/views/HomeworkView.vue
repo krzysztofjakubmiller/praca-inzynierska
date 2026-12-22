@@ -6,8 +6,9 @@ import HomeworkList from '@/components/homework/HomeworkList.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
-import { loadHomework, type Homework } from '@/homework'
+import { loadHomework, markHomeworkSeen, type Homework } from '@/homework'
 import { Rejected } from '@/practice'
+import { profile } from '@/profile'
 
 const props = defineProps<{ exam: string }>()
 
@@ -26,6 +27,13 @@ async function load() {
       return
     }
     offline.value = true
+    return
+  }
+  try {
+    await markHomeworkSeen()
+    if (profile.value) profile.value.new_homework = false
+  } catch {
+    // Bez zapisu kropka zostaje do następnego wejścia.
   }
 }
 

@@ -311,6 +311,26 @@ def test_menu_knows_whether_the_student_has_a_tutor(client, tutor, student):
     assert has_tutor()
 
 
+def test_new_homework_is_marked_until_the_student_opens_the_list(client, tutor, linked):
+    def marked():
+        return client.get("/api/profile", headers=linked[1]).json()["new_homework"]
+
+    def open_list():
+        assert client.post("/api/homework/seen", headers=linked[1]).status_code == 204
+
+    assert not marked()
+    assign(client, tutor, linked, kind="notatka", item_key=NOTE)
+    client.get(address(linked), headers=tutor[1])
+    assert marked()
+    open_list()
+    assert not marked()
+
+    assign(client, tutor, linked, kind="notatka", item_key=NOTE)
+    assert marked()
+    client.delete("/api/tutor/link", headers=linked[1])
+    assert not marked()
+
+
 def test_tutor_saves_weekly_lesson_and_detaching_forgets_it(client, tutor, linked):
     base = f"/api/tutor/students/{linked[0].id}"
     assert client.get(base, headers=tutor[1]).json()["lesson"] is None

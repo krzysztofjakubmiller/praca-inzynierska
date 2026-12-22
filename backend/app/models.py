@@ -668,6 +668,8 @@ class Homework(Base):
     task_ids: Mapped[list[int]] = mapped_column(JSONB, server_default="[]")
     message: Mapped[str | None]
     due_at: Mapped[datetime | None]
+    # Puste, dopóki uczeń nie otworzy listy prac; do tego czasu w menu świeci kropka.
+    seen_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

@@ -1,12 +1,14 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeAll, expect, it, vi } from 'vitest'
 import HomeworkView from '../HomeworkView.vue'
-import { loadHomework, type Homework } from '@/homework'
+import { loadHomework, markHomeworkSeen, type Homework } from '@/homework'
+import { profile, type Profile } from '@/profile'
 import router from '@/router'
 
 vi.mock('@/homework', async (original) => ({
   ...(await original<typeof import('@/homework')>()),
   loadHomework: vi.fn<typeof loadHomework>(),
+  markHomeworkSeen: vi.fn<typeof markHomeworkSeen>(),
 }))
 
 beforeAll(() => {
@@ -47,6 +49,20 @@ async function open(works: Homework[]) {
   await flushPromises()
   return view
 }
+
+it('gasi kropkę dopiero po wczytaniu listy', async () => {
+  profile.value = { new_homework: true } as Profile
+  vi.mocked(loadHomework).mockRejectedValueOnce(new Error('brak sieci'))
+  mount(HomeworkView, { props: { exam: 'matura-podstawowa' }, global: { plugins: [router] } })
+  await flushPromises()
+  expect(markHomeworkSeen).not.toHaveBeenCalled()
+  expect(profile.value.new_homework).toBe(true)
+
+  await open([work({})])
+  expect(markHomeworkSeen).toHaveBeenCalledOnce()
+  expect(profile.value.new_homework).toBe(false)
+  profile.value = null
+})
 
 it('pokazuje najpierw zaległe, potem do zrobienia i zrobione', async () => {
   const view = await open([

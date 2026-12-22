@@ -11,11 +11,13 @@ import StationPanel from '@/components/map/StationPanel.vue'
 import TopicList from '@/components/map/TopicList.vue'
 import { useMapView } from '@/composables/useMapView'
 import { useMediaQuery } from '@/composables/useMediaQuery'
+import NewsDot from '@/components/NewsDot.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { examPercent } from '@/maps/progress'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
+import { profile, refreshProfile } from '@/profile'
 import { setTheme, theme } from '@/theme'
 
 // Ta sama strona dla każdego egzaminu; mapę i przykładowy postęp podaje router. Zalogowany
@@ -90,6 +92,13 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => sheetObserver?.disconnect())
+
+// Aplikacja na telefonie leży otwarta w tle całymi dniami, więc o nową pracę domową pyta po powrocie.
+function onVisibility() {
+  if (!document.hidden) refreshProfile().catch(() => {})
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisibility))
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibility))
 
 // Przejście z menu na inny egzamin zostawia tę samą stronę, więc wybrana stacja z poprzedniej
 // mapy nie może przetrwać zmiany.
@@ -169,6 +178,11 @@ function closeOutside(event: MouseEvent) {
         @click="openDrawer"
       >
         <AppIcon name="menu" />
+        <NewsDot
+          v-if="profile?.new_homework"
+          class="exam-page__news"
+          label="nowa praca domowa"
+        />
       </button>
       <h1 class="exam-page__title" :style="{ '--marker-fill': `var(--exam-${exam.id})` }">
         <StationMarker :shape="exam.solid" class="exam-page__marker" />
@@ -235,6 +249,11 @@ function closeOutside(event: MouseEvent) {
           @click="expand"
         >
           <AppIcon name="chevron-right" />
+          <NewsDot
+            v-if="profile?.new_homework"
+            class="exam-page__news"
+            label="nowa praca domowa"
+          />
         </button>
         <StationPanel
           v-else-if="selected"
@@ -379,7 +398,14 @@ function closeOutside(event: MouseEvent) {
 }
 
 .exam-page__menu-button {
+  position: relative;
   margin-left: -0.625rem;
+}
+
+.exam-page__news {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
 }
 
 .exam-page__title {
@@ -581,6 +607,7 @@ function closeOutside(event: MouseEvent) {
 }
 
 .exam-side__bar {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: center;

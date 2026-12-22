@@ -22,6 +22,8 @@ export interface Profile extends ProfileSettings {
   is_tutor: boolean
   /** Uczeń z podpiętym korepetytorem, czyli ma stronę „Praca domowa”. */
   has_tutor: boolean
+  /** Korepetytor zadał coś, czego uczeń jeszcze nie widział na liście. */
+  new_homework: boolean
   exam_years: number[]
   exam_dates: Record<Exam['id'], string>
   /** Ile powtórek może przyjść jednego dnia przy wybranym daily_reviews; liczby zna backend. */
