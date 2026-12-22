@@ -101,7 +101,6 @@ const exam = EXAMS.find((item) => item.id === 'e8')!
 .drill__main :deep(.drill__task) {
   font-size: clamp(1.7rem, 1.2rem + 2.4vw, 2.8rem);
   font-weight: 750;
-  font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 

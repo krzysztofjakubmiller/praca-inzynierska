@@ -575,6 +575,11 @@ function print(grayscale: boolean, practice = false) {
     break-inside: avoid;
   }
 
+  /* Ćwiczenie może przejść na następną kartkę bez swojego przykładu. */
+  .theory__stop > .theory-practice {
+    break-inside: auto;
+  }
+
   .theory__stop h2 {
     break-after: avoid;
   }
@@ -607,6 +612,13 @@ function print(grayscale: boolean, practice = false) {
   .theory__solutions ol {
     margin: 0;
     padding-left: 1.2rem;
+  }
+
+  /* Rachunki pod kreską są wysokie i wąskie, więc stoją obok siebie. */
+  .theory__solutions ol:has(.katex-hline) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem 1.4rem;
   }
 }
 

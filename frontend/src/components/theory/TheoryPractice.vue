@@ -95,6 +95,15 @@ defineProps<{ practice: Practice; number: number }>()
     padding-top: 0.8rem;
   }
 
+  .theory-practice h3 {
+    break-after: avoid;
+  }
+
+  .theory-practice__example,
+  .theory-practice__exercise {
+    break-inside: avoid;
+  }
+
   .theory-practice__example {
     padding: 0.6rem 0.9rem;
     print-color-adjust: exact;

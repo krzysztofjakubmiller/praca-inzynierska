@@ -305,6 +305,12 @@ canvas {
   font-family: var(--font-sans);
 }
 
+/* Działania pod kreską zostają w czcionce KaTeX: jej cyfry są równej szerokości, więc kolumny się
+   zgadzają. W Mona Sans cyfry równej szerokości mają przekreślone zero. */
+:root[data-theme] .katex:has(.katex-hline, .underline-line) .mtable {
+  font-family: KaTeX_Main, serif;
+}
+
 :root[data-theme] .katex {
   font-size: 1.08em;
   font-weight: 600;
