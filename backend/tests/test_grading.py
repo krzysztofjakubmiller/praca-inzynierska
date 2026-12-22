@@ -66,6 +66,16 @@ def test_chat_grade_waits_until_the_question_is_answered(openrouter):
     assert "Uczeń: Bok ma 3." in sent[0]["messages"][1]["content"]
 
 
+def test_chat_grade_with_full_points_comes_without_more_questions(openrouter):
+    _, replies = openrouter
+    data = GOOD | {"points": 2, "missing": "", "question": "Jak to uzasadniasz?"}
+    replies["pierwszy"] = (200, answer(data))
+
+    result = grade_chat()
+
+    assert (result.question, result.points) == ("", 2)
+
+
 def test_chat_grade_comes_after_the_last_allowed_question(openrouter):
     sent, replies = openrouter
     replies["pierwszy"] = (200, answer(GOOD | {"missing": "pole", "question": "Ile wynosi pole?"}))
