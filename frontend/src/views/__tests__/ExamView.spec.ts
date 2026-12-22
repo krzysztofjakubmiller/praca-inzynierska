@@ -3,10 +3,10 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 
 import { setMapView } from '@/composables/useMapView'
+import { saveDiagnostic } from '@/diagnostic'
 import { BASIC_MAP, EXTENDED_MAP } from '@/maps'
-import { BASIC_DEMO_PROGRESS, BASIC_DEMO_SHEETS } from '@/maps/basic/demoProgress'
-import { EXTENDED_DEMO_PROGRESS, EXTENDED_DEMO_SHEETS } from '@/maps/extended/demoProgress'
-import type { DiagnosticSheets } from '@/maps/nextStep'
+import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
+import { EXTENDED_DEMO_PROGRESS } from '@/maps/extended/demoProgress'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { profile, type Profile } from '@/profile'
 import router from '@/router'
@@ -56,18 +56,15 @@ afterEach(() => {
 interface ExamProps {
   map: TopicMap
   progress: MapProgress<string>
-  sheets: DiagnosticSheets
 }
 
 const BASIC: ExamProps = {
   map: BASIC_MAP,
   progress: BASIC_DEMO_PROGRESS,
-  sheets: BASIC_DEMO_SHEETS,
 }
 const EXTENDED: ExamProps = {
   map: EXTENDED_MAP,
   progress: EXTENDED_DEMO_PROGRESS,
-  sheets: EXTENDED_DEMO_SHEETS,
 }
 
 // Domyślnie nikt nie jest zalogowany, więc mapa pokazuje przykładowy postęp.
@@ -239,10 +236,16 @@ describe('ExamView for a logged-in student', () => {
     expect(page.find('.next-step').text()).toBe('Kontynuuj · Potęgi')
   })
 
-  it('invites a new student to start instead of continuing', async () => {
+  it('sends a new student to the diagnostic sheet, and after it to the first topic', async () => {
     progressReply = { status: 200, body: { topics: {}, last_station: null } }
     const page = await render(true)
     await flushPromises()
-    expect(page.find('.next-step').text()).toBe('Zacznij · Logarytmy')
+    expect(page.find('.next-step').text()).toBe('Arkusz diagnostyczny')
+
+    page.unmount()
+    saveDiagnostic('matura-podstawowa', { answers: [], finished: true })
+    const later = await render(true)
+    await flushPromises()
+    expect(later.find('.next-step').text()).toBe('Zacznij · Logarytmy')
   })
 })

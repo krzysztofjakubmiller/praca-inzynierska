@@ -6,9 +6,9 @@ import { accountExamId, lastExam, rememberExam } from '@/lastExam'
 import { blockedClicks } from '@/landing2/survey'
 import { BASIC_MAP, E8_MAP, EXTENDED_MAP } from '@/maps'
 import { profile, profileExamId, refreshProfile } from '@/profile'
-import { BASIC_DEMO_PROGRESS, BASIC_DEMO_SHEETS } from '@/maps/basic/demoProgress'
-import { EXTENDED_DEMO_PROGRESS, EXTENDED_DEMO_SHEETS } from '@/maps/extended/demoProgress'
-import { E8_DEMO_PROGRESS, E8_DEMO_SHEETS } from '@/maps/e8/demoProgress'
+import { BASIC_DEMO_PROGRESS } from '@/maps/basic/demoProgress'
+import { EXTENDED_DEMO_PROGRESS } from '@/maps/extended/demoProgress'
+import { E8_DEMO_PROGRESS } from '@/maps/e8/demoProgress'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -366,21 +366,21 @@ const router = createRouter({
       path: '/matura-podstawowa',
       name: 'basic-matura',
       component: () => import('@/views/ExamView.vue'),
-      props: { map: BASIC_MAP, progress: BASIC_DEMO_PROGRESS, sheets: BASIC_DEMO_SHEETS },
+      props: { map: BASIC_MAP, progress: BASIC_DEMO_PROGRESS },
       meta: { title: 'Matura podstawowa', exam: 'matura-podstawowa' },
     },
     {
       path: '/matura-rozszerzona',
       name: 'extended-matura',
       component: () => import('@/views/ExamView.vue'),
-      props: { map: EXTENDED_MAP, progress: EXTENDED_DEMO_PROGRESS, sheets: EXTENDED_DEMO_SHEETS },
+      props: { map: EXTENDED_MAP, progress: EXTENDED_DEMO_PROGRESS },
       meta: { title: 'Matura rozszerzona', exam: 'matura-rozszerzona' },
     },
     {
       path: '/e8',
       name: 'e8-exam',
       component: () => import('@/views/ExamView.vue'),
-      props: { map: E8_MAP, progress: E8_DEMO_PROGRESS, sheets: E8_DEMO_SHEETS },
+      props: { map: E8_MAP, progress: E8_DEMO_PROGRESS },
       meta: { title: 'Egzamin ósmoklasisty', exam: 'e8' },
     },
     {
@@ -424,6 +424,13 @@ const router = createRouter({
       component: () => import('@/views/TheoryView.vue'),
       props: true,
       meta: { title: 'Teoria', guest: true },
+    },
+    {
+      path: '/:exam(matura-podstawowa)/arkusz-diagnostyczny',
+      name: 'diagnostic',
+      component: () => import('@/views/DiagnosticView.vue'),
+      props: true,
+      meta: { title: 'Arkusz diagnostyczny', public: true },
     },
     {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/praca-domowa',

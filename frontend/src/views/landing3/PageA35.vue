@@ -47,6 +47,11 @@ const DEMO_TEXT = tidy(
 )
 const DEMOS = [
   {
+    name: 'Arkusz diagnostyczny',
+    text: 'Dziesięć krótkich zadań z matury podstawowej i podpowiedź, od czego zacząć.',
+    to: '/matura-podstawowa/arkusz-diagnostyczny',
+  },
+  {
     name: 'Mapa tematów',
     text: 'Stacje, postęp i powtórki na dziś.',
     to: '/wizytowka3/a/mapa',

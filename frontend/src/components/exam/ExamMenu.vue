@@ -4,6 +4,8 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { logOut } from '@/account'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import { EXAM_PAGES, type Exam } from '@/config/exams'
+import { hasDiagnostic } from '@/diagnostic'
+import { isNew } from '@/news'
 import { myExams, profile } from '@/profile'
 
 // Ostatnio robiony temat; bez niego „Kontynuuj” nie ma dokąd prowadzić i znika z menu.
@@ -17,6 +19,7 @@ interface MenuItem {
   label: string
   to: RouteLocationRaw
   exam?: Exam
+  isNew?: boolean
 }
 
 // Dopóki te strony nie powstaną, pozycje menu prowadzą do strony „Wkrótce”.
@@ -66,7 +69,13 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
         label: 'Rozwiązane arkusze',
         to: { name: 'solved-sheets', params: { exam: exam.value } },
       },
-      soon('Arkusz diagnostyczny'),
+      hasDiagnostic(exam.value)
+        ? {
+            label: 'Arkusz diagnostyczny',
+            to: { name: 'diagnostic', params: { exam: exam.value } },
+            isNew: isNew('diagnostic'),
+          }
+        : soon('Arkusz diagnostyczny'),
       { label: 'Analiza arkuszy', to: { name: 'analysis', params: { exam: exam.value } } },
     ],
   },
@@ -150,6 +159,7 @@ async function leave() {
           >
             <StationMarker v-if="item.exam" :shape="item.exam.solid" class="exam-menu__marker" />
             {{ item.label }}
+            <span v-if="item.isNew" class="exam-menu__new" role="img" aria-label="nowość"></span>
           </RouterLink>
         </li>
         <li v-if="index === groups.length - 1">
@@ -219,6 +229,13 @@ async function leave() {
 
 .exam-menu__marker {
   font-size: 1.1rem;
+}
+
+.exam-menu__new {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--danger);
 }
 
 @media (pointer: fine) {

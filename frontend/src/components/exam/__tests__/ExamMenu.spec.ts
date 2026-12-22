@@ -1,7 +1,9 @@
 import { beforeAll, beforeEach, describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 
 import ExamMenu from '@/components/exam/ExamMenu.vue'
+import { markSeen } from '@/news'
 import { profile, type Profile } from '@/profile'
 import router from '@/router'
 
@@ -78,11 +80,15 @@ describe('ExamMenu', () => {
     expect(link?.attributes('href')).toBe('/panel')
   })
 
-  it('sends pages that do not exist yet to the coming soon page', async () => {
-    const link = (await render())
-      .findAll('a')
-      .find((item) => item.text() === 'Arkusz diagnostyczny')
-    expect(link?.attributes('href')).toBe('/wkrotce')
+  it('marks the diagnostic sheet as new until the student opens it', async () => {
+    const menu = await render()
+    const link = menu.findAll('a').find((item) => item.text() === 'Arkusz diagnostyczny')
+    expect(link?.attributes('href')).toBe('/matura-podstawowa/arkusz-diagnostyczny')
+    expect(menu.find('[aria-label="nowość"]').exists()).toBe(true)
+
+    markSeen('diagnostic')
+    await nextTick()
+    expect(menu.find('[aria-label="nowość"]').exists()).toBe(false)
   })
 
   it('opens reviews and random tasks of the same exam', async () => {

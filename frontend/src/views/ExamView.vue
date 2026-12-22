@@ -13,7 +13,6 @@ import { useMapView } from '@/composables/useMapView'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
-import type { DiagnosticSheets } from '@/maps/nextStep'
 import { examPercent } from '@/maps/progress'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
@@ -24,7 +23,6 @@ import { setTheme, theme } from '@/theme'
 const props = defineProps<{
   map: TopicMap
   progress: MapProgress<string>
-  sheets: DiagnosticSheets
 }>()
 
 const ownProgress = ref<MapProgress<string> | null>(null)
@@ -192,12 +190,7 @@ function closeOutside(event: MouseEvent) {
         >
           Legenda
         </button>
-        <NextStepButton
-          v-if="beside && !desktop"
-          :map="map"
-          :progress="shownProgress"
-          :sheets="sheets"
-        />
+        <NextStepButton v-if="beside && !desktop" :map="map" :progress="shownProgress" />
         <button
           type="button"
           class="icon-button exam-page__theme"
@@ -264,12 +257,7 @@ function closeOutside(event: MouseEvent) {
           >
             <AppIcon name="chevron-left" />
           </button>
-          <NextStepButton
-            class="exam-side__next"
-            :map="map"
-            :progress="shownProgress"
-            :sheets="sheets"
-          />
+          <NextStepButton class="exam-side__next" :map="map" :progress="shownProgress" />
           <ExamMenu :last-station="shownProgress.lastStation" />
         </div>
       </aside>
@@ -325,7 +313,6 @@ function closeOutside(event: MouseEvent) {
       class="exam-page__next"
       :map="map"
       :progress="shownProgress"
-      :sheets="sheets"
     />
 
     <dialog

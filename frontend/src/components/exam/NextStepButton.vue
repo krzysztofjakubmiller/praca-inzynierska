@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { nextStep, type DiagnosticSheets } from '@/maps/nextStep'
+import { hasDiagnostic, savedDiagnostic } from '@/diagnostic'
+import { nextStep } from '@/maps/nextStep'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { TASK_FORMS, plural } from '@/utils/plural'
 import { shortCount } from '@/utils/shortCount'
@@ -8,15 +9,15 @@ import { shortCount } from '@/utils/shortCount'
 const props = defineProps<{
   map: TopicMap
   progress?: MapProgress<string>
-  sheets: DiagnosticSheets
 }>()
 
-// Arkuszy jeszcze nie ma, więc arkusz diagnostyczny prowadzi do strony „Wkrótce”.
 const text = computed(() => {
-  const step = nextStep(props.map, props.progress, props.sheets)
+  const exam = props.map.examId
+  const waits = hasDiagnostic(exam) && !savedDiagnostic(exam).finished
+  const step = nextStep(props.map, props.progress, waits)
   if (step.kind === 'diagnostic') {
-    const label = step.first ? 'Arkusz diagnostyczny' : 'Kolejny arkusz diagnostyczny'
-    return { label, spoken: label, to: { name: 'coming-soon' } }
+    const label = 'Arkusz diagnostyczny'
+    return { label, spoken: label, to: { name: 'diagnostic', params: { exam } } }
   }
   if (step.kind === 'reviews') {
     return {

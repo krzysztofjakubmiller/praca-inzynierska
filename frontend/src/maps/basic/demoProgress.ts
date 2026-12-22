@@ -1,5 +1,4 @@
 import { daysAgo } from '@/utils/daysAgo'
-import type { DiagnosticSheets } from '../nextStep'
 import type { MapProgress } from '../types'
 import type { BasicStationId } from './graph'
 
@@ -130,6 +129,3 @@ export const BASIC_DEMO_PROGRESS: MapProgress<BasicStationId> = {
     },
   },
 }
-
-// Ten sam uczeń zrobił już pierwszy arkusz diagnostyczny, a kolejny wypada za dwa tygodnie.
-export const BASIC_DEMO_SHEETS: DiagnosticSheets = { last: daysAgo(20), next: daysAgo(-14) }

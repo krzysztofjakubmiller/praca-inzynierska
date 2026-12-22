@@ -1,5 +1,4 @@
 import { daysAgo } from '@/utils/daysAgo'
-import type { DiagnosticSheets } from '../nextStep'
 import type { MapProgress } from '../types'
 import type { ExtendedStationId } from './graph'
 
@@ -80,6 +79,3 @@ export const EXTENDED_DEMO_PROGRESS: MapProgress<ExtendedStationId> = {
     },
   },
 }
-
-// Pierwszy arkusz diagnostyczny zrobiony, kolejny wypada za trzy tygodnie.
-export const EXTENDED_DEMO_SHEETS: DiagnosticSheets = { last: daysAgo(10), next: daysAgo(-21) }
