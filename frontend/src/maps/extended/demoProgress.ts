@@ -63,12 +63,19 @@ export const EXTENDED_DEMO_PROGRESS: MapProgress<ExtendedStationId> = {
       recent: { attempts: 11, correct: 8 },
       lastActivity: daysAgo(0),
     },
-    planimetria: {
-      total: 34,
+    'trojkaty-i-czworokaty': {
+      total: 17,
       done: 8,
       due: 7,
       recent: { attempts: 8, correct: 3 },
       lastActivity: daysAgo(3),
+    },
+    okregi: {
+      total: 20,
+      done: 3,
+      due: 0,
+      recent: { attempts: 3, correct: 2 },
+      lastActivity: daysAgo(6),
     },
     'geometria-analityczna': {
       total: 26,

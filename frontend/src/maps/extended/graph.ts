@@ -87,11 +87,17 @@ const stations = {
     description:
       'Proste i okręgi w układzie współrzędnych: odległość punktu od prostej, wzajemne położenie okręgów i styczne.',
   },
-  planimetria: {
-    name: 'Planimetria',
+  'trojkaty-i-czworokaty': {
+    name: 'Trójkąty i czworokąty',
     difficulty: 3,
     description:
-      'Twierdzenie sinusów i cosinusów, okręgi wpisane i opisane, podobieństwo. Do tego zadania typu „wykaż, że”, w których uzasadniasz własności figur.',
+      'Podobieństwo, stosunek pól oraz twierdzenia sinusów i cosinusów. Często trzeba wykazać własność figury, a nie tylko coś obliczyć.',
+  },
+  okregi: {
+    name: 'Okręgi',
+    difficulty: 3,
+    description:
+      'Okręgi wpisane i opisane, styczne i kąty w okręgu. W czworokątach z okręgiem korzystasz z sum boków albo sum kątów.',
   },
   stereometria: {
     name: 'Stereometria',
@@ -141,7 +147,13 @@ const lines: Line<ExtendedStationId>[] = [
     id: 'geometryczna',
     name: 'Geometryczna',
     color: 4,
-    stations: ['geometria-analityczna', 'optymalizacja', 'planimetria', 'stereometria'],
+    stations: [
+      'geometria-analityczna',
+      'optymalizacja',
+      'trojkaty-i-czworokaty',
+      'okregi',
+      'stereometria',
+    ],
   },
 ]
 

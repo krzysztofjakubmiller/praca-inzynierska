@@ -17,8 +17,9 @@ export const EXTENDED_LAYOUT: MapLayout<ExtendedStationId> = {
     'geometria-analityczna': { x: 0, y: 9 },
     pochodna: { x: 1, y: 9 },
     optymalizacja: { x: 1, y: 10 },
-    planimetria: { x: 2, y: 11 },
-    stereometria: { x: 2, y: 12 },
+    'trojkaty-i-czworokaty': { x: 2, y: 11 },
+    okregi: { x: 2, y: 12 },
+    stereometria: { x: 2, y: 13 },
   },
   labels: {
     'wzory-vieta': { landscape: 'above' },

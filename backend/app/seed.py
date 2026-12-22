@@ -68,8 +68,9 @@ TOPICS = {
         "geometria-analityczna": "Geometria analityczna",
         "pochodna": "Pochodna",
         "optymalizacja": "Optymalizacja",
-        "planimetria": "Planimetria",
+        "trojkaty-i-czworokaty": "Trójkąty i czworokąty",
         "stereometria": "Stereometria",
+        "okregi": "Okręgi",
     },
     "e8": {
         "katy-i-symetria": "Kąty",

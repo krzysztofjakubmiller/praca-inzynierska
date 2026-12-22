@@ -38,7 +38,7 @@ def test_last_mentioned_page_counts(session):
 
 def test_extended_formulas_are_set_apart_only_in_basic_matura(session):
     basic = card(session, "planimetria")
-    extended = card(session, "planimetria", exam="matura-rozszerzona")
+    extended = card(session, "trojkaty-i-czworokaty", exam="matura-rozszerzona")
 
     assert "twierdzenie sinusów (strona 15, trzecia ramka od góry)" in basic
     assert "Zakres rozszerzony" not in extended

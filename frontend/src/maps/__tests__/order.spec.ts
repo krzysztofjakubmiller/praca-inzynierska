@@ -69,7 +69,8 @@ describe('listOrder for the extended matura', () => {
       'Kombinatoryka',
       'Rachunek prawdopodobieństwa',
       'Geometria analityczna',
-      'Planimetria',
+      'Trójkąty i czworokąty',
+      'Okręgi',
       'Stereometria',
     ])
   })
