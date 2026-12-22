@@ -56,6 +56,25 @@ type = "tekst"
 text = 'Oprocentowanie wzrosło z $4\%$ do $5\%$: to wzrost o $1$ punkt procentowy, ale o $25\%$, bo $1$ to ćwierć z $4$.'
 
 [[sections]]
+title = 'Lokata: szukam oprocentowania'
+short = 'Szukam p'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Zwykłe działanie liczę zgodnie z kolejnością działań. Rozwiązując równanie z niewiadomą, idę od końca.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Na lokatę z roczną kapitalizacją wpłacono $60\,000$ zł. Po $2$ latach było na niej $67\,925{,}76$ zł. Jakie było oprocentowanie w skali roku?'
+steps = [
+  'Wstawiam do wzoru: $67\,925{,}76=60\,000\left(1+\dfrac{p}{100}\right)^2$.',
+  'Dzielę przez $60\,000$: $1{,}132096=\left(1+\dfrac{p}{100}\right)^2$.',
+  'Pierwiastkuję: $1{,}064=1+\dfrac{p}{100}$.',
+  'Odejmuję $1$: $0{,}064=\dfrac{p}{100}$. Mnożę przez $100$.',
+]
+answer = '$6{,}4\%$'
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -112,3 +131,24 @@ steps = [
   '$40\%$ to $0{,}4$.',
   '$0{,}4\cdot70=28$',
 ]
+
+[[practice]]
+title = 'Lokata: szukam oprocentowania'
+task = 'Odsetki doliczano raz w roku. Oblicz oprocentowanie w skali roku.'
+items = [
+  { content = 'Wpłata $1000$ zł, po $2$ latach $1102{,}50$ zł.', solution = '$1102{,}50:1000=1{,}1025$, $\sqrt{1{,}1025}=1{,}05$, więc $p=5\%$.' },
+  { content = 'Wpłata $2000$ zł, po $2$ latach $2420$ zł.', solution = '$2420:2000=1{,}21$, $\sqrt{1{,}21}=1{,}1$, więc $p=10\%$.' },
+  { content = 'Wpłata $5000$ zł, po $2$ latach $5408$ zł.', solution = '$5408:5000=1{,}0816$, $\sqrt{1{,}0816}=1{,}04$, więc $p=4\%$.' },
+  { content = 'Wpłata $4000$ zł, po $2$ latach $4243{,}60$ zł.', solution = '$4243{,}60:4000=1{,}0609$, $\sqrt{1{,}0609}=1{,}03$, więc $p=3\%$.' },
+  { content = 'Wpłata $1000$ zł, po $3$ latach $1331$ zł.', solution = '$1331:1000=1{,}331$, $\sqrt[3]{1{,}331}=1{,}1$, więc $p=10\%$.' },
+  { content = 'Wpłata $8000$ zł, po $2$ latach $8405$ zł.', solution = '$8405:8000=1{,}050625$, $\sqrt{1{,}050625}=1{,}025$, więc $p=2{,}5\%$.' },
+]
+
+[practice.example]
+task = 'Wpłata $3000$ zł, po $2$ latach $3370{,}80$ zł.'
+steps = [
+  'Dzielę przez wpłatę: $3370{,}80:3000=1{,}1236$.',
+  'Dwa lata, więc pierwiastek: $\sqrt{1{,}1236}=1{,}06$.',
+  '$1{,}06=1+\dfrac{p}{100}$, więc $\dfrac{p}{100}=0{,}06$.',
+]
+answer = '$6\%$'

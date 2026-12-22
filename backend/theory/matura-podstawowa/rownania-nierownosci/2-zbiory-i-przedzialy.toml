@@ -11,6 +11,7 @@ head = ["na osi", "nawias", "liczba należy?"]
 rows = [
   ["pełna kropka", '$\langle$ albo $\rangle$', "tak"],
   ["pusta kropka", '$($ albo $)$', "nie"],
+  ["same pełne kropki, bez kreski", 'klamra $\{2; 4\}$', "tylko te konkretne liczby"],
   ['strzałka do $\pm\infty$', '$($ albo $)$', "nieskończoność nie jest liczbą"],
 ]
 
@@ -94,3 +95,23 @@ steps = [
   '„Jednocześnie” to część wspólna.',
   'Od $-1$ (pusta) do $3$ (pełna).',
 ]
+
+[[practice]]
+title = 'Klamra czy przedział'
+task = 'Zapisz zbiór: klamrą albo przedziałem.'
+items = [
+  { content = 'Liczby większe od $2$ i mniejsze od $4$.', solution = '$(2; 4)$. Pusta kropka na obu końcach.' },
+  { content = 'Tylko liczby $2$ i $4$.', solution = '$\{2; 4\}$. Dwie konkretne liczby.' },
+  { content = 'Liczby całkowite większe od $2$ i mniejsze od $6$.', solution = '$\{3; 4; 5\}$' },
+  { content = 'Liczby od $-1$ do $3$, razem z $-1$ i bez $3$.', solution = '$\langle -1; 3)$' },
+  { content = 'Rozwiązania równania $x^2=25$.', solution = '$\{-5; 5\}$' },
+  { content = 'Rozwiązania nierówności $x\ge5$.', solution = '$\langle 5; \infty)$' },
+]
+
+[practice.example]
+task = 'Zapisz rozwiązania równania $(x-1)(x+3)=0$ oraz nierówności $-3\le x\le1$.'
+steps = [
+  'Równanie: $x=1$ lub $x=-3$. To dwie konkretne liczby, więc klamra.',
+  'Nierówność: wszystkie liczby od $-3$ do $1$ razem z końcami, więc przedział.',
+]
+answer = '$\{-3; 1\}$ oraz $\langle -3; 1\rangle$'

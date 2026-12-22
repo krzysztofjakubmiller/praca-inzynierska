@@ -60,6 +60,22 @@ steps = [
 answer = '$\dfrac{x-3}{2}$ dla $x\ne-3$'
 
 [[sections]]
+title = 'Mnożenie liter'
+short = 'Litery'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Gdy mnożę wyrazy o tej samej podstawie, potęgi się dodają: $x^m\cdot x^n=x^{m+n}$. Domyślnie $x=x^1$. Liczby mnożę z liczbami.'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$x^3\cdot x^5=x^{3+5}=x^8$',
+  '$2xyz\cdot5x^3z=(2\cdot5)\,x^{1+3}y^1z^{1+1}=10x^4yz^2$',
+  '$7x\cdot2y=14xy$: różne litery, więc nie dodaję potęg, tylko zapisuję je obok siebie.',
+]
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -117,3 +133,23 @@ steps = [
   'Mianownik nie może być zerem: $3x-6=0$.',
   '$x=2$',
 ]
+
+[[practice]]
+title = 'Mnożenie liter'
+task = 'Wykonaj mnożenie.'
+items = [
+  { content = '$3x^2\cdot 4x^5$', solution = '$12x^7$.' },
+  { content = '$2ab\cdot 7a^3b$', solution = '$14a^4b^2$.' },
+  { content = '$5x\cdot 3y$', solution = '$15xy$. Różne litery, więc zapisuję je obok siebie.' },
+  { content = '$-2x^3y\cdot 6xy^4$', solution = '$-12x^4y^5$.' },
+  { content = '$4xyz\cdot 3y^2z^3$', solution = '$12xy^3z^4$.' },
+  { content = '$-a^2b\cdot (-5ab^2)$', solution = '$5a^3b^3$.' },
+]
+
+[practice.example]
+task = 'Oblicz $2xyz\cdot5x^3z$.'
+steps = [
+  'Liczby z liczbami: $2\cdot5=10$.',
+  '$x$ z $x$: $x^1\cdot x^3=x^4$. $z$ z $z$: $z^1\cdot z^1=z^2$. $y$ jest jeden, więc zostaje.',
+]
+answer = '$10x^4yz^2$'

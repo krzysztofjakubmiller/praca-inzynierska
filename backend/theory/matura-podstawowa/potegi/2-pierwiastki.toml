@@ -52,6 +52,27 @@ items = [
 ]
 
 [[sections]]
+title = 'Nawias razy nawias'
+short = 'Nawiasy'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Mnożę każdy wyraz z pierwszego nawiasu przez każdy z drugiego. Zawsze wychodzą $4$ składniki.',
+  'Znak minus idzie razem z liczbą, która stoi za nim.',
+  'Dodaję tylko takie same rzeczy: liczby do liczb, $\sqrt6$ do $\sqrt6$, tak jak $5x+9x=14x$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $(\sqrt3+2)(\sqrt3-1)$.'
+steps = [
+  '$\sqrt3\cdot\sqrt3-\sqrt3+2\sqrt3-2$, a $\sqrt3\cdot\sqrt3=3$.',
+  '$3-\sqrt3+2\sqrt3-2$: liczby osobno, pierwiastki osobno.',
+]
+answer = '$1+\sqrt3$'
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -110,3 +131,23 @@ steps = [
   'Mianownik: $(\sqrt3)^2-1^2=2$. Licznik: $2(\sqrt3-1)$.',
   '$\dfrac{2(\sqrt3-1)}{2}=\sqrt3-1$',
 ]
+
+[[practice]]
+title = 'Nawias razy nawias'
+task = 'Wymnóż i uprość.'
+items = [
+  { content = '$(\sqrt2+3)(\sqrt2-1)$', solution = '$2-\sqrt2+3\sqrt2-3=-1+2\sqrt2$' },
+  { content = '$(2+\sqrt3)(1+\sqrt3)$', solution = '$2+2\sqrt3+\sqrt3+3=5+3\sqrt3$' },
+  { content = '$(\sqrt7-2)(\sqrt7+2)$', solution = '$7+2\sqrt7-2\sqrt7-4=3$' },
+  { content = '$(\sqrt6-2)(\sqrt6+1)$', solution = '$6+\sqrt6-2\sqrt6-2=4-\sqrt6$' },
+  { content = '$(\sqrt3+\sqrt2)(2\sqrt3-\sqrt2)$', solution = '$6-\sqrt6+2\sqrt6-2=4+\sqrt6$' },
+  { content = '$(2\sqrt3+\sqrt5)(\sqrt3+2\sqrt5)$', solution = '$6+4\sqrt{15}+\sqrt{15}+10=16+5\sqrt{15}$' },
+]
+
+[practice.example]
+task = 'Oblicz $(\sqrt5-\sqrt3)(\sqrt5+\sqrt3)$.'
+steps = [
+  'Każdy z każdym: $5+\sqrt{15}-\sqrt{15}-3$.',
+  'Środkowe składniki się skracają, bo mają przeciwne znaki.',
+]
+answer = '$2$'

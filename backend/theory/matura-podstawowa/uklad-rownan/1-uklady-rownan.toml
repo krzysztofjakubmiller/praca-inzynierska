@@ -50,6 +50,24 @@ steps = [
 answer = '$x=3$, $y=2$'
 
 [[sections]]
+title = 'Gdy wychodzi x do kwadratu'
+short = 'Z kwadratem'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Robię tak samo jak przy podstawianiu. Gdy wyjdzie $x^2$, liczę $\Delta$ i zwykle są dwa wyniki. Dla każdego wyniku wracam i liczę drugą literę.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Rozwiąż układ $\begin{cases} x^2=2y \\ x+y=4 \end{cases}$'
+steps = [
+  'Z drugiego równania: $y=4-x$. Wstawiam w nawiasie: $x^2=2(4-x)$.',
+  '$x^2+2x-8=0$, $\Delta=36$, więc $x=2$ lub $x=-4$.',
+  'Dla $x=2$: $y=4-2=2$. Dla $x=-4$: $y=4+4=8$.',
+]
+answer = '$x=2$, $y=2$ lub $x=-4$, $y=8$'
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -109,3 +127,24 @@ steps = [
   'Z pierwszego $y=40-2x$. Wstawiam: $x+3(40-2x)=70$, czyli $x+120-6x=70$.',
   '$-5x=-50$, $x=10$, więc $y=40-20=20$.',
 ]
+
+[[practice]]
+title = 'Gdy wychodzi kwadrat'
+task = 'Rozwiąż układ równań.'
+items = [
+  { content = '$\begin{cases} y=x^2 \\ y=x+6 \end{cases}$', solution = '$x^2-x-6=0$, $\Delta=25$. $x=3$, $y=9$ lub $x=-2$, $y=4$.' },
+  { content = '$\begin{cases} y=x^2-3 \\ y=2x \end{cases}$', solution = '$x^2-2x-3=0$, $\Delta=16$. $x=3$, $y=6$ lub $x=-1$, $y=-2$.' },
+  { content = '$\begin{cases} x^2=4y \\ x+2y=12 \end{cases}$', solution = '$4y=24-2x$, więc $x^2+2x-24=0$, $\Delta=100$. $x=4$, $y=4$ lub $x=-6$, $y=9$.' },
+  { content = '$\begin{cases} y^2=3x \\ x+y=6 \end{cases}$', solution = '$x=6-y$, więc $y^2+3y-18=0$, $\Delta=81$. $x=12$, $y=-6$ lub $x=3$, $y=3$.' },
+  { content = '$\begin{cases} xy=12 \\ y=x+1 \end{cases}$', solution = '$x^2+x-12=0$, $\Delta=49$. $x=3$, $y=4$ lub $x=-4$, $y=-3$.' },
+  { content = '$\begin{cases} y=x^2+1 \\ y=2x \end{cases}$', solution = '$x^2-2x+1=0$, $\Delta=0$, jedno rozwiązanie. $x=1$, $y=2$.' },
+]
+
+[practice.example]
+task = 'Rozwiąż układ $\begin{cases} y=x^2 \\ y=3x-2 \end{cases}$'
+steps = [
+  '$y$ jest wyliczony, wstawiam: $x^2=3x-2$, czyli $x^2-3x+2=0$.',
+  '$\Delta=9-8=1$, więc $x=1$ lub $x=2$.',
+  'Dla $x=1$: $y=1$. Dla $x=2$: $y=4$.',
+]
+answer = '$x=1$, $y=1$ lub $x=2$, $y=4$'

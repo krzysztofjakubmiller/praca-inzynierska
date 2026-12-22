@@ -55,6 +55,7 @@ type = "lista"
 items = [
   'Zbiór wartości to igreki, a nie iksy. Największa wartość to liczba $y$, a nie punkt.',
   'Pusta kropka na końcu: ta liczba nie należy do dziedziny, więc nawias okrągły.',
+  'Miejsce zerowe nie jest ani dodatnie, ani ujemne. Przy wartościach dodatnich i ujemnych daję przy nim nawias okrągły.',
   'Odcinek poziomy to funkcja stała: nie rośnie i nie maleje.',
   'Przedziały monotoniczności podajesz w iksach, nawet jeśli pytanie brzmi „gdzie rośnie”.',
 ]
@@ -103,3 +104,24 @@ steps = [
   'Wstawiam $5$ w miejsce $x$: $f(5)=2\cdot 5-6$.',
   '$10-6=4$.',
 ]
+
+[[practice]]
+title = 'Wartości dodatnie i ujemne'
+task = 'Dziedziną funkcji są wszystkie liczby rzeczywiste. Zapisz, dla jakich $x$ wartości są dodatnie, a dla jakich ujemne.'
+items = [
+  { content = 'Miejsca zerowe to $1$ i $4$. Między nimi wykres jest pod osią $x$, poza nimi nad osią.', solution = 'Dodatnie: $x\in (-\infty; 1)\cup(4; \infty)$. Ujemne: $x\in (1; 4)$.' },
+  { content = 'Miejsca zerowe to $-3$ i $2$. Między nimi wykres jest nad osią $x$, poza nimi pod osią.', solution = 'Dodatnie: $x\in (-3; 2)$. Ujemne: $x\in (-\infty; -3)\cup(2; \infty)$.' },
+  { content = 'Miejsca zerowe to $-5$ i $-1$. Między nimi wykres jest pod osią $x$, poza nimi nad osią.', solution = 'Dodatnie: $x\in (-\infty; -5)\cup(-1; \infty)$. Ujemne: $x\in (-5; -1)$.' },
+  { content = 'Miejsca zerowe to $0$ i $6$. Między nimi wykres jest nad osią $x$, poza nimi pod osią.', solution = 'Dodatnie: $x\in (0; 6)$. Ujemne: $x\in (-\infty; 0)\cup(6; \infty)$.' },
+  { content = 'Funkcja $f(x)=2x-6$.', solution = 'Miejsce zerowe $3$. Dodatnie: $x\in(3; \infty)$. Ujemne: $x\in(-\infty; 3)$.' },
+  { content = 'Funkcja $f(x)=-x+4$.', solution = 'Miejsce zerowe $4$. Dodatnie: $x\in(-\infty; 4)$. Ujemne: $x\in(4; \infty)$.' },
+]
+
+[practice.example]
+task = 'Miejsca zerowe to $-2$ i $3$. Między nimi wykres jest pod osią $x$, poza nimi nad osią.'
+steps = [
+  'Dodatnie są tam, gdzie wykres jest nad osią: na lewo od $-2$ i na prawo od $3$.',
+  'Ujemne są między miejscami zerowymi.',
+  'Miejsce zerowe nie należy do żadnego z tych zbiorów, więc wszędzie nawias okrągły.',
+]
+answer = 'dodatnie: $(-\infty; -2)\cup(3; \infty)$, ujemne: $(-2; 3)$'
