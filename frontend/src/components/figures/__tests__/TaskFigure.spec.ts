@@ -535,6 +535,7 @@ describe('TaskFigure', () => {
       Number(bars[0]!.attributes('width')),
     )
     expect(wrapper.findAll('.bar-chart__grid path')).toHaveLength(14)
+    expect(wrapper.find('.bar-chart__grid--main').exists()).toBe(false)
   })
 
   it('draws unnumbered grid lines between the numbered ones', () => {
@@ -548,6 +549,7 @@ describe('TaskFigure', () => {
     })
 
     expect(wrapper.findAll('.bar-chart__grid path')).toHaveLength(26)
+    expect(wrapper.findAll('.bar-chart__grid--main path')).toHaveLength(6)
     expect(wrapper.findAll('.bar-chart__text--number')).toHaveLength(6)
   })
 

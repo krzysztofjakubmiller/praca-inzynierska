@@ -411,6 +411,11 @@ onMounted(load)
   margin-inline: auto;
 }
 
+/* Cienkie linie są w druku ciemniejsze niż na ekranie, więc linie z liczbą też muszą być. */
+.print-sheet__figure :deep(.bar-chart__grid--main) {
+  stroke: #777;
+}
+
 .print-sheet__figure :deep(.table-figure table) {
   font-size: 10pt;
 }

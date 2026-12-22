@@ -133,11 +133,10 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
       </text>
 
       <g class="bar-chart__grid">
-        <path
-          v-for="tick in [...minorTicks, ...ticks]"
-          :key="tick"
-          :d="`M${x(tick)} ${top} V${top + plotHeight}`"
-        />
+        <path v-for="tick in minorTicks" :key="tick" :d="`M${x(tick)} ${top} V${top + plotHeight}`" />
+      </g>
+      <g class="bar-chart__grid" :class="{ 'bar-chart__grid--main': minorTicks.length }">
+        <path v-for="tick in ticks" :key="tick" :d="`M${x(tick)} ${top} V${top + plotHeight}`" />
       </g>
       <text
         v-for="tick in ticks"
@@ -205,11 +204,10 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
       </text>
 
       <g class="bar-chart__grid">
-        <path
-          v-for="tick in [...minorTicks, ...ticks]"
-          :key="tick"
-          :d="`M${left} ${y(tick)} H${left + plotWidth}`"
-        />
+        <path v-for="tick in minorTicks" :key="tick" :d="`M${left} ${y(tick)} H${left + plotWidth}`" />
+      </g>
+      <g class="bar-chart__grid" :class="{ 'bar-chart__grid--main': minorTicks.length }">
+        <path v-for="tick in ticks" :key="tick" :d="`M${left} ${y(tick)} H${left + plotWidth}`" />
       </g>
       <text
         v-for="tick in ticks"
@@ -309,6 +307,13 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
   stroke-width: 1;
 }
 
+/* Przy gęstej siatce linie z liczbą są mocniejsze, żeby na telefonie dało się przeprowadzić
+   wzrok od słupka do osi. */
+.bar-chart__grid--main {
+  stroke: color-mix(in srgb, currentColor 38%, var(--surface));
+  stroke-width: 1.3;
+}
+
 .bar-chart__axis {
   fill: none;
   stroke: currentColor;
@@ -316,12 +321,10 @@ const number = (value: number) => String(Math.round(value * 100) / 100).replace(
 }
 
 .bar-chart__bar {
-  fill: var(--figure-color, currentColor);
-  fill-opacity: 0.75;
+  fill: color-mix(in srgb, var(--figure-color, currentColor) 75%, var(--surface));
 }
 
 .bar-chart__bar--outlined {
-  fill-opacity: 1;
   stroke: currentColor;
   stroke-width: 1;
 }
