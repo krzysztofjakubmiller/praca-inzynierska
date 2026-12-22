@@ -164,10 +164,13 @@ async function addPhoto(file: File) {
   }
 }
 
+// Serwer przyjmuje 20 wiadomości. Nieparzysta liczba ostatnich zaczyna się od pytania ucznia.
+const HISTORY = 19
+
 // Obraz idzie tylko z pytaniem, przy którym go dołączono. W historii zostaje o nim
 // wzmianka, bo bez niej Konduktor przy następnym pytaniu uznawał, że żadnego obrazu nie było.
 function history(list: Shown[]): ChatMessage[] {
-  return list.map(({ role, content, attachment }) => {
+  return list.slice(-HISTORY).map(({ role, content, attachment }) => {
     if (!attachment) return { role, content }
     const note = attachment.preview ? '(Dołączone zdjęcie.)' : '(Dołączony obraz tablicy.)'
     return { role, content: content ? `${note}\n${content}` : note }

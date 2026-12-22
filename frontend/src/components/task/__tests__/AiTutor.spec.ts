@@ -228,6 +228,22 @@ describe('AiTutor', () => {
     expect(wrapper.text()).toContain('Dołączona tablica')
   })
 
+  it('sends only the end of a long conversation, because the server takes 20 messages', async () => {
+    const fetch = serverAnswers(
+      ...Array.from({ length: 12 }, (_, i) =>
+        stream(['delta', { text: `Odpowiedź ${i}` }], ['done', { request_id: i }]),
+      ),
+    )
+    const wrapper = mount(AiTutor, { props })
+
+    for (let i = 0; i < 12; i++) await askQuestion(wrapper, `Pytanie ${i}`)
+
+    const { messages } = JSON.parse(fetch.mock.calls[11]![1]!.body as string)
+    expect(messages).toHaveLength(19)
+    expect(messages[0]).toEqual({ role: 'user', content: 'Pytanie 2' })
+    expect(messages[18]).toEqual({ role: 'user', content: 'Pytanie 11' })
+  })
+
   it('keeps a note about an earlier board in the history, so the tutor knows it saw one', async () => {
     const fetch = serverAnswers(
       stream(['delta', { text: 'Widzę 2137.' }], ['done', { request_id: 1 }]),
