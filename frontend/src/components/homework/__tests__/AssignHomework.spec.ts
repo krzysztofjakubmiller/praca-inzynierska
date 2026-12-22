@@ -203,4 +203,22 @@ describe('zmiana zadanej pracy', () => {
     expect(view.find('.assign__actions').text()).toBe('Zadaj')
     expect(view.find('textarea').element.value).toBe('')
   })
+
+  it('sama pokazuje nowy postęp ucznia', async () => {
+    vi.useFakeTimers()
+    vi.mocked(tutorApi.homework).mockResolvedValue([
+      { ...work, kind: 'temat', tasks: [], total: 5 },
+    ])
+    const view = await open(LESSON)
+    expect(view.text()).toContain('0 z 5 zadań')
+
+    vi.mocked(tutorApi.homework).mockResolvedValue([
+      { ...work, kind: 'temat', tasks: [], total: 5, done: 2, correct: 1 },
+    ])
+    await vi.advanceTimersByTimeAsync(30_000)
+
+    expect(view.text()).toContain('2 z 5 zadań, 1 dobrze')
+    view.unmount()
+    vi.useRealTimers()
+  })
 })

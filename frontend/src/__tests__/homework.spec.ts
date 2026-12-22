@@ -85,7 +85,9 @@ describe('postęp i link', () => {
     expect(progressText(work)).toBe('4 z 10 zadań, 3 dobrze')
     expect(progressText({ ...work, done: 12, correct: 9 })).toBe('12 zadań, 9 dobrze')
     expect(progressText({ ...work, kind: 'notatka', done: 2, total: 5 })).toBe('2 z 5 ćwiczeń')
-    expect(progressText({ ...work, kind: 'arkusz' })).toBe('Jeszcze nieoddany')
+    const sheet = { ...work, kind: 'arkusz' as const }
+    expect(progressText({ ...sheet, done: 0, total: null })).toBe('Jeszcze nieoddany')
+    expect(progressText(sheet)).toBe('W trakcie: 4 z 10 zadań, 3 dobrze')
     const result = { id: 7, points: 31, max_points: 50 }
     expect(progressText({ ...work, kind: 'arkusz', result })).toBe('Wynik: 31 z 50 pkt (62%)')
   })

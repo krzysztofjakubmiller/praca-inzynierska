@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import HomeworkList from '@/components/homework/HomeworkList.vue'
 import TaskPicker from '@/components/homework/TaskPicker.vue'
 import { EXAMS } from '@/config/exams'
@@ -143,6 +143,20 @@ onMounted(() =>
     works.value = await tutorApi.homework(props.student.id)
   }),
 )
+
+// Postęp ucznia widać bez odświeżania strony. Nieudane pobranie poczeka na następne.
+async function refresh() {
+  if (document.hidden) return
+  const shown = works.value
+  try {
+    const fresh = await tutorApi.homework(props.student.id)
+    // W międzyczasie korepetytor mógł coś zadać albo zmienić.
+    if (works.value === shown) works.value = fresh
+  } catch {}
+}
+
+const timer = window.setInterval(refresh, 30_000)
+onBeforeUnmount(() => clearInterval(timer))
 
 function saveLesson() {
   return attempt(async () => {

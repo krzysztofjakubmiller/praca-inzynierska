@@ -160,6 +160,34 @@ def test_sheet_is_done_after_handing_in(client, tutor, linked, sheet):
     assert item["result"] == {"id": response.json()["id"], "points": 1, "max_points": 50}
 
 
+def test_started_sheet_shows_checked_tasks(client, tutor, linked, sheet):
+    path = f"/api/sheets/{EXAM}/{KEY_2025}"
+    started = (datetime.now(UTC) - timedelta(minutes=30)).isoformat()
+    first, second = sheet[:2]
+    assign(client, tutor, linked, kind="arkusz", item_key=KEY_2025)
+
+    def check(attempt_id, task, answer):
+        body = {
+            "started_at": started,
+            "attempt_id": attempt_id,
+            "answer": {"task_id": task.id, "answer": answer, "seconds": 60},
+        }
+        return client.post(f"{path}/sprawdz", json=body, headers=linked[1]).json()["attempt_id"]
+
+    attempt = check(None, first, first.answer)
+    wrong = next(letter for letter in "AB" if letter != second.answer)
+    check(attempt, second, wrong)
+
+    [item] = client.get(address(linked), headers=tutor[1]).json()
+    assert (item["done"], item["correct"], item["total"]) == (2, 1, item["sheet"]["tasks"])
+    assert (item["finished"], item["result"]) == (False, None)
+
+    body = {"started_at": started, "attempt_id": attempt, "paused_seconds": 0, "answers": []}
+    client.post(path, json=body, headers=linked[1])
+    [item] = homework(client, linked)
+    assert (item["finished"], item["result"]["points"], item["total"]) == (True, 1, None)
+
+
 def test_unfinished_with_nearest_deadline_goes_first(client, tutor, linked):
     note = {"kind": "notatka", "item_key": NOTE}
     assign(client, tutor, linked, **note, message="bez terminu")

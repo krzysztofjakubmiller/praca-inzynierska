@@ -139,45 +139,57 @@ def find_sheet(session: Session, student: Account, work: Homework) -> dict:
     raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
 
 
-def last_attempt(session: Session, student: Account, work: Homework, sheet: dict):
+# Zapytanie o podejścia ucznia do zadanego arkusza.
+def sheet_attempts(student: Account, work: Homework, sheet: dict):
     query = (
         select(SheetAttempt)
         .join(Exam, Exam.id == SheetAttempt.exam_id)
-        .where(
-            SheetAttempt.account_id == student.id,
-            SheetAttempt.finished_at >= work.created_at,
-            Exam.code == work.exam,
-        )
-        .order_by(SheetAttempt.finished_at.desc())
+        .where(SheetAttempt.account_id == student.id, Exam.code == work.exam)
     )
     if sheet.get("check"):
-        return session.scalar(query.where(SheetAttempt.check_sheet == sheet["check"]).limit(1))
+        return query.where(SheetAttempt.check_sheet == sheet["check"])
     # Arkusz ułożony w panelu ma tytuł, a arkusz CKE rozpoznaje się po źródle i dacie.
     if "title" in sheet:
-        return session.scalar(query.where(SheetAttempt.composition_key == work.item_key).limit(1))
-    return session.scalar(
-        query.join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id)
-        .where(
-            SourceKind.name == sheet["source"],
-            SheetAttempt.year == sheet["year"],
-            SheetAttempt.month == sheet["month"],
-            SheetAttempt.formula == sheet["formula"],
-            SheetAttempt.check_sheet.is_(None),
-            SheetAttempt.composition_key.is_(None),
-            SheetAttempt.sheet_variant_id.is_(None),
-        )
-        .limit(1)
+        return query.where(SheetAttempt.composition_key == work.item_key)
+    return query.join(SourceKind, SourceKind.id == SheetAttempt.source_kind_id).where(
+        SourceKind.name == sheet["source"],
+        SheetAttempt.year == sheet["year"],
+        SheetAttempt.month == sheet["month"],
+        SheetAttempt.formula == sheet["formula"],
+        SheetAttempt.check_sheet.is_(None),
+        SheetAttempt.composition_key.is_(None),
+        SheetAttempt.sheet_variant_id.is_(None),
     )
 
 
 def sheet_view(session: Session, student: Account, work: Homework) -> dict:
     sheet = find_sheet(session, student, work)
-    attempt = last_attempt(session, student, work, sheet)
-    result = None
-    if attempt:
-        points = sheets.final_points(session, [attempt])[attempt.id]
-        result = {"id": attempt.id, "points": points, "max_points": sheet["points"]}
-    return {"sheet": sheet, "result": result, "finished": attempt is not None}
+    attempts = sheet_attempts(student, work, sheet)
+    handed_in = session.scalar(
+        attempts.where(SheetAttempt.finished_at >= work.created_at)
+        .order_by(SheetAttempt.finished_at.desc())
+        .limit(1)
+    )
+    if handed_in:
+        points = sheets.final_points(session, [handed_in])[handed_in.id]
+        result = {"id": handed_in.id, "points": points, "max_points": sheet["points"]}
+        return {"sheet": sheet, "result": result, "finished": True}
+    # Uczeń wraca zawsze do ostatniego podejścia, więc starsze nieoddane się nie liczy.
+    latest = session.scalar(attempts.order_by(SheetAttempt.id.desc()).limit(1))
+    if latest is None or latest.finished_at:
+        return {"sheet": sheet}
+    # Serwer zna tylko zadania sprawdzone przyciskiem; reszta odpowiedzi czeka w przeglądarce.
+    checked = session.scalars(
+        select(Solution.points >= Task.max_points)
+        .join(Task, Task.id == Solution.task_id)
+        .where(Solution.sheet_attempt_id == latest.id)
+    ).all()
+    return {
+        "sheet": sheet,
+        "done": len(checked),
+        "correct": sum(checked),
+        "total": sheet["tasks"],
+    }
 
 
 VIEWS = {"notatka": note_view, "temat": topic_view, "zadania": tasks_view, "arkusz": sheet_view}

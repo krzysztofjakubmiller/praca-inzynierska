@@ -133,9 +133,11 @@ export function homeworkTitle(work: Homework): string {
 export function progressText(work: Homework): string {
   if (!work.available) return ''
   if (work.kind === 'arkusz') {
-    if (!work.result) return 'Jeszcze nieoddany'
-    const { points, max_points } = work.result
-    return `Wynik: ${points} z ${max_points} pkt (${Math.round((100 * points) / max_points)}%)`
+    if (work.result) {
+      const { points, max_points } = work.result
+      return `Wynik: ${points} z ${max_points} pkt (${Math.round((100 * points) / max_points)}%)`
+    }
+    if (!work.done) return 'Jeszcze nieoddany'
   }
   const total = work.total!
   if (work.kind === 'notatka') {
@@ -146,7 +148,8 @@ export function progressText(work: Homework): string {
     work.done > total
       ? `${work.done} ${plural(work.done, TASK_FORMS)}`
       : `${work.done} z ${total} ${total === 1 ? 'zadania' : 'zadań'}`
-  return work.done ? `${tasks}, ${work.correct} dobrze` : tasks
+  const text = work.done ? `${tasks}, ${work.correct} dobrze` : tasks
+  return work.kind === 'arkusz' ? `W trakcie: ${text}` : text
 }
 
 /** Dokąd prowadzi praca; wybrane zadania mają osobne linki, więc tu jest pierwsze niezrobione. */
