@@ -44,6 +44,10 @@ steps = [
 ]
 answer = '$4$'
 
+[[sections.blocks]]
+type = "tekst"
+text = 'Dużo liczb naraz? Policz minusy. Parzysta liczba minusów: wynik dodatni. Nieparzysta: ujemny. W $(-2)\cdot(-3)\cdot(-1)$ są trzy minusy, więc wynik jest ujemny: $-6$.'
+
 [[sections]]
 title = "Potęgi"
 
@@ -105,3 +109,23 @@ steps = [
   '$(-4)^2=16$',
   '$-16+16-6=-6$',
 ]
+
+[[practice]]
+title = 'Policz minusy'
+task = 'Najpierw napisz znak wyniku, potem oblicz.'
+items = [
+  { content = '$(-2)\cdot (-7)\cdot (-1)\cdot 3$', solution = 'Trzy minusy, więc wynik ujemny: $-42$.' },
+  { content = '$(-1)\cdot (-1)\cdot (-1)\cdot (-1)$', solution = 'Cztery minusy, więc wynik dodatni: $1$.' },
+  { content = '$5\cdot (-2)\cdot (-3)$', solution = 'Dwa minusy, więc wynik dodatni: $30$.' },
+  { content = '$(-6):(-2)\cdot (-1)$', solution = 'Trzy minusy, więc wynik ujemny: $-3$.' },
+  { content = '$(-2)\cdot (-3)\cdot (-1)\cdot (-5)$', solution = 'Cztery minusy, więc wynik dodatni: $30$.' },
+  { content = '$(-2)\cdot (-2)\cdot (-2)\cdot (-2)\cdot (-2)$', solution = 'Pięć minusów, więc wynik ujemny: $-32$.' },
+]
+
+[practice.example]
+task = 'Oblicz $(-4)\cdot(-5)\cdot(-2):8$.'
+steps = [
+  'Trzy minusy to liczba nieparzysta, więc wynik ujemny.',
+  'Liczę bez znaków: $4\cdot5\cdot2:8=40:8=5$.',
+]
+answer = '$-5$'

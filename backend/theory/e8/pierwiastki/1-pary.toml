@@ -23,6 +23,21 @@ steps = ["Z tabeli mam $3\\sqrt3+2\\sqrt3=5\\sqrt3$.", "Mnożę przez $\\sqrt3$.
 answer = "$15$"
 
 [[sections]]
+title = 'Włączanie pod pierwiastek'
+short = 'Włączanie'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'To odwrotność wyłączania. Liczba sprzed pierwiastka wraca pod pierwiastek: przy $\sqrt{\phantom{a}}$ jako para, przy $\sqrt[3]{\phantom{a}}$ jako trójka.'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$5\sqrt2=\sqrt{5\cdot5\cdot2}=\sqrt{50}$',
+  '$3\sqrt[3]2=\sqrt[3]{3\cdot3\cdot3\cdot2}=\sqrt[3]{54}$',
+]
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -64,3 +79,24 @@ kind = "liczba"
 answer = "$10$"
 steps = ["Najpierw dodaję pod kreską. Mam 100.", "Szukam liczby, która do kwadratu daje 100. To 10."]
 trap = true
+
+[[practice]]
+title = 'Włączanie pod pierwiastek'
+task = 'Włącz liczbę pod znak pierwiastka.'
+items = [
+  { content = '$3\sqrt2$', solution = '$\sqrt{3\cdot3\cdot2}=\sqrt{18}$' },
+  { content = '$2\sqrt7$', solution = '$\sqrt{2\cdot2\cdot7}=\sqrt{28}$' },
+  { content = '$4\sqrt3$', solution = '$\sqrt{4\cdot4\cdot3}=\sqrt{48}$' },
+  { content = '$6\sqrt5$', solution = '$\sqrt{6\cdot6\cdot5}=\sqrt{180}$' },
+  { content = '$2\sqrt[3]{3}$', solution = '$\sqrt[3]{2\cdot2\cdot2\cdot3}=\sqrt[3]{24}$' },
+  { content = '$2\sqrt[3]{5}$', solution = '$\sqrt[3]{2\cdot2\cdot2\cdot5}=\sqrt[3]{40}$' },
+]
+
+[practice.example]
+task = 'Która liczba jest większa: $5\sqrt2$ czy $4\sqrt3$?'
+steps = [
+  'Włączam piątkę jako parę: $5\sqrt2=\sqrt{5\cdot5\cdot2}=\sqrt{50}$.',
+  'Włączam czwórkę: $4\sqrt3=\sqrt{4\cdot4\cdot3}=\sqrt{48}$.',
+  '$50>48$.',
+]
+answer = '$5\sqrt2$'

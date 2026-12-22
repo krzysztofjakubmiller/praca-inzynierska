@@ -63,6 +63,40 @@ steps = [
 answer = '$2$'
 
 [[sections]]
+title = 'Ułamek dziesiętny na zwykły'
+short = 'Dziesiętne'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Liczbę bez przecinka piszę na górze, a na dole $10$, $100$ albo $1000$: tyle zer, ile cyfr po przecinku.',
+  '$0{,}75=\dfrac{75}{100}=\dfrac34$',
+  '$1{,}2=\dfrac{12}{10}=\dfrac65$',
+]
+
+[[sections]]
+title = 'Ułamek piętrowy'
+short = 'Piętrowy'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Liczę osobno licznik.',
+  'Liczę osobno mianownik.',
+  'Na końcu licznik $:$ mianownik.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $\dfrac{\;\frac12+\frac14\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}2-\frac12\;}$.'
+steps = [
+  'Licznik: $\dfrac24+\dfrac14=\dfrac34$.',
+  'Mianownik: $\dfrac42-\dfrac12=\dfrac32$.',
+  '$\dfrac34:\dfrac32=\dfrac34\cdot\dfrac23$, skracam na skos.',
+]
+answer = '$\dfrac12$'
+
+[[sections]]
 title = "Pułapki"
 warning = true
 
@@ -136,3 +170,44 @@ steps = [
   '$\dfrac49=\dfrac{32}{72}$, $\dfrac38=\dfrac{27}{72}$.',
   '$\dfrac{32}{72}+\dfrac{27}{72}=\dfrac{59}{72}$',
 ]
+
+[[practice]]
+title = 'Ułamek dziesiętny na zwykły'
+task = 'Zamień na ułamek zwykły i skróć.'
+items = [
+  { content = '$0{,}5$', solution = '$\dfrac{5}{10}=\dfrac{1}{2}$' },
+  { content = '$0{,}25$', solution = '$\dfrac{25}{100}=\dfrac{1}{4}$' },
+  { content = '$0{,}6$', solution = '$\dfrac{6}{10}=\dfrac{3}{5}$' },
+  { content = '$1{,}5$', solution = '$\dfrac{15}{10}=\dfrac{3}{2}$' },
+  { content = '$2{,}4$', solution = '$\dfrac{24}{10}=\dfrac{12}{5}$' },
+  { content = '$0{,}125$', solution = '$\dfrac{125}{1000}=\dfrac{1}{8}$' },
+]
+
+[practice.example]
+task = 'Oblicz $0{,}75+1\dfrac12$.'
+steps = [
+  'Zamieniam oba na ułamki zwykłe: $0{,}75=\dfrac{75}{100}=\dfrac34$, $1\dfrac12=\dfrac32$.',
+  '$\dfrac34+\dfrac64=\dfrac94$',
+]
+answer = '$\dfrac94=2\dfrac14$'
+
+[[practice]]
+title = 'Ułamek piętrowy'
+task = 'Oblicz: osobno licznik, osobno mianownik, na końcu dzielenie.'
+items = [
+  { content = '$\dfrac{\;\frac12+\frac13\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}\frac12-\frac13\;}$', solution = 'Licznik: $\dfrac{5}{6}$. Mianownik: $\dfrac{1}{6}$. $\dfrac{5}{6}:\dfrac{1}{6}=5$.' },
+  { content = '$\dfrac{\;1+\frac12\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}2-\frac14\;}$', solution = 'Licznik: $\dfrac{3}{2}$. Mianownik: $\dfrac{7}{4}$. $\dfrac{3}{2}:\dfrac{7}{4}=\dfrac{6}{7}$.' },
+  { content = '$\dfrac{\;\frac34\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}6\;}$', solution = 'Licznik: $\dfrac{3}{4}$. Mianownik: $6$. $\dfrac{3}{4}:6=\dfrac{1}{8}$.' },
+  { content = '$\dfrac{\;5\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}1-\frac16\;}$', solution = 'Licznik: $5$. Mianownik: $\dfrac{5}{6}$. $5:\dfrac{5}{6}=6$.' },
+  { content = '$\dfrac{\;\frac12-1\frac25\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}\frac12-1\frac15\;}$', solution = 'Licznik: $\frac12-\frac75=-\dfrac{9}{10}$. Mianownik: $\frac12-\frac65=-\dfrac{7}{10}$. $-\dfrac{9}{10}:\left(-\dfrac{7}{10}\right)=\dfrac{9}{7}$.' },
+  { content = '$\dfrac{\;3\frac12-2\cdot\frac34\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}2\frac12\cdot\frac25-2\;}$', solution = 'Licznik: $\frac72-\frac32=2$. Mianownik: $1-2=-1$. $2:\left(-1\right)=-2$.' },
+]
+
+[practice.example]
+task = 'Oblicz $\dfrac{\;1-\frac13\rule[-1.1em]{0pt}{1.1em}\;}{\;\rule{0pt}{1.7em}\frac12+\frac56\;}$.'
+steps = [
+  'Licznik: $\dfrac33-\dfrac13=\dfrac23$.',
+  'Mianownik: $\dfrac36+\dfrac56=\dfrac86=\dfrac43$.',
+  '$\dfrac23:\dfrac43=\dfrac23\cdot\dfrac34$',
+]
+answer = '$\dfrac12$'
