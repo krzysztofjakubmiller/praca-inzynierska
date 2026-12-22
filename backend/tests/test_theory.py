@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app import theory
-from app.models import AiRequest, TheoryAnswer
+from app.models import AiRequest, TheoryAnswer, Topic
 from app.seed import TOPICS
 from tests.test_practice import COOKIE, account, client, model_reply, sse_events  # noqa: F401
 
@@ -98,11 +98,14 @@ def test_note_names_do_not_repeat_within_a_topic(exam):
 
 
 def test_tutor_gets_links_to_notes_of_the_exam():
-    basic = theory.notes_for_tutor("matura-podstawowa")
+    charts = Topic(code="wykresy", name="Wykresy")
+    basic = theory.notes_for_tutor("matura-podstawowa", charts)
 
     assert "(notatka:wykresy/przesuniecie-wykresu)" in basic
     assert "(notatka:fundamenty/ulamki)" in basic
-    assert "wykresy/" not in theory.notes_for_tutor("e8")
+    assert "Temat zadania: Wykresy. Notatki z tego tematu" in basic
+    assert "Osobnej notatki z tego tematu nie ma." in theory.notes_for_tutor("e8", charts)
+    assert "wykresy/" not in theory.notes_for_tutor("e8", charts)
 
 
 def test_unreadable_answer_is_not_saved(client, account, session):

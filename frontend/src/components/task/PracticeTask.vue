@@ -453,6 +453,7 @@ const keyText = computed(() => {
       :grading="grading"
       :variant="task.variant"
       :card="task.exam !== 'e8'"
+      notes
       @graded="onGraded"
     />
   </article>

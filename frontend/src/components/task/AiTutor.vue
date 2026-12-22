@@ -38,6 +38,8 @@ const props = defineProps<{
   variant?: TaskVariant | null
   // Karta wzorów jest tylko na maturze, a przy zadaniach z teorii Konduktor nie zna jej stron.
   card?: boolean
+  // Przy zadaniach z teorii notatka jest już otwarta obok.
+  notes?: boolean
 }>()
 
 const emit = defineEmits<{ graded: [result: Graded] }>()
@@ -88,7 +90,7 @@ const readyMessages = computed(() => {
   const card = props.card ? ['Pokaż wzór w kartach'] : []
   if (messages.value.length) return ['Prościej', ...card, 'Pokaż podobny przykład', 'Co dalej?']
   const start = props.checked && !props.grading ? 'Wytłumacz od początku' : 'Nie wiem, jak zacząć'
-  return [start, ...card]
+  return [start, ...(props.notes ? ['Nie umiem tego tematu'] : []), ...card]
 })
 
 // Szybszy model czasem źle odczytuje cyfry z tablicy albo zdjęcia. Po prośbie ucznia ostatnie

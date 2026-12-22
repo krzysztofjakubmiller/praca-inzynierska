@@ -20,7 +20,7 @@ from app.figures import (
     figures_with_points,
 )
 from app.grading import answer_exercise_question
-from app.models import Account, AiRequest, TheoryAnswer
+from app.models import Account, AiRequest, TheoryAnswer, Topic
 from app.practice import (
     BOARD_VERSIONS,
     QuestionIn,
@@ -400,13 +400,20 @@ NOTES_INSTRUCTIONS = """Notatki w aplikacji, które uczeń może otworzyć: kró
 
 
 # Same tytuły i adresy: treść uczeń przeczyta po kliknięciu.
-def notes_for_tutor(exam: str) -> str:
+def notes_for_tutor(exam: str, topic: Topic) -> str:
     links = [
-        f"[{note.title}](notatka:{topic}/{slug_of(key)})"
-        for topic in exam_topics(exam)
-        for key, note in topic_notes(exam, topic)
+        f"[{note.title}](notatka:{code}/{slug_of(key)})"
+        for code in exam_topics(exam)
+        for key, note in topic_notes(exam, code)
     ]
-    return "\n\n" + NOTES_INSTRUCTIONS + "\n" + "\n".join(links)
+    own = (
+        f"Notatki z tego tematu mają adres zaczynający się od notatka:{topic.code}/."
+        if topic_notes(exam, topic.code)
+        else "Osobnej notatki z tego tematu nie ma."
+    )
+    return (
+        f"\n\n{NOTES_INSTRUCTIONS}\n" + "\n".join(links) + f"\n\nTemat zadania: {topic.name}. {own}"
+    )
 
 
 # Zadanie dla Konduktora z krokami z notatki jako ściągą i z wynikami, które uczeń już sprawdzał.

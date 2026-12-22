@@ -116,6 +116,7 @@ function onGraded(graded: Graded) {
       :about="about"
       :grading="grading"
       :card="task.exam !== 'e8'"
+      notes
       @graded="onGraded"
     />
   </div>

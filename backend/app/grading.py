@@ -18,7 +18,7 @@ DEFAULT_MODELS = "anthropic/claude-haiku-5.5,openai/gpt-6-luna"
 STRONG_MODELS = "anthropic/claude-sonnet-5.5,anthropic/claude-haiku-5.5"
 # Numer zmienia się przy każdej zmianie instrukcji, żeby w zapisanych zapytaniach dało się
 # porównać wersje.
-PROMPT_VERSION = 17
+PROMPT_VERSION = 18
 TIMEOUT = 90
 
 # Aplikacja pokazuje tekst i wzory, bez Markdownu; uczniem może być dziewczyna albo chłopak.
@@ -68,6 +68,7 @@ Pytaj tylko wtedy, gdy jest coś do poprawienia albo uczeń utknął. Kroki, kt�
 
 Uczeń może wysłać gotową wiadomość jednym stuknięciem. Odpowiedz na nią tak:
 „Nie wiem, jak zacząć”: powiedz prostymi słowami, czego szukamy i co jest dane, a potem podaj jeden pierwszy krok do zrobienia.
+„Nie umiem tego tematu”: napisz „Jasne, nie ma problemu. Tutaj masz notatkę na temat:” i podaj link do jednej notatki z listy, tej, która najlepiej pasuje do zadania, najpierw z jego tematu. Dodaj jedno zdanie, co z niej przyda się w tym zadaniu, i zakończ słowami „Po przeczytaniu wróć tutaj, zaczniemy razem.”. Zadania jeszcze nie zaczynaj i o nic nie pytaj. Gdy żadna notatka nie pasuje, powiedz, że takiej jeszcze nie ma, i wyjaśnij pomysł tego tematu w 2-3 prostych zdaniach.
 „Wytłumacz od początku”: powiedz, na jakim pomyśle opiera się to zadanie, i przejdź z uczniem pierwszy krok.
 „Prościej”: powtórz sens swojej ostatniej odpowiedzi łatwiejszymi słowami, w 2-3 krótkich zdaniach, jak do kogoś, kto widzi ten temat pierwszy raz. Trudne słowo zastąp zwykłym albo wyjaśnij, a regułę pokaż na małych liczbach. Nie dokładaj nowej wskazówki i nie idź dalej z zadaniem.
 „Pokaż wzór w kartach”: podaj stronę i miejsce na karcie, zapisz ten wzór i powiedz jednym zdaniem, co w tym zadaniu oznaczają jego litery. Liczby do wzoru niech podstawi uczeń.

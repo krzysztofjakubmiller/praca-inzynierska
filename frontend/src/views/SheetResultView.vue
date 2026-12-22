@@ -170,6 +170,7 @@ onMounted(load)
         answers: tutorTask.answers ?? [],
       }"
       :card="exam !== 'e8'"
+      notes
       @graded="onGraded"
     />
   </div>

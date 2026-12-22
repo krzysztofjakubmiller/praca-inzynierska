@@ -321,9 +321,13 @@ describe('AiTutor', () => {
       stream(['delta', { text: 'Szukamy x.' }], ['done', { request_id: 1 }]),
       stream(['delta', { text: 'Szukamy liczby.' }], ['done', { request_id: 2 }]),
     )
-    const wrapper = mount(AiTutor, { props: { ...props, card: true } })
+    const wrapper = mount(AiTutor, { props: { ...props, card: true, notes: true } })
     const ready = () => wrapper.findAll('.ai-tutor__chip').map((chip) => chip.text())
-    expect(ready()).toEqual(['Nie wiem, jak zacząć', 'Pokaż wzór w kartach'])
+    expect(ready()).toEqual([
+      'Nie wiem, jak zacząć',
+      'Nie umiem tego tematu',
+      'Pokaż wzór w kartach',
+    ])
 
     await wrapper.find('.ai-tutor__chip').trigger('click')
     await flushPromises()
@@ -356,7 +360,7 @@ describe('AiTutor', () => {
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Czy to jest')
   })
 
-  it('does not offer the formula card where there is none', () => {
+  it('does not offer the formula card or the note where there is none', () => {
     const wrapper = mount(AiTutor, { props: { ...props, checked: true } })
 
     expect(wrapper.findAll('.ai-tutor__chip').map((chip) => chip.text())).toEqual([

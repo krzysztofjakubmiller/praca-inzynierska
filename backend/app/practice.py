@@ -712,11 +712,12 @@ def ask_about_task(
     messages = [message.model_dump() for message in body.messages]
     described = task_for_model(task, original if variant and stored is None else None)
     exam = session.get(Exam, task.exam_id).code
-    described += notes_for_tutor(exam)
+    topic = session.get(Topic, task.topic_id)
+    described += notes_for_tutor(exam, topic)
     described += formula_card(
         session,
         exam,
-        session.get(Topic, task.topic_id).code,
+        topic.code,
         [message.content for message in body.messages if message.role == "user"],
     )
     if latest is None:
