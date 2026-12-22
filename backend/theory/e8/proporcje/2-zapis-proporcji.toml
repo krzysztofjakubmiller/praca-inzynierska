@@ -1,0 +1,202 @@
+title = "Jak rozwiązywać proporcje"
+lead = 'Zapisuję dwie linijki tak, żeby te same jednostki stały pod sobą, a potem mnożę na krzyż.'
+
+[[sections]]
+title = "Jak zapisać"
+short = "Zapis"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'W pierwszej linijce piszę to, co znam w całości.',
+  'W drugiej to, czego szukam, z literą $x$.',
+  'Sprawdzam, czy te same jednostki stoją pod sobą: kilogramy pod kilogramami, złote pod złotymi.',
+  'Mnożę na krzyż i rozwiązuję równanie.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = '$3$ kg jabłek kosztują $24$ zł. Ile kosztuje $5$ kg?'
+steps = [
+  '$\begin{array}{rcr}3\text{ kg}&-&24\text{ zł}\\[2pt]5\text{ kg}&-&x\text{ zł}\end{array}$',
+  'Na krzyż: $3\cdot x=5\cdot24$.',
+  '$3x=120$, więc $x=40$.',
+  'Sprawdzam: kilogramów jest więcej, więc cena też wzrosła.',
+]
+answer = '$40$ zł'
+
+[[sections]]
+title = "Zamiana prędkości"
+short = "Prędkość"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Prędkość $2$ km/min to zdanie: $2$ km w $1$ min. Godzina ma $60$ min, więc pytam, ile kilometrów wypada na $60$ min.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Zamień $2$ km/min na km/h.'
+steps = [
+  '$\begin{array}{rcr}2\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$',
+  'Na krzyż: $1\cdot x=2\cdot60$, więc $x=120$.',
+  '$120$ km w $60$ min to $120$ km w godzinę.',
+]
+answer = '$120$ km/h'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Minuty pod godzinami to błąd. Najpierw zamieniam jednostki: $2$ h to $120$ min.',
+  'Tak liczę tylko wtedy, gdy obie wielkości rosną tyle samo razy. Dwa razy więcej malarzy pomaluje płot dwa razy szybciej, więc tu na krzyż nie mnożę.',
+  '$1$ h $30$ min to $90$ min albo $1{,}5$ h, a nie $1{,}3$ h.',
+]
+
+[[exercises]]
+content = 'Na $4$ koszulki zużyto $6$ m materiału. Ile metrów potrzeba na $10$ koszulek?'
+kind = "liczba"
+answer = '$15$'
+steps = [
+  '$\begin{array}{rcr}4\text{ szt.}&-&6\text{ m}\\[2pt]10\text{ szt.}&-&x\text{ m}\end{array}$',
+  '$4x=60$, więc $x=15$.',
+]
+
+[[exercises]]
+content = 'Drukarka drukuje $18$ stron w $2$ min. Ile minut zajmie wydruk $45$ stron?'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  '$\begin{array}{rcr}18\text{ str.}&-&2\text{ min}\\[2pt]45\text{ str.}&-&x\text{ min}\end{array}$',
+  '$18x=90$, więc $x=5$.',
+]
+
+[[exercises]]
+content = 'Pociąg jedzie z prędkością $1{,}5$ km/min. Ile to km/h?'
+kind = "liczba"
+answer = '$90$'
+steps = [
+  '$\begin{array}{rcr}1{,}5\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$',
+  '$x=1{,}5\cdot60=90$',
+]
+
+[[exercises]]
+content = 'Biegacz pokonuje $9$ km w $45$ min. Ile kilometrów przebiegnie w $2$ h w tym samym tempie?'
+kind = "liczba"
+answer = '$24$'
+trap = true
+steps = [
+  'Pod minutami muszą stać minuty: $2$ h to $120$ min.',
+  '$\begin{array}{rcr}9\text{ km}&-&45\text{ min}\\[2pt]x\text{ km}&-&120\text{ min}\end{array}$',
+  '$45x=1080$, więc $x=24$.',
+]
+
+[[exercises]]
+content = 'Rower jedzie z prędkością $24$ km/h. Ile to km/min?'
+kind = "liczba"
+answer = '$0{,}4$'
+steps = [
+  '$\begin{array}{rcr}24\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&1\text{ min}\end{array}$',
+  '$60x=24$, więc $x=0{,}4$.',
+]
+
+[[practice]]
+title = "Oblicz niewiadomą"
+task = 'Pomnóż na krzyż i oblicz $x$.'
+items = [
+  { content = '$\begin{array}{rcr}4\text{ szt.}&-&10\text{ zł}\\[2pt]6\text{ szt.}&-&x\text{ zł}\end{array}$', solution = '$4x=60$, więc $x=15$ zł.' },
+  { content = '$\begin{array}{rcr}5\text{ kg}&-&35\text{ zł}\\[2pt]8\text{ kg}&-&x\text{ zł}\end{array}$', solution = '$5x=280$, więc $x=56$ zł.' },
+  { content = '$\begin{array}{rcr}7\text{ szt.}&-&91\text{ zł}\\[2pt]3\text{ szt.}&-&x\text{ zł}\end{array}$', solution = '$7x=273$, więc $x=39$ zł.' },
+  { content = '$\begin{array}{rcr}2\text{ h}&-&130\text{ km}\\[2pt]x\text{ h}&-&325\text{ km}\end{array}$', solution = '$130x=650$, więc $x=5$ h.' },
+  { content = '$\begin{array}{rcr}250\text{ g}&-&8\text{ zł}\\[2pt]400\text{ g}&-&x\text{ zł}\end{array}$', solution = '$250x=3200$, więc $x=12{,}80$ zł.' },
+  { content = '$\begin{array}{rcr}1{,}5\text{ m}&-&12\text{ zł}\\[2pt]4\text{ m}&-&x\text{ zł}\end{array}$', solution = '$1{,}5x=48$, więc $x=32$ zł.' },
+]
+
+[practice.example]
+task = 'Oblicz $x$: $\begin{array}{rcr}6\text{ szt.}&-&9\text{ zł}\\[2pt]x\text{ szt.}&-&15\text{ zł}\end{array}$'
+steps = [
+  'Mnożę liczby leżące naprzeciw siebie po skosie: $9\cdot x=6\cdot15$.',
+  '$9x=90$, więc $x=10$.',
+  'Niewiadoma może stać w dowolnym miejscu, liczy się tak samo.',
+]
+answer = '$x=10$ szt.'
+
+[[practice]]
+title = "Zapisz i oblicz"
+task = 'Zapisz proporcję, jednostka pod jednostką, a potem oblicz.'
+items = [
+  { content = '$5$ l farby wystarcza na $40$ m². Ile litrów potrzeba na $100$ m²?', solution = '$\begin{array}{rcr}5\text{ l}&-&40\text{ m²}\\[2pt]x\text{ l}&-&100\text{ m²}\end{array}$ $40x=500$, więc $x=12{,}5$ l.' },
+  { content = '$8$ stron czytam w $20$ min. Ile stron przeczytam w $50$ min?', solution = '$\begin{array}{rcr}8\text{ str.}&-&20\text{ min}\\[2pt]x\text{ str.}&-&50\text{ min}\end{array}$ $20x=400$, więc $x=20$ stron.' },
+  { content = 'Na mapie $1$ cm to $5$ km. Ile centymetrów na mapie ma trasa $12$ km?', solution = '$\begin{array}{rcr}1\text{ cm}&-&5\text{ km}\\[2pt]x\text{ cm}&-&12\text{ km}\end{array}$ $5x=12$, więc $x=2{,}4$ cm.' },
+  { content = 'Z $6$ kg śliwek wychodzi $4$ kg powideł. Ile śliwek trzeba na $10$ kg powideł?', solution = 'Śliwki pod śliwkami: $\begin{array}{rcr}6\text{ kg}&-&4\text{ kg}\\[2pt]x\text{ kg}&-&10\text{ kg}\end{array}$ $4x=60$, więc $x=15$ kg.' },
+  { content = 'Auto spala $6$ l na $100$ km. Ile litrów spali na $250$ km?', solution = '$\begin{array}{rcr}6\text{ l}&-&100\text{ km}\\[2pt]x\text{ l}&-&250\text{ km}\end{array}$ $100x=1500$, więc $x=15$ l.' },
+]
+
+[practice.example]
+task = '$7$ zeszytów kosztuje $31{,}50$ zł. Ile kosztują $4$ takie zeszyty?'
+steps = [
+  'Sztuki pod sztukami, złote pod złotymi: $\begin{array}{rcr}7\text{ szt.}&-&31{,}50\text{ zł}\\[2pt]4\text{ szt.}&-&x\text{ zł}\end{array}$',
+  '$7x=126$',
+  '$x=18$',
+]
+answer = '$18$ zł'
+
+[[practice]]
+title = "Najpierw te same jednostki"
+task = 'Zamień jednostki tak, żeby pod sobą stały te same, i oblicz.'
+items = [
+  { content = '$6$ km w $40$ min. Ile kilometrów w $2$ h?', solution = '$2$ h to $120$ min. $\begin{array}{rcr}6\text{ km}&-&40\text{ min}\\[2pt]x\text{ km}&-&120\text{ min}\end{array}$ $40x=720$, więc $x=18$ km.' },
+  { content = '$300$ g kosztuje $12$ zł. Ile kosztuje $2$ kg?', solution = '$2$ kg to $2000$ g. $\begin{array}{rcr}300\text{ g}&-&12\text{ zł}\\[2pt]2000\text{ g}&-&x\text{ zł}\end{array}$ $300x=24000$, więc $x=80$ zł.' },
+  { content = 'Ślimak przechodzi $15$ cm w $3$ min. Ile minut zajmie mu $2$ m?', solution = '$2$ m to $200$ cm. $\begin{array}{rcr}15\text{ cm}&-&3\text{ min}\\[2pt]200\text{ cm}&-&x\text{ min}\end{array}$ $15x=600$, więc $x=40$ min.' },
+  { content = '$750$ ml soku wystarcza dla $3$ osób. Ile litrów trzeba dla $10$ osób?', solution = '$\begin{array}{rcr}750\text{ ml}&-&3\text{ os.}\\[2pt]x\text{ ml}&-&10\text{ os.}\end{array}$ $3x=7500$, więc $x=2500$ ml, czyli $2{,}5$ l.' },
+]
+
+[practice.example]
+task = 'Rowerzysta jedzie $5$ km w $20$ min. Ile kilometrów przejedzie w $1$ h $30$ min?'
+steps = [
+  '$1$ h $30$ min to $90$ min.',
+  '$\begin{array}{rcr}5\text{ km}&-&20\text{ min}\\[2pt]x\text{ km}&-&90\text{ min}\end{array}$',
+  '$20x=450$, więc $x=22{,}5$.',
+]
+answer = '$22{,}5$ km'
+
+[[practice]]
+title = "Z minut na godziny"
+task = 'Zamień prędkość na km/h.'
+items = [
+  { content = '$3$ km/min', solution = '$\begin{array}{rcr}3\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$ $x=180$ km/h' },
+  { content = '$0{,}8$ km/min', solution = '$\begin{array}{rcr}0{,}8\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$ $x=48$ km/h' },
+  { content = '$7$ km w $6$ min', solution = '$\begin{array}{rcr}7\text{ km}&-&6\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$ $6x=420$, więc $x=70$ km/h.' },
+  { content = '$12$ km w $15$ min', solution = '$\begin{array}{rcr}12\text{ km}&-&15\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$ $15x=720$, więc $x=48$ km/h.' },
+  { content = '$10$ m/s', solution = 'Godzina to $3600$ s. $\begin{array}{rcr}10\text{ m}&-&1\text{ s}\\[2pt]x\text{ m}&-&3600\text{ s}\end{array}$ $x=36000$ m, czyli $36$ km. To $36$ km/h.' },
+]
+
+[practice.example]
+task = 'Autobus przejeżdża $4$ km w $5$ min. Podaj jego prędkość w km/h.'
+steps = [
+  'Pytam, ile kilometrów wypada na $60$ min.',
+  '$\begin{array}{rcr}4\text{ km}&-&5\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$',
+  '$5x=240$, więc $x=48$.',
+]
+answer = '$48$ km/h'
+
+[[practice]]
+title = "Z godzin na minuty"
+task = 'Zapisz godzinę jako $60$ min i oblicz.'
+items = [
+  { content = '$90$ km/h. Ile to km/min?', solution = '$\begin{array}{rcr}90\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&1\text{ min}\end{array}$ $60x=90$, więc $x=1{,}5$ km/min.' },
+  { content = '$30$ km/h. Ile to km/min?', solution = '$\begin{array}{rcr}30\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&1\text{ min}\end{array}$ $60x=30$, więc $x=0{,}5$ km/min.' },
+  { content = 'Ile kilometrów przejadę w $25$ min z prędkością $72$ km/h?', solution = '$\begin{array}{rcr}72\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&25\text{ min}\end{array}$ $60x=1800$, więc $x=30$ km.' },
+  { content = 'Ile minut zajmie $14$ km z prędkością $40$ km/h?', solution = '$\begin{array}{rcr}40\text{ km}&-&60\text{ min}\\[2pt]14\text{ km}&-&x\text{ min}\end{array}$ $40x=840$, więc $x=21$ min.' },
+]
+
+[practice.example]
+task = 'Ile kilometrów przejedzie samochód w $20$ min z prędkością $60$ km/h?'
+steps = [
+  '$60$ km/h to $60$ km w $60$ min.',
+  '$\begin{array}{rcr}60\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&20\text{ min}\end{array}$',
+  '$60x=1200$, więc $x=20$.',
+]
+answer = '$20$ km'
