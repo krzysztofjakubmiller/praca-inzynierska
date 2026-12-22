@@ -13,9 +13,9 @@ import {
   type Homework,
 } from '@/homework'
 
-// U korepetytora lista nie ma linków do ćwiczeń, za to pracę można cofnąć.
+// U korepetytora lista nie ma linków do ćwiczeń, za to pracę można zmienić albo cofnąć.
 const props = defineProps<{ works: Homework[]; forTutor?: boolean }>()
-const emit = defineEmits<{ remove: [work: Homework] }>()
+const emit = defineEmits<{ edit: [work: Homework]; remove: [work: Homework] }>()
 
 // Odliczanie do terminu idzie dalej, gdy strona jest otwarta.
 const now = ref(new Date())
@@ -81,7 +81,7 @@ function buttonText(work: Homework): string {
       >
         <div class="homework__head">
           <p class="homework__kind">
-            {{ KIND_NAMES[work.kind]
+            {{ work.whole_topic ? 'Cały temat' : KIND_NAMES[work.kind]
             }}<template v-if="manyExams"> · {{ examName(work.exam) }}</template>
           </p>
           <p v-if="deadlineText(work, now)" class="homework__left">{{ deadlineText(work, now) }}</p>
@@ -120,14 +120,23 @@ function buttonText(work: Homework): string {
               <span class="homework__bar" :style="{ width: `${percent(work)}%` }" />
             </span>
           </div>
-          <button
-            v-if="forTutor"
-            type="button"
-            class="button button--quiet homework__button"
-            @click="emit('remove', work)"
-          >
-            Cofnij
-          </button>
+          <div v-if="forTutor" class="homework__actions">
+            <button
+              v-if="work.available"
+              type="button"
+              class="button button--quiet homework__button"
+              @click="emit('edit', work)"
+            >
+              Zmień
+            </button>
+            <button
+              type="button"
+              class="button button--quiet homework__button"
+              @click="emit('remove', work)"
+            >
+              Cofnij
+            </button>
+          </div>
           <RouterLink
             v-else-if="homeworkLink(work)"
             class="button homework__button"
@@ -280,6 +289,12 @@ a.homework__task:hover {
   height: 100%;
   border-radius: inherit;
   background: var(--marker-fill);
+}
+
+.homework__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .homework__button {

@@ -19,6 +19,8 @@ export interface Homework {
   kind: HomeworkKind
   /** Notatka: „temat/nazwa”, temat i zadania: kod tematu, arkusz: klucz arkusza. */
   item_key: string
+  /** Temat zadany w całości, a nie wybrana liczba zadań. */
+  whole_topic: boolean
   message: string | null
   due_at: string | null
   created_at: string
@@ -40,6 +42,7 @@ export interface NewHomework {
   exam: string
   kind: HomeworkKind
   item_key: string
+  /** Przy temacie null oznacza cały temat. */
   task_count: number | null
   task_ids: number[]
   message: string

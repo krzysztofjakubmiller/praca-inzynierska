@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AssignHomework from '../AssignHomework.vue'
-import { fieldValue, nextLesson } from '@/homework'
+import { fieldValue, nextLesson, type Homework } from '@/homework'
 import { topicTasks, type TopicTask } from '@/practice'
 import { tutorApi } from '@/tutor'
 
@@ -26,10 +26,14 @@ const task: TopicTask = {
   filters: [],
 }
 
+// jsdom nie przewija strony.
+Element.prototype.scrollIntoView = () => {}
+
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(tutorApi, 'homework').mockResolvedValue([])
   vi.spyOn(tutorApi, 'assign').mockResolvedValue([])
+  vi.spyOn(tutorApi, 'changeHomework').mockResolvedValue([])
   vi.spyOn(tutorApi, 'saveLesson').mockResolvedValue(undefined)
   vi.mocked(topicTasks).mockResolvedValue({
     topic: { code: 'logarytmy', name: 'Logarytmy', number: 3 },
@@ -110,6 +114,24 @@ it('nie proponuje więcej zadań, niż jest w temacie', async () => {
   )
 })
 
+it('zadaje cały temat bez pytania o liczbę zadań', async () => {
+  const view = await open(null)
+  const form = view.find('.assign__form')
+  await form.findAll('select')[1]!.setValue('logarytmy')
+  await form.findAll('select')[0]!.setValue('caly-temat')
+  await flushPromises()
+  expect(form.find('input[type="number"]').exists()).toBe(false)
+  expect(form.text()).toContain('Zadań w temacie: 2.')
+
+  await form.trigger('submit')
+  await flushPromises()
+
+  expect(tutorApi.assign).toHaveBeenCalledWith(
+    3,
+    expect.objectContaining({ kind: 'temat', item_key: 'logarytmy', task_count: null }),
+  )
+})
+
 it('po zapisaniu terminu zajęć wpisuje go w termin pracy', async () => {
   const view = await open(null)
   await view.find('.assign__lesson select').setValue(LESSON.weekday)
@@ -120,4 +142,65 @@ it('po zapisaniu terminu zajęć wpisuje go w termin pracy', async () => {
   expect(tutorApi.saveLesson).toHaveBeenCalledWith(3, LESSON)
   const field = view.find<HTMLInputElement>('input[type="datetime-local"]').element
   expect(field.value).toBe(fieldValue(nextLesson(LESSON, new Date())))
+})
+
+describe('zmiana zadanej pracy', () => {
+  const work: Homework = {
+    id: 8,
+    exam: 'matura-podstawowa',
+    kind: 'zadania',
+    item_key: 'logarytmy',
+    whole_topic: false,
+    message: 'Bez kalkulatora',
+    due_at: new Date(2027, 0, 11, 17, 30).toISOString(),
+    created_at: '2026-12-20T12:00:00Z',
+    available: true,
+    title: 'Logarytmy',
+    sheet: null,
+    tasks: [{ id: 12, number: '3.2', done: false, correct: false }],
+    done: 0,
+    correct: 0,
+    total: 1,
+    finished: false,
+    result: null,
+  }
+
+  async function edit(changes: Partial<Homework> = {}) {
+    vi.mocked(tutorApi.homework).mockResolvedValue([{ ...work, ...changes }])
+    const view = await open(LESSON)
+    await view.find('.homework__actions button').trigger('click')
+    await flushPromises()
+    return view
+  }
+
+  it('wypełnia formularz i zapisuje nowy termin tej samej pracy', async () => {
+    const view = await edit()
+    const field = view.find<HTMLInputElement>('input[type="datetime-local"]')
+    expect(field.element.value).toBe('2027-01-11T17:30')
+    await field.setValue('2027-01-18T17:30')
+    await view.find('.assign__form').trigger('submit')
+    await flushPromises()
+
+    expect(tutorApi.assign).not.toHaveBeenCalled()
+    expect(tutorApi.changeHomework).toHaveBeenCalledWith(3, 8, {
+      exam: 'matura-podstawowa',
+      kind: 'zadania',
+      item_key: 'logarytmy',
+      task_count: null,
+      task_ids: [12],
+      message: 'Bez kalkulatora',
+      due_at: new Date(2027, 0, 18, 17, 30).toISOString(),
+    })
+    expect(view.find('.assign__actions').text()).toBe('Zadaj')
+  })
+
+  it('pokazuje zadaną liczbę zadań, a anulowanie wraca do zadawania', async () => {
+    const view = await edit({ kind: 'temat', tasks: [], total: 1 })
+    expect(view.find<HTMLInputElement>('input[type="number"]').element.value).toBe('1')
+
+    await view.findAll('.assign__actions button')[1]!.trigger('click')
+
+    expect(view.find('.assign__actions').text()).toBe('Zadaj')
+    expect(view.find('textarea').element.value).toBe('')
+  })
 })

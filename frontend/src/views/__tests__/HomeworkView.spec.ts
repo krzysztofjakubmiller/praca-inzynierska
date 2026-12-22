@@ -21,6 +21,7 @@ function work(changes: Partial<Homework>): Homework {
     exam: 'matura-podstawowa',
     kind: 'notatka',
     item_key: 'logarytmy/wzory',
+    whole_topic: false,
     message: null,
     due_at: null,
     created_at: '2026-12-22T10:00:00Z',

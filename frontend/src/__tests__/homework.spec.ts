@@ -15,6 +15,7 @@ const work: Homework = {
   exam: 'matura-podstawowa',
   kind: 'temat',
   item_key: 'logarytmy',
+  whole_topic: false,
   message: null,
   due_at: null,
   created_at: '2026-12-22T10:00:00Z',

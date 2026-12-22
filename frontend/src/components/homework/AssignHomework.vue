@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import HomeworkList from '@/components/homework/HomeworkList.vue'
 import TaskPicker from '@/components/homework/TaskPicker.vue'
 import { EXAMS } from '@/config/exams'
 import {
   fieldValue,
+  homeworkTitle,
   KIND_NAMES,
   nextLesson,
   topicChoices,
@@ -24,13 +25,17 @@ const props = defineProps<{ student: TutorStudentDetails }>()
 const works = ref<Homework[]>([])
 const problem = ref('')
 const saving = ref(false)
+// Praca otwarta w formularzu do zmiany; null, gdy zadaje się nową.
+const edited = ref<Homework | null>(null)
+const form = useTemplateRef('form')
 
 const lesson = ref<Lesson | null>(props.student.lesson)
 const weekday = ref(lesson.value?.weekday ?? 0)
 const lessonTime = ref(lesson.value?.time ?? '')
 
 const exam = ref(props.student.exams[0]!)
-const kind = ref<HomeworkKind>('temat')
+const what = ref<HomeworkKind | 'caly-temat'>('temat')
+const kind = computed(() => (what.value === 'caly-temat' ? 'temat' : what.value))
 const item = ref('')
 const taskCount = ref(10)
 const taskIds = ref<number[]>([])
@@ -122,13 +127,14 @@ watch(
 watch([item, kind], () =>
   attempt(async () => {
     taskIds.value = []
+    taskCount.value = 10
     tasks.value = null
     if (!item.value || !byTopic.value) return
     const topic = item.value
     const loaded = await topicTasks(exam.value, topic)
     if (topic !== item.value) return
     tasks.value = loaded
-    taskCount.value = Math.min(10, loaded.tasks.length)
+    taskCount.value = Math.min(taskCount.value, loaded.tasks.length)
   }),
 )
 
@@ -150,25 +156,50 @@ function saveLesson() {
 async function assign() {
   saving.value = true
   await attempt(async () => {
-    works.value = await tutorApi.assign(props.student.id, {
+    const work = {
       exam: exam.value,
       kind: kind.value,
       item_key: item.value,
-      task_count: kind.value === 'temat' ? taskCount.value : null,
+      task_count: what.value === 'temat' ? taskCount.value : null,
       task_ids: taskIds.value,
       message: message.value,
       due_at: due.value ? new Date(due.value).toISOString() : null,
-    })
-    item.value = ''
-    message.value = ''
-    due.value = lessonField()
+    }
+    works.value = edited.value
+      ? await tutorApi.changeHomework(props.student.id, edited.value.id, work)
+      : await tutorApi.assign(props.student.id, work)
+    clearForm()
   })
   saving.value = false
+}
+
+function clearForm() {
+  edited.value = null
+  item.value = ''
+  message.value = ''
+  due.value = lessonField()
+}
+
+async function edit(work: Homework) {
+  problem.value = ''
+  edited.value = work
+  exam.value = work.exam
+  what.value = work.whole_topic ? 'caly-temat' : work.kind
+  message.value = work.message ?? ''
+  due.value = work.due_at ? fieldValue(new Date(work.due_at)) : ''
+  // Zmiana rodzaju czyści wybraną rzecz, a zmiana rzeczy zadania, więc wpisuje się je po kolei.
+  await nextTick()
+  item.value = work.item_key
+  await nextTick()
+  taskIds.value = work.tasks.map((task) => task.id)
+  if (what.value === 'temat') taskCount.value = work.total!
+  form.value?.scrollIntoView({ behavior: 'smooth' })
 }
 
 function remove(work: Homework) {
   return attempt(async () => {
     works.value = await tutorApi.removeHomework(props.student.id, work.id)
+    if (edited.value?.id === work.id) clearForm()
   })
 }
 </script>
@@ -195,7 +226,10 @@ function remove(work: Homework) {
       </p>
     </form>
 
-    <form class="assign__form" @submit.prevent="assign">
+    <form ref="form" class="assign__form" @submit.prevent="assign">
+      <p v-if="edited" class="assign__wide">
+        Zmieniasz zadaną pracę: <strong>{{ homeworkTitle(edited) }}</strong>
+      </p>
       <label v-if="student.exams.length > 1" class="assign__field">
         Egzamin
         <select v-model="exam">
@@ -210,7 +244,8 @@ function remove(work: Homework) {
       </label>
       <label class="assign__field">
         Co zadać
-        <select v-model="kind">
+        <select v-model="what">
+          <option value="caly-temat">Cały temat</option>
           <option value="temat">Liczba zadań z tematu</option>
           <option value="zadania">{{ KIND_NAMES.zadania }}</option>
           <option value="notatka">{{ KIND_NAMES.notatka }}</option>
@@ -228,7 +263,7 @@ function remove(work: Homework) {
           </optgroup>
         </select>
       </label>
-      <label v-if="kind === 'temat'" class="assign__field">
+      <label v-if="what === 'temat'" class="assign__field">
         Ile zadań
         <input
           v-model.number="taskCount"
@@ -239,6 +274,10 @@ function remove(work: Homework) {
         />
       </label>
 
+      <p v-if="what === 'caly-temat' && tasks" class="assign__hint assign__wide">
+        Zadań w temacie: {{ tasks.tasks.length }}. Zaliczają się też te, które uczeń zrobił
+        wcześniej.
+      </p>
       <TaskPicker
         v-if="kind === 'zadania' && tasks"
         v-model="taskIds"
@@ -277,11 +316,18 @@ function remove(work: Homework) {
         Wiadomość (nieobowiązkowa)
         <textarea v-model="message" rows="2" maxlength="500" />
       </label>
-      <button type="submit" class="button" :disabled="!ready || saving">Zadaj</button>
+      <div class="assign__actions assign__wide">
+        <button type="submit" class="button" :disabled="!ready || saving">
+          {{ edited ? 'Zapisz zmiany' : 'Zadaj' }}
+        </button>
+        <button v-if="edited" type="button" class="button button--quiet" @click="clearForm">
+          Anuluj
+        </button>
+      </div>
     </form>
 
     <p v-if="!works.length" class="assign__hint">Nic jeszcze nie zadano.</p>
-    <HomeworkList v-else :works="works" for-tutor @remove="remove" />
+    <HomeworkList v-else :works="works" for-tutor @edit="edit" @remove="remove" />
   </section>
 </template>
 
@@ -336,6 +382,12 @@ function remove(work: Homework) {
   color: var(--ink);
   font: inherit;
   font-weight: 400;
+}
+
+.assign__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .assign__dues {
