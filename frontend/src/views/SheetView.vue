@@ -25,6 +25,7 @@ import {
   loadSheet,
   loadUnfinished,
   openTask,
+  formatPace,
   pacePercent,
   pause,
   pauseAt,
@@ -100,8 +101,6 @@ const stats = computed(() => {
   if (!sheet.value || !progress.value) return []
   const { done, graded, points } = liveScore(sheet.value, progress.value)
   const total = sheet.value.points
-  // Po pierwszych sekundach arkusza tempo wychodzi w tysiącach procent i nic nie mówi.
-  const pace = pacePercent(sheet.value, done, elapsed.value)
   return [
     {
       name: 'Zrobione',
@@ -115,7 +114,7 @@ const stats = computed(() => {
     },
     {
       name: 'Tempo',
-      value: !done ? '–' : pace > 999 ? '>999%' : `${pace}%`,
+      value: done ? formatPace(pacePercent(sheet.value, done, elapsed.value)) : '–',
       detail: done ? leadText.value : 'po pierwszym zadaniu',
       late: done > 0 && lead.value < -60,
     },
@@ -505,8 +504,8 @@ onBeforeUnmount(() => {
             Zielony numer: dobrze, czerwony: źle, dwa kolory: część punktów.
           </p>
           <p v-if="checking" class="sheet__hint">
-            Tempo 100% to czas dokładnie według planu, więcej znaczy szybciej. Do poprawnych liczą się
-            tylko sprawdzone zadania.
+            Tempo 0% to czas dokładnie według planu, plus znaczy szybciej, a minus wolniej. Do
+            poprawnych liczą się tylko sprawdzone zadania.
           </p>
           <p v-if="studied" class="sheet__hint">
             ★ {{ studied }} {{ plural(studied, TASK_FORMS) }} z tematów już przerabianych,

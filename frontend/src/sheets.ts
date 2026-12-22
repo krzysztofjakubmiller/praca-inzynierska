@@ -493,9 +493,17 @@ export function liveScore(sheet: Sheet, progress: SheetProgress) {
   }
 }
 
-/** Tempo w procentach planu: czas zaplanowany na zrobione punkty przez czas, który upłynął. */
+/** O ile procent uczeń jest szybszy od planu, na minusie wolniejszy: czas zaplanowany na zrobione
+    punkty przez czas, który upłynął. */
 export function pacePercent(sheet: Sheet, done: number, elapsed: number): number {
-  return Math.round(((done * sheet.minutes * 60) / sheet.points / elapsed) * 100)
+  return Math.round(((done * sheet.minutes * 60) / sheet.points / elapsed) * 100) - 100
+}
+
+export function formatPace(percent: number): string {
+  // Po pierwszych sekundach arkusza tempo wychodzi w tysiącach procent i nic nie mówi.
+  if (percent > 900) return '>900%'
+  if (percent < 0) return `−${-percent}%`
+  return percent ? `+${percent}%` : '0%'
 }
 
 /** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. Zdjęcie idzie zamiast

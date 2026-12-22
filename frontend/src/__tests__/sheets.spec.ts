@@ -12,6 +12,7 @@ import {
   keyText,
   liveScore,
   openTask,
+  formatPace,
   pacePercent,
   countPause,
   pause,
@@ -258,7 +259,8 @@ it('liczy do zrobionych każdą odpowiedź, a do poprawnych tylko ocenione zadan
   expect(liveScore(own, progress)).toEqual({ done: 5, graded: 2, points: 1 })
 
   // 5 pkt po 3 minuty to 15 minut planu.
-  expect(pacePercent(own, 5, 10 * 60)).toBe(150)
+  expect(pacePercent(own, 5, 10 * 60)).toBe(50)
+  expect(pacePercent(own, 5, 20 * 60)).toBe(-25)
   expect(planLead(own, progress, 10 * 60 * SECOND)).toBe(5 * 60)
 })
 
@@ -364,4 +366,8 @@ describe('keyText', () => {
     expect(keyText({ answer_format: 'prawda-falsz', key: 'PFP' })).toBe('P, F, P')
     expect(keyText({ answer_format: 'otwarte', key: '$x = 3$' })).toBe('$x = 3$')
   })
+})
+
+it('shows the pace as a difference from the plan', () => {
+  expect([40, 0, -30, 5000].map(formatPace)).toEqual(['+40%', '0%', '−30%', '>900%'])
 })
