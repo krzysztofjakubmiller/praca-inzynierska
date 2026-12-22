@@ -18,6 +18,10 @@ export const RATINGS: { rating: Rating; name: string; shape: Difficulty }[] = [
   { rating: 'bardzo-trudny', name: 'Bardzo trudne', shape: 3 },
 ]
 
+/** Bez pełnych punktów zostaje „Trudne” i „Bardzo trudne”, żeby zadanie szybko wróciło. */
+export const canRate = (rating: Rating, fullPoints: boolean) =>
+  fullPoints || rating === 'trudny' || rating === 'bardzo-trudny'
+
 export type ResultKind =
   'liczba' | 'wartosci' | 'przedzial' | 'punkt' | 'punkty' | 'serie' | 'rownanie' | 'wyrazenie'
 

@@ -105,7 +105,7 @@ describe('PracticeTask', () => {
     expect(wrapper.find('.practice-task__meta').text()).not.toContain('wariant')
   })
 
-  it('shows the key and greys out "easy" after a wrong answer', async () => {
+  it('shows the key and leaves only the hard ratings after a wrong answer', async () => {
     serverAnswers({ id: 3, points: 0, max_points: 1, answer: 'C' })
     const wrapper = mount(PracticeTask, {
       global: { stubs },
@@ -118,7 +118,8 @@ describe('PracticeTask', () => {
 
     expect(wrapper.find('[role="status"]').text()).toBe('Źle. Poprawna odpowiedź: C')
     expect(button(wrapper, 'Łatwe').attributes('disabled')).toBeDefined()
-    expect(button(wrapper, 'Średnie').attributes('disabled')).toBeUndefined()
+    expect(button(wrapper, 'Średnie').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Trudne').attributes('disabled')).toBeUndefined()
     expect(button(wrapper, 'C.').classes()).toContain('practice-task__choice--correct')
     expect(button(wrapper, 'C.').find('.practice-task__sign').text()).toBe('✓')
     expect(button(wrapper, 'A.').classes()).toContain('practice-task__choice--wrong')
@@ -377,7 +378,8 @@ describe('PracticeTask', () => {
     // Odpowiedzi ze zdjęcia nie da się już poprawić w rozmowie.
     expect(wrapper.text()).not.toContain('Wyślij zdjęcie rozwiązania, a dostaniesz punkty')
     expect(wrapper.getComponent(AiTutor).props('grading')).toBeNull()
-    expect(button(wrapper, 'Średnie').attributes('disabled')).toBeUndefined()
+    expect(button(wrapper, 'Średnie').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Trudne').attributes('disabled')).toBeUndefined()
   })
 
   it('says only "Dobrze" when the open result is right', async () => {

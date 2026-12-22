@@ -6,7 +6,14 @@ import StationIcon from '@/components/map/StationIcon.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import SheetReport from '@/components/sheet/SheetReport.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
-import { RATINGS, rateSolution, Rejected, type Graded, type Rating } from '@/practice'
+import {
+  RATINGS,
+  canRate,
+  rateSolution,
+  Rejected,
+  type Graded,
+  type Rating,
+} from '@/practice'
 import {
   finalPoints,
   loadResult,
@@ -123,7 +130,7 @@ onMounted(load)
                 class="button button--quiet result__rate"
                 :disabled="
                   rating !== null ||
-                  (option.rating === 'latwy' && finalPoints(task) < task.max_points)
+                  !canRate(option.rating, finalPoints(task) >= task.max_points)
                 "
                 @click="rate(task, option.rating)"
               >

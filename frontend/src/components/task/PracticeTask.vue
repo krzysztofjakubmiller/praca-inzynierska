@@ -18,6 +18,7 @@ import {
   checkSolution,
   isShortContent,
   RATINGS,
+  canRate,
   rateSolution,
   Rejected,
   sendPhotoAnswer,
@@ -403,14 +404,14 @@ const keyText = computed(() => {
           <legend class="practice-task__question">Jak trudne było to zadanie?</legend>
           <p class="practice-task__hint">Wybierz, a od razu przejdziesz do następnego.</p>
           <div class="practice-task__ratings">
-            <!-- Po złej odpowiedzi „Łatwe” zostaje wyszarzone zamiast znikać, żeby siatka 2 × 2
-                 się nie rozjeżdżała. -->
+            <!-- Bez pełnych punktów łatwiejsze oceny zostają wyszarzone zamiast znikać, żeby siatka
+                 2 × 2 się nie rozjeżdżała. -->
             <button
               v-for="option in RATINGS"
               :key="option.rating"
               type="button"
               class="button button--quiet practice-task__rate"
-              :disabled="busy || rated || (option.rating === 'latwy' && !correct)"
+              :disabled="busy || rated || !canRate(option.rating, correct)"
               @click="rate(option.rating)"
             >
               <StationIcon :difficulty="option.shape" :share="1" />

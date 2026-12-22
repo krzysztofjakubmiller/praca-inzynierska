@@ -287,11 +287,12 @@ def test_rating_is_saved_once(client, account, task, session):
     assert rate(client, solution_id, "trudny").status_code == 409
 
 
-def test_wrong_answer_cannot_be_rated_easy(client, account, task):
+def test_wrong_answer_can_only_be_rated_hard(client, account, task):
     solution_id = solve(client, task.id, answer="A").json()["id"]
 
     assert rate(client, solution_id, "latwy").status_code == 422
-    assert rate(client, solution_id, "sredni").status_code == 200
+    assert rate(client, solution_id, "sredni").status_code == 422
+    assert rate(client, solution_id, "trudny").status_code == 200
 
 
 def test_wrong_open_result_cannot_be_rated_easy(client, account, open_task):
@@ -358,17 +359,17 @@ def test_model_after_a_conversation_can_make_the_rating_harder(
     question = add_help(session, account, task, "pytanie")
     solution_id = solve(client, task.id, answer="A").json()["id"]
 
-    rate(client, solution_id, "sredni")
+    rate(client, solution_id, "trudny")
 
     saved = session.get(Solution, solution_id)
-    assert (saved.rating, saved.student_rating) == ("bardzo-trudny", "sredni")
+    assert (saved.rating, saved.student_rating) == ("bardzo-trudny", "trudny")
     [call] = calls
     assert "Odpowiedź zaznaczona przez ucznia: A" in call["task"]
     assert call["conversation"] == [
         {"role": "user", "content": "Jak zacząć?"},
         {"role": "assistant", "content": "Zacznij od wzoru."},
     ]
-    assert (call["rating"], call["model"]) == ("sredni", "model-rozmowy")
+    assert (call["rating"], call["model"]) == ("trudny", "model-rozmowy")
     saved_reply = difficulty_request(session)
     assert saved_reply.solution_id == solution_id
     assert json.loads(saved_reply.reply)["reason"] == "Uczeń nie znał wzoru."

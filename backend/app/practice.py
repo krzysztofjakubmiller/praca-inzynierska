@@ -995,11 +995,14 @@ def rate_solution(
     # Ocena przesuwa termin powtórki, więc drugi raz policzyłaby to samo rozwiązanie podwójnie.
     if solution.rating is not None:
         raise HTTPException(status_code=409, detail=["To rozwiązanie ma już ocenę."])
-    if body.rating == "latwy" and solution.points < session.get(Task, solution.task_id).max_points:
-        raise HTTPException(
-            status_code=422, detail=["Po błędnej odpowiedzi zadanie nie może być łatwe."]
-        )
     task = session.get(Task, solution.task_id)
+    # „Średnie” liczy się w powtórkach jak udane, więc zadanie z błędem wracałoby nawet po
+    # kilku tygodniach.
+    if solution.points < task.max_points and body.rating in ("latwy", "sredni"):
+        raise HTTPException(
+            status_code=422,
+            detail=["Bez pełnych punktów zadanie może być tylko trudne albo bardzo trudne."],
+        )
     solution.student_rating = body.rating
     solution.rating = body.rating
     help_requests = ai_help(session, solution)
