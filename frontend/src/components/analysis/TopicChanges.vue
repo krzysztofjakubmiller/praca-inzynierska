@@ -53,7 +53,7 @@ const fame = computed(() => compareLatest(props.analysis, fameKind.value))
 const showAll = ref(false)
 const kindName = (code: string) => props.analysis.kinds.find((kind) => kind.code === code)!.name
 const sheetLabel = (sheet: Sheet) =>
-  `${kindName(sheet.kind).toLowerCase()} ${sheet.kind === 'probny' ? `${MONTHS[sheet.month]} ` : ''}${sheet.year}`
+  `${kindName(sheet.kind)} ${sheet.kind === 'probny' ? `${MONTHS[sheet.month]} ` : ''}${sheet.year}`
 
 // Własny wybór rodzajów arkuszy, niezależny od filtra na górze strony; lata zostają z góry.
 const kinds = ref(new Set(['maj', 'probny']))
@@ -162,13 +162,8 @@ const differences = computed(() =>
         </button>
       </div>
       <p class="changes__hint">
-        Najnowszy arkusz, {{ sheetLabel(fame.latest)
-        }}<template v-if="fame.past.length"
-          >, na tle wcześniejszych: {{ fame.past.map(sheetLabel).join(', ') }}. Strzałka pokazuje, o
-          ile miejsc temat się przesunął.</template
-        ><template v-else
-          >. Nie ma jeszcze wcześniejszych arkuszy, z którymi można go porównać.</template
-        >
+        {{ sheetLabel(fame.latest) }}
+        {{ fame.past.length ? 'na tle wcześniejszych' : '(nie ma jeszcze wcześniejszych arkuszy)' }}
       </p>
       <ol class="places">
         <li v-for="row in fame.topics.slice(0, showAll ? undefined : LIST_LENGTH)" :key="row.id">
