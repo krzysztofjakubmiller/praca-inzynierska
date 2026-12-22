@@ -16,7 +16,8 @@
   cursor: pointer;
 }
 
-.answer-mark:hover:enabled {
+/* Na telefonie :hover zostaje na klikniętym polu, więc zaznaczonego nie może przykrywać. */
+.answer-mark:hover:enabled:not([aria-pressed='true']) {
   background: var(--hairline);
 }
 

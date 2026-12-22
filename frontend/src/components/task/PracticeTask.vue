@@ -575,7 +575,7 @@ const keyText = computed(() => {
     background-color 0.15s ease;
 }
 
-.practice-task__choice:hover:enabled {
+.practice-task__choice:hover:enabled:not([aria-pressed='true']) {
   border-color: var(--ink-soft);
 }
 

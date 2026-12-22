@@ -242,7 +242,7 @@ function label(index: number): string {
     background-color 0.15s ease;
 }
 
-.sheet-task__choice:hover:enabled {
+.sheet-task__choice:hover:enabled:not([aria-pressed='true']) {
   border-color: var(--ink-soft);
 }
 
