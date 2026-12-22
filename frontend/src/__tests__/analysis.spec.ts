@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rankTopics, sheetsOf, type Analysis } from '@/analysis'
+import { pointsPerSheet, rankTopics, sheetsOf, type Analysis } from '@/analysis'
 
 // Punkty z arkuszy maj 2023, maj 2024, maj 2025 i marzec 2026.
 const POINTS: [string, number[]][] = [
@@ -49,6 +49,7 @@ function sampleAnalysis(): Analysis {
       })),
     ),
     params: {
+      full_points: 50,
       full_weight_from: 2025,
       older_weight: OLDER_WEIGHT,
     },
@@ -81,6 +82,18 @@ describe('rankTopics', () => {
   it('bez punktów wszystkie tematy mają zero', () => {
     const analysis = sampleAnalysis()
     expect(rankTopics(analysis, [], OLDER_WEIGHT).every((topic) => topic.tier === 0)).toBe(true)
+  })
+})
+
+describe('pointsPerSheet', () => {
+  it('przelicza niepełny arkusz na cały', () => {
+    const { tasks } = sampleAnalysis()
+    const task = (topic_id: number, points: number) => ({ ...tasks[0]!, topic_id, points })
+
+    // Temat ma 6 z 24 punktów, czyli ćwierć arkusza.
+    expect(pointsPerSheet([task(1, 6), task(2, 18)], 1, 50)).toBe(12.5)
+    expect(pointsPerSheet([task(1, 6), task(2, 18)], 3, 50)).toBe(0)
+    expect(pointsPerSheet([], 1, 50)).toBe(0)
   })
 })
 

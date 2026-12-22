@@ -53,6 +53,7 @@ def test_e8_takes_every_year_with_full_weight(client, session):
 
     assert [task["year"] for task in data["tasks"]] == [2019]
     assert data["params"]["full_weight_from"] == 0
+    assert data["params"]["full_points"] == 30
 
 
 def test_topics_without_tasks_are_listed(client):

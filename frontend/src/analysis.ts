@@ -19,9 +19,20 @@ export interface Analysis {
   kinds: { code: string; name: string }[]
   tasks: AnalysisTask[]
   params: {
+    full_points: number
     full_weight_from: number
     older_weight: number
   }
+}
+
+// Starsze arkusze mają w bazie mniej punktów, bo nie ma w nich zadań spoza obecnej podstawy.
+// Zwykła średnia pokazywałaby przez to wzrost prawie każdego tematu, dlatego liczy się udział
+// tematu w punktach, przeliczony na cały arkusz.
+export function pointsPerSheet(tasks: AnalysisTask[], topicId: number, fullPoints: number) {
+  const sum = (list: AnalysisTask[]) => list.reduce((total, task) => total + task.points, 0)
+  return tasks.length
+    ? (sum(tasks.filter((task) => task.topic_id === topicId)) / sum(tasks)) * fullPoints
+    : 0
 }
 
 export interface Sheet {

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.db import get_session
 from app.models import Exam, SourceKind, Task, Topic
 from app.practice import CLOSED_FORMATS
+from app.sheet_catalog import FULL_POINTS
 
 # Analiza arkuszy pokazuje tylko punkty i numery zadań, bez treści, więc jest otwarta także bez
 # hasła dostępu.
@@ -77,6 +78,7 @@ def analysis(exam_code: str, session: Session = Depends(get_session)):
             for task in tasks
         ],
         "params": {
+            "full_points": FULL_POINTS[exam_code],
             # 0, czyli każdy rok liczy się w pełni, a suwak wagi znika.
             "full_weight_from": FULL_WEIGHT_FROM.get(exam_code, 0),
             "older_weight": OLDER_WEIGHT,

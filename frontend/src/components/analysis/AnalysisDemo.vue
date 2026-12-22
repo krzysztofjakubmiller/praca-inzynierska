@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { sheetsOf, type Analysis, type AnalysisTask } from '@/analysis'
+import { pointsPerSheet, type Analysis, type AnalysisTask } from '@/analysis'
 
 // Zestawienia do obejrzenia: te, które się przydadzą, zostaną dopracowane, resztę się usunie.
 const props = defineProps<{
@@ -12,16 +12,12 @@ const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 const sum = (tasks: AnalysisTask[]) => tasks.reduce((total, task) => total + task.points, 0)
 
-// Trend: średnio punktów z tematu na arkusz w kolejnych latach, żeby rok z większą liczbą
-// arkuszy nie wyglądał na wzrost.
 const trendTopic = ref(props.analysis.topics[0]!.id)
 const trend = computed(() => {
   const years = [...new Set(props.tasks.map((task) => task.year))].sort()
   return years.map((year) => {
     const ofYear = props.tasks.filter((task) => task.year === year)
-    const sheets = sheetsOf(ofYear).length
-    const points = sum(ofYear.filter((task) => task.topic_id === trendTopic.value))
-    return { year, value: points / sheets }
+    return { year, value: pointsPerSheet(ofYear, trendTopic.value, props.analysis.params.full_points) }
   })
 })
 const trendMax = computed(() => Math.max(1, ...trend.value.map((point) => point.value)))
@@ -76,7 +72,7 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
             </option>
           </select>
         </div>
-        <p class="demo__hint">Średnio punktów z tematu na jeden arkusz danego roku.</p>
+        <p class="demo__hint">Punkty z tematu w całym arkuszu danego roku.</p>
         <svg :viewBox="`0 0 ${TREND_W} ${TREND_H}`" class="demo__trend">
           <line :x1="30" :x2="TREND_W - 10" :y1="TREND_H - 30" :y2="TREND_H - 30" class="demo__axis" />
           <polyline :points="trendLine" class="demo__line" />
