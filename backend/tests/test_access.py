@@ -4,9 +4,16 @@ from app.main import app
 
 PANEL = {"Authorization": "Bearer haslo-panelu"}
 
-# Strony bez logowania: konto, ankieta, analiza arkuszy i zadanie na próbę z wizytówki.
+# Strony bez logowania: konto, ankieta, analiza arkuszy, zadanie na próbę z wizytówki i arkusz
+# diagnostyczny.
 # Odczyt wpisanego wyniku nie zagląda do bazy.
-PUBLIC = ("/api/account", "/api/survey", "/api/analiza", "/api/practice/demo")
+PUBLIC = (
+    "/api/account",
+    "/api/survey",
+    "/api/analiza",
+    "/api/practice/demo",
+    "/api/diagnostic",
+)
 # Lista notatek jest otwarta, a treść i zadania tylko w przykładowych, co sprawdza test_theory.
 PUBLIC_PATHS = (
     "/api/health",
