@@ -443,6 +443,10 @@ class SheetComposition(Base):
     selection: Mapped[dict] = mapped_column(JSONB)
     editions: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     approved_at: Mapped[datetime | None]
+    # Korepetytor, który ułożył arkusz tylko dla swoich uczniów; pusty przy arkuszu dla wszystkich.
+    # Bez klucza obcego: po usunięciu konta korepetytora arkusz zostaje w wynikach uczniów i nie
+    # może stać się widoczny dla innych.
+    tutor_id: Mapped[int | None] = mapped_column(index=True)
 
 
 # Arkusz CKE z liczbami wylosowanymi dla jednego ucznia. Usunięty zostaje w bazie, bo oddane

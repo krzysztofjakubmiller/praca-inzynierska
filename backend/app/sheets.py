@@ -42,7 +42,7 @@ from app.practice import (
 )
 from app.sheet_catalog import FULL_POINTS, ExamCode, sheet_key, sheet_minutes
 from app.sheet_compositions import (
-    edition_info, edition_keys, edition_view, load_edition, stored_task,
+    can_open, edition_info, edition_keys, edition_view, load_edition, open_edition, stored_task,
 )
 from app.variants import checked_template, is_variant, pick_variant, task_with_variant
 
@@ -516,6 +516,8 @@ def list_check_sheets(
         .order_by(SheetComposition.id.desc())
     )
     for entry in entries:
+        if not can_open(entry, account):
+            continue
         for edition in entry.editions:
             view = edition_view(entry, edition, set())
             view["tasks"] = len(view["tasks"])
@@ -565,7 +567,7 @@ def get_sheet(
     profile = session.get(Profile, account.id)
     studied = set(profile.studied_topics.get(exam, [])) if profile else set()
     if key.startswith("zestaw-"):
-        entry, edition, _ = load_edition(session, exam, key)
+        entry, edition, _ = open_edition(session, exam, key, account)
         return edition_view(entry, edition, studied)
     source, tasks, variants = sheet_for_student(session, exam, key, account)
     saved = sheet_variant(session, exam, key, account)
@@ -620,7 +622,7 @@ def sheet_to_solve(
     saved = sheet_variant(session, exam, key, account)
     composition_key = None
     if key.startswith("zestaw-"):
-        tasks, variants = composition_tasks(session, exam, key)
+        tasks, variants = composition_tasks(session, exam, key, account)
         composition_key = key
     else:
         _, tasks, variants = sheet_for_student(session, exam, key, account)
@@ -687,8 +689,10 @@ def new_solution(
     )
 
 
-def composition_tasks(session: Session, exam: str, key: str) -> tuple[list[Task], dict]:
-    _, _, items = load_edition(session, exam, key)
+def composition_tasks(
+    session: Session, exam: str, key: str, account: Account
+) -> tuple[list[Task], dict]:
+    _, _, items = open_edition(session, exam, key, account)
     tasks = [stored_task(item) for item in items]
     current_ids = set(session.scalars(select(Task.id).where(Task.id.in_([t.id for t in tasks]))))
     if current_ids != {task.id for task in tasks}:

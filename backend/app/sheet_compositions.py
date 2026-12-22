@@ -13,7 +13,7 @@ from app.access import require_admin
 from app.db import get_session
 from app.equivalence import Unreadable
 from app.models import (
-    Exam, SheetAttempt, SheetComposition, Solution, SourceKind, Task, TaskTemplate, Topic,
+    Account, Exam, SheetAttempt, SheetComposition, Solution, SourceKind, Task, TaskTemplate, Topic,
 )
 from app.practice import answer_key, task_for_student
 from app.sheet_catalog import FULL_POINTS, SOURCE_SHEETS, ExamCode, sheet_key, sheet_minutes
@@ -258,7 +258,11 @@ def composition_summary(entry: SheetComposition) -> dict:
 def list_compositions(session: Session = Depends(get_session)):
     return [
         composition_summary(entry)
-        for entry in session.scalars(select(SheetComposition).order_by(SheetComposition.id.desc()))
+        for entry in session.scalars(
+            select(SheetComposition)
+            .where(SheetComposition.tutor_id.is_(None))
+            .order_by(SheetComposition.id.desc())
+        )
     ]
 
 
@@ -277,7 +281,7 @@ def save_composition(body: CompositionIn, session: Session = Depends(get_session
 
 def get_composition(session: Session, composition_id: int) -> SheetComposition:
     entry = session.get(SheetComposition, composition_id)
-    if entry is None:
+    if entry is None or entry.tutor_id is not None:
         raise HTTPException(404, detail=["Nie ma takiego składu."])
     return entry
 
@@ -346,6 +350,21 @@ def load_edition(
     if match[2] not in entry.editions:
         raise HTTPException(404, detail=["Nie ma takiego arkusza."])
     return entry, match[2], entry.editions[match[2]]
+
+
+# Arkusz korepetytora otwiera tylko on i jego obecni uczniowie. Wyniki czyta się przez
+# load_edition, więc po zmianie korepetytora uczeń dalej widzi swoje podejścia.
+def can_open(entry: SheetComposition, account: Account) -> bool:
+    return entry.tutor_id is None or entry.tutor_id in (account.tutor_id, account.id)
+
+
+def open_edition(
+    session: Session, exam: str, key: str, account: Account
+) -> tuple[SheetComposition, str, list]:
+    entry, edition, items = load_edition(session, exam, key)
+    if not can_open(entry, account):
+        raise HTTPException(404, detail=["Nie ma takiego arkusza."])
+    return entry, edition, items
 
 
 def edition_info(entry: SheetComposition, edition: str) -> dict:

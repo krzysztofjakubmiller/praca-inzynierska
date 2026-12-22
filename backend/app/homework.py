@@ -1,15 +1,28 @@
-from typing import Literal
+from datetime import UTC, datetime
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import practice, sheets, theory
 from app.accounts import current_account
 from app.db import get_session
-from app.models import Account, Exam, Homework, SheetAttempt, Solution, SourceKind, Task, Topic
-from app.sheet_catalog import ExamCode
+from app.models import (
+    Account,
+    Exam,
+    Homework,
+    SheetAttempt,
+    SheetComposition,
+    Solution,
+    SourceKind,
+    Task,
+    Topic,
+)
+from app.profile import READY_FOR_STUDENT
+from app.sheet_catalog import ExamCode, sheet_minutes
+from app.sheet_compositions import edition_item, edition_key
 from app.tutors import current_tutor, tutor_student
 
 router = APIRouter(prefix="/api")
@@ -25,6 +38,13 @@ class HomeworkIn(BaseModel):
     task_ids: list[int] = []
     message: str = Field(default="", max_length=500)
     due_at: AwareDatetime | None = None
+
+
+class TutorSheetIn(BaseModel):
+    exam: ExamCode
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    # W kolejności, w jakiej zadania mają stać w arkuszu.
+    task_ids: list[int] = Field(min_length=1, max_length=60)
 
 
 def note_view(session: Session, student: Account, work: Homework) -> dict:
@@ -258,3 +278,83 @@ def remove_homework(
     session.delete(work)
     session.commit()
     return homework_list(session, student)
+
+
+@router.get("/tutor/sheets")
+def tutor_sheets(tutor: Account = Depends(current_tutor), session: Session = Depends(get_session)):
+    entries = session.scalars(
+        select(SheetComposition)
+        .where(SheetComposition.tutor_id == tutor.id)
+        .order_by(SheetComposition.id.desc())
+    )
+    sheets_view = []
+    for entry in entries:
+        tasks = [item["task"] for item in entry.editions["dom"]]
+        points = sum(task["max_points"] for task in tasks)
+        sheets_view.append(
+            {
+                "id": entry.id,
+                "key": edition_key(entry, "dom"),
+                "exam": entry.exam,
+                "title": entry.title,
+                "tasks": len(tasks),
+                "points": points,
+                "minutes": sheet_minutes(entry.exam, points),
+            }
+        )
+    return sheets_view
+
+
+# Arkusz trzyma kopię zadań, więc późniejsza poprawka zadania nie zmienia oddanych podejść.
+@router.post("/tutor/sheets")
+def add_tutor_sheet(
+    body: TutorSheetIn,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    found = {
+        task.id: task
+        for task in session.scalars(
+            select(Task)
+            .join(Exam, Exam.id == Task.exam_id)
+            .where(Exam.code == body.exam, Task.id.in_(body.task_ids), READY_FOR_STUDENT)
+        )
+    }
+    if len(found) != len(body.task_ids):
+        raise HTTPException(status_code=422, detail=["Wybierz różne zadania z tego egzaminu."])
+    items = [
+        edition_item(session, found[task_id], None, number)
+        for number, task_id in enumerate(body.task_ids, start=1)
+    ]
+    session.add(
+        SheetComposition(
+            exam=body.exam,
+            title=body.title,
+            selection={"task_ids": body.task_ids},
+            editions={"dom": items},
+            approved_at=datetime.now(UTC),
+            tutor_id=tutor.id,
+        )
+    )
+    session.commit()
+    return tutor_sheets(tutor, session)
+
+
+@router.delete("/tutor/sheets/{sheet_id}")
+def remove_tutor_sheet(
+    sheet_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    entry = session.get(SheetComposition, sheet_id)
+    if entry is None or entry.tutor_id != tutor.id:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    # Podejście ucznia czyta z arkusza treść zadań i klucz.
+    used = select(SheetAttempt.id).where(SheetAttempt.composition_key == edition_key(entry, "dom"))
+    if session.scalar(used.limit(1)):
+        raise HTTPException(
+            status_code=409, detail=["Uczeń już rozwiązywał ten arkusz, więc nie można go usunąć."]
+        )
+    session.delete(entry)
+    session.commit()
+    return tutor_sheets(tutor, session)
