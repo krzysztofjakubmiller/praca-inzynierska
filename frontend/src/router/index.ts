@@ -417,6 +417,12 @@ const router = createRouter({
       meta: { title: 'Działania pisemne', exam: 'e8' },
     },
     {
+      path: '/e8/tabliczka-mnozenia',
+      name: 'times-table',
+      component: () => import('@/views/TimesTableView.vue'),
+      meta: { title: 'Tabliczka mnożenia', exam: 'e8' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/teoria',
       name: 'notes',
       component: () => import('@/views/NotesView.vue'),

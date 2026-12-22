@@ -98,6 +98,21 @@ describe('ExamMenu', () => {
     expect(href('Tryb losowy')).toBe('/matura-podstawowa/losowe')
   })
 
+  it('adds the arithmetic drills only for the eighth grade exam', async () => {
+    const drills = ['Działania pisemne', 'Tabliczka mnożenia']
+    const links = (menu: Awaited<ReturnType<typeof render>>) =>
+      menu
+        .findAll('a')
+        .filter((link) => drills.includes(link.text()))
+        .map((link) => link.attributes('href'))
+    expect(links(await render())).toEqual([])
+
+    tickets('e8')
+    await router.push('/e8')
+    const menu = mount(ExamMenu, { global: { plugins: [router] } })
+    expect(links(menu)).toEqual(['/e8/dzialania-pisemne', '/e8/tabliczka-mnozenia'])
+  })
+
   it('continues the last topic, and only when there is one', async () => {
     expect((await render()).text()).not.toContain('Kontynuuj')
     const link = (await render('potegi')).findAll('a').find((item) => item.text() === 'Kontynuuj')

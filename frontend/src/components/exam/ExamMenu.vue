@@ -60,6 +60,7 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
       ...(exam.value === 'e8'
         ? [
             { label: 'Działania pisemne', to: { name: 'written-calculation' } },
+            { label: 'Tabliczka mnożenia', to: { name: 'times-table' } },
           ]
         : []),
     ],
