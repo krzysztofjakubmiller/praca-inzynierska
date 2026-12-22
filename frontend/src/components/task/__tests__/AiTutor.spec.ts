@@ -252,6 +252,53 @@ describe('AiTutor', () => {
     ])
   })
 
+  it('asks for the solution once and without the greeting when nothing was said before', async () => {
+    serverAnswers()
+    HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
+    const gradeChat = vi.fn<(messages: ChatMessage[]) => Promise<ChatGrade>>()
+    const wrapper = mount(AiTutor, { props: { ...props, gradeChat } })
+    const button = (name: string) => wrapper.findAll('button').find((found) => found.text() === name)
+    const messages = () => wrapper.findAll('.ai-tutor__message').map((message) => message.text())
+
+    expect(messages()[0]).toContain('Napisz, czego nie rozumiesz')
+    for (let i = 0; i < 2; i++) {
+      await button('Napiszę rozwiązanie do oceny')!.trigger('click')
+      expect(messages()).toEqual([expect.stringContaining('Napisz własnymi słowami')])
+      await button('Jeszcze nie oddaję odpowiedzi')!.trigger('click')
+      expect(messages()).toEqual([expect.stringContaining('Napisz, czego nie rozumiesz')])
+    }
+  })
+
+  it('keeps the earlier conversation when the student starts handing in the solution', async () => {
+    serverAnswers(stream(['delta', { text: 'Zacznij od boku.' }], ['done', { request_id: 1 }]))
+    HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
+    const gradeChat = vi.fn<(messages: ChatMessage[]) => Promise<ChatGrade>>()
+    const wrapper = mount(AiTutor, { props: { ...props, gradeChat } })
+    const button = (name: string) => wrapper.findAll('button').find((found) => found.text() === name)
+
+    await askQuestion(wrapper, 'Jak zacząć?')
+    expect(button('Co dalej?')).toBeDefined()
+    await button('Napiszę rozwiązanie do oceny')!.trigger('click')
+
+    const messages = wrapper.findAll('.ai-tutor__message').map((message) => message.text())
+    expect(messages).toEqual([
+      expect.stringContaining('Napisz, czego nie rozumiesz'),
+      'Jak zacząć?',
+      'Zacznij od boku.',
+      expect.stringContaining('Napisz własnymi słowami'),
+    ])
+  })
+
+  it('does not offer the next step when the task already has points', async () => {
+    serverAnswers(stream(['delta', { text: 'Wszystko się zgadza.' }], ['done', { request_id: 1 }]))
+    const wrapper = mount(AiTutor, { props: { ...props, checked: true } })
+
+    await askQuestion(wrapper, 'Czy mam dobrze?')
+
+    const names = wrapper.findAll('.ai-tutor__chip').map((chip) => chip.text())
+    expect(names).toEqual(['Prościej', 'Pokaż podobny przykład'])
+  })
+
   it('grades a photo of a variant with the numbers the student saw', async () => {
     const fetch = serverAnswers(new Response(JSON.stringify(GRADE), { status: 200 }))
     const grading = { solutionId: null, mode: 'cwiczenie' as const, answers: [] }

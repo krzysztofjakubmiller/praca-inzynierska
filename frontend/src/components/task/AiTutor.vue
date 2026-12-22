@@ -90,12 +90,12 @@ const shown = computed(() => [...messages.value, ...(pending.value ? [pending.va
 // Gotowe wiadomości do wysłania jednym stuknięciem. Co Konduktor ma na nie zrobić, mówi
 // QUESTION_INSTRUCTIONS w backendzie, więc zmiana napisu wymaga zmiany w obu miejscach.
 const readyMessages = computed(() => {
-  if (answering.value) {
-    const nothingSaid = messages.value[messages.value.length - 1]?.fromApp
-    return nothingSaid ? [] : ['Nie wiem', 'To wszystko, oceń']
-  }
+  if (answering.value) return waiting.value ? [] : ['Nie wiem', 'To wszystko, oceń']
   const card = props.card ? ['Pokaż wzór w kartach'] : []
-  if (messages.value.length) return ['Prościej', ...card, 'Pokaż podobny przykład', 'Co dalej?']
+  if (messages.value.length) {
+    const next = props.checked ? [] : ['Co dalej?']
+    return ['Prościej', ...card, 'Pokaż podobny przykład', ...next]
+  }
   const start = props.checked && !props.grading ? 'Wytłumacz od początku' : 'Nie wiem, jak zacząć'
   return [start, ...(props.notes ? ['Nie umiem tego tematu'] : []), ...card]
 })
@@ -104,6 +104,8 @@ const readyMessages = computed(() => {
 // zamiast podpowiadać tylko dopytuje. null poza oddawaniem.
 const answerFrom = ref<number | null>(null)
 const answering = computed(() => answerFrom.value !== null)
+// Uczeń nie odpowiedział jeszcze na „Napisz własnymi słowami…”.
+const waiting = computed(() => !!messages.value[messages.value.length - 1]?.fromApp)
 
 function startAnswer() {
   open()
@@ -118,7 +120,9 @@ function startAnswer() {
   scrollToEnd()
 }
 
+// Prośba o opis bez odpowiedzi znika, bo przy kolejnym oddawaniu stałaby w rozmowie dwa razy.
 function stopAnswer() {
+  if (waiting.value) messages.value = messages.value.slice(0, -1)
   answerFrom.value = null
   pending.value = null
 }
@@ -366,7 +370,8 @@ defineExpose({ open, sendPhoto, startAnswer })
     </header>
 
     <div ref="list" class="ai-tutor__list">
-      <p class="ai-tutor__message ai-tutor__message--assistant">
+      <!-- Powitanie zachęca do pytań, więc nie ma go, gdy uczeń od razu oddaje rozwiązanie. -->
+      <p v-if="!messages[0]?.fromApp" class="ai-tutor__message ai-tutor__message--assistant">
         <template v-if="grading">
           Masz rozwiązanie na kartce? Wyślij zdjęcie ikoną aparatu albo galerii, a ocenię je według
           zasad CKE i dostaniesz punkty za to, co jest dobrze.
