@@ -1,0 +1,235 @@
+title = "Wzory skróconego mnożenia z sześcianem"
+lead = 'Na rozszerzeniu do kwadratów dochodzą sześciany. Pytanie, kiedy użyć wzoru, zostaje to samo.'
+
+[[sections]]
+title = "Wzory z sześcianem"
+short = "Wzory"
+
+[[sections.blocks]]
+type = "tabela"
+head = ["wzór", "przykład"]
+rows = [
+  ['$(a+b)^3=a^3+3a^2b+3ab^2+b^3$', '$(x+2)^3=x^3+6x^2+12x+8$'],
+  ['$(a-b)^3=a^3-3a^2b+3ab^2-b^3$', '$(x-1)^3=x^3-3x^2+3x-1$'],
+]
+
+[[sections]]
+title = "Kiedy użyć wzoru"
+short = "Kiedy"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Jest nawias do kwadratu albo do sześcianu.',
+  'W nawiasie jest dodawanie albo odejmowanie.',
+  'Nawiasu nie da się najpierw wyliczyć.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Wszystkie trzy warunki muszą być spełnione jednocześnie. Jeśli brakuje choćby jednego, liczę normalnie, bez wzoru.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Zapisz bez nawiasów: $(x+4)^3$.'
+steps = [
+  'Sześcian, dodawanie, $x$ i $4$ nie da się dodać: wzór $(a+b)^3$ dla $a=x$, $b=4$.',
+  '$x^3+3\cdot x^2\cdot4+3\cdot x\cdot4^2+4^3$',
+]
+answer = '$x^3+12x^2+48x+64$'
+
+[[sections]]
+title = "Pułapki"
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$(a+b)^2$ to nie $a^2+b^2$, a $(a+b)^3$ to nie $a^3+b^3$: przy dodawaniu nie można podnosić wyrazów osobno.',
+  '$(a\cdot b)^2=a^2\cdot b^2$: przy mnożeniu trzeba podnosić czynniki osobno, wzór tu nie pasuje.',
+  'Minus przed liczbą, np. $(-2x)^3$, to znak, a nie odejmowanie.',
+  'Zanim użyjesz wzoru, sprawdź, czy pierwiastków nie da się uprościć: $\sqrt{32}=4\sqrt2$, $\sqrt{50}=5\sqrt2$.',
+]
+
+[[exercises]]
+content = 'Zapisz bez nawiasów: $(x-3)^3$.'
+kind = "wyrazenie"
+answer = '$x^3-9x^2+27x-27$'
+steps = [
+  '$a=x$, $b=3$: $x^3-3\cdot x^2\cdot3+3\cdot x\cdot3^2-3^3$.',
+  '$x^3-9x^2+27x-27$',
+]
+
+[[exercises]]
+content = 'Oblicz $(1+\sqrt3)^3$.'
+kind = "liczba"
+answer = '$10+6\sqrt3$'
+steps = [
+  '$1^3+3\cdot1^2\cdot\sqrt3+3\cdot1\cdot(\sqrt3)^2+(\sqrt3)^3$',
+  '$(\sqrt3)^2=3$, a $(\sqrt3)^3=3\sqrt3$.',
+  '$1+3\sqrt3+9+3\sqrt3=10+6\sqrt3$',
+]
+
+[[exercises]]
+content = 'Oblicz $(\sqrt{12}-\sqrt3)^3$.'
+kind = "liczba"
+answer = '$3\sqrt3$'
+trap = true
+steps = [
+  'Najpierw upraszczam: $\sqrt{12}=2\sqrt3$.',
+  '$2\sqrt3-\sqrt3=\sqrt3$, więc wzór jest niepotrzebny.',
+  '$(\sqrt3)^3=3\sqrt3$',
+]
+
+[[practice]]
+title = "Czy nawias jest do kwadratu lub sześcianu?"
+task = 'Zdecyduj, czy potrzebny jest wzór. Jeśli nie, napisz, czego brakuje. Potem zapisz wyrażenie bez nawiasów.'
+items = [
+  { content = '$(x+5)^2$', solution = 'Wzór. $(x+5)^2=x^2+2\cdot x\cdot5+5^2=x^2+10x+25$' },
+  { content = '$(x+5)$', solution = 'Bez wzoru, nie ma potęgi. Nawias opuszczam: $x+5$' },
+  { content = '$x+5^2$', solution = 'Bez wzoru, kwadrat dotyczy tylko liczby $5$. $x+5^2=x+25$' },
+  { content = '$(x-1)^3$', solution = 'Wzór $(a-b)^3$. $(x-1)^3=x^3-3\cdot x^2\cdot1+3\cdot x\cdot1^2-1^3=x^3-3x^2+3x-1$' },
+  { content = '$3(x+2)$', solution = 'Bez wzoru, nawias jest mnożony przez $3$. $3(x+2)=3x+6$' },
+  { content = '$(x+4)\cdot2$', solution = 'Bez wzoru, znów mnożenie, a nie potęga. $(x+4)\cdot2=2x+8$' },
+]
+
+[practice.example]
+task = 'Zapisz bez nawiasów: $(x-2)\cdot3$ i $(x-2)^3$.'
+steps = [
+  '$(x-2)\cdot3$: trójka mnoży nawias, więc wzór nie jest potrzebny. $(x-2)\cdot3=3x-6$.',
+  '$(x-2)^3$: trójka jest potęgą, w nawiasie jest odejmowanie, którego nie da się wykonać. Wzór $(a-b)^3$ dla $a=x$, $b=2$.',
+  '$x^3-3\cdot x^2\cdot2+3\cdot x\cdot2^2-2^3=x^3-6x^2+12x-8$',
+]
+answer = '$3x-6$ oraz $x^3-6x^2+12x-8$'
+
+[[practice]]
+title = "Czy w nawiasie jest dodawanie lub odejmowanie?"
+task = 'Zdecyduj, czy potrzebny jest wzór, a potem oblicz.'
+items = [
+  { content = '$(3x)^2$', solution = 'Bez wzoru, w nawiasie jest iloczyn. $(3x)^2=3^2\cdot x^2=9x^2$' },
+  { content = '$(3+x)^2$', solution = 'Wzór. $(3+x)^2=3^2+2\cdot3\cdot x+x^2=x^2+6x+9$' },
+  { content = '$(2\sqrt3)^2$', solution = 'Bez wzoru, iloczyn. $(2\sqrt3)^2=2^2\cdot(\sqrt3)^2=4\cdot3=12$' },
+  { content = '$(2+\sqrt3)^2$', solution = 'Wzór. $(2+\sqrt3)^2=4+2\cdot2\cdot\sqrt3+3=7+4\sqrt3$' },
+  { content = '$\left(\frac{x}{2}\right)^3$', solution = 'Bez wzoru, w nawiasie jest dzielenie. Do sześcianu podnoszę licznik i mianownik: $\frac{x^3}{2^3}=\frac{x^3}{8}$' },
+  { content = '$(x-2)^3$', solution = 'Wzór $(a-b)^3$. $(x-2)^3=x^3-3\cdot x^2\cdot2+3\cdot x\cdot4-8=x^3-6x^2+12x-8$' },
+  { content = '$(-2x)^3$', solution = 'Bez wzoru. Minus to znak liczby, a nie odejmowanie. $(-2x)^3=(-2)^3\cdot x^3=-8x^3$' },
+  { content = '$(5x\cdot\sqrt2)^2$', solution = 'Bez wzoru, sam iloczyn. $(5x\cdot\sqrt2)^2=5^2\cdot x^2\cdot(\sqrt2)^2=25\cdot x^2\cdot2=50x^2$' },
+]
+
+[practice.example]
+task = 'Oblicz $(-3x)^3$ i $(x-3)^3$.'
+steps = [
+  '$(-3x)^3$: przed minusem nic nie ma, więc to znak liczby. W środku jest iloczyn $(-3)\cdot x$: $(-3)^3\cdot x^3=-27x^3$.',
+  '$(x-3)^3$: od $x$ odejmuję $3$, więc używam wzoru $(a-b)^3$.',
+  '$x^3-3\cdot x^2\cdot3+3\cdot x\cdot3^2-3^3=x^3-9x^2+27x-27$',
+]
+answer = '$-27x^3$ oraz $x^3-9x^2+27x-27$'
+
+[[practice]]
+title = "Czy nawias da się najpierw wyliczyć?"
+task = 'Zdecyduj, czy potrzebny jest wzór, a potem oblicz.'
+items = [
+  { content = '$(7-3)^2$', solution = 'Bez wzoru, da się wyliczyć. $(7-3)^2=4^2=16$' },
+  { content = '$(7-x)^2$', solution = 'Wzór. $(7-x)^2=49-2\cdot7\cdot x+x^2=x^2-14x+49$' },
+  { content = '$(2x+5x)^2$', solution = 'Bez wzoru, $2x$ i $5x$ to wyrazy podobne. $(2x+5x)^2=(7x)^2=49x^2$' },
+  { content = '$(2x+5)^2$', solution = 'Wzór. $(2x+5)^2=(2x)^2+2\cdot2x\cdot5+5^2=4x^2+20x+25$' },
+  { content = '$(\sqrt{50}-\sqrt2)^2$', solution = 'Bez wzoru, bo $\sqrt{50}=\sqrt{25\cdot2}=5\sqrt2$. $(5\sqrt2-\sqrt2)^2=(4\sqrt2)^2=16\cdot2=32$' },
+  { content = '$(\sqrt5-\sqrt2)^2$', solution = 'Wzór, różnych pierwiastków nie da się odjąć. $(\sqrt5-\sqrt2)^2=5-2\cdot\sqrt5\cdot\sqrt2+2=7-2\sqrt{10}$' },
+  { content = '$(\sqrt{27}+\sqrt3)^3$', solution = 'Bez wzoru, bo $\sqrt{27}=3\sqrt3$. $(3\sqrt3+\sqrt3)^3=(4\sqrt3)^3=4^3\cdot(\sqrt3)^3=64\cdot3\sqrt3=192\sqrt3$' },
+  { content = '$(\sqrt3+1)^3$', solution = 'Wzór $(a+b)^3$. $(\sqrt3+1)^3=(\sqrt3)^3+3\cdot(\sqrt3)^2\cdot1+3\cdot\sqrt3\cdot1^2+1^3=3\sqrt3+9+3\sqrt3+1=10+6\sqrt3$' },
+]
+
+[practice.example]
+task = 'Oblicz $(\sqrt8+\sqrt2)^3$.'
+steps = [
+  'Wygląda na wzór, ale najpierw upraszczam pierwiastek: $\sqrt8=\sqrt{4\cdot2}=2\sqrt2$.',
+  '$2\sqrt2+\sqrt2=3\sqrt2$, więc nawias da się wyliczyć.',
+  '$(3\sqrt2)^3=3^3\cdot(\sqrt2)^3=27\cdot2\sqrt2$, bo $(\sqrt2)^3=\sqrt2\cdot\sqrt2\cdot\sqrt2=2\sqrt2$.',
+]
+answer = '$54\sqrt2$'
+
+[[practice]]
+title = "Wzór czy zwykłe liczenie"
+task = 'Zdecyduj, czy potrzebny jest wzór. Jeśli nie, napisz, którego warunku (1, 2 czy 3) brakuje. Potem oblicz.'
+items = [
+  { content = '$(2\cdot\sqrt5)^2$', solution = 'Brak warunku 2 (mnożenie). $(2\sqrt5)^2=2^2\cdot(\sqrt5)^2=4\cdot5=20$' },
+  { content = '$(5+8)^3$', solution = 'Brak warunku 3 (da się wyliczyć). $(5+8)^3=13^3=169\cdot13=2197$' },
+  { content = '$(x+2)^2$', solution = 'Wzór. $(x+2)^2=x^2+2\cdot x\cdot2+2^2=x^2+4x+4$' },
+  { content = '$(\sqrt2+3)^3$', solution = 'Wzór $(a+b)^3$. $(\sqrt2+3)^3=(\sqrt2)^3+3\cdot(\sqrt2)^2\cdot3+3\cdot\sqrt2\cdot3^2+3^3=2\sqrt2+18+27\sqrt2+27=45+29\sqrt2$' },
+  { content = '$(4\sqrt2-\sqrt2)^2$', solution = 'Brak warunku 3. $(4\sqrt2-\sqrt2)^2=(3\sqrt2)^2=9\cdot2=18$' },
+  { content = '$(\sqrt{32}-\sqrt2)^2$', solution = 'Brak warunku 3, choć na pierwszy rzut oka wygląda na wzór. $\sqrt{32}=\sqrt{16\cdot2}=4\sqrt2$, więc $(4\sqrt2-\sqrt2)^2=(3\sqrt2)^2=18$' },
+  { content = '$(5+x)^3$', solution = 'Wzór $(a+b)^3$. $(5+x)^3=5^3+3\cdot5^2\cdot x+3\cdot5\cdot x^2+x^3=x^3+15x^2+75x+125$' },
+  { content = '$(x+4)$', solution = 'Brak warunku 1 (nie ma potęgi). Nawias opuszczam: $x+4$' },
+]
+
+[practice.example]
+task = 'Oblicz $(2-\sqrt3)^3$. Najpierw sprawdź, czy potrzebny jest wzór.'
+steps = [
+  'Sześcian, odejmowanie, a $2$ i $\sqrt3$ nie da się odjąć: potrzebny jest wzór $(a-b)^3=a^3-3a^2b+3ab^2-b^3$.',
+  '$a=2$, $b=\sqrt3$: $2^3-3\cdot2^2\cdot\sqrt3+3\cdot2\cdot(\sqrt3)^2-(\sqrt3)^3$',
+  '$(\sqrt3)^3=3\sqrt3$, więc mam $8-12\sqrt3+18-3\sqrt3$.',
+]
+answer = '$26-15\sqrt3$'
+
+[[practice]]
+title = "Wszystkie warunki naraz"
+task = 'Zdecyduj, czy potrzebny jest wzór (jeśli nie, napisz, którego warunku brakuje), a potem oblicz.'
+items = [
+  { content = '$(\sqrt2\cdot3)^2$', solution = 'Brak warunku 2. $(\sqrt2\cdot3)^2=(\sqrt2)^2\cdot3^2=2\cdot9=18$' },
+  { content = '$(\sqrt2+3)^2$', solution = 'Wzór. $(\sqrt2+3)^2=(\sqrt2)^2+2\cdot\sqrt2\cdot3+3^2=2+6\sqrt2+9=11+6\sqrt2$' },
+  { content = '$(10-4)^3$', solution = 'Brak warunku 3. $(10-4)^3=6^3=216$' },
+  { content = '$(x-4)^2$', solution = 'Wzór. $(x-4)^2=x^2-2\cdot x\cdot4+4^2=x^2-8x+16$' },
+  { content = '$(3\sqrt5-\sqrt5)^2$', solution = 'Brak warunku 3. $(3\sqrt5-\sqrt5)^2=(2\sqrt5)^2=4\cdot5=20$' },
+  { content = '$(1-\sqrt2)^3$', solution = 'Wzór $(a-b)^3$. $(1-\sqrt2)^3=1-3\cdot1\cdot\sqrt2+3\cdot1\cdot(\sqrt2)^2-(\sqrt2)^3=1-3\sqrt2+6-2\sqrt2=7-5\sqrt2$' },
+  { content = '$(4x-x)^3$', solution = 'Brak warunku 3. $(4x-x)^3=(3x)^3=27x^3$' },
+  { content = '$(2x+1)^3$', solution = 'Wzór $(a+b)^3$. $(2x+1)^3=(2x)^3+3\cdot(2x)^2\cdot1+3\cdot2x\cdot1+1=8x^3+12x^2+6x+1$' },
+  { content = '$(x\sqrt3)^2$', solution = 'Brak warunku 2. $(x\sqrt3)^2=x^2\cdot(\sqrt3)^2=3x^2$' },
+  { content = '$(\sqrt6-\sqrt{24})^2$', solution = 'Brak warunku 3, bo $\sqrt{24}=\sqrt{4\cdot6}=2\sqrt6$. $(\sqrt6-2\sqrt6)^2=(-\sqrt6)^2=6$' },
+]
+
+[practice.example]
+task = 'Zapisz bez nawiasów: $(3x-2)^3$.'
+steps = [
+  'Sześcian, odejmowanie, a $3x$ i $2$ nie da się odjąć: potrzebny jest wzór $(a-b)^3$.',
+  '$a=3x$, $b=2$. Całe $3x$ idzie do potęgi, więc biorę je w nawias: $(3x)^3-3\cdot(3x)^2\cdot2+3\cdot3x\cdot2^2-2^3$.',
+  '$(3x)^3=27x^3$, a $(3x)^2=9x^2$.',
+]
+answer = '$27x^3-54x^2+36x-8$'
+
+[[practice]]
+title = "Znajdź błąd"
+task = 'Uczeń rozwiązał poniższe przykłady. Czy wynik jest poprawny i czy uczeń słusznie użył albo nie użył wzoru? Jeśli jest błąd, popraw go.'
+items = [
+  { content = '$(x+3)^2=x^2+9$', solution = 'Błąd. Wzór był potrzebny, a zginęło $2ab$. Poprawnie: $(x+3)^2=x^2+6x+9$' },
+  { content = '$(2\sqrt5)^2=4+4\sqrt5+5=9+4\sqrt5$', solution = 'Błąd. W nawiasie jest mnożenie (brak warunku 2), więc wzór nie pasuje. Poprawnie: $(2\sqrt5)^2=4\cdot5=20$' },
+  { content = '$(x-1)^3=x^3-1$', solution = 'Błąd. Potrzebny był wzór $(a-b)^3$. Poprawnie: $(x-1)^3=x^3-3x^2+3x-1$' },
+  { content = '$(6-2)^2=36-24+4=16$', solution = 'Wynik poprawny, ale wzór niepotrzebny (brak warunku 3). Szybciej: $(6-2)^2=4^2=16$' },
+  { content = '$(\sqrt{18}+\sqrt2)^2=18+2\sqrt{36}+2=32$', solution = 'Wynik poprawny, ale wzór niepotrzebny, bo $\sqrt{18}=3\sqrt2$. Szybciej: $(3\sqrt2+\sqrt2)^2=(4\sqrt2)^2=16\cdot2=32$' },
+  { content = '$(-3x)^2=9-6x+x^2$', solution = 'Błąd. Minus to znak liczby, a w nawiasie jest iloczyn (brak warunku 2). Poprawnie: $(-3x)^2=9x^2$' },
+]
+
+[practice.example]
+task = 'Uczeń napisał: $(x+2)^3=x^3+8$. Znajdź błąd i popraw go.'
+steps = [
+  'Sprawdzam warunki: sześcian, dodawanie, $x$ i $2$ nie da się dodać. Wzór był potrzebny.',
+  'We wzorze $(a+b)^3$ są cztery wyrazy, a uczeń ma dwa. Brakuje $3a^2b$ i $3ab^2$.',
+  '$3\cdot x^2\cdot2=6x^2$, a $3\cdot x\cdot2^2=12x$.',
+]
+answer = '$x^3+6x^2+12x+8$'
+
+[[practice]]
+title = "Zadanie odwrotne"
+task = 'W puste miejsce wpisz takie wyrażenie, żeby: (I) wzór skróconego mnożenia nie był potrzebny, (II) wzór był potrzebny. W obu przypadkach oblicz wynik. Poprawnych odpowiedzi jest wiele.'
+items = [
+  { content = '$(\sqrt8+\ldots)^2$', solution = 'Na przykład (I) $\sqrt2$: $\sqrt8=2\sqrt2$, więc $(2\sqrt2+\sqrt2)^2=(3\sqrt2)^2=18$. (II) $1$: $(\sqrt8+1)^2=8+2\sqrt8+1=9+4\sqrt2$' },
+  { content = '$(x+\ldots)^2$', solution = 'Na przykład (I) $3x$: $(x+3x)^2=(4x)^2=16x^2$. (II) $3$: $(x+3)^2=x^2+6x+9$' },
+  { content = '$(\ldots-5)^3$', solution = 'Na przykład (I) $7$: $(7-5)^3=2^3=8$. (II) $x$: $(x-5)^3=x^3-15x^2+75x-125$' },
+]
+
+[practice.example]
+task = 'Wpisz w puste miejsce $(\ldots+1)^3$ takie wyrażenie, żeby (I) wzór nie był potrzebny, (II) wzór był potrzebny.'
+steps = [
+  '(I) Wpisuję coś, co da się dodać do $1$, np. $4$: $(4+1)^3=5^3=125$.',
+  '(II) Wpisuję coś, czego nie da się dodać do $1$, np. $x$: $(x+1)^3=x^3+3x^2+3x+1$.',
+]
+answer = 'na przykład (I) $4$, (II) $x$'

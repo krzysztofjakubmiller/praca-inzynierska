@@ -109,3 +109,160 @@ steps = [
   'To $(a-b)(a+b)=a^2-b^2$.',
   '$5-3=2$',
 ]
+
+[[practice]]
+title = "Czy nawias jest do kwadratu?"
+task = 'Nie obliczaj. Przy każdym wyrażeniu napisz tylko: tak albo nie.'
+items = [
+  { content = '$(x+5)^2$', solution = 'Tak, cały nawias jest do kwadratu.' },
+  { content = '$(x+5)$', solution = 'Nie, nawias nie ma potęgi.' },
+  { content = '$x+5^2$', solution = 'Nie, nie ma nawiasu, do kwadratu jest tylko liczba $5$.' },
+  { content = '$(x-1)^2$', solution = 'Tak, cały nawias jest do kwadratu.' },
+  { content = '$3(x+2)$', solution = 'Nie, nawias jest mnożony przez $3$, a nie podniesiony do kwadratu.' },
+  { content = '$(x+4)\cdot2$', solution = 'Nie, nawias jest mnożony przez $2$, a nie podniesiony do kwadratu.' },
+  { content = '$(x^2+1)$', solution = 'Nie, do kwadratu jest tylko $x$ w środku, a cały nawias nie ma potęgi.' },
+  { content = '$2(x-1)^2$', solution = 'Tak, nawias jest do kwadratu. Liczba $2$ przed nim tylko mnoży wynik.' },
+]
+
+[practice.example]
+task = 'W którym wyrażeniu nawias jest do kwadratu: $5(x-3)^2$ czy $5(x-3^2)$?'
+steps = [
+  'Szukam dwójki zaraz za nawiasem zamykającym.',
+  '$5(x-3)^2$: dwójka stoi za nawiasem, więc do kwadratu jest cały nawias. Liczba $5$ z przodu tylko mnoży.',
+  '$5(x-3^2)$: dwójka stoi w środku, więc do kwadratu jest tylko $3$.',
+]
+answer = 'w $5(x-3)^2$'
+
+[[practice]]
+title = "Czy w nawiasie jest dodawanie lub odejmowanie?"
+task = 'Nie obliczaj. Przy każdym wyrażeniu napisz tylko: tak albo nie.'
+items = [
+  { content = '$(3x)^2$', solution = 'Nie, w nawiasie jest mnożenie $3\cdot x$.' },
+  { content = '$(3+x)^2$', solution = 'Tak, dodawanie $3+x$.' },
+  { content = '$(2\sqrt3)^2$', solution = 'Nie, mnożenie $2\cdot\sqrt3$.' },
+  { content = '$(2+\sqrt3)^2$', solution = 'Tak, dodawanie $2+\sqrt3$.' },
+  { content = '$\left(\frac{x}{2}\right)^2$', solution = 'Nie, dzielenie $x:2$.' },
+  { content = '$(x-2)^2$', solution = 'Tak, odejmowanie $x-2$.' },
+  { content = '$(-2x)^2$', solution = 'Nie, minus to tylko znak liczby $-2$, w środku jest mnożenie $(-2)\cdot x$.' },
+  { content = '$(5x\cdot\sqrt2)^2$', solution = 'Nie, same mnożenia.' },
+]
+
+[practice.example]
+task = 'Czy w nawiasie jest dodawanie lub odejmowanie: $(4-x)^2$ i $(-4x)^2$?'
+steps = [
+  'Między liczbą a literą bez znaku stoi mnożenie: $4x=4\cdot x$.',
+  '$(4-x)^2$: od $4$ odejmuję $x$, więc tak.',
+  '$(-4x)^2$: przed minusem nic nie ma, więc to znak liczby $-4$, a nie odejmowanie. W środku jest mnożenie $(-4)\cdot x$.',
+]
+answer = 'w $(4-x)^2$ tak, w $(-4x)^2$ nie'
+
+[[practice]]
+title = "Czy nawiasu nie da się najpierw wyliczyć?"
+task = 'Nie obliczaj całego wyrażenia. Napisz: tak (nie da się wyliczyć) albo nie (da się wyliczyć).'
+items = [
+  { content = '$(7-3)^2$', solution = 'Nie, da się: $7-3=4$.' },
+  { content = '$(7-x)^2$', solution = 'Tak, liczby $7$ i $x$ nie da się odjąć.' },
+  { content = '$(2x+5x)^2$', solution = 'Nie, da się: $2x+5x=7x$.' },
+  { content = '$(2x+5)^2$', solution = 'Tak, $2x$ i $5$ to różne rodzaje wyrazów, nie da się ich dodać.' },
+  { content = '$(\sqrt{50}-\sqrt2)^2$', solution = 'Nie, da się: $\sqrt{50}=5\sqrt2$, więc $5\sqrt2-\sqrt2=4\sqrt2$.' },
+  { content = '$(\sqrt5-\sqrt2)^2$', solution = 'Tak, $\sqrt5$ i $\sqrt2$ to różne pierwiastki, nie da się ich odjąć.' },
+  { content = '$(\sqrt{27}+\sqrt3)^2$', solution = 'Nie, da się: $\sqrt{27}=3\sqrt3$, więc $3\sqrt3+\sqrt3=4\sqrt3$.' },
+  { content = '$(\sqrt3+1)^2$', solution = 'Tak, $\sqrt3$ i $1$ nie da się dodać.' },
+]
+
+[practice.example]
+task = 'Czy da się najpierw wyliczyć nawias: $(\sqrt{12}+\sqrt3)^2$ i $(\sqrt7+\sqrt3)^2$?'
+steps = [
+  'Przy pierwiastkach najpierw wyłączam czynnik przed pierwiastek: $\sqrt{12}=\sqrt{4\cdot3}=2\sqrt3$.',
+  '$2\sqrt3+\sqrt3=3\sqrt3$, więc pierwszy nawias da się wyliczyć i wzór jest niepotrzebny.',
+  '$\sqrt7$ i $\sqrt3$ nie da się uprościć ani dodać, więc drugiego nawiasu nie wyliczę.',
+]
+answer = 'pierwszy da się wyliczyć, drugiego nie'
+
+[[practice]]
+title = "Wzór czy zwykłe liczenie"
+task = 'Zdecyduj, czy potrzebny jest wzór skróconego mnożenia. Jeśli nie, napisz, którego warunku (1, 2 czy 3) brakuje. Potem oblicz.'
+items = [
+  { content = '$(2\cdot\sqrt5)^2$', solution = 'Brak warunku 2 (mnożenie). $(2\sqrt5)^2=2^2\cdot(\sqrt5)^2=4\cdot5=20$' },
+  { content = '$(5+8)^2$', solution = 'Brak warunku 3 (da się policzyć). $(5+8)^2=13^2=169$' },
+  { content = '$(x+2)^2$', solution = 'Wzór. $(x+2)^2=x^2+2\cdot x\cdot2+2^2=x^2+4x+4$' },
+  { content = '$(\sqrt2+3)^2$', solution = 'Wzór. $(\sqrt2+3)^2=(\sqrt2)^2+2\cdot\sqrt2\cdot3+3^2=2+6\sqrt2+9=11+6\sqrt2$' },
+  { content = '$(4\sqrt2-\sqrt2)^2$', solution = 'Brak warunku 3. $(4\sqrt2-\sqrt2)^2=(3\sqrt2)^2=9\cdot2=18$' },
+  { content = '$(\sqrt{32}-\sqrt2)^2$', solution = 'Brak warunku 3, bo $\sqrt{32}=\sqrt{16\cdot2}=4\sqrt2$. $(4\sqrt2-\sqrt2)^2=(3\sqrt2)^2=9\cdot2=18$' },
+  { content = '$(5+x)^2$', solution = 'Wzór. $(5+x)^2=5^2+2\cdot5\cdot x+x^2=25+10x+x^2$' },
+  { content = '$(x+4)$', solution = 'Brak warunku 1 (nie ma kwadratu). Nawias opuszczam: $x+4$' },
+]
+
+[practice.example]
+task = 'Oblicz $(6-\sqrt2)^2$. Najpierw sprawdź, czy potrzebny jest wzór.'
+steps = [
+  'Warunek 1: nawias jest do kwadratu. Warunek 2: jest odejmowanie. Warunek 3: $6$ i $\sqrt2$ nie da się odjąć. Potrzebny jest wzór $(a-b)^2=a^2-2ab+b^2$.',
+  '$a=6$, $b=\sqrt2$: $6^2-2\cdot6\cdot\sqrt2+(\sqrt2)^2$',
+  '$36-12\sqrt2+2$',
+]
+answer = '$38-12\sqrt2$'
+
+[[practice]]
+title = "Wszystkie warunki naraz"
+task = 'Zdecyduj, czy potrzebny jest wzór (jeśli nie, napisz, którego warunku brakuje), a potem oblicz.'
+items = [
+  { content = '$(\sqrt2\cdot3)^2$', solution = 'Brak warunku 2. $(3\sqrt2)^2=3^2\cdot(\sqrt2)^2=9\cdot2=18$' },
+  { content = '$(\sqrt3+2)^2$', solution = 'Wzór. $(\sqrt3+2)^2=(\sqrt3)^2+2\cdot\sqrt3\cdot2+2^2=3+4\sqrt3+4=7+4\sqrt3$' },
+  { content = '$(10-4)^2$', solution = 'Brak warunku 3. $(10-4)^2=6^2=36$' },
+  { content = '$(x-4)^2$', solution = 'Wzór. $(x-4)^2=x^2-2\cdot x\cdot4+4^2=x^2-8x+16$' },
+  { content = '$(3\sqrt5-\sqrt5)^2$', solution = 'Brak warunku 3. $(3\sqrt5-\sqrt5)^2=(2\sqrt5)^2=4\cdot5=20$' },
+  { content = '$(1-\sqrt2)^2$', solution = 'Wzór. $(1-\sqrt2)^2=1^2-2\cdot1\cdot\sqrt2+(\sqrt2)^2=1-2\sqrt2+2=3-2\sqrt2$' },
+  { content = '$(4x-x)^2$', solution = 'Brak warunku 3. $(4x-x)^2=(3x)^2=9x^2$' },
+  { content = '$(2x+1)^2$', solution = 'Wzór. $(2x+1)^2=(2x)^2+2\cdot2x\cdot1+1^2=4x^2+4x+1$' },
+  { content = '$(x\sqrt3)^2$', solution = 'Brak warunku 2. $(x\sqrt3)^2=x^2\cdot(\sqrt3)^2=3x^2$' },
+  { content = '$(\sqrt6-\sqrt{24})^2$', solution = 'Brak warunku 3, bo $\sqrt{24}=\sqrt{4\cdot6}=2\sqrt6$. $(\sqrt6-2\sqrt6)^2=(-\sqrt6)^2=6$' },
+  { content = '$(2\sqrt3-1)^2$', solution = 'Wzór. $(2\sqrt3-1)^2=(2\sqrt3)^2-2\cdot2\sqrt3\cdot1+1^2=12-4\sqrt3+1=13-4\sqrt3$' },
+  { content = '$(3x-2)^2$', solution = 'Wzór. $(3x-2)^2=(3x)^2-2\cdot3x\cdot2+2^2=9x^2-12x+4$' },
+]
+
+[practice.example]
+task = 'Oblicz $(5x-3)^2$. Najpierw sprawdź, czy potrzebny jest wzór.'
+steps = [
+  'Kwadrat, odejmowanie, a $5x$ i $3$ nie da się odjąć: potrzebny jest wzór $(a-b)^2$.',
+  '$a=5x$, $b=3$. Całe $5x$ idzie do kwadratu, więc biorę je w nawias: $(5x)^2-2\cdot5x\cdot3+3^2$.',
+  '$(5x)^2=25x^2$, a $2\cdot5x\cdot3=30x$.',
+]
+answer = '$25x^2-30x+9$'
+
+[[practice]]
+title = "Znajdź błąd"
+task = 'Uczeń rozwiązał poniższe przykłady. Czy wynik jest poprawny i czy uczeń słusznie użył albo nie użył wzoru? Jeśli jest błąd, popraw go.'
+items = [
+  { content = '$(x+3)^2=x^2+9$', solution = 'Błąd. Wzór był potrzebny, ale zginął środkowy wyraz $2ab$. Poprawnie: $(x+3)^2=x^2+2\cdot x\cdot3+3^2=x^2+6x+9$' },
+  { content = '$(2\sqrt5)^2=4+4\sqrt5+5=9+4\sqrt5$', solution = 'Błąd. W nawiasie jest mnożenie (brak warunku 2), więc wzór nie był potrzebny. Poprawnie: $(2\sqrt5)^2=4\cdot5=20$' },
+  { content = '$(x-1)^2=x^2-1$', solution = 'Błąd. Każdy wyraz poszedł do kwadratu osobno i zginęło $-2ab$. Poprawnie: $(x-1)^2=x^2-2\cdot x\cdot1+1^2=x^2-2x+1$' },
+  { content = '$(6-2)^2=36-24+4=16$', solution = 'Wynik poprawny, ale wzór nie był potrzebny (brak warunku 3). Szybciej: $(6-2)^2=4^2=16$' },
+  { content = '$(\sqrt{18}+\sqrt2)^2=18+2\sqrt{36}+2=32$', solution = 'Wynik poprawny, ale wzór nie był potrzebny (brak warunku 3). Szybciej: $\sqrt{18}=3\sqrt2$, więc $(3\sqrt2+\sqrt2)^2=(4\sqrt2)^2=16\cdot2=32$' },
+  { content = '$(-3x)^2=9-6x+x^2$', solution = 'Błąd. Minus to znak liczby, a w środku jest mnożenie (brak warunku 2). Poprawnie: $(-3x)^2=(-3)^2\cdot x^2=9x^2$' },
+]
+
+[practice.example]
+task = 'Uczeń napisał: $(x-5)^2=x^2-25$. Znajdź błąd i popraw go.'
+steps = [
+  'Sprawdzam warunki: kwadrat, odejmowanie, $x$ i $5$ nie da się odjąć. Wzór był potrzebny.',
+  'We wzorze $(a-b)^2$ są trzy wyrazy, a uczeń ma dwa. Brakuje $-2ab$, a znak przy $25$ jest zły.',
+  'Poprawnie: $x^2-2\cdot x\cdot5+5^2$.',
+]
+answer = '$x^2-10x+25$'
+
+[[practice]]
+title = "Zadanie odwrotne"
+task = 'W puste miejsce wpisz takie wyrażenie, żeby: (I) wzór skróconego mnożenia nie był potrzebny, (II) wzór był potrzebny. W obu przypadkach oblicz wynik. Poprawnych odpowiedzi jest wiele.'
+items = [
+  { content = '$(\sqrt8+\ldots)^2$', solution = 'Na przykład (I) $\sqrt2$: $\sqrt8=2\sqrt2$, więc $(2\sqrt2+\sqrt2)^2=(3\sqrt2)^2=18$. (II) $1$: $(\sqrt8+1)^2=8+2\sqrt8+1=9+4\sqrt2$' },
+  { content = '$(x+\ldots)^2$', solution = 'Na przykład (I) $x$: $(x+x)^2=(2x)^2=4x^2$. (II) $3$: $(x+3)^2=x^2+6x+9$' },
+  { content = '$(\ldots-5)^2$', solution = 'Na przykład (I) $7$: $(7-5)^2=2^2=4$. (II) $x$: $(x-5)^2=x^2-10x+25$' },
+]
+
+[practice.example]
+task = 'Wpisz w puste miejsce $(\sqrt3+\ldots)^2$ takie wyrażenie, żeby (I) wzór nie był potrzebny, (II) wzór był potrzebny.'
+steps = [
+  '(I) Wpisuję coś, co da się dodać do $\sqrt3$, np. $4\sqrt3$: $(\sqrt3+4\sqrt3)^2=(5\sqrt3)^2=25\cdot3=75$.',
+  '(II) Wpisuję coś, czego nie da się dodać do $\sqrt3$, np. $5$: $(\sqrt3+5)^2=3+10\sqrt3+25=28+10\sqrt3$.',
+]
+answer = 'na przykład (I) $4\sqrt3$, (II) $5$'
