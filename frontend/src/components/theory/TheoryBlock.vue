@@ -184,7 +184,7 @@ defineProps<{ block: NoteBlock }>()
 }
 
 @media (min-width: 1100px) {
-  .theory-block__split {
+  .theory-block__split:has(> .theory-block__steps + *) {
     grid-template-columns: minmax(0, 1fr) 22rem;
   }
 }

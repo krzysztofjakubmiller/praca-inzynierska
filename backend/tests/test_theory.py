@@ -42,6 +42,19 @@ def test_note_shows_the_answer_only_after_a_correct_check(client, account):
     assert right["correct"] and again["answer"] == right["answer"]
 
 
+def test_note_pairs_examples_with_exercises(client, account):
+    note = client.get(
+        "/api/theory/matura-podstawowa/wykresy/przesuniecie-wykresu", headers=COOKIE
+    ).json()
+    first = note["practice"][0]
+
+    assert first["example"]["figure"]["graphs"] and first["example"]["steps"]
+    assert first["items"][1] == {
+        "content": "o $3$ jednostki w lewo",
+        "solution": "$p=-3$, $q=0$: $y=f(x+3)$",
+    }
+
+
 def test_extended_exam_shares_notes_and_progress_with_the_basic_one(client, account, session):
     session.add(TheoryAnswer(account_id=account.id, exercise_key=f"{NOTE}/1", answer="x", correct=True))
     session.flush()

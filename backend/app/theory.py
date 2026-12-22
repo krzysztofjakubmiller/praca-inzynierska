@@ -88,13 +88,16 @@ class SketchBlock(Sketch):
 
 
 # Przykład rozwiązany w notatce: treść, kolejne kroki, odpowiedź i rysunek obok kroków.
-class ExampleBlock(Strict):
-    type: Literal["przyklad"]
+class Example(Strict):
     task: str
     steps: list[str] = Field(min_length=1)
     answer: str
     figure: Figure | None = None
     sketch: Sketch | None = None
+
+
+class ExampleBlock(Example):
+    type: Literal["przyklad"]
 
 
 class FigureBlock(Strict):
@@ -129,11 +132,27 @@ class Exercise(Strict):
     figure: Figure | None = None
 
 
+class PracticeItem(Strict):
+    content: str
+    solution: str
+
+
+# Para jak w podręczniku: przykład rozwiązany krok po kroku, a pod nim ćwiczenie tego samego
+# rodzaju z podpunktami. Podpunktów nikt nie sprawdza, bo część to pytania „tak czy nie” albo
+# „popraw błąd”; uczeń porównuje swój wynik z rozwiązaniem.
+class Practice(Strict):
+    title: str
+    example: Example
+    task: str
+    items: list[PracticeItem] = Field(min_length=2)
+
+
 class Note(Strict):
     title: str
     lead: str
     sections: list[Section] = Field(min_length=1)
     exercises: list[Exercise] = []
+    practice: list[Practice] = []
 
 
 def read_note(path: Path) -> Note:
@@ -201,6 +220,7 @@ def note_problems(note: Note) -> list[str]:
     figures = [block.figure for section in note.sections for block in section.blocks
                if isinstance(block, (ExampleBlock, FigureBlock)) and block.figure]
     figures += [exercise.figure for exercise in note.exercises if exercise.figure]
+    figures += [pair.example.figure for pair in note.practice if pair.example.figure]
     for figure in figures:
         problems += figure_problems(figure)
     for number, exercise in enumerate(note.exercises, 1):
@@ -256,9 +276,9 @@ def figure_json(figure: Figure | None) -> dict | None:
     return figures_with_points({"figure": shown})["figure"]
 
 
-def block_json(block: Block) -> dict:
+def block_json(block: Block | Example) -> dict:
     data = block.model_dump(mode="json", by_alias=True, exclude_unset=True)
-    if isinstance(block, (ExampleBlock, FigureBlock)):
+    if isinstance(block, (Example, FigureBlock)):
         data["figure"] = figure_json(block.figure)
     return data
 
@@ -336,6 +356,15 @@ def get_note(
             for section in note.sections
         ],
         "exercises": exercises,
+        "practice": [
+            {
+                "title": pair.title,
+                "example": block_json(pair.example),
+                "task": pair.task,
+                "items": [item.model_dump() for item in pair.items],
+            }
+            for pair in note.practice
+        ],
     }
 
 

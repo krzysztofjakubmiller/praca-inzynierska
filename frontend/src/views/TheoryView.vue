@@ -8,6 +8,7 @@ import ServerProblem from '@/components/ServerProblem.vue'
 import MathText from '@/components/task/MathText.vue'
 import TheoryBlock from '@/components/theory/TheoryBlock.vue'
 import TheoryExercise from '@/components/theory/TheoryExercise.vue'
+import TheoryPractice from '@/components/theory/TheoryPractice.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { Rejected } from '@/practice'
@@ -75,13 +76,15 @@ watch(() => [props.topic, props.note], load, { immediate: true })
 // Wydruk czarno-biały to ten sam wydruk w skali szarości: kolory linii i szkiców tracą
 // znaczenie, a podpisy i kropki zostają.
 // Ciemny motyw na białej kartce dałby jasne litery, więc na czas druku wchodzi jasny.
-function print(grayscale: boolean) {
+// Zbiór ćwiczeń ma osobny wydruk, żeby krótka notatka nie zajmowała kilkunastu kartek.
+function print(grayscale: boolean, practice = false) {
   const page = document.documentElement
   const screenTheme = page.dataset.theme
   page.classList.toggle('print-grayscale', grayscale)
+  page.classList.toggle('print-practice', practice)
   page.dataset.theme = 'light'
   const restore = () => {
-    page.classList.remove('print-grayscale')
+    page.classList.remove('print-grayscale', 'print-practice')
     if (screenTheme) page.dataset.theme = screenTheme
     else delete page.dataset.theme
   }
@@ -148,6 +151,10 @@ function print(grayscale: boolean) {
               <span class="theory__dot" />
               <a href="#zadania">Zadania <small>{{ done }}/{{ current.exercises.length }}</small></a>
             </li>
+            <li v-if="current.practice.length">
+              <span class="theory__dot" />
+              <a href="#cwiczenia">Ćwiczenia</a>
+            </li>
           </ol>
         </nav>
 
@@ -184,6 +191,36 @@ function print(grayscale: boolean) {
               <ol>
                 <li v-for="(step, stepIndex) in exercise.steps" :key="stepIndex">
                   <MathText :text="step" />
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <section v-if="current.practice.length" id="cwiczenia" class="theory__stop">
+            <h2><span class="theory__dot" />Przykłady i ćwiczenia</h2>
+            <div class="theory__buttons no-print">
+              <button type="button" class="button button--quiet" @click="print(false, true)">
+                Drukuj ćwiczenia w kolorze
+              </button>
+              <button type="button" class="button button--quiet" @click="print(true, true)">
+                Drukuj ćwiczenia czarno-biało
+              </button>
+            </div>
+            <TheoryPractice
+              v-for="(pair, index) in current.practice"
+              :key="index"
+              :practice="pair"
+              :number="index + 1"
+            />
+          </section>
+
+          <section v-if="current.practice.length" class="theory__solutions theory__solutions--practice">
+            <h2>Rozwiązania ćwiczeń</h2>
+            <div v-for="(pair, index) in current.practice" :key="index">
+              <h3>Ćwiczenie {{ index + 1 }}</h3>
+              <ol type="a">
+                <li v-for="(item, itemIndex) in pair.items" :key="itemIndex">
+                  <MathText :text="item.solution" />
                 </li>
               </ol>
             </div>
@@ -487,13 +524,18 @@ function print(grayscale: boolean) {
   gap: 0.5rem;
 }
 
+/* Tytuł następnej notatki bywa dłuższy niż ekran telefonu. */
+.theory__buttons .button {
+  max-width: 100%;
+  white-space: normal;
+}
+
 .theory__solutions {
   display: none;
 }
 
 @media print {
   .theory {
-    page: note;
     min-height: 0;
   }
 
@@ -585,10 +627,20 @@ function print(grayscale: boolean) {
     font-size: 14px;
   }
 
+  html.print-practice .theory__content > :not(#cwiczenia, .theory__solutions--practice),
+  html:not(.print-practice) :is(#cwiczenia, .theory__solutions--practice) {
+    display: none;
+  }
+
   html:has(.theory),
   html:has(.theory) body {
     min-height: 0;
     background: #fff;
+  }
+
+  /* Format na całym body: element za notatką w innym formacie dokładałby pustą kartkę. */
+  html:has(.theory) body {
+    page: note;
   }
 }
 </style>

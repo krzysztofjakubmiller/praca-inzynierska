@@ -33,19 +33,20 @@ export interface Sketch {
   labels?: string[]
 }
 
+export interface Example {
+  task: string
+  steps: string[]
+  answer: string
+  figure?: Figure | null
+  sketch?: Sketch
+}
+
 export type NoteBlock =
   | { type: 'tekst'; text: string }
   | { type: 'kroki'; steps: string[] }
   | { type: 'lista'; items: string[] }
   | { type: 'tabela'; head: string[]; rows: string[][] }
-  | {
-      type: 'przyklad'
-      task: string
-      steps: string[]
-      answer: string
-      figure?: Figure | null
-      sketch?: Sketch
-    }
+  | ({ type: 'przyklad' } & Example)
   | { type: 'rysunek'; figure: Figure; caption?: string }
   | ({ type: 'szkic' } & Sketch)
 
@@ -67,6 +68,14 @@ export interface Exercise {
   answer: string | null
 }
 
+/** Przykład rozwiązany krok po kroku i ćwiczenie tego samego rodzaju z podpunktami. */
+export interface Practice {
+  title: string
+  example: Example
+  task: string
+  items: { content: string; solution: string }[]
+}
+
 export interface Note {
   title: string
   lead: string
@@ -76,6 +85,7 @@ export interface Note {
   next: { slug: string; title: string } | null
   sections: NoteSection[]
   exercises: Exercise[]
+  practice: Practice[]
 }
 
 async function request<T>(url: string, body?: object): Promise<T> {
