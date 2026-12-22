@@ -45,7 +45,7 @@ const stations = {
       'Rozwiązujesz równania z jedną niewiadomą. Najtrudniej jest ułożyć równanie do treści zadania.',
   },
   'procenty-i-ceny': {
-    name: 'Procenty i ceny',
+    name: 'Procenty',
     difficulty: 1,
     description:
       'Liczysz procent liczby, podwyżki, obniżki i rabaty. Sprawdzasz, ile kosztuje towar po kilku zmianach ceny.',

@@ -84,7 +84,7 @@ TOPICS = {
         "ulamki": "Ułamki",
         "cyfry-podzielnosc": "Cyfry i podzielność",
         "czas-predkosc-skala": "Czas i prędkość",
-        "procenty-i-ceny": "Procenty i ceny",
+        "procenty-i-ceny": "Procenty",
         "liczenie-i-prawdopodobienstwo": "Liczenie i prawdopodobieństwo",
         "proporcje": "Proporcje",
         "dane-i-srednia": "Dane i średnia",
