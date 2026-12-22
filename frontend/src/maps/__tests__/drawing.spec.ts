@@ -39,6 +39,23 @@ describe.each(TOPIC_MAPS)('drawing the map of $examId', (map) => {
     }
   })
 
+  // Kółko i „Kontynuuj” zabierają miejsce sąsiadom, więc każda stacja jest tu po kolei ostatnia.
+  it.each([0, 1])(
+    'keeps every name clear wherever the student stopped, with %i tasks waiting',
+    { timeout: 30000 },
+    (due) => {
+      const ids = Object.keys(map.graph.stations)
+      const recent = { attempts: 0, correct: 0 }
+      const topics = Object.fromEntries(ids.map((id) => [id, { total: 10, done: 4, due, recent }]))
+      const problems = ids.flatMap((lastStation) => {
+        const progress = { topics, lastStation }
+        const drawing = drawMap(map, { width: 358, height: 680, measure, progress })
+        return overlapping(drawing).map((id) => `${id} przy ostatniej ${lastStation}`)
+      })
+      expect(problems).toEqual([])
+    },
+  )
+
   it('shortens the longest names only when the screen is too narrow for them', () => {
     const names = (width: number) => {
       const drawing = drawMap(map, { width, height: 640, measure })
