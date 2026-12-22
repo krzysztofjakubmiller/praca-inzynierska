@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { sheetSolutions } from '@/components/task/solutionState'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
@@ -7,7 +7,7 @@ import ServerProblem from '@/components/ServerProblem.vue'
 import SheetCheck from '@/components/sheet/SheetCheck.vue'
 import SheetTask from '@/components/sheet/SheetTask.vue'
 import type { Photo } from '@/photo'
-import { Rejected } from '@/practice'
+import { Rejected, type ChatMessage } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
   checkedResult,
@@ -235,17 +235,19 @@ const unsent = computed(() =>
 
 // Wspólna blokada z oddaniem arkusza: pierwsze sprawdzenie zakłada podejście na serwerze, więc
 // następne zapytanie musi poczekać na jego numer.
-async function check() {
+const sheetCheck = useTemplateRef<InstanceType<typeof SheetCheck>>('sheetCheck')
+
+async function check(messages?: ChatMessage[]) {
   busy.value = true
   const picture = photos.value[task.value!.id]?.picture
   try {
-    await checkTask(
+    return await checkTask(
       props.exam,
       props.sheetKey,
       sheet.value!.tasks,
       progress.value!,
       Date.now(),
-      picture,
+      messages ? { messages } : picture,
     )
   } finally {
     busy.value = false
@@ -360,7 +362,8 @@ onBeforeUnmount(() => {
           <p class="sheet__hint">
             <template v-if="checking">
               Każde zadanie możesz sprawdzić od razu, ale sprawdzonej odpowiedzi nie da się już
-              zmienić. W zadaniu otwartym wpisz wynik albo wyślij zdjęcie całego rozwiązania.
+              zmienić. W zadaniu otwartym wpisz wynik, wyślij zdjęcie całego rozwiązania albo opisz je
+              Konduktorowi na czacie.
             </template>
             <template v-else>Odpowiedzi sprawdzimy dopiero po oddaniu arkusza.</template>
             Zegar możesz zatrzymać, a zablokowanie telefonu albo wyjście ze strony zatrzymuje go
@@ -430,11 +433,13 @@ onBeforeUnmount(() => {
               :checking="checking"
               :busy="busy"
               :board-key="`tablica-${progress.startedAt}-${task.id}`"
+              @write="sheetCheck?.startAnswer()"
               @update:photo="(value) => (photos[task!.id] = value)"
               @update:given="(value) => (progress!.given[task!.id] = value)"
             />
             <SheetCheck
               v-if="checking"
+              ref="sheetCheck"
               :key="`sprawdzenie-${task.id}`"
               v-model:checked="progress.given[task.id]!.checked"
               :task="task"

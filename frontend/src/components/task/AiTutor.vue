@@ -12,6 +12,7 @@ import {
   askAboutTask,
   gradeSolution,
   sendFeedback,
+  type ChatGrade,
   type ChatMessage,
   type Feedback,
   type Graded,
@@ -28,12 +29,14 @@ import {
 // ani tablicy, ani oceny trudności pod zadaniem.
 // grading: jest przy złym wyniku zadania otwartego i przy dowodzie; wtedy zdjęcie albo nowa
 // tablica idą najpierw do oceny według zasad CKE.
+// gradeChat: jest, gdy uczeń może oddać rozwiązanie opisane w tej rozmowie.
 const props = defineProps<{
   taskId: TaskRef
   checked: boolean
   about: string
   board?: () => Promise<Picture | null>
   grading: { solutionId: number | null; mode: SolutionMode; answers: string[] } | null
+  gradeChat?: ((messages: ChatMessage[]) => Promise<ChatGrade>) | null
   // Liczby wariantu z powtórki, żeby Konduktor mówił o tym, co uczeń widzi.
   variant?: TaskVariant | null
   // Karta wzorów jest tylko na maturze, a przy zadaniach z teorii Konduktor nie zna jej stron.
@@ -47,8 +50,8 @@ const emit = defineEmits<{ graded: [result: Graded] }>()
 // preview to miniatura zdjęcia; przy obrazie tablicy jej nie ma.
 type Attachment = { picture: Picture; preview: string | null }
 // grade: napis z oceną na początku odpowiedzi Konduktora, żeby ponowne pytanie nie oceniało
-// tego samego obrazu jeszcze raz.
-type Shown = ChatMessage & { attachment?: Attachment; grade?: string }
+// tego samego obrazu jeszcze raz. fromApp: napis aplikacji, który nie idzie do AI.
+type Shown = ChatMessage & { attachment?: Attachment; grade?: string; fromApp?: boolean }
 
 const sheet = useTemplateRef<HTMLDialogElement>('sheet')
 const list = useTemplateRef<HTMLElement>('list')
@@ -87,29 +90,72 @@ const shown = computed(() => [...messages.value, ...(pending.value ? [pending.va
 // Gotowe wiadomości do wysłania jednym stuknięciem. Co Konduktor ma na nie zrobić, mówi
 // QUESTION_INSTRUCTIONS w backendzie, więc zmiana napisu wymaga zmiany w obu miejscach.
 const readyMessages = computed(() => {
+  if (answering.value) {
+    const nothingSaid = messages.value[messages.value.length - 1]?.fromApp
+    return nothingSaid ? [] : ['Nie wiem', 'To wszystko, oceń']
+  }
   const card = props.card ? ['Pokaż wzór w kartach'] : []
   if (messages.value.length) return ['Prościej', ...card, 'Pokaż podobny przykład', 'Co dalej?']
   const start = props.checked && !props.grading ? 'Wytłumacz od początku' : 'Nie wiem, jak zacząć'
   return [start, ...(props.notes ? ['Nie umiem tego tematu'] : []), ...card]
 })
 
-// Szybszy model czasem źle odczytuje cyfry z tablicy albo zdjęcia. Po prośbie ucznia ostatnie
-// pytanie idzie jeszcze raz do mocniejszego modelu, który odpowiada już do końca rozmowy.
+// Uczeń oddaje rozwiązanie opisane słowami: od tej wiadomości rozmowa idzie do oceny, a Konduktor
+// zamiast podpowiadać tylko dopytuje. null poza oddawaniem.
+const answerFrom = ref<number | null>(null)
+const answering = computed(() => answerFrom.value !== null)
+
+function startAnswer() {
+  open()
+  if (!props.gradeChat || busy.value || answering.value) return
+  pending.value = null
+  answerFrom.value = messages.value.length
+  const once = props.grading
+    ? ' Opis oceniam tylko raz.'
+    : ' To twoja odpowiedź do zadania, więc masz jedną próbę.'
+  const content = `Napisz własnymi słowami, jak rozwiązujesz to zadanie: jakie masz obliczenia i jaki wychodzi wynik. Gdy czegoś zabraknie, dopytam, a na koniec ocenię całość według zasad CKE. Do oceny już nie podpowiadam.${once}`
+  messages.value = [...messages.value, { role: 'assistant', content, fromApp: true }]
+  scrollToEnd()
+}
+
+function stopAnswer() {
+  answerFrom.value = null
+  pending.value = null
+}
+
+async function gradeAnswer(question: Shown): Promise<string> {
+  const told = [...messages.value.slice(answerFrom.value!), question]
+  const reply = await props.gradeChat!(history(told))
+  if ('question' in reply) return reply.question
+  answerFrom.value = null
+  return `Ocena: ${reply.points} z ${reply.max_points} pkt. ${reply.explanation}`
+}
+
+// Szybszy model czasem źle odczytuje cyfry z tablicy albo zdjęcia. Po prośbie ucznia ostatnia
+// wiadomość idzie jeszcze raz do mocniejszego modelu, razem z oceną obrazu, jeśli była. Ten model
+// odpowiada już do końca rozmowy.
 const strong = ref(false)
 const canReread = computed(() => {
-  const asked = messages.value[messages.value.length - 2]
-  return !strong.value && !pending.value && !!asked?.attachment && !!asked.content
+  const [asked, answer] = messages.value.slice(-2)
+  if (strong.value || pending.value || answering.value || !asked?.attachment) return false
+  return !!asked.content || (!!answer?.grade && props.grading !== null)
 })
 
 function reread() {
   const [question, answer] = messages.value.slice(-2) as [Shown, Shown]
   strong.value = true
+  gradedBefore = false
   messages.value = messages.value.slice(0, -2)
-  send(question, answer.grade ?? '')
+  send(question, answer.grade && props.grading ? null : (answer.grade ?? ''))
 }
 
+const placeholder = computed(() => {
+  if (answering.value) return 'Napisz obliczenia i wynik'
+  return props.grading ? 'Zapytaj albo wyślij zdjęcie rozwiązania' : 'Zapytaj o metodę albo krok'
+})
+
 function open() {
-  sheet.value?.showModal()
+  if (!sheet.value?.open) sheet.value?.showModal()
   keyboardInside(sheet.value)
 }
 
@@ -170,11 +216,14 @@ const HISTORY = 19
 // Obraz idzie tylko z pytaniem, przy którym go dołączono. W historii zostaje o nim
 // wzmianka, bo bez niej Konduktor przy następnym pytaniu uznawał, że żadnego obrazu nie było.
 function history(list: Shown[]): ChatMessage[] {
-  return list.slice(-HISTORY).map(({ role, content, attachment }) => {
-    if (!attachment) return { role, content }
-    const note = attachment.preview ? '(Dołączone zdjęcie.)' : '(Dołączony obraz tablicy.)'
-    return { role, content: content ? `${note}\n${content}` : note }
-  })
+  return list
+    .filter(({ fromApp }) => !fromApp)
+    .slice(-HISTORY)
+    .map(({ role, content, attachment }) => {
+      if (!attachment) return { role, content }
+      const note = attachment.preview ? '(Dołączone zdjęcie.)' : '(Dołączony obraz tablicy.)'
+      return { role, content: content ? `${note}\n${content}` : note }
+    })
 }
 
 // Ocena idzie przed odpowiedzią i trafia na początek tej samej wiadomości Konduktora, żeby
@@ -186,6 +235,13 @@ async function send(question: Shown, grade: string | null = null) {
   const picture = question.attachment?.picture ?? null
   scrollToEnd()
   try {
+    if (answering.value) {
+      const content = await gradeAnswer(question)
+      messages.value = [...messages.value, question, { role: 'assistant', content }]
+      pending.value = null
+      scrollToEnd()
+      return
+    }
     let checked = props.checked || !!grade
     // Ocena według zasad CKE jest tylko przy zadaniach z arkuszy, które mają numer.
     if (picture && props.grading && grade === null && typeof props.taskId === 'number') {
@@ -197,6 +253,7 @@ async function send(question: Shown, grade: string | null = null) {
         picture,
         solutionId,
         props.variant,
+        strong.value,
       )
       emit('graded', graded)
       checked = true
@@ -242,7 +299,7 @@ async function send(question: Shown, grade: string | null = null) {
 async function sendWithBoard(content: string, attached: Attachment | null = null) {
   if (busy.value) return
   let attachment = attached
-  if (!attachment && props.board) {
+  if (!attachment && props.board && !answering.value) {
     preparing.value = true
     const board = await props.board().finally(() => (preparing.value = false))
     if (board) attachment = { picture: board, preview: null }
@@ -270,6 +327,7 @@ function retry() {
 // jeszcze odpowiada, czeka w polu pytania.
 function sendPhoto(chosen: Photo) {
   open()
+  if (answering.value && !busy.value) stopAnswer()
   if (busy.value) {
     photo.value = chosen
     return
@@ -278,7 +336,7 @@ function sendPhoto(chosen: Photo) {
   send({ role: 'user', content: text, attachment: chosen })
 }
 
-defineExpose({ open, sendPhoto })
+defineExpose({ open, sendPhoto, startAnswer })
 </script>
 
 <template>
@@ -312,6 +370,9 @@ defineExpose({ open, sendPhoto })
         <template v-if="grading">
           Masz rozwiązanie na kartce? Wyślij zdjęcie ikoną aparatu albo galerii, a ocenię je według
           zasad CKE i dostaniesz punkty za to, co jest dobrze.
+          <template v-if="gradeChat"
+            >Możesz też opisać je słowami, naciśnij „Napiszę rozwiązanie do oceny”.{{ ' ' }}</template
+          >
           <template v-if="board">Tablicę przy zadaniu zobaczę, gdy o coś zapytasz.</template>
         </template>
         <template v-else-if="checked">
@@ -323,6 +384,10 @@ defineExpose({ open, sendPhoto })
         <template v-else>
           Napisz, czego nie rozumiesz. Podpowiem metodę, ale wyniku nie zdradzę, dopóki nie
           sprawdzisz odpowiedzi.
+          <template v-if="gradeChat"
+            >Masz już rozwiązanie? Naciśnij „Napiszę rozwiązanie do oceny”, a ocenię twoje
+            zadanie.</template
+          >
         </template>
       </p>
       <div
@@ -364,6 +429,15 @@ defineExpose({ open, sendPhoto })
       </template>
       <div v-if="!pending" class="ai-tutor__ready" role="group" aria-label="Gotowe wiadomości">
         <button
+          v-if="gradeChat && !answering"
+          type="button"
+          class="ai-tutor__chip ai-tutor__chip--answer"
+          :disabled="busy"
+          @click="startAnswer"
+        >
+          Napiszę rozwiązanie do oceny
+        </button>
+        <button
           v-for="text in readyMessages"
           :key="text"
           type="button"
@@ -374,11 +448,18 @@ defineExpose({ open, sendPhoto })
           {{ text }}
         </button>
       </div>
+      <p v-if="answering && !busy" class="ai-tutor__reminder">
+        <button type="button" class="ai-tutor__link" @click="stopAnswer">
+          Jeszcze nie oddaję odpowiedzi
+        </button>
+      </p>
       <p v-if="canReread" class="ai-tutor__reminder">
         Odczyt się nie zgadza?
-        <button type="button" class="ai-tutor__link" @click="reread">Spróbuj jeszcze raz</button>
+        <button type="button" class="ai-tutor__link" @click="reread">
+          Przeczytaj jeszcze raz, dokładniej
+        </button>
       </p>
-      <p v-if="!pending && checked && messages.length" class="ai-tutor__reminder">
+      <p v-if="!pending && !answering && checked && messages.length" class="ai-tutor__reminder">
         To już wszystko?
         <template v-if="board">
           <button type="button" class="ai-tutor__link" @click="close">Wróć i oceń trudność</button>,
@@ -409,7 +490,8 @@ defineExpose({ open, sendPhoto })
       <ChatEditor
         :key="editorKey"
         v-model="question"
-        :placeholder="grading ? 'Zapytaj albo wyślij zdjęcie rozwiązania' : 'Zapytaj o metodę albo krok'"
+        :placeholder="placeholder"
+        :text-only="answering"
         @photo="addPhoto"
       >
         <template #actions>
@@ -598,6 +680,13 @@ defineExpose({ open, sendPhoto })
 
 .ai-tutor__chip:hover {
   border-color: var(--ink);
+}
+
+/* Oddanie odpowiedzi to co innego niż gotowe pytanie, więc wyróżnia się wśród nich. */
+.ai-tutor__chip--answer {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
 }
 
 .ai-tutor__survey {

@@ -10,7 +10,10 @@ import type { PracticeTask } from '@/practice'
 // wyniku do wpisania. sent: odpowiedź poszła i nie da się jej zmienić.
 const props = defineProps<{ task: PracticeTask; sent: boolean; correct?: boolean[] | null }>()
 
-const emit = defineEmits<{ done: [given: { answers: string[] } | { photo: Photo }] }>()
+const emit = defineEmits<{
+  done: [given: { answers: string[] } | { photo: Photo }]
+  write: []
+}>()
 
 const results = computed(() => props.task.results ?? [])
 const answers = ref(results.value.map(() => ''))
@@ -57,10 +60,16 @@ defineExpose({ ready, send })
       />
     </template>
     <p v-else-if="!results.length" class="open-answer__intro">
-      To zadanie na dowodzenie. Rozwiąż je w zeszycie i wyślij zdjęcie. Dowód z tablicy oddasz przez
-      „Zapytaj Konduktora”.
+      To zadanie na dowodzenie. Rozwiąż je w zeszycie i wyślij zdjęcie albo opisz dowód na czacie.
+      Dowód z tablicy oddasz przez „Zapytaj Konduktora”.
     </p>
-    <PhotoAnswer v-model="photo" :disabled="sent" :proof="!results.length" />
+    <PhotoAnswer
+      v-model="photo"
+      :disabled="sent"
+      :proof="!results.length"
+      chat
+      @write="emit('write')"
+    />
   </div>
 </template>
 

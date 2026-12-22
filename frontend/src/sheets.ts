@@ -3,6 +3,7 @@ import type { Figures } from '@/figures'
 import {
   failure,
   type AnswerFormat,
+  type ChatMessage,
   type Checked,
   type Graded,
   type Picture,
@@ -87,8 +88,13 @@ export interface SheetResultTask {
   points: number
   /** Czy points to ocena konduktora (zadanie otwarte ocenione ze zdjęcia). */
   tutor_graded: boolean
-  /** Uczeń wysłał zdjęcie zamiast wpisania wyniku; to ostateczna odpowiedź. */
+  /** Uczeń wysłał zdjęcie albo opisał rozwiązanie na czacie zamiast wpisania wyniku; to
+      ostateczna odpowiedź. */
   photo: boolean
+  chat: boolean
+  /** Opis na czacie po złym wyniku, oceniany raz. */
+  told: boolean
+  can_reread: boolean
   /** Ręczne oceny zadania otwartego; w wyniku liczy się admin, potem uczeń, potem points. */
   student_points: number | null
   admin_points: number | null
@@ -506,19 +512,19 @@ export function formatPace(percent: number): string {
   return percent ? `+${percent}%` : '0%'
 }
 
-/** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. Zdjęcie idzie zamiast
-    wpisanego wyniku. */
+/** Sprawdza jedno zadanie i zapamiętuje wynik w postępie arkusza. Zdjęcie albo opis z czatu idzie
+    zamiast wpisanego wyniku; po opisie zamiast wyniku może przyjść pytanie Konduktora. */
 export async function checkTask(
   exam: string,
   key: string,
   tasks: PracticeTask[],
   progress: SheetProgress,
   now: number,
-  picture?: Picture,
-) {
+  sent?: Picture | { messages: ChatMessage[] },
+): Promise<CheckedTask | { question: string }> {
   const task = tasks[progress.current]!
   closeTask(progress, tasks, now)
-  const { attempt_id, ...checked } = await request<Checked & { attempt_id: number }>(
+  const reply = await request<(CheckedTask & { attempt_id: number }) | { question: string }>(
     `/${exam}/${key}/sprawdz`,
     {
       method: 'POST',
@@ -526,12 +532,15 @@ export async function checkTask(
         attempt_id: progress.attemptId,
         started_at: new Date(progress.startedAt).toISOString(),
         answer: answerBody(task, progress.given[task.id]!),
-        ...picture,
+        ...sent,
       },
     },
   )
+  if ('question' in reply) return reply
+  const { attempt_id, ...checked } = reply
   progress.attemptId = attempt_id
   progress.given[task.id]!.checked = checked
+  return checked
 }
 
 function storageKey(exam: string, key: string): string {

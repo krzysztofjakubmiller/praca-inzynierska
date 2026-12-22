@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import AiTutor from '../AiTutor.vue'
+import type { ChatGrade, ChatMessage } from '@/practice'
 
 vi.mock('@/mathKeyboard', () => ({
   loadMathLive: () => Promise.resolve(),
@@ -195,11 +196,60 @@ describe('AiTutor', () => {
       mode: 'cwiczenie',
       answers: ['5'],
       solution_id: 3,
+      strong: false,
       image: 'ZmFrZQ==',
       image_type: 'image/jpeg',
     })
     expect(wrapper.emitted('graded')).toEqual([[GRADE]])
     expect(wrapper.text()).toContain('Ocena: 2 z 3 pkt. Brakuje sprawdzenia dziedziny.')
+  })
+
+  it('takes a solution written in the chat and grades it after the missing answers', async () => {
+    serverAnswers()
+    const gradeChat = vi
+      .fn<(messages: ChatMessage[]) => Promise<ChatGrade>>()
+      .mockResolvedValueOnce({ question: 'Ile wynosi pole?' })
+      .mockResolvedValueOnce({ ...GRADE, points: 3, explanation: 'Dobrze.' })
+    HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
+    const board = vi.fn<() => Promise<null>>().mockResolvedValue(null)
+    const wrapper = mount(AiTutor, { props: { ...props, board, gradeChat } })
+    const button = (name: string) => wrapper.findAll('button').find((found) => found.text() === name)
+
+    await button('Napiszę rozwiązanie do oceny')!.trigger('click')
+    expect(wrapper.text()).toContain('więc masz jedną próbę')
+    expect(wrapper.find('input[type="file"]').exists()).toBe(false)
+    expect(button('Nie wiem')).toBeUndefined()
+
+    await askQuestion(wrapper, 'Boki mają 7 i 3.')
+    expect(wrapper.text()).toContain('Ile wynosi pole?')
+    expect(button('Nie wiem')).toBeDefined()
+    await askQuestion(wrapper, '21')
+
+    expect(gradeChat.mock.calls[1]![0]).toEqual([
+      { role: 'user', content: 'Boki mają 7 i 3.' },
+      { role: 'assistant', content: 'Ile wynosi pole?' },
+      { role: 'user', content: '21' },
+    ])
+    expect(board).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Ocena: 3 z 3 pkt. Dobrze.')
+    expect(button('Jeszcze nie oddaję odpowiedzi')).toBeUndefined()
+  })
+
+  it('goes back to hints when the student does not want to hand in yet', async () => {
+    const fetch = serverAnswers(stream(['delta', { text: 'Zacznij od boku.' }], ['done', { request_id: 1 }]))
+    HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
+    const gradeChat = vi.fn<(messages: ChatMessage[]) => Promise<ChatGrade>>()
+    const wrapper = mount(AiTutor, { props: { ...props, gradeChat } })
+    const button = (name: string) => wrapper.findAll('button').find((found) => found.text() === name)
+
+    await button('Napiszę rozwiązanie do oceny')!.trigger('click')
+    await button('Jeszcze nie oddaję odpowiedzi')!.trigger('click')
+    await askQuestion(wrapper, 'Jak zacząć?')
+
+    expect(gradeChat).not.toHaveBeenCalled()
+    expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string).messages).toEqual([
+      { role: 'user', content: 'Jak zacząć?' },
+    ])
   })
 
   it('grades a photo of a variant with the numbers the student saw', async () => {
@@ -278,7 +328,7 @@ describe('AiTutor', () => {
     const wrapper = mount(AiTutor, { props: { ...props, board } })
 
     await askQuestion(wrapper, 'Co mam na tablicy?')
-    await wrapper.findAll('button').find((found) => found.text() === 'Spróbuj jeszcze raz')!.trigger('click')
+    await wrapper.findAll('button').find((found) => found.text() === 'Przeczytaj jeszcze raz, dokładniej')!.trigger('click')
     await flushPromises()
 
     const again = JSON.parse(fetch.mock.calls[1]![1]!.body as string)
@@ -294,10 +344,11 @@ describe('AiTutor', () => {
     expect(JSON.parse(fetch.mock.calls[2]![1]!.body as string).strong).toBe(true)
   })
 
-  it('asks again without grading the same photo twice', async () => {
+  it('grades the misread photo again with the stronger model', async () => {
     const fetch = serverAnswers(
       new Response(JSON.stringify(GRADE), { status: 200 }),
       stream(['delta', { text: 'Widzę x = 8.' }], ['done', { request_id: 1 }]),
+      new Response(JSON.stringify({ ...GRADE, points: 3, explanation: 'Dobrze.' }), { status: 200 }),
       stream(['delta', { text: 'Widzę x = 3.' }], ['done', { request_id: 2 }]),
     )
     const grading = { solutionId: 3, mode: 'cwiczenie' as const, answers: ['5'] }
@@ -305,12 +356,18 @@ describe('AiTutor', () => {
 
     await wrapper.find('textarea').setValue('Gdzie błąd?')
     await sendPhoto(wrapper)
-    await wrapper.findAll('button').find((found) => found.text() === 'Spróbuj jeszcze raz')!.trigger('click')
+    await wrapper.findAll('button').find((found) => found.text() === 'Przeczytaj jeszcze raz, dokładniej')!.trigger('click')
     await flushPromises()
 
-    expect(fetch).toHaveBeenCalledTimes(3)
-    expect(fetch.mock.calls[2]![0]).toContain('/tasks/7/question')
-    expect(wrapper.text()).toContain('Ocena: 2 z 3 pkt. Brakuje sprawdzenia dziedziny.')
+    expect(fetch).toHaveBeenCalledTimes(4)
+    expect(JSON.parse(fetch.mock.calls[2]![1]!.body as string)).toMatchObject({
+      strong: true,
+      solution_id: 3,
+      image: 'ZmFrZQ==',
+    })
+    expect(fetch.mock.calls[3]![0]).toContain('/tasks/7/question')
+    expect(wrapper.text()).toContain('Ocena: 3 z 3 pkt. Dobrze.')
+    expect(wrapper.text()).not.toContain('Brakuje sprawdzenia dziedziny.')
     expect(wrapper.text()).toContain('Widzę x = 3.')
     expect(wrapper.text()).not.toContain('Widzę x = 8.')
   })

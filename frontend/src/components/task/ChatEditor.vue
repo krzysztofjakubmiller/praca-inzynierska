@@ -6,8 +6,8 @@ import { loadMathLive } from '@/mathKeyboard'
 
 // Wiadomość do Konduktora w jednym polu: tekst z klawiatury telefonu, a wzory z klawiatury
 // matematycznej, każdy w osobnym wierszu. Na zewnątrz jeden tekst ze wzorami w $...$,
-// wiersze rozdzielone pojedynczym enterem.
-defineProps<{ placeholder: string }>()
+// wiersze rozdzielone pojedynczym enterem. textOnly: bez dołączania zdjęć.
+defineProps<{ placeholder: string; textOnly?: boolean }>()
 const model = defineModel<string>({ required: true })
 const emit = defineEmits<{ photo: [file: File] }>()
 
@@ -108,12 +108,12 @@ function pick(event: Event) {
     </div>
     <div class="chat-editor__tools">
       <!-- Przeglądarka nie pozwala ostylować pola pliku, więc klikana jest ikona wokół niego. -->
-      <label class="chat-editor__tool" title="Zdjęcie z galerii">
+      <label v-if="!textOnly" class="chat-editor__tool" title="Zdjęcie z galerii">
         <input type="file" accept="image/*" class="chat-editor__file" @change="pick" />
         <AppIcon name="image" />
         <span class="chat-editor__spoken">Zdjęcie z galerii</span>
       </label>
-      <label class="chat-editor__tool" title="Zrób zdjęcie">
+      <label v-if="!textOnly" class="chat-editor__tool" title="Zrób zdjęcie">
         <input
           type="file"
           accept="image/*"

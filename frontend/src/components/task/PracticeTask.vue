@@ -9,6 +9,7 @@ import MatchingTable from '@/components/task/MatchingTable.vue'
 import MathText from '@/components/task/MathText.vue'
 import OpenAnswer from '@/components/task/OpenAnswer.vue'
 import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
+import PhotoReread from '@/components/task/PhotoReread.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
 import TaskWhiteboard from '@/components/task/TaskWhiteboard.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
@@ -16,6 +17,7 @@ import { toBase64, type Photo } from '@/photo'
 import {
   checkDemoTask,
   checkSolution,
+  gradeChat,
   isShortContent,
   RATINGS,
   canRate,
@@ -28,6 +30,7 @@ import {
   withChoice,
   withMatching,
   withTrueFalse,
+  type ChatMessage,
   type Checked,
   type Graded,
   type Picture,
@@ -80,11 +83,12 @@ const outcome = useTemplateRef<HTMLElement>('outcome')
 
 const isOpen = computed(() => format.value === 'otwarte')
 const isProof = computed(() => isOpen.value && !props.task.results?.length)
+const isFinal = computed(() => !!(checked.value?.photo || checked.value?.chat))
 // Przy złym wyniku zadania otwartego i przy dowodzie zdjęcie albo tablica w czacie idą do
 // oceny według zasad CKE, aż do oceny trudności. Ocenia się to samo rozwiązanie, więc zostaje
 // najlepsza z ocen.
 const grading = computed(() =>
-  isOpen.value && !rated.value && !checked.value?.photo && (checked.value ? !correct.value : isProof.value)
+  isOpen.value && !rated.value && !isFinal.value && (checked.value ? !correct.value : isProof.value)
     ? { solutionId: checked.value?.id ?? null, mode: props.mode, answers: answers.value }
     : null,
 )
@@ -145,6 +149,19 @@ function onGraded(result: Graded) {
   graded.value = result
   checked.value = result
   emit('checked')
+}
+
+// Rozwiązanie opisane na czacie: zamiast wpisania wyniku albo, raz, po złym wyniku.
+const canTell = computed(() => {
+  if (props.demo || !isOpen.value) return false
+  return checked.value ? grading.value !== null && !checked.value.told : !busy.value
+})
+
+async function tell(messages: ChatMessage[]) {
+  const { task, mode } = props
+  const reply = await gradeChat(task.id, mode, messages, checked.value?.id ?? null, task.variant)
+  if (!('question' in reply)) onGraded(reply)
+  return reply
 }
 
 // Wynik i ocena trudności pojawiają się pod odpowiedziami, a przy długim zadaniu ten dół karty
@@ -303,6 +320,7 @@ const keyText = computed(() => {
         :sent="busy || checked !== null"
         :correct="checked?.correct ?? null"
         @done="check"
+        @write="tutor?.startAnswer()"
       />
 
       <div v-if="!checked" class="practice-task__actions">
@@ -362,10 +380,18 @@ const keyText = computed(() => {
           <template v-else>Źle. Poprawna odpowiedź: {{ keyText }}</template>
         </p>
         <p v-if="graded" class="scroll-wide">Konduktor: <MathText :text="graded.explanation" /></p>
+        <PhotoReread
+          v-if="graded?.can_reread && !correct"
+          :task-id="task.id"
+          :solution-id="graded.id"
+          @graded="onGraded"
+        />
         <template v-if="grading && !demo">
           <PhotoAnswer
             :model-value="null"
-            label="Wyślij zdjęcie rozwiązania, a dostaniesz punkty za to, co jest dobrze"
+            label="Pokaż Konduktorowi rozwiązanie, a dostaniesz punkty za to, co jest dobrze"
+            :chat="canTell"
+            @write="tutor?.startAnswer()"
             @update:model-value="(photo) => photo && tutor?.sendPhoto(photo)"
           />
           <p class="practice-task__hint">
@@ -451,6 +477,7 @@ const keyText = computed(() => {
       :about="`${task.topic_name} · ${taskSource(task)}`"
       :board="newBoard"
       :grading="grading"
+      :grade-chat="canTell ? tell : null"
       :variant="task.variant"
       :card="task.exam !== 'e8'"
       notes

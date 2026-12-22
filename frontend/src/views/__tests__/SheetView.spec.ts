@@ -185,6 +185,32 @@ it('dowód oddaje się zdjęciem, a ocena konduktora jest ostateczna', async () 
   expect(loadProgress(EXAM, KEY)!.given[2]!.checked!.photo).toBe(true)
 })
 
+it('rozwiązanie opisane na czacie zapisuje się w arkuszu dopiero z oceną', async () => {
+  const progress = startProgress(sheet.tasks, Date.now())
+  progress.current = 1
+  saveProgress(EXAM, KEY, progress)
+  const { view, button } = await open()
+  await button('Wznów')!.trigger('click')
+  const told = [{ role: 'user' as const, content: 'n(n+1)' }]
+  const gradeChat = () => view.getComponent(AiTutor).props('gradeChat')!
+
+  vi.mocked(fetch).mockResolvedValueOnce(answer({ question: 'Skąd wiadomo?' }))
+  expect(await gradeChat()(told)).toEqual({ question: 'Skąd wiadomo?' })
+  expect(loadProgress(EXAM, KEY)!.given[2]!.checked).toBeUndefined()
+
+  vi.mocked(fetch).mockResolvedValueOnce(
+    answer({ attempt_id: 9, id: 22, points: 2, max_points: 2, answer: 'dowód', chat: true }),
+  )
+  await gradeChat()(told)
+  await flushPromises()
+
+  const body = JSON.parse(vi.mocked(fetch).mock.lastCall![1]!.body as string)
+  expect(body).toMatchObject({ messages: told, answer: { task_id: 2 } })
+  expect(loadProgress(EXAM, KEY)!.attemptId).toBe(9)
+  expect(view.text()).toContain('Twoja odpowiedź to opis rozwiązania na czacie.')
+  expect(view.getComponent(AiTutor).props('gradeChat')).toBeNull()
+})
+
 it('bez zapisu w przeglądarce wczytuje rozpoczęty arkusz z serwera', async () => {
   unfinished = {
     attempt_id: 9,

@@ -410,6 +410,7 @@ export interface SolvedTask {
   answer: string | null
   answers: string[] | null
   photo: boolean
+  chat: boolean
   points: number
   max_points: number
   /** null poza arkuszem. */

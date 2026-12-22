@@ -293,7 +293,7 @@ describe('PracticeTask', () => {
     expect(sentBody(fetch, 0)).toEqual({ kind: 'liczba', text: '4' })
     expect(sentBody(fetch, 1)).toEqual({ mode: 'cwiczenie', answers: ['4'] })
     expect(wrapper.find('.practice-task__result').text()).toContain('0 z 2 pkt. Poprawny wynik:')
-    expect(wrapper.text()).toContain('Wyślij zdjęcie rozwiązania, a dostaniesz punkty')
+    expect(wrapper.text()).toContain('Pokaż Konduktorowi rozwiązanie, a dostaniesz punkty')
     expect(wrapper.find('math-field').attributes('disabled')).toBeDefined()
     expect(button(wrapper, 'Łatwe').attributes('disabled')).toBeDefined()
   })
@@ -376,10 +376,48 @@ describe('PracticeTask', () => {
     expect(wrapper.find('.practice-task__result').text()).toContain('1 z 2 pkt')
     expect(wrapper.text()).toContain('Brakuje wniosku.')
     // Odpowiedzi ze zdjęcia nie da się już poprawić w rozmowie.
-    expect(wrapper.text()).not.toContain('Wyślij zdjęcie rozwiązania, a dostaniesz punkty')
+    expect(wrapper.text()).not.toContain('Pokaż Konduktorowi rozwiązanie, a dostaniesz punkty')
     expect(wrapper.getComponent(AiTutor).props('grading')).toBeNull()
+    expect(wrapper.getComponent(AiTutor).props('gradeChat')).toBeNull()
     expect(button(wrapper, 'Średnie').attributes('disabled')).toBeDefined()
     expect(button(wrapper, 'Trudne').attributes('disabled')).toBeUndefined()
+  })
+
+  it('lets the stronger model read a misread photo once more', async () => {
+    const photoGrade = {
+      id: 3,
+      points: 1,
+      max_points: 2,
+      answer: 'dowód',
+      explanation: 'Brakuje wniosku.',
+      reading: 'nie za długo',
+      request_id: 8,
+      photo: true,
+      can_reread: true,
+    }
+    const fetch = serverAnswers(photoGrade, {
+      ...photoGrade,
+      points: 2,
+      explanation: 'Wniosek jest dobry.',
+      can_reread: false,
+    })
+    const task: Task = { ...TASK, answer_format: 'otwarte', choices: null, max_points: 2, results: [] }
+    const wrapper = mount(PracticeTask, { global: { stubs }, props: { task, mode: 'cwiczenie' } })
+    wrapper.getComponent(PhotoAnswer).vm.$emit('update:modelValue', {
+      picture: { image: 'aGVq', image_type: 'image/jpeg' },
+      preview: 'blob:1',
+    })
+    await flushPromises()
+    await button(wrapper, 'Wyślij odpowiedź').trigger('click')
+    await flushPromises()
+
+    await button(wrapper, 'Przeczytaj zdjęcie dokładniej').trigger('click')
+    await flushPromises()
+
+    expect(sentBody(fetch, 1)).toEqual({ mode: 'arkusz', solution_id: 3, strong: true })
+    expect(wrapper.find('.practice-task__result').text()).toBe('Dobrze')
+    expect(wrapper.text()).toContain('Wniosek jest dobry.')
+    expect(wrapper.text()).not.toContain('Przeczytaj zdjęcie dokładniej')
   })
 
   it('says only "Dobrze" when the open result is right', async () => {

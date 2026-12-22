@@ -30,6 +30,8 @@ const props = defineProps<{
   boardKey: string
 }>()
 
+const emit = defineEmits<{ write: [] }>()
+
 const photo = defineModel<Photo | null>('photo', { required: true })
 const given = defineModel<SheetGiven>('given', { required: true })
 
@@ -152,6 +154,9 @@ function label(index: number): string {
     <p v-else-if="given.checked?.photo && !photo" class="sheet-task__hint">
       Twoja odpowiedź to zdjęcie rozwiązania.
     </p>
+    <p v-else-if="given.checked?.chat" class="sheet-task__hint">
+      Twoja odpowiedź to opis rozwiązania na czacie.
+    </p>
     <div v-else-if="results.length && !photo" class="sheet-task__open">
       <p class="sheet-task__hint">Rozwiąż na kartce i wpisz wynik końcowy.</p>
       <AnswerInput
@@ -170,7 +175,7 @@ function label(index: number): string {
     <p v-else-if="!photo" class="sheet-task__hint">
       To zadanie na dowodzenie. Rozwiąż je na kartce.
       <template v-if="!checking">
-        Po oddaniu arkusza wyślesz zdjęcie rozwiązania konduktorowi, który przyzna punkty.
+        Po oddaniu arkusza pokażesz rozwiązanie Konduktorowi, który przyzna punkty.
       </template>
     </p>
     <PhotoAnswer
@@ -178,6 +183,8 @@ function label(index: number): string {
       v-model="photo"
       :disabled="given.checked !== undefined || busy"
       :proof="!results.length"
+      chat
+      @write="emit('write')"
     />
   </article>
 </template>

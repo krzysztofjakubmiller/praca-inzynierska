@@ -3,8 +3,16 @@ import { computed, ref, useTemplateRef } from 'vue'
 import AiSolution from '@/components/task/AiSolution.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import MathText from '@/components/task/MathText.vue'
+import PhotoReread from '@/components/task/PhotoReread.vue'
 import type { Photo } from '@/photo'
-import { Rejected, type Graded, type PracticeTask } from '@/practice'
+import {
+  gradeChat,
+  Rejected,
+  type ChatGrade,
+  type ChatMessage,
+  type Graded,
+  type PracticeTask,
+} from '@/practice'
 import { canCheck, keyText, type CheckedTask, type SheetGiven } from '@/sheets'
 
 // Sprawdzenie jednego zadania w trakcie arkusza i rozmowa z Konduktorem, jak w ćwiczeniach.
@@ -15,7 +23,8 @@ const props = defineProps<{
   // Zdjęcie rozwiązania zamiast wpisanego wyniku.
   photo: Photo | null
   about: string
-  check: () => Promise<void>
+  // Bez wiadomości sprawdza wpisany wynik albo zdjęcie, z nimi rozwiązanie opisane na czacie.
+  check: (messages?: ChatMessage[]) => Promise<CheckedTask | { question: string }>
   busy: boolean
 }>()
 
@@ -30,8 +39,13 @@ const correct = computed(() => checked.value?.points === checked.value?.max_poin
 const key = computed(() =>
   keyText({ answer_format: props.task.answer_format, key: checked.value?.answer ?? '' }),
 )
+const isFinal = computed(() => !!(checked.value?.photo || checked.value?.chat))
+// Zadania sprawdzone przed wprowadzeniem ponownego odczytu nie mają w przeglądarce can_reread.
+const canReread = computed(
+  () => !!checked.value && !correct.value && (checked.value.can_reread ?? checked.value.photo),
+)
 const grading = computed(() =>
-  isOpen.value && checked.value && !checked.value.photo && !correct.value
+  isOpen.value && checked.value && !isFinal.value && !correct.value
     ? { solutionId: checked.value.id, mode: 'arkusz' as const, answers: props.given.answers }
     : null,
 )
@@ -51,6 +65,21 @@ async function send() {
 function onGraded(graded: Graded) {
   checked.value = graded
 }
+
+const canTell = computed(
+  () => isOpen.value && (!checked.value || (grading.value !== null && !checked.value.told)),
+)
+
+async function tell(messages: ChatMessage[]): Promise<ChatGrade> {
+  // Zadanie sprawdzone opisem z czatu wraca z oceną, tak jak po zdjęciu.
+  if (!checked.value) return props.check(messages) as Promise<ChatGrade>
+  const { id, variant } = props.task
+  const reply = await gradeChat(id, 'arkusz', messages, checked.value.id, variant)
+  if (!('question' in reply)) onGraded(reply)
+  return reply
+}
+
+defineExpose({ startAnswer: () => tutor.value?.startAnswer() })
 </script>
 
 <template>
@@ -95,12 +124,20 @@ function onGraded(graded: Graded) {
         <summary>Tak AI odczytało twoje rozwiązanie</summary>
         <MathText :text="checked.reading" />
       </details>
+      <PhotoReread
+        v-if="canReread"
+        :task-id="task.id"
+        :solution-id="checked.id"
+        @graded="onGraded"
+      />
       <p v-if="grading" class="sheet-check__hint">
-        Wyślij konduktorowi zdjęcie rozwiązania z kartki, a dostaniesz punkty za to, co jest dobrze.
+        Wyślij Konduktorowi zdjęcie rozwiązania z kartki<template v-if="canTell">
+          albo opisz je na czacie</template
+        >, a dostaniesz punkty za to, co jest dobrze.
       </p>
       <div class="sheet-check__actions">
         <button type="button" class="button button--quiet" @click="tutor?.open()">
-          {{ grading ? 'Wyślij rozwiązanie konduktorowi' : 'Zapytaj Konduktora' }}
+          {{ grading ? 'Wyślij rozwiązanie Konduktorowi' : 'Zapytaj Konduktora' }}
         </button>
       </div>
       <AiSolution :task-id="task.id" :variant="task.variant" />
@@ -115,6 +152,7 @@ function onGraded(graded: Graded) {
       :checked="checked !== undefined"
       :about="about"
       :grading="grading"
+      :grade-chat="canTell ? tell : null"
       :card="task.exam !== 'e8'"
       notes
       @graded="onGraded"

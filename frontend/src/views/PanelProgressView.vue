@@ -55,6 +55,7 @@ function when(moment: string) {
 
 function given(task: SolvedTask): string {
   if (task.photo) return 'zdjęcie rozwiązania'
+  if (task.chat) return 'opis rozwiązania na czacie'
   if (task.answer_format !== 'otwarte') return task.answer?.split('').join(', ') ?? 'brak'
   const answers = (task.answers ?? []).filter((answer) => answer)
   return answers.map((answer) => `$${answer}$`).join('; ') || 'brak wpisu'

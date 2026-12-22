@@ -129,10 +129,11 @@ describe('OpenAnswer', () => {
     expect(wrapper.findAll('math-field')).toHaveLength(2)
   })
 
-  it('has no field for a proof, which goes to AI', () => {
+  it('has no field for a proof, which goes to AI as a photo or in the chat', async () => {
     const wrapper = mount(OpenAnswer, { props: { task: { ...TASK, results: [] }, sent: false } })
 
     expect(wrapper.find('math-field').exists()).toBe(false)
-    expect(wrapper.find('button').exists()).toBe(false)
+    await wrapper.find('button').trigger('click')
+    expect(wrapper.emitted('write')).toHaveLength(1)
   })
 })

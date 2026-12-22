@@ -72,8 +72,13 @@ export interface Checked {
   points: number
   max_points: number
   answer: string
-  /** Odpowiedź wysłana jako zdjęcie: ostateczna, bez ponownej oceny. */
+  /** Odpowiedź oddana jako zdjęcie albo opis na czacie: ostateczna, bez kolejnych ocen. */
   photo?: boolean
+  chat?: boolean
+  /** Rozwiązanie opisane na czacie po złym wyniku; opis ocenia się raz. */
+  told?: boolean
+  /** Czy zdjęcie może jeszcze raz przeczytać mocniejszy model. */
+  can_reread?: boolean
   /** Zadanie otwarte: czy każdy wpisany wynik jest dobry, w kolejności pól. */
   correct?: boolean[] | null
 }
@@ -291,7 +296,8 @@ export interface Picture {
 }
 
 /** Ocena rozwiązania przez AI. Z solutionId ocenia się złe rozwiązanie, które już jest
-    zapisane, i zostaje najlepsza z ocen; bez niego (dowód) powstaje nowe rozwiązanie. */
+    zapisane, i zostaje najlepsza z ocen; bez niego (dowód) powstaje nowe rozwiązanie.
+    strong: obraz czyta mocniejszy model. */
 export function gradeSolution(
   id: number,
   mode: SolutionMode,
@@ -299,8 +305,30 @@ export function gradeSolution(
   picture: Picture,
   solutionId: number | null,
   variant?: TaskVariant | null,
+  strong = false,
 ): Promise<Graded> {
-  const body = { mode, answers, solution_id: solutionId, ...picture, ...withVariant(variant) }
+  const body = { mode, answers, solution_id: solutionId, strong, ...picture, ...withVariant(variant) }
+  return request(`/tasks/${id}/grade`, body)
+}
+
+/** Ostatnie zdjęcie tego rozwiązania jeszcze raz, przeczytane przez mocniejszy model. */
+export function rereadPhoto(id: number, solutionId: number): Promise<Graded> {
+  return request(`/tasks/${id}/grade`, { mode: 'arkusz', solution_id: solutionId, strong: true })
+}
+
+/** Dopóki uczeń czegoś nie napisał, zamiast oceny przychodzi pytanie Konduktora. */
+export type ChatGrade = Graded | { question: string }
+
+/** Rozwiązanie opisane na czacie: cała rozmowa od pierwszej wiadomości ucznia. Bez solutionId to
+    jego ostateczna odpowiedź, a z nim droga do punktów po złym wyniku. */
+export function gradeChat(
+  id: number,
+  mode: SolutionMode,
+  messages: ChatMessage[],
+  solutionId: number | null,
+  variant?: TaskVariant | null,
+): Promise<ChatGrade> {
+  const body = { mode, messages, solution_id: solutionId, ...withVariant(variant) }
   return request(`/tasks/${id}/grade`, body)
 }
 

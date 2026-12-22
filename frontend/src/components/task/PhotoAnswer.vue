@@ -5,8 +5,11 @@ import { readPhoto, type Photo } from '@/photo'
 
 // Odpowiedź do zadania otwartego jako zdjęcie rozwiązania. Wysyła je ten sam przycisk, który
 // wysyła wpisany wynik. proof: zdjęcie to jedyna odpowiedź, a nie druga możliwość. label:
-// własny napis nad przyciskami tam, gdzie zdjęcie idzie od razu do Konduktora.
-defineProps<{ disabled?: boolean; proof?: boolean; label?: string }>()
+// własny napis nad przyciskami tam, gdzie zdjęcie idzie od razu do Konduktora. chat: zamiast
+// zdjęcia można też opisać rozwiązanie w rozmowie z Konduktorem.
+defineProps<{ disabled?: boolean; proof?: boolean; label?: string; chat?: boolean }>()
+
+const emit = defineEmits<{ write: [] }>()
 
 const photo = defineModel<Photo | null>({ required: true })
 
@@ -42,7 +45,9 @@ async function pick(event: Event) {
     <p class="photo-answer__label">
       {{
         label ??
-        (proof ? 'Wyślij zdjęcie rozwiązania' : 'Albo wyślij zdjęcie całego rozwiązania')
+        (proof
+          ? 'Pokaż rozwiązanie Konduktorowi, a on je oceni'
+          : 'Albo pokaż całe rozwiązanie Konduktorowi, a on je oceni')
       }}
     </p>
     <div class="photo-answer__sources">
@@ -63,7 +68,20 @@ async function pick(event: Event) {
         <AppIcon name="image" />
         Z galerii
       </label>
+      <button
+        v-if="chat"
+        type="button"
+        class="button button--quiet photo-answer__source"
+        @click="emit('write')"
+      >
+        <AppIcon name="pen" />
+        Napisz na czacie
+      </button>
     </div>
+    <p v-if="chat" class="photo-answer__hint">
+      Na czacie piszesz własnymi słowami, jakie masz obliczenia i wynik. Gdy czegoś zabraknie,
+      Konduktor dopyta przed oceną.
+    </p>
     <p v-if="problem" class="photo-answer__problem" role="alert">{{ problem }}</p>
   </div>
 </template>

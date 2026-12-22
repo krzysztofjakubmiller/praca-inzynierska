@@ -6,11 +6,15 @@ import StationIcon from '@/components/map/StationIcon.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import SheetReport from '@/components/sheet/SheetReport.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
+import MathText from '@/components/task/MathText.vue'
+import PhotoReread from '@/components/task/PhotoReread.vue'
 import {
   RATINGS,
   canRate,
+  gradeChat,
   rateSolution,
   Rejected,
+  type ChatMessage,
   type Graded,
   type Rating,
 } from '@/practice'
@@ -69,6 +73,25 @@ function onGraded(graded: Graded) {
   tutorTask.value!.points = graded.points
 }
 
+async function tell(messages: ChatMessage[]) {
+  const { task_id, solution_id, variant } = tutorTask.value!
+  const reply = await gradeChat(task_id, 'arkusz', messages, solution_id, variant)
+  if (!('question' in reply)) {
+    onGraded(reply)
+    tutorTask.value!.told = true
+  }
+  return reply
+}
+
+// Wyjaśnienie po ponownym odczytaniu zdjęcia, według id zadania.
+const reread = ref<Record<number, string>>({})
+
+function onReread(task: SheetResultTask, graded: Graded) {
+  task.points = graded.points
+  task.can_reread = false
+  reread.value[task.task_id] = graded.explanation
+}
+
 // Uczeń sam ocenia zadania otwarte po sprawdzeniu z kluczem. Gdy powstanie widok korepetytora,
 // wystarczy nie przekazywać tej funkcji do raportu.
 function saveOwnPoints(taskId: number, points: number | null) {
@@ -112,13 +135,27 @@ onMounted(load)
             Bez odpowiedzi. Zadanie zostaje w ćwiczeniach jako nierobione.
           </p>
           <button
-            v-else-if="task.answer_format === 'otwarte' && !task.photo && task.points < task.max_points"
+            v-else-if="
+              task.answer_format === 'otwarte' &&
+              !task.photo &&
+              !task.chat &&
+              task.points < task.max_points
+            "
             type="button"
             class="button button--quiet result__tutor"
             @click="askTutor(task)"
           >
-            Wyślij rozwiązanie konduktorowi
+            Wyślij rozwiązanie Konduktorowi
           </button>
+          <PhotoReread
+            v-if="task.can_reread && task.points < task.max_points"
+            :task-id="task.task_id"
+            :solution-id="task.solution_id!"
+            @graded="(graded) => onReread(task, graded)"
+          />
+          <p v-if="reread[task.task_id]" class="scroll-wide" role="status">
+            Konduktor: <MathText :text="reread[task.task_id]!" />
+          </p>
 
           <fieldset v-if="task.solution_id !== null && !task.rating" class="result__rating">
             <legend class="result__hint">Do powtórek: jak trudne było to zadanie?</legend>
@@ -169,6 +206,7 @@ onMounted(load)
         mode: 'arkusz',
         answers: tutorTask.answers ?? [],
       }"
+      :grade-chat="tutorTask.told ? null : tell"
       :card="exam !== 'e8'"
       notes
       @graded="onGraded"
@@ -252,6 +290,8 @@ onMounted(load)
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
+  padding-inline: 0.25em;
+  font-size: 0.9375rem;
 }
 
 .result__link {
