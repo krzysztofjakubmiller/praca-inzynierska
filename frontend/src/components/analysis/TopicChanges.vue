@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { pointsPerSheet, sheetsOf, type Analysis, type AnalysisTask } from '@/analysis'
+import {
+  compareLatest,
+  pointsPerSheet,
+  sheetsOf,
+  type Analysis,
+  type AnalysisTask,
+  type Sheet,
+} from '@/analysis'
 
 const props = defineProps<{
   analysis: Analysis
@@ -13,6 +20,21 @@ const NEW_FROM = 202412
 // Trochę mniej niż 1, żeby zmiana z 1,98 na 1,00 liczyła się jako cały punkt.
 const FULL_POINT = 0.95
 const LIST_LENGTH = 10
+const MONTHS = [
+  '',
+  'sty',
+  'lut',
+  'mar',
+  'kwi',
+  'maj',
+  'cze',
+  'lip',
+  'sie',
+  'wrz',
+  'paź',
+  'lis',
+  'gru',
+]
 const TOP = 5
 const TOP_YEARS = 5
 const ROW = 44
@@ -23,14 +45,28 @@ const pointsWord = new Intl.PluralRules('pl-PL')
 const POINT_FORMS: Record<string, string> = { one: 'punkt', few: 'punkty', many: 'punktów' }
 const pointsText = (value: number) => `${value} ${POINT_FORMS[pointsWord.select(value)]}`
 
+// Lista sławy bierze zawsze wszystkie lata, niezależnie od filtrów strony.
+const fameKind = ref(
+  props.analysis.tasks.some((task) => task.kind === 'maj') ? 'maj' : props.analysis.tasks[0]!.kind,
+)
+const fame = computed(() => compareLatest(props.analysis, fameKind.value))
+const showAll = ref(false)
+const kindName = (code: string) => props.analysis.kinds.find((kind) => kind.code === code)!.name
+const sheetLabel = (sheet: Sheet) =>
+  `${kindName(sheet.kind).toLowerCase()} ${sheet.kind === 'probny' ? `${MONTHS[sheet.month]} ` : ''}${sheet.year}`
+
 // Własny wybór rodzajów arkuszy, niezależny od filtra na górze strony; lata zostają z góry.
 const kinds = ref(new Set(['maj', 'probny']))
 const pool = computed(() => {
   const chosenYears = new Set(props.tasks.map((task) => task.year))
-  return props.analysis.tasks.filter((task) => chosenYears.has(task.year) && kinds.value.has(task.kind))
+  return props.analysis.tasks.filter(
+    (task) => chosenYears.has(task.year) && kinds.value.has(task.kind),
+  )
 })
 const kindsInData = computed(() =>
-  props.analysis.kinds.filter((kind) => props.analysis.tasks.some((task) => task.kind === kind.code)),
+  props.analysis.kinds.filter((kind) =>
+    props.analysis.tasks.some((task) => task.kind === kind.code),
+  ),
 )
 function toggleKind(code: string) {
   const next = new Set(kinds.value)
@@ -60,26 +96,6 @@ const topics = computed(() => {
   return rows.map((row) => ({ ...row, places: orders.map((order) => order.indexOf(row.id) + 1) }))
 })
 
-const chosenYear = ref<number | null>(null)
-// Pierwszy rok nie ma z czym się porównać, więc nie ma go na liście do wyboru.
-const yearIndex = computed(() => {
-  const index = years.value.indexOf(chosenYear.value ?? 0)
-  return index > 0 ? index : years.value.length - 1
-})
-const showAll = ref(false)
-const placeList = computed(() =>
-  topics.value
-    .map((row) => ({
-      id: row.id,
-      name: row.name,
-      place: row.places[yearIndex.value]!,
-      moved: row.places[yearIndex.value - 1]! - row.places[yearIndex.value]!,
-      points: Math.round(row.points[yearIndex.value]!),
-    }))
-    .sort((a, b) => a.place - b.place)
-    .slice(0, showAll.value ? undefined : LIST_LENGTH),
-)
-
 const topYears = computed(() => years.value.slice(-TOP_YEARS))
 const topX = (index: number) => (index / (topYears.value.length - 1)) * 100
 const topTopics = computed(() =>
@@ -102,7 +118,10 @@ const sparks = computed(() => [...topics.value].sort((a, b) => b.change - a.chan
 const sparkMax = computed(() => Math.max(0.1, ...topics.value.flatMap((row) => row.points)))
 const sparkLine = (points: number[]) =>
   points
-    .map((value, index) => `${(index / (points.length - 1)) * 100},${30 - (value / sparkMax.value) * 28}`)
+    .map(
+      (value, index) =>
+        `${(index / (points.length - 1)) * 100},${30 - (value / sparkMax.value) * 28}`,
+    )
     .join(' ')
 const toneOf = (change: number) => (change > 0.05 ? 'up' : change < -0.05 ? 'down' : 'flat')
 
@@ -128,6 +147,72 @@ const differences = computed(() =>
   <section class="changes" aria-labelledby="changes-title">
     <h2 id="changes-title" class="changes__title">Jak zmieniają się tematy</h2>
 
+    <article class="changes__card">
+      <h3>Lista sławy</h3>
+      <div class="changes__kinds">
+        <button
+          v-for="kind in kindsInData"
+          :key="kind.code"
+          type="button"
+          class="changes__chip"
+          :aria-pressed="kind.code === fameKind"
+          @click="fameKind = kind.code"
+        >
+          {{ kind.name }}
+        </button>
+      </div>
+      <p class="changes__hint">
+        Najnowszy arkusz, {{ sheetLabel(fame.latest)
+        }}<template v-if="fame.past.length"
+          >, na tle wcześniejszych: {{ fame.past.map(sheetLabel).join(', ') }}. Strzałka pokazuje, o
+          ile miejsc temat się przesunął.</template
+        ><template v-else
+          >. Nie ma jeszcze wcześniejszych arkuszy, z którymi można go porównać.</template
+        >
+      </p>
+      <ol class="places">
+        <li v-for="row in fame.topics.slice(0, showAll ? undefined : LIST_LENGTH)" :key="row.id">
+          <span class="places__number">{{ row.place }}</span>
+          <span class="places__name">
+            {{ row.name }}
+            <small>
+              {{ decimal.format(row.now) }} pkt<template v-if="fame.past.length"
+                >, wcześniej średnio {{ decimal.format(row.before) }} pkt</template
+              >
+            </small>
+          </span>
+          <template v-if="fame.past.length">
+            <span v-if="!row.before" class="places__up">nowość</span>
+            <span
+              v-else-if="row.moved > 0"
+              class="places__up"
+              role="img"
+              :aria-label="`w górę o ${row.moved}`"
+            >
+              ▲ {{ row.moved }}
+            </span>
+            <span
+              v-else-if="row.moved < 0"
+              class="places__down"
+              role="img"
+              :aria-label="`w dół o ${-row.moved}`"
+            >
+              ▼ {{ -row.moved }}
+            </span>
+            <span v-else class="places__same">bez zmian</span>
+          </template>
+        </li>
+      </ol>
+      <button
+        v-if="fame.topics.length > LIST_LENGTH"
+        type="button"
+        class="changes__more"
+        @click="showAll = !showAll"
+      >
+        {{ showAll ? 'Pokaż mniej' : `Pokaż wszystkie (${fame.topics.length})` }}
+      </button>
+    </article>
+
     <div class="changes__kinds">
       <span class="changes__label">Arkusze</span>
       <button
@@ -148,55 +233,17 @@ const differences = computed(() =>
 
     <template v-else>
       <article class="changes__card">
-        <h3>Lista przebojów</h3>
-        <p class="changes__hint">
-          Pierwsze miejsce ma temat, za który było najwięcej punktów. Strzałka pokazuje, o ile
-          miejsc temat przeskoczył od poprzedniego roku.
-        </p>
-        <div class="changes__kinds">
-          <button
-            v-for="(year, index) in years.slice(1)"
-            :key="year"
-            type="button"
-            class="changes__chip"
-            :aria-pressed="index + 1 === yearIndex"
-            @click="chosenYear = year"
-          >
-            {{ year }}
-          </button>
-        </div>
-        <ol class="places">
-          <li v-for="row in placeList" :key="row.id">
-            <span class="places__number">{{ row.place }}</span>
-            <span class="places__name">
-              {{ row.name }}
-              <small>{{ row.points ? `około ${pointsText(row.points)}` : 'mniej niż 1 punkt' }}</small>
-            </span>
-            <span v-if="row.moved > 0" class="places__up" role="img" :aria-label="`w górę o ${row.moved}`">
-              ▲ {{ row.moved }}
-            </span>
-            <span v-else-if="row.moved < 0" class="places__down" role="img" :aria-label="`w dół o ${-row.moved}`">
-              ▼ {{ -row.moved }}
-            </span>
-            <span v-else class="places__same">bez zmian</span>
-          </li>
-        </ol>
-        <button
-          v-if="topics.length > LIST_LENGTH"
-          type="button"
-          class="changes__more"
-          @click="showAll = !showAll"
-        >
-          {{ showAll ? 'Pokaż mniej' : `Pokaż wszystkie (${topics.length})` }}
-        </button>
-      </article>
-
-      <article class="changes__card">
         <h3>Pierwsza piątka</h3>
-        <p class="changes__hint">Pięć tematów, które teraz są najwyżej, i miejsca, które miały wcześniej.</p>
+        <p class="changes__hint">
+          Pięć tematów, które teraz są najwyżej, i miejsca, które miały wcześniej.
+        </p>
         <div class="top">
           <div class="top__years">
-            <span v-for="(year, index) in topYears" :key="year" :style="{ left: `${topX(index)}%` }">
+            <span
+              v-for="(year, index) in topYears"
+              :key="year"
+              :style="{ left: `${topX(index)}%` }"
+            >
               {{ year }}
             </span>
           </div>
@@ -238,9 +285,18 @@ const differences = computed(() =>
           rosnących do malejących.
         </p>
         <ul class="sparks">
-          <li v-for="row in sparks" :key="row.id" :class="['spark', `spark--${toneOf(row.change)}`]">
+          <li
+            v-for="row in sparks"
+            :key="row.id"
+            :class="['spark', `spark--${toneOf(row.change)}`]"
+          >
             <span class="spark__name">{{ row.name }}</span>
-            <svg viewBox="0 0 100 32" preserveAspectRatio="none" class="spark__chart" aria-hidden="true">
+            <svg
+              viewBox="0 0 100 32"
+              preserveAspectRatio="none"
+              class="spark__chart"
+              aria-hidden="true"
+            >
               <line x1="0" x2="100" y1="30" y2="30" class="spark__base" />
               <polyline :points="sparkLine(row.points)" class="spark__line" />
             </svg>

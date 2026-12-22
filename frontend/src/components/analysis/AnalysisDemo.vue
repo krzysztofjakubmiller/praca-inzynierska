@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { pointsPerSheet, type Analysis, type AnalysisTask } from '@/analysis'
+import { computed } from 'vue'
+import type { Analysis, AnalysisTask } from '@/analysis'
 
 // Zestawienia do obejrzenia: te, które się przydadzą, zostaną dopracowane, resztę się usunie.
 const props = defineProps<{
@@ -11,24 +11,6 @@ const props = defineProps<{
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 const sum = (tasks: AnalysisTask[]) => tasks.reduce((total, task) => total + task.points, 0)
-
-const trendTopic = ref(props.analysis.topics[0]!.id)
-const trend = computed(() => {
-  const years = [...new Set(props.tasks.map((task) => task.year))].sort()
-  return years.map((year) => {
-    const ofYear = props.tasks.filter((task) => task.year === year)
-    return { year, value: pointsPerSheet(ofYear, trendTopic.value, props.analysis.params.full_points) }
-  })
-})
-const trendMax = computed(() => Math.max(1, ...trend.value.map((point) => point.value)))
-const TREND_W = 560
-const TREND_H = 180
-const trendX = (index: number) =>
-  40 + (trend.value.length > 1 ? (index / (trend.value.length - 1)) * (TREND_W - 60) : 0)
-const trendY = (value: number) => TREND_H - 30 - (value / trendMax.value) * (TREND_H - 50)
-const trendLine = computed(() =>
-  trend.value.map((point, index) => `${trendX(index)},${trendY(point.value)}`).join(' '),
-)
 
 const formats = computed(() =>
   props.analysis.topics
@@ -49,7 +31,11 @@ const perTask = computed(() =>
   props.analysis.topics
     .map((topic) => {
       const own = props.tasks.filter((task) => task.topic_id === topic.id)
-      return { name: topic.name, tasks: own.length, average: own.length ? sum(own) / own.length : 0 }
+      return {
+        name: topic.name,
+        tasks: own.length,
+        average: own.length ? sum(own) / own.length : 0,
+      }
     })
     .filter((row) => row.tasks > 0)
     .sort((a, b) => b.average - a.average || b.tasks - a.tasks),
@@ -63,29 +49,6 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
     <p class="demo__note">Do obejrzenia: przydatne zostaną dopracowane, reszta zniknie.</p>
 
     <div class="demo__grid">
-      <article class="demo__card demo__card--wide">
-        <div class="demo__head">
-          <h3>Trend tematu w kolejnych latach</h3>
-          <select v-model="trendTopic" aria-label="Temat">
-            <option v-for="topic in analysis.topics" :key="topic.id" :value="topic.id">
-              {{ topic.name }}
-            </option>
-          </select>
-        </div>
-        <p class="demo__hint">Punkty z tematu w całym arkuszu danego roku.</p>
-        <svg :viewBox="`0 0 ${TREND_W} ${TREND_H}`" class="demo__trend">
-          <line :x1="30" :x2="TREND_W - 10" :y1="TREND_H - 30" :y2="TREND_H - 30" class="demo__axis" />
-          <polyline :points="trendLine" class="demo__line" />
-          <g v-for="(point, index) in trend" :key="point.year">
-            <circle :cx="trendX(index)" :cy="trendY(point.value)" r="5" class="demo__dot" />
-            <text :x="trendX(index)" :y="trendY(point.value) - 10" class="demo__value">
-              {{ decimal.format(point.value) }}
-            </text>
-            <text :x="trendX(index)" :y="TREND_H - 10" class="demo__label">{{ point.year }}</text>
-          </g>
-        </svg>
-      </article>
-
       <article class="demo__card">
         <h3>Zamknięte i otwarte w temacie</h3>
         <p class="demo__hint">
@@ -123,7 +86,9 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
                 :style="{ width: `${(row.average / perTaskMax) * 100}%` }"
               />
             </span>
-            <span class="demo__number">{{ decimal.format(row.average) }} ({{ row.tasks }} zad.)</span>
+            <span class="demo__number"
+              >{{ decimal.format(row.average) }} ({{ row.tasks }} zad.)</span
+            >
           </li>
         </ul>
       </article>
@@ -168,69 +133,9 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   box-shadow: var(--card-shadow);
 }
 
-.demo__card--wide {
-  grid-column: 1 / -1;
-}
-
 .demo__card h3 {
   font-size: 1.0625rem;
   font-weight: 700;
-}
-
-.demo__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.demo__head select {
-  min-height: 2.25rem;
-  padding: 0 0.5rem;
-  border: 1.5px solid var(--hairline);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-}
-
-.demo__trend {
-  width: 100%;
-  height: auto;
-}
-
-.demo__axis {
-  stroke: var(--hairline);
-}
-
-.demo__line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.demo__dot {
-  fill: var(--surface);
-  stroke: var(--accent);
-  stroke-width: 3;
-}
-
-.demo__value,
-.demo__label {
-  font-size: 12px;
-  text-anchor: middle;
-}
-
-.demo__value {
-  fill: var(--ink);
-  font-weight: 700;
-}
-
-.demo__label {
-  fill: var(--ink-soft);
 }
 
 .demo__bars {

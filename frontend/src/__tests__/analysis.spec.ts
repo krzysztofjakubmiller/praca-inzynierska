@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pointsPerSheet, rankTopics, sheetsOf, type Analysis } from '@/analysis'
+import { compareLatest, pointsPerSheet, rankTopics, sheetsOf, type Analysis } from '@/analysis'
 
 // Punkty z arkuszy maj 2023, maj 2024, maj 2025 i marzec 2026.
 const POINTS: [string, number[]][] = [
@@ -94,6 +94,51 @@ describe('pointsPerSheet', () => {
     expect(pointsPerSheet([task(1, 6), task(2, 18)], 1, 50)).toBe(12.5)
     expect(pointsPerSheet([task(1, 6), task(2, 18)], 3, 50)).toBe(0)
     expect(pointsPerSheet([], 1, 50)).toBe(0)
+  })
+})
+
+describe('compareLatest', () => {
+  const { tasks, ...rest } = sampleAnalysis()
+  const task = (topic_id: number, year: number, points: number, kind = 'maj') => ({
+    ...tasks[0]!,
+    topic_id,
+    year,
+    points,
+    kind,
+  })
+  const analysis: Analysis = {
+    ...rest,
+    tasks: [
+      task(1, 2024, 30),
+      task(2, 2024, 20),
+      task(1, 2025, 20),
+      task(2, 2025, 30),
+      task(1, 2026, 10),
+      task(2, 2026, 30),
+      task(3, 2026, 10),
+      task(1, 2027, 50, 'probny'),
+    ],
+  }
+
+  it('porównuje najnowszy arkusz rodzaju z wcześniejszymi tego samego rodzaju', () => {
+    const { latest, past, topics } = compareLatest(analysis, 'maj')
+
+    expect(latest.year).toBe(2026)
+    expect(past.map((sheet) => sheet.year)).toEqual([2024, 2025])
+    // Tematy 1 i 3 mają teraz po 10 punktów, wyżej jest ten, który wcześniej dawał więcej.
+    expect(topics.map(({ id, now, before, moved }) => [id, now, before, moved])).toEqual([
+      [2, 30, 25, 1],
+      [1, 10, 25, -1],
+      [3, 10, 0, 0],
+    ])
+  })
+
+  it('jedyny arkusz rodzaju nie ma z czym się porównać', () => {
+    const { latest, past, topics } = compareLatest(analysis, 'probny')
+
+    expect(latest.year).toBe(2027)
+    expect(past).toEqual([])
+    expect(topics.map((topic) => topic.id)).toEqual([1])
   })
 })
 

@@ -89,3 +89,33 @@ export function rankTopics(
   for (const topic of ranked) topic.tier = best > 0 ? (topic.tier / best) * 10 : 0
   return ranked.sort((a, b) => b.tier - a.tier)
 }
+
+// Najnowszy arkusz danego rodzaju na tle wszystkich wcześniejszych tego rodzaju.
+export function compareLatest({ topics, tasks, params }: Analysis, kind: string) {
+  const ofKind = tasks.filter((task) => task.kind === kind)
+  const sheets = sheetsOf(ofKind)
+  const latest = sheets[sheets.length - 1]!
+  const latestTasks = ofKind.filter((task) => sheetKey(task) === latest.key)
+  const pastTasks = ofKind.filter((task) => sheetKey(task) !== latest.key)
+  const rows = topics.map((topic) => ({
+    id: topic.id,
+    name: topic.name,
+    now: pointsPerSheet(latestTasks, topic.id, params.full_points),
+    before: pointsPerSheet(pastTasks, topic.id, params.full_points),
+  }))
+  const pastOrder = [...rows].sort((a, b) => b.before - a.before).map((row) => row.id)
+  return {
+    latest,
+    past: sheets.slice(0, -1),
+    // W jednym arkuszu wiele tematów ma tyle samo punktów. O kolejności decyduje wtedy to, ile
+    // dawały wcześniej, żeby strzałki nie pokazywały przypadkowych przeskoków.
+    topics: rows
+      .filter((row) => row.now > 0)
+      .sort((a, b) => b.now - a.now || b.before - a.before)
+      .map((row, index) => ({
+        ...row,
+        place: index + 1,
+        moved: pastOrder.indexOf(row.id) - index,
+      })),
+  }
+}
