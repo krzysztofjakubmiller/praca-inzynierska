@@ -64,8 +64,8 @@ items = [
 type = "przyklad"
 task = 'Oblicz $5003-1768$.'
 steps = [
-  '$3-8$ się nie da, a obok stoją zera. Pożyczamy od piątki ($5$ zmienia się w $4$), oba zera zamieniają się w $9$, a trójka w $13$.',
-  '$\begin{array}{r}5003\\-1768\\\hline  3235\end{array}$',
+  '$\begin{array}{rcccc}&\textcolor{#2f7fd6}{\scriptsize 4}&\textcolor{#2f7fd6}{\scriptsize 9}&\textcolor{#2f7fd6}{\scriptsize 9}&\textcolor{#2f7fd6}{\scriptsize 13}\\&\mathrlap{\textcolor{#d14b41}{\cancel{\phantom{5}}}}5&\mathrlap{\textcolor{#d14b41}{\cancel{\phantom{0}}}}0&\mathrlap{\textcolor{#d14b41}{\cancel{\phantom{0}}}}0&\mathrlap{\textcolor{#d14b41}{\cancel{\phantom{3}}}}3\\-&1&7&6&8\\\hline &\textcolor{#2a9d5c}{\mathbf{3}}&\textcolor{#2a9d5c}{\mathbf{2}}&\textcolor{#2a9d5c}{\mathbf{3}}&\textcolor{#2a9d5c}{\mathbf{5}}\end{array}$',
+  '$3-8$ się nie da, a obok stoją zera. Pożyczamy od piątki ($\textcolor{#d14b41}{5}\to\textcolor{#2f7fd6}{4}$), oba zera zamieniają się w $\textcolor{#2f7fd6}{9}$, a trójka w $\textcolor{#2f7fd6}{13}$.',
   'Sprawdzenie: $3235+1768=5003$.',
 ]
 answer = '$3235$'
