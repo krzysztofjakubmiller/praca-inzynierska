@@ -662,7 +662,7 @@ class Homework(Base):
     kind: Mapped[str]
     # Notatka: "temat/nazwa", temat i zadania: kod tematu, arkusz: klucz arkusza.
     item_key: Mapped[str]
-    # Ile dowolnych zadań z tematu zrobić, tylko przy rodzaju „temat”.
+    # Ile dowolnych zadań z tematu zrobić, tylko przy rodzaju „temat”; puste to cały temat.
     task_count: Mapped[int | None] = mapped_column(SmallInteger)
     # Id wybranych zadań, tylko przy rodzaju „zadania”.
     task_ids: Mapped[list[int]] = mapped_column(JSONB, server_default="[]")

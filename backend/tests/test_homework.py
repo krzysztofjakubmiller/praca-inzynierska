@@ -106,6 +106,28 @@ def test_topic_counts_different_tasks_since_assignment(
     assert (item["done"], item["correct"], item["finished"]) == (2, 1, True)
 
 
+def test_whole_topic_needs_every_task_and_counts_earlier_ones(
+    client, session, tutor, linked, tasks
+):
+    first, second, third = tasks
+    solve(session, linked, first, 1, created_at=datetime.now(UTC) - timedelta(days=9))
+    assign(client, tutor, linked, kind="temat", item_key="logarytmy")
+    solve(session, linked, second, 0)
+
+    [item] = homework(client, linked)
+    assert item["whole_topic"]
+    assert (item["done"], item["correct"], item["total"], item["finished"]) == (2, 1, 3, False)
+
+    # Ukryte zadanie nie liczy się ani do zrobionych, ani do wszystkich.
+    first.review_status = "do-sprawdzenia"
+    session.flush()
+    [item] = homework(client, linked)
+    assert (item["done"], item["total"], item["finished"]) == (1, 2, False)
+
+    solve(session, linked, third, 1)
+    assert homework(client, linked)[0]["finished"]
+
+
 def test_chosen_tasks_show_result_of_each(client, session, tutor, linked, tasks):
     first, second, third = tasks
     chosen = [first.id, third.id]
@@ -157,7 +179,6 @@ def test_unfinished_with_nearest_deadline_goes_first(client, tutor, linked):
         {"kind": "notatka", "item_key": "funkcja-kwadratowa/nie-ma"},
         {"kind": "notatka", "item_key": "bez-ukosnika"},
         {"kind": "temat", "item_key": "nie-ma", "task_count": 5},
-        {"kind": "temat", "item_key": "logarytmy"},
         {"kind": "temat", "item_key": "logarytmy", "task_count": 0},
         {"kind": "temat", "item_key": "logarytmy", "task_count": 4},
         {"kind": "zadania", "item_key": "logarytmy", "task_ids": []},
@@ -187,6 +208,41 @@ def test_tutor_assigns_and_removes_only_for_own_students(
 
     assert client.delete(url, headers=tutor[1]).json() == []
     assert homework(client, linked) == []
+
+
+def test_changed_homework_keeps_progress(client, session, tutor, linked, tasks):
+    topic = {"exam": EXAM, "kind": "temat", "item_key": "logarytmy"}
+    [item] = assign(client, tutor, linked, **topic, task_count=1, message="Na wtorek").json()
+    solve(session, linked, tasks[0], 1)
+    due = datetime.now(UTC).replace(microsecond=0) + timedelta(days=7)
+    url = f"{address(linked)}/{item['id']}"
+    body = topic | {"task_count": 3, "due_at": due.isoformat()}
+
+    [changed] = client.put(url, json=body, headers=tutor[1]).json()
+
+    assert homework(client, linked) == [changed]
+    assert (changed["id"], changed["created_at"]) == (item["id"], item["created_at"])
+    assert (changed["done"], changed["total"], changed["message"]) == (1, 3, None)
+    assert datetime.fromisoformat(changed["due_at"]) == due
+
+    assert client.put(url, json=body | {"task_count": 4}, headers=tutor[1]).status_code == 422
+    assert homework(client, linked) == [changed]
+
+
+def test_only_the_tutor_who_assigned_can_change_homework(client, session, tutor, linked):
+    other_tutor = logged_in(session, "inny@example.com", is_tutor=True)
+    second = logged_in(session, "drugi@example.com")
+    link(client, second, new_code(client, tutor))
+    note = {"exam": EXAM, "kind": "notatka", "item_key": NOTE}
+    [item] = assign(client, tutor, linked, **note).json()
+    body = note | {"message": "Zmienione"}
+
+    url = f"{address(linked)}/{item['id']}"
+    assert client.put(url, json=body, headers=other_tutor[1]).status_code == 404
+    assert client.put(url, json=body, headers=linked[1]).status_code == 403
+    through_second = f"{address(second)}/{item['id']}"
+    assert client.put(through_second, json=body, headers=tutor[1]).status_code == 404
+    assert homework(client, linked) == [item]
 
 
 def test_homework_of_another_student_cannot_be_removed_through_own(

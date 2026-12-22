@@ -47,6 +47,10 @@ class TutorSheetIn(BaseModel):
     task_ids: list[int] = Field(min_length=1, max_length=60)
 
 
+def is_whole_topic(work: Homework) -> bool:
+    return work.kind == "temat" and work.task_count is None
+
+
 def note_view(session: Session, student: Account, work: Homework) -> dict:
     topic, _, slug = work.item_key.partition("/")
     _, key, note = theory.find_note(work.exam, topic, slug)
@@ -61,8 +65,9 @@ def note_view(session: Session, student: Account, work: Homework) -> dict:
 
 
 # Zadania z tematu rozwiązane od zadania pracy: id i czy choć raz było za pełne punkty. Bez
-# arkuszy, bo te zadaje się osobno.
+# arkuszy, bo te zadaje się osobno. Przy całym temacie liczą się też zadania zrobione wcześniej.
 def solved_tasks(session: Session, student: Account, work: Homework) -> dict[int, bool]:
+    since = [] if is_whole_topic(work) else [Solution.created_at >= work.created_at]
     rows = session.execute(
         select(Solution.task_id, func.bool_or(Solution.points >= Task.max_points))
         .join(Task, Task.id == Solution.task_id)
@@ -70,7 +75,7 @@ def solved_tasks(session: Session, student: Account, work: Homework) -> dict[int
         .join(Exam, Exam.id == Topic.exam_id)
         .where(
             Solution.account_id == student.id,
-            Solution.created_at >= work.created_at,
+            *since,
             Solution.mode != "arkusz",
             Exam.code == work.exam,
             Topic.code == work.item_key,
@@ -81,14 +86,20 @@ def solved_tasks(session: Session, student: Account, work: Homework) -> dict[int
 
 
 def topic_view(session: Session, student: Account, work: Homework) -> dict:
-    topic = practice.tasks_in_topic(work.exam, work.item_key, student, session)["topic"]
+    found = practice.tasks_in_topic(work.exam, work.item_key, student, session)
     solved = solved_tasks(session, student, work)
+    total = work.task_count
+    if is_whole_topic(work):
+        # Zadanie zrobione, a potem ukryte, nie może zastąpić innego z tematu.
+        available = {task["id"] for task in found["tasks"]}
+        solved = {task_id: solved[task_id] for task_id in solved.keys() & available}
+        total = len(available)
     return {
-        "title": topic["name"],
+        "title": found["topic"]["name"],
         "done": len(solved),
         "correct": sum(solved.values()),
-        "total": work.task_count,
-        "finished": len(solved) >= work.task_count,
+        "total": total,
+        "finished": len(solved) >= total,
     }
 
 
@@ -178,6 +189,7 @@ def homework_view(session: Session, student: Account, work: Homework) -> dict:
         "exam": work.exam,
         "kind": work.kind,
         "item_key": work.item_key,
+        "whole_topic": is_whole_topic(work),
         "message": work.message,
         "due_at": work.due_at.isoformat() if work.due_at else None,
         "created_at": work.created_at.isoformat(),
@@ -208,6 +220,41 @@ def homework_list(session: Session, student: Account) -> list[dict]:
     return [homework_view(session, student, work) for work in works]
 
 
+# Sprawdza, czy uczeń może dostać tę rzecz, i zwraca pola pracy do zapisania.
+def homework_fields(session: Session, student: Account, body: HomeworkIn) -> dict:
+    if body.kind == "notatka":
+        topic, _, slug = body.item_key.partition("/")
+        theory.find_note(body.exam, topic, slug)
+    elif body.kind == "arkusz":
+        find_sheet(session, student, body)
+    else:
+        found = practice.tasks_in_topic(body.exam, body.item_key, student, session)["tasks"]
+        if body.kind == "temat" and body.task_count and body.task_count > len(found):
+            raise HTTPException(
+                status_code=422, detail=[f"Liczba zadań musi być od 1 do {len(found)}."]
+            )
+        if body.kind == "zadania" and (
+            not body.task_ids or not set(body.task_ids) <= {task["id"] for task in found}
+        ):
+            raise HTTPException(status_code=422, detail=["Wybierz zadania z tego tematu."])
+    return {
+        "exam": body.exam,
+        "kind": body.kind,
+        "item_key": body.item_key,
+        "task_count": body.task_count if body.kind == "temat" else None,
+        "task_ids": body.task_ids if body.kind == "zadania" else [],
+        "message": body.message.strip() or None,
+        "due_at": body.due_at,
+    }
+
+
+def tutor_work(session: Session, tutor: Account, student: Account, homework_id: int) -> Homework:
+    work = session.get(Homework, homework_id)
+    if work is None or (work.account_id, work.tutor_id) != (student.id, tutor.id):
+        raise HTTPException(status_code=404, detail=["Nie ma takiej pracy domowej."])
+    return work
+
+
 @router.get("/homework")
 def my_homework(
     account: Account = Depends(current_account), session: Session = Depends(get_session)
@@ -232,34 +279,25 @@ def assign_homework(
     session: Session = Depends(get_session),
 ):
     student = tutor_student(session, tutor, student_id)
-    if body.kind == "notatka":
-        topic, _, slug = body.item_key.partition("/")
-        theory.find_note(body.exam, topic, slug)
-    elif body.kind == "arkusz":
-        find_sheet(session, student, body)
-    else:
-        found = practice.tasks_in_topic(body.exam, body.item_key, student, session)["tasks"]
-        if body.kind == "temat" and not 1 <= (body.task_count or 0) <= len(found):
-            raise HTTPException(
-                status_code=422, detail=[f"Liczba zadań musi być od 1 do {len(found)}."]
-            )
-        if body.kind == "zadania" and (
-            not body.task_ids or not set(body.task_ids) <= {task["id"] for task in found}
-        ):
-            raise HTTPException(status_code=422, detail=["Wybierz zadania z tego tematu."])
-    session.add(
-        Homework(
-            account_id=student.id,
-            tutor_id=tutor.id,
-            exam=body.exam,
-            kind=body.kind,
-            item_key=body.item_key,
-            task_count=body.task_count if body.kind == "temat" else None,
-            task_ids=body.task_ids if body.kind == "zadania" else [],
-            message=body.message.strip() or None,
-            due_at=body.due_at,
-        )
-    )
+    fields = homework_fields(session, student, body)
+    session.add(Homework(account_id=student.id, tutor_id=tutor.id, **fields))
+    session.commit()
+    return homework_list(session, student)
+
+
+# Dzień zadania zostaje, więc zmiana terminu nie zeruje postępu ucznia.
+@router.put(STUDENT_HOMEWORK + "/{homework_id}")
+def change_homework(
+    student_id: int,
+    homework_id: int,
+    body: HomeworkIn,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    student = tutor_student(session, tutor, student_id)
+    work = tutor_work(session, tutor, student, homework_id)
+    for field, value in homework_fields(session, student, body).items():
+        setattr(work, field, value)
     session.commit()
     return homework_list(session, student)
 
@@ -272,10 +310,7 @@ def remove_homework(
     session: Session = Depends(get_session),
 ):
     student = tutor_student(session, tutor, student_id)
-    work = session.get(Homework, homework_id)
-    if work is None or (work.account_id, work.tutor_id) != (student.id, tutor.id):
-        raise HTTPException(status_code=404, detail=["Nie ma takiej pracy domowej."])
-    session.delete(work)
+    session.delete(tutor_work(session, tutor, student, homework_id))
     session.commit()
     return homework_list(session, student)
 
