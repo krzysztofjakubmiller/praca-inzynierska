@@ -3,6 +3,7 @@ from sqlalchemy import select
 
 from app.diagnostic import SHEETS
 from app.models import SourceKind, Task
+from app.profile import EXAMS
 from tests.test_task import make_task, row_id
 
 URL = "/api/diagnostic/matura-podstawowa"
@@ -16,11 +17,12 @@ def tasks(session):
             session,
             source_kind_id=row_id(session, SourceKind, "matura-podstawowa", source),
             year=year,
+            formula=formula,
             number=number,
             subnumber=subnumber,
             review_status="sprawdzone",
         )
-        for source, year, number, subnumber, _ in ENTRIES
+        for source, year, formula, number, subnumber, _ in ENTRIES
     ]
 
 
@@ -50,7 +52,7 @@ def test_needs_an_answer_to_every_task(client, tasks):
 
 
 def test_ignores_the_same_task_from_the_old_formula(client, tasks, session):
-    source, year, number, subnumber, _ = ENTRIES[0]
+    source, year, _, number, subnumber, _ = ENTRIES[0]
     old = make_task(
         session,
         source_kind_id=row_id(session, SourceKind, "matura-podstawowa", source),
@@ -71,5 +73,11 @@ def test_missing_or_unchecked_task_closes_the_sheet(client, tasks, session):
     assert client.get(URL).status_code == 404
 
 
-def test_exam_without_a_sheet_is_rejected(client):
+def test_every_exam_has_ten_different_tasks():
+    assert set(SHEETS) == set(EXAMS)
+    for entries in SHEETS.values():
+        assert len({entry[:-1] for entry in entries}) == 10
+
+
+def test_unknown_exam_is_rejected(client):
     assert client.get("/api/diagnostic/nie-ma").status_code == 422

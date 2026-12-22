@@ -2,10 +2,12 @@ import type { Exam } from '@/config/exams'
 import type { TopicMap } from '@/maps/types'
 import { failure, sendTo, type PracticeTask } from '@/practice'
 
-/** Egzaminy, które mają już arkusz diagnostyczny, i punkty za cały egzamin. */
-export const EXAM_POINTS: Partial<Record<Exam['id'], number>> = { 'matura-podstawowa': 50 }
-
-export const hasDiagnostic = (exam: Exam['id']) => exam in EXAM_POINTS
+/** Punkty za cały egzamin. */
+export const EXAM_POINTS: Record<Exam['id'], number> = {
+  'matura-podstawowa': 50,
+  'matura-rozszerzona': 50,
+  e8: 30,
+}
 
 export interface TopicResult {
   topic: string
@@ -62,7 +64,7 @@ export interface Summary {
   unknown: string
   /** Ile punktów egzaminu dają razem tematy, które nie wyszły. */
   points: number
-  /** Od czego zacząć: pierwszy z nieudanych tematów w kolejności mapy. */
+  /** Od czego zacząć: pierwszy z nieudanych tematów, bo arkusz idzie od podstaw. */
   start: { id: string; name: string } | null
 }
 
@@ -72,8 +74,11 @@ export function topicName(map: TopicMap, topic: string): string {
 }
 
 export function summary(results: TopicResult[], map: TopicMap): Summary {
-  // Nazwy stoją w środku zdania, więc małą literą, np. „równania i nierówności”.
-  const nameOf = (topic: string) => topicName(map, topic).toLowerCase()
+  // Nazwy stoją w środku zdania, więc zaczynają się małą literą, np. „wzory Vieta”.
+  const nameOf = (topic: string) => {
+    const name = topicName(map, topic)
+    return name.charAt(0).toLowerCase() + name.slice(1)
+  }
   const names = (result: TopicResult['result']) =>
     results
       .filter((item) => item.result === result)

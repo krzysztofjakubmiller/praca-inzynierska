@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { hasDiagnostic, savedDiagnostic } from '@/diagnostic'
+import { savedDiagnostic } from '@/diagnostic'
 import { nextStep } from '@/maps/nextStep'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { TASK_FORMS, plural } from '@/utils/plural'
@@ -13,8 +13,7 @@ const props = defineProps<{
 
 const text = computed(() => {
   const exam = props.map.examId
-  const waits = hasDiagnostic(exam) && !savedDiagnostic(exam).finished
-  const step = nextStep(props.map, props.progress, waits)
+  const step = nextStep(props.map, props.progress, !savedDiagnostic(exam).finished)
   if (step.kind === 'diagnostic') {
     const label = 'Arkusz diagnostyczny'
     return { label, spoken: label, to: { name: 'diagnostic', params: { exam } } }

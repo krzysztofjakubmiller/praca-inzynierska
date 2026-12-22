@@ -4,7 +4,6 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { logOut } from '@/account'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import { EXAM_PAGES, type Exam } from '@/config/exams'
-import { hasDiagnostic } from '@/diagnostic'
 import { isNew } from '@/news'
 import { myExams, profile } from '@/profile'
 
@@ -21,11 +20,6 @@ interface MenuItem {
   exam?: Exam
   isNew?: boolean
 }
-
-// Dopóki te strony nie powstaną, pozycje menu prowadzą do strony „Wkrótce”.
-const SOON: RouteLocationRaw = { name: 'coming-soon' }
-
-const soon = (label: string): MenuItem => ({ label, to: SOON })
 
 const route = useRoute()
 const router = useRouter()
@@ -77,13 +71,11 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
         label: 'Rozwiązane arkusze',
         to: { name: 'solved-sheets', params: { exam: exam.value } },
       },
-      hasDiagnostic(exam.value)
-        ? {
-            label: 'Arkusz diagnostyczny',
-            to: { name: 'diagnostic', params: { exam: exam.value } },
-            isNew: isNew('diagnostic'),
-          }
-        : soon('Arkusz diagnostyczny'),
+      {
+        label: 'Arkusz diagnostyczny',
+        to: { name: 'diagnostic', params: { exam: exam.value } },
+        isNew: isNew('diagnostic'),
+      },
       { label: 'Analiza arkuszy', to: { name: 'analysis', params: { exam: exam.value } } },
     ],
   },

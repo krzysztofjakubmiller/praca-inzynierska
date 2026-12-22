@@ -46,11 +46,11 @@ const DEMO_TEXT = tidy(
   'Bez konta i bez logowania. Obejrzyj mapę tematów i ekran zadania tak, jak widzi je uczeń.',
 )
 const DEMOS = [
-  {
-    name: 'Arkusz diagnostyczny',
-    text: 'Dziesięć krótkich zadań z matury podstawowej i podpowiedź, od czego zacząć.',
-    to: '/matura-podstawowa/arkusz-diagnostyczny',
-  },
+  ...EXAMS.map((exam) => ({
+    name: `Arkusz diagnostyczny: ${exam.shortName}`,
+    text: 'Dziesięć krótkich zadań i podpowiedź, od czego zacząć.',
+    to: `/${exam.id}/arkusz-diagnostyczny`,
+  })),
   {
     name: 'Mapa tematów',
     text: 'Stacje, postęp i powtórki na dziś.',

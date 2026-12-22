@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { summary, type TopicResult } from '@/diagnostic'
-import { BASIC_MAP } from '@/maps'
+import { BASIC_MAP, EXTENDED_MAP } from '@/maps'
 
 const row = (topic: string, result: TopicResult['result'], exam_points: number): TopicResult => ({
   topic,
@@ -25,6 +25,10 @@ describe('summary', () => {
       points: 8,
       start: { id: 'geometria-analityczna', name: 'geometria analityczna' },
     })
+  })
+
+  it('keeps capital letters inside a topic name', () => {
+    expect(summary([row('wzory-vieta', 'dobrze', 5.5)], EXTENDED_MAP).good).toBe('wzory Vieta')
   })
 
   it('has no starting topic when everything is right', () => {

@@ -444,7 +444,7 @@ const router = createRouter({
       meta: { title: 'Teoria', guest: true },
     },
     {
-      path: '/:exam(matura-podstawowa)/arkusz-diagnostyczny',
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz-diagnostyczny',
       name: 'diagnostic',
       component: () => import('@/views/DiagnosticView.vue'),
       props: true,

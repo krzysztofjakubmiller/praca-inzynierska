@@ -46,7 +46,7 @@ const next = computed(() => {
       <p v-if="text.unknown"><strong>Jeszcze przed tobą:</strong> {{ text.unknown }}.</p>
       <p v-if="text.start">
         Do zdobycia jest tu około {{ text.points }} z {{ EXAM_POINTS[exam] }} punktów na egzaminie.
-        Zacznij od tematu, który jest najwcześniej na mapie: <strong>{{ text.start.name }}</strong
+        Najlepiej zacznij od tematu: <strong>{{ text.start.name }}</strong
         >.
       </p>
       <p v-else>Wszystko dobrze. Teraz sprawdź się na całym arkuszu CKE.</p>
