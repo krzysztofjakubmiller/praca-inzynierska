@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { summary, type TopicResult } from '@/diagnostic'
-import { BASIC_MAP, EXTENDED_MAP } from '@/maps'
+import { firstStop, lineColor, pointsToGain, type TopicResult } from '@/diagnostic'
+import { BASIC_MAP } from '@/maps'
 
 const row = (topic: string, result: TopicResult['result'], exam_points: number): TopicResult => ({
   topic,
@@ -10,30 +10,25 @@ const row = (topic: string, result: TopicResult['result'], exam_points: number):
   answer: 'A',
 })
 
-describe('summary', () => {
-  it('splits topics by result and starts from the first missed one', () => {
+describe('diagnostic result', () => {
+  it('counts wrong and unknown topics as points to gain and starts from the first of them', () => {
     const results = [
       row('statystyka', 'dobrze', 2.6),
-      row('rownania-nierownosci', 'dobrze', 4.1),
       row('geometria-analityczna', 'zle', 3.1),
       row('planimetria', 'nie-wiem', 4.4),
     ]
-    expect(summary(results, BASIC_MAP)).toEqual({
-      good: 'statystyka, równania i nierówności',
-      wrong: 'geometria analityczna',
-      unknown: 'planimetria',
-      points: 8,
-      start: { id: 'geometria-analityczna', name: 'geometria analityczna' },
-    })
+    expect(pointsToGain(results)).toBe(8)
+    expect(firstStop(results)).toBe('geometria-analityczna')
   })
 
-  it('keeps capital letters inside a topic name', () => {
-    expect(summary([row('wzory-vieta', 'dobrze', 5.5)], EXTENDED_MAP).good).toBe('wzory Vieta')
+  it('has nothing to gain when everything is right', () => {
+    const results = [row('ciagi', 'dobrze', 4.6)]
+    expect(pointsToGain(results)).toBe(0)
+    expect(firstStop(results)).toBeNull()
   })
 
-  it('has no starting topic when everything is right', () => {
-    const { start, points } = summary([row('ciagi', 'dobrze', 4.6)], BASIC_MAP)
-    expect(start).toBeNull()
-    expect(points).toBe(0)
+  it('takes the colour of the topic from its line on the map', () => {
+    expect(lineColor(BASIC_MAP, 'statystyka')).toBe('var(--line-3)')
+    expect(lineColor(BASIC_MAP, 'planimetria')).toBe('var(--line-4)')
   })
 })

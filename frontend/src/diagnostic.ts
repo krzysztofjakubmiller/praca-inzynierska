@@ -58,39 +58,24 @@ export function saveDiagnostic(exam: string, state: SavedDiagnostic) {
   }
 }
 
-export interface Summary {
-  good: string
-  wrong: string
-  unknown: string
-  /** Ile punktów egzaminu dają razem tematy, które nie wyszły. */
-  points: number
-  /** Od czego zacząć: pierwszy z nieudanych tematów, bo arkusz idzie od podstaw. */
-  start: { id: string; name: string } | null
-}
-
 export function topicName(map: TopicMap, topic: string): string {
   const station = map.graph.stations[topic]!
   return station.shortName ?? station.name
 }
 
-export function summary(results: TopicResult[], map: TopicMap): Summary {
-  // Nazwy stoją w środku zdania, więc zaczynają się małą literą, np. „wzory Vieta”.
-  const nameOf = (topic: string) => {
-    const name = topicName(map, topic)
-    return name.charAt(0).toLowerCase() + name.slice(1)
-  }
-  const names = (result: TopicResult['result']) =>
-    results
-      .filter((item) => item.result === result)
-      .map((item) => nameOf(item.topic))
-      .join(', ')
+/** Kolor linii, na której temat leży na mapie; stacja przesiadkowa bierze pierwszą z nich. */
+export function lineColor(map: TopicMap, topic: string): string {
+  const line = map.graph.lines.find((item) => item.stations.includes(topic))!
+  return `var(--line-${line.color})`
+}
+
+/** Ile punktów egzaminu dają razem tematy, które nie wyszły. */
+export function pointsToGain(results: TopicResult[]): number {
   const missed = results.filter((item) => item.result !== 'dobrze')
-  const first = missed[0]?.topic
-  return {
-    good: names('dobrze'),
-    wrong: names('zle'),
-    unknown: names('nie-wiem'),
-    points: Math.round(missed.reduce((sum, item) => sum + item.exam_points, 0)),
-    start: first ? { id: first, name: nameOf(first) } : null,
-  }
+  return Math.round(missed.reduce((sum, item) => sum + item.exam_points, 0))
+}
+
+/** Od czego zacząć: pierwszy z nieudanych tematów, bo arkusz idzie od podstaw. */
+export function firstStop(results: TopicResult[]): string | null {
+  return results.find((item) => item.result !== 'dobrze')?.topic ?? null
 }
