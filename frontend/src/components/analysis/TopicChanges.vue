@@ -145,7 +145,7 @@ const differences = computed(() =>
 
 <template>
   <section class="changes" aria-labelledby="changes-title">
-    <h2 id="changes-title" class="changes__title">Jak zmieniają się tematy</h2>
+    <h2 id="changes-title" class="changes__title">Jak zmieniają się arkusze</h2>
 
     <article class="changes__card">
       <h3>Lista sławy</h3>
@@ -343,9 +343,7 @@ const differences = computed(() =>
 .changes {
   display: grid;
   gap: 0.75rem;
-  margin-top: 1rem;
-  padding-top: 1.5rem;
-  border-top: 2px dashed var(--hairline);
+  margin-top: 1.5rem;
 }
 
 .changes__title {

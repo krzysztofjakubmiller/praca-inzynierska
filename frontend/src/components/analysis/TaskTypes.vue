@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import type { Analysis, AnalysisTask } from '@/analysis'
 
-// Zestawienia do obejrzenia: te, które się przydadzą, zostaną dopracowane, resztę się usunie.
 const props = defineProps<{
   analysis: Analysis
   tasks: AnalysisTask[]
@@ -44,49 +43,48 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
 </script>
 
 <template>
-  <section class="demo" aria-labelledby="demo-title">
-    <h2 id="demo-title" class="demo__title">Zestawienia próbne</h2>
-    <p class="demo__note">Do obejrzenia: przydatne zostaną dopracowane, reszta zniknie.</p>
+  <section class="types" aria-labelledby="types-title">
+    <h2 id="types-title" class="types__title">Zadania w poszczególnych tematach</h2>
 
-    <div class="demo__grid">
-      <article class="demo__card">
-        <h3>Zamknięte i otwarte w temacie</h3>
-        <p class="demo__hint">
+    <div class="types__grid">
+      <article class="types__card">
+        <h3>Zamknięte i otwarte</h3>
+        <p class="types__hint">
           Punkty z zadań zamkniętych
-          <span class="demo__swatch demo__swatch--closed" /> i otwartych
-          <span class="demo__swatch demo__swatch--open" />.
+          <span class="types__swatch types__swatch--closed" /> i otwartych
+          <span class="types__swatch types__swatch--open" />.
         </p>
-        <ul class="demo__bars">
+        <ul class="types__bars">
           <li v-for="row in formats" :key="row.name">
-            <span class="demo__name">{{ row.name }}</span>
-            <span class="demo__stack">
+            <span class="types__name">{{ row.name }}</span>
+            <span class="types__stack">
               <span
-                class="demo__part demo__part--closed"
+                class="types__part types__part--closed"
                 :style="{ width: `${(row.closed / formatsMax) * 100}%` }"
               />
               <span
-                class="demo__part demo__part--open"
+                class="types__part types__part--open"
                 :style="{ width: `${(row.open / formatsMax) * 100}%` }"
               />
             </span>
-            <span class="demo__number">{{ row.closed }} / {{ row.open }}</span>
+            <span class="types__number">{{ row.closed }} / {{ row.open }}</span>
           </li>
         </ul>
       </article>
 
-      <article class="demo__card">
-        <h3>Średnio punktów za zadanie w temacie</h3>
-        <p class="demo__hint">Ile przeciętnie jest warte jedno zadanie z tematu.</p>
-        <ul class="demo__bars">
+      <article class="types__card">
+        <h3>Ile punktów za jedno zadanie</h3>
+        <p class="types__hint">Średnia ze wszystkich zadań z tematu.</p>
+        <ul class="types__bars">
           <li v-for="row in perTask" :key="row.name">
-            <span class="demo__name">{{ row.name }}</span>
-            <span class="demo__stack">
+            <span class="types__name">{{ row.name }}</span>
+            <span class="types__stack">
               <span
-                class="demo__part demo__part--closed"
+                class="types__part types__part--closed"
                 :style="{ width: `${(row.average / perTaskMax) * 100}%` }"
               />
             </span>
-            <span class="demo__number"
+            <span class="types__number"
               >{{ decimal.format(row.average) }} ({{ row.tasks }} zad.)</span
             >
           </li>
@@ -97,32 +95,29 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
 </template>
 
 <style scoped>
-.demo {
+.types {
   display: grid;
   gap: 0.75rem;
-  margin-top: 1rem;
-  padding-top: 1.5rem;
-  border-top: 2px dashed var(--hairline);
+  margin-top: 1.5rem;
 }
 
-.demo__title {
+.types__title {
   font-size: 1.375rem;
   font-weight: 750;
 }
 
-.demo__note,
-.demo__hint {
+.types__hint {
   color: var(--ink-soft);
   font-size: 0.875rem;
 }
 
-.demo__grid {
+.types__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: 0.75rem;
 }
 
-.demo__card {
+.types__card {
   display: grid;
   align-content: start;
   gap: 0.5rem;
@@ -133,19 +128,19 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   box-shadow: var(--card-shadow);
 }
 
-.demo__card h3 {
+.types__card h3 {
   font-size: 1.0625rem;
   font-weight: 700;
 }
 
-.demo__bars {
+.types__bars {
   display: grid;
   gap: 0.3rem;
   padding: 0;
   list-style: none;
 }
 
-.demo__bars li {
+.types__bars li {
   display: grid;
   grid-template-columns: minmax(7rem, 11rem) 1fr 6.5rem;
   align-items: center;
@@ -153,13 +148,11 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   font-size: 0.8125rem;
 }
 
-.demo__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.types__name {
+  line-height: 1.2;
 }
 
-.demo__stack {
+.types__stack {
   display: flex;
   height: 0.75rem;
   border-radius: 999px;
@@ -167,22 +160,22 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   overflow: hidden;
 }
 
-.demo__part {
+.types__part {
   display: block;
   height: 100%;
 }
 
-.demo__part--closed,
-.demo__swatch--closed {
+.types__part--closed,
+.types__swatch--closed {
   background: var(--accent);
 }
 
-.demo__part--open,
-.demo__swatch--open {
+.types__part--open,
+.types__swatch--open {
   background: color-mix(in srgb, var(--accent) 40%, var(--track));
 }
 
-.demo__swatch {
+.types__swatch {
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
@@ -190,7 +183,7 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   vertical-align: -0.1rem;
 }
 
-.demo__number {
+.types__number {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   text-align: right;

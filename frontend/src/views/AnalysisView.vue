@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import AnalysisDemo from '@/components/analysis/AnalysisDemo.vue'
+import TaskTypes from '@/components/analysis/TaskTypes.vue'
 import TopicChanges from '@/components/analysis/TopicChanges.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
@@ -235,7 +235,7 @@ function toggle<T>(set: Set<T>, value: T) {
           </section>
 
           <section class="analysis__card" aria-labelledby="heatmap-title">
-            <h2 id="heatmap-title" class="analysis__card-title">Punkty z tematu w arkuszach</h2>
+            <h2 id="heatmap-title" class="analysis__card-title">Punkty w każdym arkuszu</h2>
             <p class="analysis__card-note">Im ciemniejsze pole, tym więcej punktów.</p>
             <div class="heatmap__scroll">
               <table class="heatmap">
@@ -268,7 +268,7 @@ function toggle<T>(set: Set<T>, value: T) {
             </div>
           </section>
 
-          <AnalysisDemo :analysis="analysis" :tasks="tasks" />
+          <TaskTypes :analysis="analysis" :tasks="tasks" />
           <TopicChanges :analysis="analysis" :tasks="tasks" />
         </template>
       </template>
