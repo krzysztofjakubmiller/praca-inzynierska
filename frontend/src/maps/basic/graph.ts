@@ -71,6 +71,7 @@ const stations = {
   },
   'funkcja-kwadratowa': {
     name: 'Funkcja kwadratowa',
+    narrowName: 'Funkcja kwadrat.',
     difficulty: 2,
     description:
       'Parabola, delta, miejsca zerowe i wierzchołek. Przechodzisz między postaciami wzoru i rozwiązujesz nierówności kwadratowe.',
@@ -108,6 +109,7 @@ const stations = {
   'rachunek-prawdopodobienstwa': {
     name: 'Rachunek prawdopodobieństwa',
     shortName: 'Prawdopodobieństwo',
+    narrowName: 'Prawdop.',
     difficulty: 2,
     description:
       'Obliczasz szansę zdarzenia jako stosunek wyników sprzyjających do wszystkich możliwych. Przydają się tu kombinatoryka i zdarzenie przeciwne.',

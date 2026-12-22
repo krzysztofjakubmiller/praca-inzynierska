@@ -39,6 +39,17 @@ describe.each(TOPIC_MAPS)('drawing the map of $examId', (map) => {
     }
   })
 
+  it('shortens the longest names only when the screen is too narrow for them', () => {
+    const names = (width: number) => {
+      const drawing = drawMap(map, { width, height: 640, measure })
+      expect(overlapping(drawing)).toEqual([])
+      return drawing.labels.flatMap((label) => label.lines)
+    }
+    expect(names(328)).toContain('Prawdopodobieństwo')
+    // Telefon szeroki na 320 px.
+    expect(names(288)).toContain('Prawdop.')
+  })
+
   it('never turns a line sharper than 45 degrees, upright or sideways', () => {
     expect(sharpTurns(drawMap(map, { width: 358, height: 680, measure }))).toEqual([])
     expect(sharpTurns(drawMap(map, { width: 1100, height: 760, measure }))).toEqual([])

@@ -7,6 +7,8 @@ export interface Station {
   name: string
   /** Nazwa na mapę, gdy pełna jest za długa. Pełna zostaje w panelu stacji. */
   shortName?: string
+  /** Skrót na mapę w bardzo wąskim oknie, gdy inaczej nazwy się nie mieszczą. */
+  narrowName?: string
   difficulty: Difficulty
   /** Jedno albo dwa zdania o temacie, zrozumiałe dla ucznia; pokazuje je panel stacji. */
   description: string

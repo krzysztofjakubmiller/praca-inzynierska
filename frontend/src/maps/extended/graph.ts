@@ -46,6 +46,7 @@ const stations = {
   'rachunek-prawdopodobienstwa': {
     name: 'Rachunek prawdopodobieństwa',
     shortName: 'Prawdopodobieństwo',
+    narrowName: 'Prawdop.',
     difficulty: 1,
     description:
       'Prawdopodobieństwo warunkowe i całkowite oraz schemat Bernoulliego, czyli kilka powtórzeń tego samego doświadczenia.',

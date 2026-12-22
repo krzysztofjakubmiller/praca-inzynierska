@@ -128,6 +128,8 @@ interface Composition {
   options: DrawOptions
   /** Etykiety na zmianę nad i pod linią (tylko w poziomie). */
   alternate?: boolean
+  /** Czy użyć skrótów nazw na bardzo wąskie okno. */
+  narrow?: boolean
   /** Czy rysunki w tle liczą się do rozmiaru mapy; inaczej dokłada je addSketches. */
   sketchesInside?: boolean
 }
@@ -141,6 +143,7 @@ function compose({
   bounds,
   options,
   alternate = false,
+  narrow = false,
   sketchesInside = true,
 }: Composition): MapDrawing {
   const fontSize = Math.round(BASE.fontSize * scale * 2) / 2
@@ -205,10 +208,15 @@ function compose({
     return point.y > lastRow - 1 ? 'below' : 'above'
   }
 
+  const nameOnMap = (id: string): string => {
+    const { name, shortName, narrowName } = map.graph.stations[id]!
+    return (narrow ? narrowName : undefined) ?? shortName ?? name
+  }
+
   const labels = placeLabels(
     stations.map((station) => ({
       id: station.id,
-      text: map.graph.stations[station.id]!.shortName ?? map.graph.stations[station.id]!.name,
+      text: nameOnMap(station.id),
       note: station.ring ? CONTINUE_NOTE : undefined,
       at: station.at,
       radius: (station.ring ?? station.radius) + strokeWidth / 2,
@@ -395,7 +403,7 @@ function drawPortrait(map: TopicMap, options: DrawOptions): MapDrawing {
     }).length
 
   // Siatka stoi pośrodku, a jeśli etykiety się nie mieszczą, przesuwa się w bok.
-  const arrange = (along: number): MapDrawing => {
+  const arrange = (along: number, narrow: boolean): MapDrawing => {
     let best: MapDrawing | undefined
     for (let shift = 0; shift <= room / 2; shift += 6) {
       for (const direction of shift === 0 ? [1] : [1, -1]) {
@@ -407,6 +415,7 @@ function drawPortrait(map: TopicMap, options: DrawOptions): MapDrawing {
           offset: { x: room / 2 + shift * direction, y: 0 },
           bounds,
           options,
+          narrow,
         })
         if (misses(drawing) === 0) return drawing
         if (!best || misses(drawing) < misses(best)) best = drawing
@@ -417,9 +426,16 @@ function drawPortrait(map: TopicMap, options: DrawOptions): MapDrawing {
 
   // Najpierw z przybliżonym miejscem na etykiety nad pierwszą i pod ostatnią stacją,
   // potem jeszcze raz z miejscem, które faktycznie zajęły.
-  const first = arrange(alongFor(4 * BASE.radius * scale + 2 * PADDING))
-  const along = alongFor(first.viewBox.height - (rows - 1) * first.steps.along)
-  return Math.abs(along - first.steps.along) > 0.5 ? arrange(along) : first
+  const draw = (narrow: boolean): MapDrawing => {
+    const first = arrange(alongFor(4 * BASE.radius * scale + 2 * PADDING), narrow)
+    const along = alongFor(first.viewBox.height - (rows - 1) * first.steps.along)
+    return Math.abs(along - first.steps.along) > 0.5 ? arrange(along, narrow) : first
+  }
+
+  const full = draw(false)
+  if (failures(full) === 0) return full
+  const narrow = draw(true)
+  return failures(narrow) < failures(full) ? narrow : full
 }
 
 // Poziom: mapa wypełnia dostępne miejsce, a krok siatki ma dolną i górną granicę. Gdy przy

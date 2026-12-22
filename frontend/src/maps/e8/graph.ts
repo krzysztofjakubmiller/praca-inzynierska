@@ -56,6 +56,7 @@ const stations = {
   },
   'rownania-i-zadania-tekstowe': {
     name: 'Równania i zadania tekstowe',
+    narrowName: 'Równania i zad. tekstowe',
     difficulty: 2,
     description:
       'Rozwiązujesz równania z jedną niewiadomą. Najtrudniej jest ułożyć równanie do treści zadania.',
@@ -85,6 +86,7 @@ const stations = {
   },
   prawdopodobienstwo: {
     name: 'Prawdopodobieństwo',
+    narrowName: 'Prawdop.',
     difficulty: 2,
     description:
       'Losujesz kule, losy i liczby. Liczysz, jaka część wszystkich wyników pasuje do zdarzenia.',
