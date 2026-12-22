@@ -426,6 +426,13 @@ const router = createRouter({
       meta: { title: 'Teoria', guest: true },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/praca-domowa',
+      name: 'homework',
+      component: () => import('@/views/HomeworkView.vue'),
+      props: true,
+      meta: { title: 'Praca domowa' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/powtorki',
       name: 'reviews',
       component: () => import('@/views/PracticeView.vue'),

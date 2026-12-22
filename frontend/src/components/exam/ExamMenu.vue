@@ -34,7 +34,9 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
     title: 'Dziś',
     items: [
       { label: 'Powtórki', to: { name: 'reviews', params: { exam: exam.value } } },
-      soon('Praca domowa'),
+      ...(profile.value?.has_tutor
+        ? [{ label: 'Praca domowa', to: { name: 'homework', params: { exam: exam.value } } }]
+        : []),
       ...(props.lastStation
         ? [
             {

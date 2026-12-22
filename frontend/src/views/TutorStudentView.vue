@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import AssignHomework from '@/components/homework/AssignHomework.vue'
 import StudentBriefs from '@/components/panel/StudentBriefs.vue'
 import { EXAMS } from '@/config/exams'
 import type { StatsIn } from '@/profile'
@@ -87,6 +88,8 @@ function day(moment: string): string {
       <p v-if="!student.exams.length" class="tutor-student__hint">
         Uczeń nie wybrał jeszcze egzaminu.
       </p>
+
+      <AssignHomework v-else :student="student" />
 
       <section
         v-for="exam in exams"

@@ -20,6 +20,8 @@ export interface Profile extends ProfileSettings {
   /** Role dodatkowe, nadawane w panelu. */
   is_admin: boolean
   is_tutor: boolean
+  /** Uczeń z podpiętym korepetytorem, czyli ma stronę „Praca domowa”. */
+  has_tutor: boolean
   exam_years: number[]
   exam_dates: Record<Exam['id'], string>
   /** Ile powtórek może przyjść jednego dnia przy wybranym daily_reviews; liczby zna backend. */

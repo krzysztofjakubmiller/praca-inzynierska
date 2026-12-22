@@ -61,6 +61,15 @@ describe('ExamMenu', () => {
     expect(router.currentRoute.value.path).toBe('/analiza/matura-rozszerzona')
   })
 
+  it('shows homework only to a student with a tutor', async () => {
+    const homework = async () =>
+      (await render()).findAll('a').find((item) => item.text() === 'Praca domowa')
+    expect(await homework()).toBeUndefined()
+
+    profile.value = { exams: ['matura-podstawowa'], has_tutor: true } as Profile
+    expect((await homework())?.attributes('href')).toBe('/matura-podstawowa/praca-domowa')
+  })
+
   it('shows the panel only to an administrator', async () => {
     expect((await render()).text()).not.toContain('Administrator')
 

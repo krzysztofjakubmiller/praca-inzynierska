@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { profile } from '@/profile'
 import { tutorApi } from '@/tutor'
 
 // Połączenie konta ucznia z korepetytorem: kod od korepetytora albo odłączenie.
@@ -30,6 +31,7 @@ function link() {
   return attempt(async () => {
     tutor.value = (await tutorApi.link(code.value)).tutor
     code.value = ''
+    if (profile.value) profile.value.has_tutor = true
   })
 }
 
@@ -37,6 +39,7 @@ function unlink() {
   return attempt(async () => {
     await tutorApi.unlink()
     tutor.value = null
+    if (profile.value) profile.value.has_tutor = false
   })
 }
 </script>

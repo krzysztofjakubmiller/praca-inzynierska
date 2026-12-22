@@ -28,6 +28,10 @@ vi.mock('@/tutor', () => ({
     writeBrief: vi.fn<Api['writeBrief']>(),
     removeBrief: vi.fn<Api['removeBrief']>(),
     saveTopics: vi.fn<Api['saveTopics']>(),
+    saveLesson: vi.fn<Api['saveLesson']>(),
+    homework: vi.fn<Api['homework']>(),
+    assign: vi.fn<Api['assign']>(),
+    removeHomework: vi.fn<Api['removeHomework']>(),
     rename: vi.fn<Api['rename']>(),
     remove: vi.fn<Api['remove']>(),
   },
@@ -120,6 +124,7 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
     label: 'ola@example.com',
     nickname: 'Ola z 3b',
     exams: ['matura-podstawowa'],
+    lesson: null,
     studied_topics: {},
     topics: { 'matura-podstawowa': [{ code: 'potegi', name: 'Potęgi' }] },
   })
@@ -151,6 +156,7 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
     },
   ])
   vi.mocked(tutorApi.briefs).mockResolvedValue({ new_talks: 0, briefs: [] })
+  vi.mocked(tutorApi.homework).mockResolvedValue([])
   const page = { template: '<div />' }
   const router = createRouter({
     history: createMemoryHistory(),
@@ -165,8 +171,9 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
   expect(view.text()).toContain('30/50 pkt')
   expect(tutorApi.briefs).toHaveBeenCalledWith(3)
 
-  await view.find('input[value="potegi"]').setValue(true)
-  await view.find('form').trigger('submit')
+  const topics = view.findAll('form').find((form) => form.find('input[value="potegi"]').exists())!
+  await topics.find('input[value="potegi"]').setValue(true)
+  await topics.trigger('submit')
   await flushPromises()
   expect(tutorApi.saveTopics).toHaveBeenCalledWith(3, { 'matura-podstawowa': ['potegi'] })
   expect(view.text()).toContain('Zapisano.')
