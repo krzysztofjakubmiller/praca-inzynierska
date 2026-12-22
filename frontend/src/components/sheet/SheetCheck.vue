@@ -115,6 +115,7 @@ function onGraded(graded: Graded) {
       :checked="checked !== undefined"
       :about="about"
       :grading="grading"
+      :card="task.exam !== 'e8'"
       @graded="onGraded"
     />
   </div>

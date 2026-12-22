@@ -315,4 +315,52 @@ describe('AiTutor', () => {
     expect(body.messages.at(-1).content).toContain('Sprawdź moje rozwiązanie na zdjęciu.')
     expect(wrapper.find('.ai-tutor__photo').attributes('src')).toBe('blob:zdjecie')
   })
+
+  it('sends a ready message with one tap and offers the next ones after the answer', async () => {
+    const fetch = serverAnswers(
+      stream(['delta', { text: 'Szukamy x.' }], ['done', { request_id: 1 }]),
+      stream(['delta', { text: 'Szukamy liczby.' }], ['done', { request_id: 2 }]),
+    )
+    const wrapper = mount(AiTutor, { props: { ...props, card: true } })
+    const ready = () => wrapper.findAll('.ai-tutor__chip').map((chip) => chip.text())
+    expect(ready()).toEqual(['Nie wiem, jak zacząć', 'Pokaż wzór w kartach'])
+
+    await wrapper.find('.ai-tutor__chip').trigger('click')
+    await flushPromises()
+    expect(ready()).toEqual([
+      'Prościej',
+      'Pokaż wzór w kartach',
+      'Pokaż podobny przykład',
+      'Co dalej?',
+    ])
+
+    await wrapper.find('.ai-tutor__chip').trigger('click')
+    await flushPromises()
+    expect(JSON.parse(fetch.mock.calls[1]![1]!.body as string).messages).toEqual([
+      { role: 'user', content: 'Nie wiem, jak zacząć' },
+      { role: 'assistant', content: 'Szukamy x.' },
+      { role: 'user', content: 'Prościej' },
+    ])
+  })
+
+  it('sends a ready message once and keeps the typed draft', async () => {
+    const fetch = serverAnswers(stream(['delta', { text: 'Szukamy x.' }], ['done', { request_id: 1 }]))
+    const wrapper = mount(AiTutor, { props })
+    await wrapper.find('textarea').setValue('Czy to jest')
+
+    const chip = wrapper.find('.ai-tutor__chip')
+    await Promise.all([chip.trigger('click'), chip.trigger('click')])
+    await flushPromises()
+
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Czy to jest')
+  })
+
+  it('does not offer the formula card where there is none', () => {
+    const wrapper = mount(AiTutor, { props: { ...props, checked: true } })
+
+    expect(wrapper.findAll('.ai-tutor__chip').map((chip) => chip.text())).toEqual([
+      'Wytłumacz od początku',
+    ])
+  })
 })

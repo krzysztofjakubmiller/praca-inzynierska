@@ -162,6 +162,7 @@ onMounted(load)
         mode: 'arkusz',
         answers: tutorTask.answers ?? [],
       }"
+      :card="exam !== 'e8'"
       @graded="onGraded"
     />
   </div>

@@ -36,6 +36,8 @@ const props = defineProps<{
   grading: { solutionId: number | null; mode: SolutionMode; answers: string[] } | null
   // Liczby wariantu z powtórki, żeby Konduktor mówił o tym, co uczeń widzi.
   variant?: TaskVariant | null
+  // Karta wzorów jest tylko na maturze, a przy zadaniach z teorii Konduktor nie zna jej stron.
+  card?: boolean
 }>()
 
 const emit = defineEmits<{ graded: [result: Graded] }>()
@@ -72,9 +74,22 @@ const pending = ref<{
   grade: string | null
   problem: { text: string; retry: boolean } | null
 } | null>(null)
-const busy = computed(() => pending.value !== null && !pending.value.problem)
+// Obraz tablicy powstaje chwilę przed wysłaniem; drugie stuknięcie w tym czasie nic nie wysyła.
+const preparing = ref(false)
+const busy = computed(
+  () => preparing.value || (pending.value !== null && !pending.value.problem),
+)
 let gradedBefore = false
 const shown = computed(() => [...messages.value, ...(pending.value ? [pending.value.question] : [])])
+
+// Gotowe wiadomości do wysłania jednym stuknięciem. Co Konduktor ma na nie zrobić, mówi
+// QUESTION_INSTRUCTIONS w backendzie, więc zmiana napisu wymaga zmiany w obu miejscach.
+const readyMessages = computed(() => {
+  const card = props.card ? ['Pokaż wzór w kartach'] : []
+  if (messages.value.length) return ['Prościej', ...card, 'Pokaż podobny przykład', 'Co dalej?']
+  const start = props.checked && !props.grading ? 'Wytłumacz od początku' : 'Nie wiem, jak zacząć'
+  return [start, ...card]
+})
 
 // Szybszy model czasem źle odczytuje cyfry z tablicy albo zdjęcia. Po prośbie ucznia ostatnie
 // pytanie idzie jeszcze raz do mocniejszego modelu, który odpowiada już do końca rozmowy.
@@ -219,21 +234,27 @@ async function send(question: Shown, grade: string | null = null) {
 
 // Tablica idzie z pytaniem tylko wtedy, gdy uczeń nie dołączył zdjęcia; zmieniona tablica
 // pójdzie wtedy z następnym pytaniem.
-async function ask() {
+async function sendWithBoard(content: string, attached: Attachment | null = null) {
+  if (busy.value) return
+  let attachment = attached
+  if (!attachment && props.board) {
+    preparing.value = true
+    const board = await props.board().finally(() => (preparing.value = false))
+    if (board) attachment = { picture: board, preview: null }
+  }
+  send({ role: 'user', content, attachment: attachment ?? undefined })
+}
+
+function ask() {
   if ((!question.value.trim() && !photo.value) || busy.value) return
   const content = question.value.trim()
-  let attachment = photo.value
+  const attached = photo.value
   question.value = ''
   photo.value = null
   editorKey.value++
-  if (!attachment && props.board) {
-    const board = await props.board()
-    if (board) attachment = { picture: board, preview: null }
-  }
   // Samo zdjęcie bez pytania przy ocenie wystarcza; poza oceną Konduktor dostaje prośbę, żeby
   // na nie spojrzał.
-  const text = content || (props.grading ? '' : 'Spójrz na to zdjęcie.')
-  send({ role: 'user', content: text, attachment: attachment ?? undefined })
+  sendWithBoard(content || (props.grading ? '' : 'Spójrz na to zdjęcie.'), attached)
 }
 
 function retry() {
@@ -336,6 +357,18 @@ defineExpose({ open, sendPhoto })
           <span class="ai-tutor__spoken">Konduktor pisze</span>
         </div>
       </template>
+      <div v-if="!pending" class="ai-tutor__ready" role="group" aria-label="Gotowe wiadomości">
+        <button
+          v-for="text in readyMessages"
+          :key="text"
+          type="button"
+          class="ai-tutor__chip"
+          :disabled="busy"
+          @click="sendWithBoard(text)"
+        >
+          {{ text }}
+        </button>
+      </div>
       <p v-if="canReread" class="ai-tutor__reminder">
         Odczyt się nie zgadza?
         <button type="button" class="ai-tutor__link" @click="reread">Spróbuj jeszcze raz</button>
@@ -536,6 +569,30 @@ defineExpose({ open, sendPhoto })
 .ai-tutor__message--assistant {
   align-self: flex-start;
   border: 2px solid var(--hairline);
+}
+
+.ai-tutor__ready {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ai-tutor__chip {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--hairline);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-tutor__chip:hover {
+  border-color: var(--ink);
 }
 
 .ai-tutor__survey {
