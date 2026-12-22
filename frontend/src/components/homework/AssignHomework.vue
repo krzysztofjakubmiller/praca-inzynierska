@@ -1,28 +1,25 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import HomeworkList from '@/components/homework/HomeworkList.vue'
+import TaskPicker from '@/components/homework/TaskPicker.vue'
 import { EXAMS } from '@/config/exams'
 import {
   fieldValue,
   KIND_NAMES,
   nextLesson,
+  topicChoices,
   WEEKDAYS,
+  type Choice,
   type Homework,
   type HomeworkKind,
   type Lesson,
 } from '@/homework'
-import { TOPIC_MAPS } from '@/maps'
-import { taskNumber, taskSource, topicTasks, type TopicTasks } from '@/practice'
+import { topicTasks, type TopicTasks } from '@/practice'
 import { listCheckSheets, listSheets, sheetTitle } from '@/sheets'
 import { notesInExam, topicName } from '@/theory'
 import { tutorApi, type TutorStudentDetails } from '@/tutor'
 
 const props = defineProps<{ student: TutorStudentDetails }>()
-
-interface Choice {
-  key: string
-  name: string
-}
 
 const works = ref<Homework[]>([])
 const problem = ref('')
@@ -105,9 +102,7 @@ async function loadChoices(): Promise<{ label: string; items: Choice[] }[]> {
       { label: 'Arkusze sprawdzające', items: check.map(toChoice) },
     ]
   }
-  const { stations } = TOPIC_MAPS.find((map) => map.examId === exam.value)!.graph
-  const names = Object.entries(stations).map(([key, station]) => ({ key, name: station!.name }))
-  return [{ label: 'Tematy', items: names.sort((a, b) => a.name.localeCompare(b.name, 'pl')) }]
+  return [{ label: 'Tematy', items: topicChoices(exam.value) }]
 }
 
 watch(
@@ -244,23 +239,17 @@ function remove(work: Homework) {
         />
       </label>
 
-      <fieldset v-if="kind === 'zadania' && tasks" class="assign__tasks assign__wide">
-        <legend>Zadania (wybrane: {{ taskIds.length }})</legend>
-        <div v-for="task in tasks.tasks" :key="task.id" class="assign__task">
-          <label>
-            <input v-model="taskIds" type="checkbox" :value="task.id" />
-            <strong>{{ taskNumber(tasks.topic.number, task.number_in_topic) }}</strong>
-            {{ taskSource(task) }}
-          </label>
-          <RouterLink
-            :to="{ name: 'practice-task', params: { exam, topic: item, taskId: task.id } }"
-            target="_blank"
-            :aria-label="`Podgląd zadania ${taskNumber(tasks.topic.number, task.number_in_topic)}`"
-          >
-            Podgląd
-          </RouterLink>
-        </div>
-      </fieldset>
+      <TaskPicker
+        v-if="kind === 'zadania' && tasks"
+        v-model="taskIds"
+        class="assign__wide"
+        :exam="exam"
+        :topic="tasks"
+      />
+      <p v-if="kind === 'arkusz'" class="assign__hint assign__wide">
+        Własny arkusz ułożysz na stronie
+        <RouterLink :to="{ name: 'tutor-sheets' }">Moje arkusze</RouterLink>.
+      </p>
 
       <div
         v-if="dueOptions.length"
@@ -347,37 +336,6 @@ function remove(work: Homework) {
   color: var(--ink);
   font: inherit;
   font-weight: 400;
-}
-
-.assign__tasks {
-  max-height: 20rem;
-  margin: 0;
-  padding: 0 0.25rem 0 0;
-  border: 0;
-  overflow-y: auto;
-}
-
-.assign__tasks legend {
-  margin-bottom: 0.35rem;
-  font-weight: 600;
-}
-
-.assign__task {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.assign__task label {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: inherit;
-  cursor: pointer;
 }
 
 .assign__dues {

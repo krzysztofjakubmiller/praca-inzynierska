@@ -79,6 +79,14 @@ function validUntil(at: string): string {
         </button>
       </section>
 
+      <section class="tutor__card" aria-labelledby="tutor-sheets">
+        <h2 id="tutor-sheets">Moje arkusze</h2>
+        <p class="tutor__hint">Ułóż arkusz z wybranych zadań. Zobaczą go tylko Twoi uczniowie.</p>
+        <RouterLink class="button button--quiet" :to="{ name: 'tutor-sheets' }">
+          Otwórz arkusze
+        </RouterLink>
+      </section>
+
       <section class="tutor__card" aria-labelledby="tutor-students">
         <h2 id="tutor-students">Lista</h2>
         <p v-if="!students.length" class="tutor__hint">Nikt jeszcze nie wpisał Twojego kodu.</p>

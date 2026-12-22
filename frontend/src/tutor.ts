@@ -19,6 +19,17 @@ export interface TutorStudentDetails extends TutorStudent {
   topics: Record<string, { code: string; name: string }[]>
 }
 
+/** Arkusz ułożony przez korepetytora dla jego uczniów. */
+export interface TutorSheet {
+  id: number
+  key: string
+  exam: string
+  title: string
+  tasks: number
+  points: number
+  minutes: number
+}
+
 export interface TutorCode {
   code: string
   expires_at: string
@@ -59,6 +70,10 @@ export const tutorApi = {
     call<Homework[]>(`/students/${id}/homework`, 'POST', work),
   removeHomework: (id: number, workId: number) =>
     call<Homework[]>(`/students/${id}/homework/${workId}`, 'DELETE'),
+  ownSheets: () => call<TutorSheet[]>('/sheets'),
+  addSheet: (sheet: { exam: string; title: string; task_ids: number[] }) =>
+    call<TutorSheet[]>('/sheets', 'POST', sheet),
+  removeSheet: (id: number) => call<TutorSheet[]>(`/sheets/${id}`, 'DELETE'),
   briefs: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`),
   writeBrief: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`, 'POST'),
   removeBrief: (id: number, briefId: number) =>

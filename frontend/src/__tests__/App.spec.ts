@@ -80,6 +80,16 @@ describe('App', () => {
   })
 
   it.each([
+    ['/matura-podstawowa/arkusz/zestaw-5-dom/druk', 'sheet-print'],
+    ['/matura-podstawowa/powtorki', 'payment'],
+  ])('sends a tutor without a ticket from %s to %s', async (path, name) => {
+    profile.value = { exams: [], is_tutor: true } as unknown as Profile
+    await router.push(path)
+
+    expect(router.currentRoute.value.name).toBe(name)
+  })
+
+  it.each([
     [['matura-podstawowa'], 'basic-matura'],
     [[], 'payment'],
   ])('opens the app of a student with tickets for %j', async (exams, name) => {

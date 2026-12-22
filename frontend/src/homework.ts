@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router'
+import { TOPIC_MAPS } from '@/maps'
 import { failure, sendTo } from '@/practice'
 import { sheetTitle, type SheetSummary } from '@/sheets'
 import { plural, TASK_FORMS } from '@/utils/plural'
@@ -60,6 +61,19 @@ export const WEEKDAYS = [
   'sobota',
   'niedziela',
 ]
+
+export interface Choice {
+  key: string
+  name: string
+}
+
+/** Tematy egzaminu do listy wyboru, alfabetycznie. */
+export function topicChoices(exam: string): Choice[] {
+  const { stations } = TOPIC_MAPS.find((map) => map.examId === exam)!.graph
+  return Object.entries(stations)
+    .map(([key, station]) => ({ key, name: station!.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pl'))
+}
 
 export async function loadHomework(): Promise<Homework[]> {
   const response = await sendTo('/api/homework')

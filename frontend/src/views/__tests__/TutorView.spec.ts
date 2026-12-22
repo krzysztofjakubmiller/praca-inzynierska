@@ -55,6 +55,7 @@ async function open(isTutor: boolean) {
         name,
         component: page,
       })),
+      { path: '/korepetytor/arkusze', name: 'tutor-sheets', component: page },
       { path: '/korepetytor/:id', name: 'tutor-student', component: page },
     ],
   })

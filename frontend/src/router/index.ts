@@ -39,6 +39,12 @@ const router = createRouter({
       meta: { title: 'Moi uczniowie' },
     },
     {
+      path: '/korepetytor/arkusze',
+      name: 'tutor-sheets',
+      component: () => import('@/views/TutorSheetsView.vue'),
+      meta: { title: 'Moje arkusze' },
+    },
+    {
       path: '/korepetytor/:id(\\d+)',
       name: 'tutor-student',
       component: () => import('@/views/TutorStudentView.vue'),
@@ -520,6 +526,9 @@ const router = createRouter({
   },
 })
 
+// Korepetytor podgląda zadania i własne arkusze bez swojego biletu.
+const OPEN_FOR_TUTOR = ['practice-task', 'sheet-print']
+
 // Z ankiety wizytówek wolno przejść tylko do tych stron. Przycisk do aplikacji zostawia
 // oceniającego na miejscu, a dymek ankiety wyjaśnia dlaczego.
 const OPEN_FROM_SURVEY = ['survey', 'survey-page', 'terms', 'privacy']
@@ -548,7 +557,10 @@ router.beforeEach(async (to, from) => {
   if (!profile.value) {
     return to.meta.guest ? undefined : { name: 'login', query: { dalej: to.fullPath } }
   }
-  if ((to.meta.exam || to.params.exam) && !profile.value.exams.length) return { name: 'payment' }
+  const tutorPreview = profile.value.is_tutor && OPEN_FOR_TUTOR.includes(String(to.name))
+  if ((to.meta.exam || to.params.exam) && !profile.value.exams.length && !tutorPreview) {
+    return { name: 'payment' }
+  }
   // Gość ogląda analizę każdego egzaminu, a uczeń tylko swoich.
   if (to.name === 'analysis' && !profile.value.exams.some((exam) => exam === to.params.exam)) {
     return { name: 'analysis', params: { exam: profileExamId.value } }
