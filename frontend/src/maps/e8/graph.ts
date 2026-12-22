@@ -2,11 +2,16 @@ import type { Line, MapGraph, Station } from '../types'
 
 // Trudności są na razie przykładowe.
 const stations = {
-  'cyfry-podzielnosc': {
-    name: 'Cyfry i podzielność',
-    difficulty: 0,
+  liczenie: {
+    name: 'Liczenie',
+    difficulty: 1,
     description:
-      'Zapis liczb i ich cyfry, cechy podzielności, NWD i NWW, zaokrąglanie oraz liczby rzymskie.',
+      'Zliczasz liczby i sytuacje, które spełniają podane warunki. Do tego suma cyfr i zaokrąglanie.',
+  },
+  podzielnosc: {
+    name: 'Podzielność',
+    difficulty: 0,
+    description: 'Cechy podzielności, wspólne dzielniki i wielokrotności oraz dzielenie z resztą.',
   },
   ulamki: {
     name: 'Ułamki',
@@ -26,17 +31,28 @@ const stations = {
     description:
       'Pierwiastki kwadratowe i sześcienne. Szacujesz, między jakimi liczbami leży pierwiastek, i wyłączasz czynnik przed znak pierwiastka.',
   },
-  'os-i-uklad-wspolrzednych': {
-    name: 'Oś i układ współrzędnych',
+  'os-liczbowa': {
+    name: 'Oś liczbowa',
     difficulty: 0,
     description:
-      'Zaznaczasz liczby na osi i liczysz odległość między nimi. W układzie współrzędnych odczytujesz punkty i odcinki.',
+      'Odczytujesz i zaznaczasz liczby na osi, także ujemne. Liczysz odległość między nimi.',
   },
-  'wyrazenia-i-wzory': {
-    name: 'Wyrażenia i wzory',
+  'uklad-wspolrzednych': {
+    name: 'Układ współrzędnych',
+    difficulty: 0,
+    description:
+      'Odczytujesz współrzędne punktów, znajdujesz środek odcinka i rozpoznajesz figury.',
+  },
+  wyrazenia: {
+    name: 'Wyrażenia',
     difficulty: 1,
     description:
-      'Zapisujesz i upraszczasz wyrażenia, także odczytane z rysunku. Liczysz wartość ze wzoru i przekształcasz wzór, żeby wyznaczyć inną wielkość.',
+      'Zapisujesz i upraszczasz wyrażenia, także odczytane z rysunku, i liczysz ich wartość.',
+  },
+  wzory: {
+    name: 'Wzory',
+    difficulty: 1,
+    description: 'Liczysz wartość ze wzoru i przekształcasz wzór, żeby wyznaczyć inną wielkość.',
   },
   'rownania-i-zadania-tekstowe': {
     name: 'Równania i zadania tekstowe',
@@ -56,17 +72,22 @@ const stations = {
     description:
       'Dzielisz liczbę w danym stosunku, rozpoznajesz wielkości wprost proporcjonalne i liczysz wymiary w skali.',
   },
-  'dane-i-srednia': {
-    name: 'Dane i średnia',
+  'diagramy-i-tabele': {
+    name: 'Diagramy i tabele',
+    difficulty: 0,
+    description: 'Odczytujesz i porównujesz dane z tabel oraz diagramów słupkowych i kołowych.',
+  },
+  srednia: {
+    name: 'Średnia',
     difficulty: 0,
     description:
-      'Odczytujesz dane z tabel, diagramów i wykresów oraz liczysz średnią arytmetyczną.',
+      'Liczysz średnią arytmetyczną i szukasz brakującej liczby, gdy średnia jest podana.',
   },
-  'liczenie-i-prawdopodobienstwo': {
-    name: 'Liczenie i prawdopodobieństwo',
+  prawdopodobienstwo: {
+    name: 'Prawdopodobieństwo',
     difficulty: 2,
     description:
-      'Liczysz, ile jest obiektów albo możliwych sytuacji. Do tego proste prawdopodobieństwo.',
+      'Losujesz kule, losy i liczby. Liczysz, jaka część wszystkich wyników pasuje do zdarzenia.',
   },
   'katy-i-symetria': {
     name: 'Kąty',
@@ -105,36 +126,38 @@ const lines: Line<E8StationId>[] = [
     id: 'liczbowa',
     name: 'Liczbowa',
     color: 1,
-    stations: ['cyfry-podzielnosc', 'ulamki', 'potegi', 'pierwiastki', 'os-i-uklad-wspolrzednych'],
+    stations: ['liczenie', 'podzielnosc', 'ulamki', 'potegi', 'pierwiastki', 'os-liczbowa'],
   },
   {
     id: 'algebraiczna',
     name: 'Algebraiczna',
     color: 2,
-    stations: [
-      'wyrazenia-i-wzory',
-      'rownania-i-zadania-tekstowe',
-      'ulamki',
-      'procenty-i-ceny',
-      'proporcje',
-    ],
+    stations: ['wzory', 'wyrazenia', 'rownania-i-zadania-tekstowe', 'ulamki'],
   },
   {
     id: 'geometryczna',
     name: 'Geometryczna',
     color: 4,
-    stations: ['katy-i-symetria', 'dlugosci-i-obwody', 'pierwiastki', 'pola', 'bryly'],
+    stations: [
+      'uklad-wspolrzednych',
+      'katy-i-symetria',
+      'dlugosci-i-obwody',
+      'pierwiastki',
+      'pola',
+      'bryly',
+    ],
   },
   {
     id: 'na-co-dzien',
     name: 'Na co dzień',
     color: 3,
-    stations: [
-      'dane-i-srednia',
-      'liczenie-i-prawdopodobienstwo',
-      'procenty-i-ceny',
-      'czas-predkosc-skala',
-    ],
+    stations: ['ulamki', 'procenty-i-ceny', 'proporcje', 'czas-predkosc-skala'],
+  },
+  {
+    id: 'dane-i-szansa',
+    name: 'Dane i szansa',
+    color: 5,
+    stations: ['prawdopodobienstwo', 'procenty-i-ceny', 'srednia', 'diagramy-i-tabele'],
   },
 ]
 

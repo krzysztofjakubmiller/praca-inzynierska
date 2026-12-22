@@ -19,7 +19,7 @@ def test_seed_runs_again_without_duplicates(session):
 
     assert count(session, Exam) == 3
     assert count(session, SourceKind) == 10
-    assert count(session, Topic) == 22 + 16 + 16
+    assert count(session, Topic) == 22 + 16 + 20
 
 
 def test_august_only_in_basic_matura(session):

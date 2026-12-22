@@ -323,16 +323,12 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [1238, 1239, 1273, 1323, 1397, 1399, 1499, 1556, 1590, 1647],
             ),
         },
-        "os-i-uklad-wspolrzednych": {
-            "os": (
-                "Oś liczbowa i liczby ujemne",
-                [1326, 1327, 1344, 1381, 1418, 1459, 1501, 1578, 1592],
+        "os-liczbowa": {
+            "podzialka": (
+                "Odcinek podzielony na równe części",
+                [1344, 1418, 1459, 1501, 1592],
             ),
-            "uklad": (
-                "Układ współrzędnych",
-                [1243, 1328, 1343, 1362, 1402, 1483, 1502, 1516, 1540, 1605],
-            ),
-            "srodek": ("Środek odcinka", [1243, 1402, 1605]),
+            "ujemne": ("Liczby ujemne", [1326, 1327, 1381, 1578]),
         },
         "pierwiastki": {
             "obliczanie": (
@@ -368,18 +364,14 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
             ),
             "tresc": ("Zadania z treścią", [1294, 1329, 1404, 1422, 1527, 1641, 1648]),
         },
-        "wyrazenia-i-wzory": {
+        "wyrazenia": {
             "upraszczanie": (
                 "Upraszczanie i mnożenie",
-                [1249, 1284, 1379, 1410, 1494, 1523, 1584, 1597, 1746],
+                [1249, 1284, 1379, 1410, 1494, 1584, 1597, 1746],
             ),
             "zapis": ("Zapisywanie wyrażeń", [1316, 1317, 1352, 1385, 1509, 1598, 1622]),
-            "wartosc": (
-                "Wartość wyrażenia i wzoru",
-                [1377, 1379, 1449, 1450, 1469, 1475, 1523, 1569],
-            ),
-            "przeksztalcanie": ("Przekształcanie wzorów", [1267, 1301, 1430, 1493, 1508, 1523]),
-            "rysunek": ("Wyrażenia na rysunkach", [1250, 1268, 1431, 1508, 1550]),
+            "wartosc": ("Wartość wyrażenia", [1377, 1379, 1469, 1475]),
+            "rysunek": ("Wyrażenia na rysunkach", [1250, 1268, 1431, 1550]),
         },
         "bryly": {
             "szescian": (
@@ -464,14 +456,13 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
             ),
             "tresc": ("Zadania z treścią", [1315, 1333, 1350, 1351, 1370, 1428, 1448, 1468]),
         },
-        "cyfry-podzielnosc": {
+        "podzielnosc": {
             "podzielnosc": (
-                "Podzielność",
+                "Cechy podzielności",
                 [1288, 1320, 1337, 1355, 1375, 1434, 1453, 1512, 1531, 1552],
             ),
             "nww-nwd": ("Wspólne dzielniki i wielokrotności", [1435, 1470, 1511, 1525, 1628]),
             "reszta": ("Dzielenie z resztą", [1287, 1393, 1496, 1751]),
-            "cyfry": ("Cyfry i zaokrąglanie", [1233, 1392, 1452, 1531, 1599]),
         },
         "czas-predkosc-skala": {
             "predkosc": (
@@ -501,17 +492,16 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
                 [1246, 1259, 1260, 1278, 1296, 1348, 1366, 1424, 1487, 1521, 1545, 1564],
             ),
         },
-        "liczenie-i-prawdopodobienstwo": {
-            "prawdopodobienstwo": (
-                "Prawdopodobieństwo",
-                [1274, 1307, 1325, 1386, 1388, 1440, 1458, 1482, 1500, 1558, 1577, 1603, 1617,
-                 1762],
+        "prawdopodobienstwo": {
+            "kule-i-losy": (
+                "Kule, losy i karty",
+                [1274, 1386, 1440, 1458, 1482, 1500, 1558, 1577, 1617],
             ),
+            "liczby": ("Losowanie liczby", [1307, 1388, 1500, 1603, 1762]),
             "zmiana-zawartosci": (
                 "Losowanie po dołożeniu lub wyjęciu",
                 [1274, 1440, 1458, 1482, 1558],
             ),
-            "zliczanie": ("Zliczanie", [1242, 1292, 1307, 1361, 1417, 1604, 1762]),
         },
         "proporcje": {
             "stosunek": ("Podział w stosunku", [1263, 1312, 1389, 1425, 1489, 1546]),
@@ -521,17 +511,37 @@ FILTERS: dict[str, dict[str, dict[str, tuple[str, list[int]]]]] = {
             ),
             "skala": ("Skala i jednostki", [1303, 1321, 1587, 1612, 1758]),
         },
-        "dane-i-srednia": {
-            "srednia": (
-                "Średnia arytmetyczna",
-                [1322, 1340, 1357, 1396, 1414, 1437, 1438, 1480, 1498, 1514, 1536, 1573, 1589,
-                 1601, 1743],
-            ),
+        "diagramy-i-tabele": {
             "slupkowy": (
                 "Diagram słupkowy",
                 [1235, 1236, 1254, 1290, 1305, 1357, 1414, 1437, 1479, 1588, 1742],
             ),
             "kolowy": ("Diagram kołowy", [1235, 1236, 1272, 1455, 1513, 1535, 1555, 1572]),
+            "srednia": ("Średnia z diagramu", [1357, 1414, 1437]),
+        },
+        "uklad-wspolrzednych": {
+            "srodek": ("Środek odcinka", [1243, 1402, 1605]),
+            "figury": ("Figury w układzie współrzędnych", [1328, 1343, 1502, 1540]),
+            "dlugosci": ("Długości odcinków", [1343, 1362, 1516]),
+        },
+        "wzory": {
+            "przeksztalcanie": ("Przekształcanie wzorów", [1267, 1301, 1430, 1493, 1508, 1523]),
+            "wartosc": ("Obliczanie ze wzoru", [1449, 1450, 1523, 1569]),
+        },
+        "srednia": {
+            "szukana-liczba": (
+                "Szukanie liczby ze średniej",
+                [1340, 1438, 1480, 1514, 1536, 1601],
+            ),
+            "zmiana": (
+                "Średnia po zmianie danych",
+                [1322, 1396, 1480, 1536, 1573, 1589, 1743],
+            ),
+        },
+        "liczenie": {
+            "zaokraglanie": ("Zaokrąglanie", [1233, 1392, 1599]),
+            "suma-cyfr": ("Suma cyfr", [1292, 1361, 1452]),
+            "zliczanie": ("Zliczanie", [1242, 1292, 1361, 1392, 1417, 1604]),
         },
     },
 }

@@ -48,9 +48,10 @@ describe.each(TOPIC_MAPS)('drawing the map of $examId', (map) => {
     expect(drawMap(map, { width: 736, height: 900, measure }).orientation).toBe('portrait')
   })
 
-  it('turns sideways on a phone held sideways, slightly smaller but without clashes', () => {
+  it('stays readable on a phone held sideways', () => {
     const drawing = drawMap(map, { width: 857, height: 267, measure })
-    expect(drawing.orientation).toBe('landscape')
+    // Mapa E8 ma cztery rzędy, więc w poziomie napisy byłyby za małe i zostaje pion z przewijaniem.
+    expect(drawing.orientation).toBe(map.examId === 'e8' ? 'portrait' : 'landscape')
     expect(overlapping(drawing)).toEqual([])
     expect(drawing.fit).toBeGreaterThanOrEqual(0.8)
   })

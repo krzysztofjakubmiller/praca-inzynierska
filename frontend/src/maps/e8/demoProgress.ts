@@ -15,7 +15,7 @@ export const E8_DEMO_PROGRESS: MapProgress<E8StationId> = {
       recent: { attempts: 20, correct: 18 },
       lastActivity: daysAgo(5),
     },
-    'cyfry-podzielnosc': {
+    podzielnosc: {
       total: 18,
       done: 18,
       due: 0,
@@ -50,7 +50,7 @@ export const E8_DEMO_PROGRESS: MapProgress<E8StationId> = {
       recent: { attempts: 12, correct: 7 },
       lastActivity: daysAgo(3),
     },
-    'dane-i-srednia': {
+    'diagramy-i-tabele': {
       total: 14,
       done: 3,
       due: 0,
