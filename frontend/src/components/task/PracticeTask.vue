@@ -430,14 +430,14 @@ const keyText = computed(() => {
           <legend class="practice-task__question">Jak trudne było to zadanie?</legend>
           <p class="practice-task__hint">Wybierz, a od razu przejdziesz do następnego.</p>
           <div class="practice-task__ratings">
-            <!-- Bez pełnych punktów łatwiejsze oceny zostają wyszarzone zamiast znikać, żeby siatka
-                 2 × 2 się nie rozjeżdżała. -->
+            <!-- Oceny za łatwe jak na te punkty są wyszarzone zamiast znikać, żeby siatka 2 × 2 się
+                 nie rozjeżdżała. -->
             <button
               v-for="option in RATINGS"
               :key="option.rating"
               type="button"
               class="button button--quiet practice-task__rate"
-              :disabled="busy || rated || !canRate(option.rating, correct)"
+              :disabled="busy || rated || !canRate(option.rating, checked.points, checked.max_points)"
               @click="rate(option.rating)"
             >
               <StationIcon :difficulty="option.shape" :share="1" />

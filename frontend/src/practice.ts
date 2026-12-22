@@ -18,9 +18,12 @@ export const RATINGS: { rating: Rating; name: string; shape: Difficulty }[] = [
   { rating: 'bardzo-trudny', name: 'Bardzo trudne', shape: 3 },
 ]
 
-/** Bez pełnych punktów zostaje „Trudne” i „Bardzo trudne”, żeby zadanie szybko wróciło. */
-export const canRate = (rating: Rating, fullPoints: boolean) =>
-  fullPoints || rating === 'trudny' || rating === 'bardzo-trudny'
+/** Zadanie z połową punktów albo mniej ma szybko wrócić, więc nie może być „Średnie”. */
+export function canRate(rating: Rating, points: number, maxPoints: number) {
+  if (rating === 'latwy') return points === maxPoints
+  if (rating === 'sredni') return points * 2 > maxPoints
+  return true
+}
 
 export type ResultKind =
   'liczba' | 'wartosci' | 'przedzial' | 'punkt' | 'punkty' | 'serie' | 'rownanie' | 'wyrazenie'

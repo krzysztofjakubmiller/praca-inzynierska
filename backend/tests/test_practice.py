@@ -302,6 +302,19 @@ def test_wrong_open_result_cannot_be_rated_easy(client, account, open_task):
     assert rate(client, solution_id, "latwy").status_code == 422
 
 
+@pytest.mark.parametrize(("points", "status"), [(1, 422), (2, 422), (3, 200)])
+def test_medium_rating_needs_more_than_half_of_the_points(
+    client, account, open_task, session, points, status
+):
+    open_task.max_points = 4
+    solution_id = solve(client, open_task.id, answers=["4"]).json()["id"]
+    session.get(Solution, solution_id).points = points
+    session.commit()
+
+    assert rate(client, solution_id, "latwy").status_code == 422
+    assert rate(client, solution_id, "sredni").status_code == status
+
+
 def add_help(session, account, task, kind):
     request = AiRequest(
         account_id=account.id,

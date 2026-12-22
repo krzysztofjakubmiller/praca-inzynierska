@@ -1080,12 +1080,13 @@ def rate_solution(
     if solution.rating is not None:
         raise HTTPException(status_code=409, detail=["To rozwiązanie ma już ocenę."])
     task = session.get(Task, solution.task_id)
-    # „Średnie” liczy się w powtórkach jak udane, więc zadanie z błędem wracałoby nawet po
-    # kilku tygodniach.
-    if solution.points < task.max_points and body.rating in ("latwy", "sredni"):
+    # „Łatwe” i „średnie” liczą się w powtórkach jak udane i zadanie wraca dopiero po dłuższym
+    # czasie. „Średnie” zostaje, gdy zabrakło niewiele, np. jednostki przy dobrym wyniku.
+    if solution.points < task.max_points and body.rating == "latwy":
+        raise HTTPException(status_code=422, detail=["Łatwe może być tylko zadanie z pełnymi punktami."])
+    if solution.points * 2 <= task.max_points and body.rating == "sredni":
         raise HTTPException(
-            status_code=422,
-            detail=["Bez pełnych punktów zadanie może być tylko trudne albo bardzo trudne."],
+            status_code=422, detail=["Średnie może być tylko zadanie z więcej niż połową punktów."]
         )
     solution.student_rating = body.rating
     solution.rating = body.rating

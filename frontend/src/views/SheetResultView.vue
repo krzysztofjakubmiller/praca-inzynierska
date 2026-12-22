@@ -166,8 +166,7 @@ onMounted(load)
                 type="button"
                 class="button button--quiet result__rate"
                 :disabled="
-                  rating !== null ||
-                  !canRate(option.rating, finalPoints(task) >= task.max_points)
+                  rating !== null || !canRate(option.rating, finalPoints(task), task.max_points)
                 "
                 @click="rate(task, option.rating)"
               >

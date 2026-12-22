@@ -383,6 +383,25 @@ describe('PracticeTask', () => {
     expect(button(wrapper, 'Trudne').attributes('disabled')).toBeUndefined()
   })
 
+  it.each([
+    [1, 3, false],
+    [2, 4, false],
+    [2, 3, true],
+  ])('with %i of %i points lets the task be rated medium: %s', async (points, maxPoints, medium) => {
+    serverAnswers({ id: 3, points, max_points: maxPoints, answer: 'C' })
+    const wrapper = mount(PracticeTask, {
+      global: { stubs },
+      props: { task: TASK, mode: 'cwiczenie' },
+    })
+
+    await button(wrapper, 'A.').trigger('click')
+    await button(wrapper, 'Sprawdź').trigger('click')
+    await flushPromises()
+
+    expect(button(wrapper, 'Łatwe').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Średnie').attributes('disabled') === undefined).toBe(medium)
+  })
+
   it('lets the stronger model read a misread photo once more', async () => {
     const photoGrade = {
       id: 3,
