@@ -1,8 +1,8 @@
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,11 @@ class Nickname(BaseModel):
     nickname: str
 
 
+class Lesson(BaseModel):
+    weekday: int = Field(ge=0, le=6)
+    time: time
+
+
 def current_tutor(account: Account = Depends(current_account)) -> Account:
     if not account.is_tutor:
         raise HTTPException(status_code=403, detail=["To konto nie ma roli korepetytora."])
@@ -50,6 +55,8 @@ def tutor_student(session: Session, tutor: Account, student_id: int) -> Account:
 def detach(student: Account):
     student.tutor_id = None
     student.nickname = None
+    student.lesson_weekday = None
+    student.lesson_time = None
 
 
 # Nowy kod zastępuje poprzedni, bo korepetytor ma najwyżej jeden wiersz w tabeli. W bazie leży
@@ -118,6 +125,12 @@ def student_details(
         "label": student.label,
         "nickname": student.nickname,
         "exams": exams,
+        "lesson": {
+            "weekday": student.lesson_weekday,
+            "time": student.lesson_time.strftime("%H:%M"),
+        }
+        if student.lesson_time
+        else None,
         "studied_topics": (settings.studied_topics if settings else None) or {},
         "topics": {
             exam: [
@@ -126,6 +139,19 @@ def student_details(
             for exam in studied_exams
         },
     }
+
+
+@router.put("/students/{student_id}/lesson", status_code=204)
+def save_lesson(
+    student_id: int,
+    body: Lesson,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    student = tutor_student(session, tutor, student_id)
+    student.lesson_weekday = body.weekday
+    student.lesson_time = body.time
+    session.commit()
 
 
 @router.put("/students/{student_id}/topics")
@@ -213,8 +239,8 @@ def link_tutor(
         raise HTTPException(status_code=400, detail=["Zły albo nieaktualny kod."])
     if tutor.id == account.id:
         raise HTTPException(status_code=400, detail=["To Twój własny kod."])
+    detach(account)
     account.tutor_id = tutor.id
-    account.nickname = None
     session.delete(code)
     session.commit()
     return {"tutor": tutor.label}

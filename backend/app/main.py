@@ -10,6 +10,7 @@ from app import (
     accounts,
     analysis,
     briefs,
+    homework,
     panel,
     panel_ai,
     panel_templates,
@@ -33,6 +34,7 @@ app.include_router(briefs.router)
 app.include_router(roles.router)
 app.include_router(accounts.router)
 app.include_router(tutors.router)
+app.include_router(homework.router)
 app.include_router(profile.router)
 app.include_router(profile.panel_router)
 app.include_router(practice.router)

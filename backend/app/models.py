@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 
 from sqlalchemy import (
     CheckConstraint,
@@ -267,6 +267,10 @@ class Account(Base):
     )
     # Nazwa ucznia nadana przez korepetytora, widoczna tylko u niego. Znika przy odłączeniu.
     nickname: Mapped[str | None]
+    # Stały termin zajęć w tygodniu (0 to poniedziałek), z którego liczy się termin pracy domowej.
+    # Ustawia go korepetytor; znika przy odłączeniu.
+    lesson_weekday: Mapped[int | None] = mapped_column(SmallInteger)
+    lesson_time: Mapped[time | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     # Tak konto widać w panelu i u korepetytora: nazwa z adresem, a bez nazwy sam adres.
@@ -631,6 +635,35 @@ class TheoryAnswer(Base):
     exercise_key: Mapped[str]
     answer: Mapped[str]
     correct: Mapped[bool]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# Praca domowa zadana przez korepetytora: jedna rzecz z aplikacji w jednym wierszu. Czy jest
+# zrobiona, liczy homework.py z odpowiedzi ucznia.
+class Homework(Base):
+    __tablename__ = "homework"
+    __table_args__ = (
+        CheckConstraint(
+            "kind in ('notatka', 'temat', 'zadania', 'arkusz')", name="homework_kind_valid"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    # Kto zadał; następny korepetytor ucznia nie widzi tej pracy.
+    tutor_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
+    exam: Mapped[str] = mapped_column(ForeignKey("exam.code"))
+    kind: Mapped[str]
+    # Notatka: "temat/nazwa", temat i zadania: kod tematu, arkusz: klucz arkusza.
+    item_key: Mapped[str]
+    # Ile dowolnych zadań z tematu zrobić, tylko przy rodzaju „temat”.
+    task_count: Mapped[int | None] = mapped_column(SmallInteger)
+    # Id wybranych zadań, tylko przy rodzaju „zadania”.
+    task_ids: Mapped[list[int]] = mapped_column(JSONB, server_default="[]")
+    message: Mapped[str | None]
+    due_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

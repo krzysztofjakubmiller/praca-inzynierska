@@ -96,6 +96,7 @@ def response(data: ProfileData, account: Account) -> dict:
         "exams": exams,
         "is_admin": account.is_admin,
         "is_tutor": account.is_tutor,
+        "has_tutor": account.tutor_id is not None,
         "exam_years": exam_years(date.today()),
         "exam_dates": {exam: exam_date(data.exam_year, exam).isoformat() for exam in EXAMS},
         "daily_review_limit": DAILY_REVIEW_LIMITS[data.daily_reviews],
