@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,9 @@ from app.main import app
 from app.seed import seed
 
 LOCAL_DATABASE_URL = "postgresql+psycopg://matma:matma@localhost:5432/matma"
-TEST_DATABASE_URL = "postgresql+psycopg://matma:matma@localhost:5432/matma_test"
+# Numer procesu w nazwie, bo dwa uruchomienia testów naraz kasowałyby sobie wspólną bazę.
+TEST_DATABASE = f"matma_test_{os.getpid()}"
+TEST_DATABASE_URL = f"postgresql+psycopg://matma:matma@localhost:5432/{TEST_DATABASE}"
 
 
 @pytest.fixture(scope="session")
@@ -20,9 +23,8 @@ def engine():
     # Przy każdym uruchomieniu testów świeża baza, zbudowana tymi samymi migracjami co prawdziwa.
     admin = create_engine(LOCAL_DATABASE_URL, isolation_level="AUTOCOMMIT")
     with admin.connect() as connection:
-        connection.execute(text("drop database if exists matma_test with (force)"))
-        connection.execute(text("create database matma_test"))
-    admin.dispose()
+        connection.execute(text(f"drop database if exists {TEST_DATABASE} with (force)"))
+        connection.execute(text(f"create database {TEST_DATABASE}"))
 
     config = Config(Path(__file__).parent.parent / "alembic.ini")
     config.set_main_option("sqlalchemy.url", TEST_DATABASE_URL)
@@ -34,6 +36,9 @@ def engine():
         session.commit()
     yield engine
     engine.dispose()
+    with admin.connect() as connection:
+        connection.execute(text(f"drop database {TEST_DATABASE} with (force)"))
+    admin.dispose()
 
 
 @pytest.fixture(autouse=True)
