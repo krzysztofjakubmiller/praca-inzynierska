@@ -116,7 +116,10 @@ function submit() {
     <p>
       Nie pamiętasz, jak ustawić liczby?
       <RouterLink
-        :to="{ name: 'theory-note', params: { exam: 'e8', topic: 'ulamki', note: 'pisemne' } }"
+        :to="{
+          name: 'theory-note',
+          params: { exam: 'e8', topic: 'ulamki', note: 'dzialania-pisemne' },
+        }"
         >Zajrzyj do notatki</RouterLink
       >.
     </p>

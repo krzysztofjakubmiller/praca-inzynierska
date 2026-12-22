@@ -1,0 +1,482 @@
+title = 'Działania pisemne krok po kroku'
+lead = 'Jak zapisywać liczby pod kreską: dodawanie, odejmowanie, mnożenie i dzielenie.'
+
+[[sections]]
+title = 'Zasady wspólne dla wszystkich działań'
+short = 'Zasady'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Jedna cyfra to jedna kratka. Przecinek nie zajmuje osobnej kratki: stawiamy go w rogu kratki, tuż za cyfrą jedności.',
+  'Znak działania piszemy z lewej strony przy dolnej liczbie, a pod liczbami rysujemy kreskę.',
+  'Liczba naturalna też ma przecinek, tylko niewidoczny, na samym końcu: $47=47{,}0=47{,}000$.',
+  'Najpierw oszacuj wynik, np. $36{,}22\cdot1{,}6\approx36\cdot2=72$. Jeśli wyjdzie ci $5{,}7952$ albo $579{,}52$, przecinek stoi w złym miejscu.',
+]
+
+[[sections.blocks]]
+type = "tabela"
+head = ['Działanie', 'Jak podpisujemy liczby', 'Gdzie przecinek w wyniku']
+rows = [
+  ['dodawanie i odejmowanie', 'przecinek pod przecinkiem, brakujące miejsca uzupełniamy zerami', 'pod przecinkami'],
+  ['mnożenie', 'do prawej, przecinki pomijamy', 'tyle cyfr po przecinku, ile razem w obu liczbach'],
+  ['dzielenie', 'dzielnik bez przecinka (przesuwamy przecinek w obu liczbach)', 'nad przecinkiem dzielnej'],
+]
+
+[[sections]]
+title = 'Dodawanie'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przecinek pod przecinkiem, czyli jedności pod jednościami, części dziesiąte pod dziesiątymi itd. Liczby naturalne podpisujemy do prawej, bo ich przecinek jest na samym końcu.',
+  'Puste miejsca po przecinku można uzupełnić zerami: $3{,}6=3{,}600$. Wartość liczby się nie zmienia, a łatwiej się liczy.',
+  'Przecinek w wyniku stawiamy w tej samej kolumnie, pod przecinkami.',
+  'Przeniesienie: gdy suma w kolumnie wynosi 10 lub więcej, zapisujemy cyfrę jedności, a dziesiątki przenosimy jako małą cyfrę nad następną kolumnę w lewo. Przy trzech składnikach przeniesienie może wynosić 2.',
+  'Przeniesienie przechodzi przez przecinek normalnie, jakby go nie było.',
+  'Zera na końcu wyniku po przecinku skreślamy: $107{,}180=107{,}18$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $3{,}6+9{,}173$.'
+steps = [
+  'Przecinek pod przecinkiem. Puste miejsca w $3{,}6$ uzupełniamy zerami: $3{,}600$.',
+  '$\begin{array}{r}3{,}600\\+9{,}173\\\hline  12{,}773\end{array}$',
+]
+answer = '$12{,}773$'
+
+[[sections]]
+title = 'Odejmowanie'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przecinek pod przecinkiem, tak samo jak w dodawaniu. Na górze piszemy liczbę, od której odejmujemy (większą).',
+  'Brakujące miejsca po przecinku w górnej liczbie trzeba uzupełnić zerami: $98{,}49=98{,}490$. Tu to konieczne, bo od pustej kratki nie da się odjąć.',
+  'Pożyczanie: gdy górna cyfra jest mniejsza od dolnej, pożyczamy 1 z kolumny po lewej. Tamtą cyfrę skreślamy i piszemy nad nią cyfrę o 1 mniejszą, a do naszej cyfry dodajemy 10. Pożyczać można też przez przecinek.',
+  'Pożyczanie przez zera: gdy obok stoi 0, nie ma od czego pożyczyć, więc pożyczamy dalej w lewo. Każde zero, przez które przechodzimy, zamienia się w 9.',
+  'Wynik mniejszy od 1 zapisujemy z zerem przed przecinkiem: $0{,}996$.',
+  'Sprawdzenie: wynik + liczba odejmowana = liczba górna.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $5003-1768$.'
+steps = [
+  '$3-8$ się nie da, a obok stoją zera. Pożyczamy od piątki ($5$ zmienia się w $4$), oba zera zamieniają się w $9$, a trójka w $13$.',
+  '$\begin{array}{r}5003\\-1768\\\hline  3235\end{array}$',
+  'Sprawdzenie: $3235+1768=5003$.',
+]
+answer = '$3235$'
+
+[[sections]]
+title = 'Mnożenie'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Przecinki nie mają znaczenia przy zapisie. Liczby podpisujemy do prawej (ostatnia cyfra pod ostatnią cyfrą), nie przecinek pod przecinkiem. Mnożymy tak, jakby przecinków nie było.',
+  'W wyniku po przecinku ma być tyle cyfr, ile łącznie było cyfr po przecinku w obu liczbach. Odliczamy je od prawej strony wyniku.',
+  'Zera na końcu po przecinku skreślamy, ale dopiero po wstawieniu przecinka: $36{,}00=36$.',
+  'Gdy w wyniku jest za mało cyfr, żeby odliczyć, dopisujemy zera z przodu. W $0{,}04\cdot0{,}3$ liczymy $4\cdot3=12$, a potrzebne są 3 cyfry, więc $0{,}012$.',
+  'Mnożenie przez liczbę wielocyfrową: górną liczbę mnożymy przez każdą cyfrę dolnej, od prawej. Każdy kolejny wynik częściowy przesuwamy o jedną kratkę w lewo (zaczyna się pod cyfrą, przez którą mnożymy). Na końcu wyniki częściowe dodajemy.',
+  'Zero w środku dolnej liczby: wiersza z samymi zerami nie piszemy, ale następny wynik częściowy przesuwamy o dwie kratki.',
+  'Zera na końcu liczb naturalnych wysuwamy w prawo, poza rachunek. Mnożymy liczby bez zer, a do wyniku dopisujemy wszystkie zera z obu liczb: tyle, ile zer na końcu, tyle zostaje.',
+  'Wskazówka: dłuższą liczbę piszemy na górze, wtedy jest mniej wierszy do dodawania.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $524\cdot708$.'
+steps = [
+  '$524\cdot8=4192$',
+  'Mnożenie przez 0 dałoby same zera, więc ten wiersz pomijamy, a $524\cdot7=3668$ przesuwamy od razu o dwie kratki.',
+  '$\begin{array}{r}524\\\cdot 708\\\hline  4192\\+3668\phantom{00}\\\hline  370992\end{array}$',
+]
+answer = '$370\,992$'
+
+[[sections]]
+title = 'Dzielenie'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Liczba, przez którą dzielimy, nie może mieć przecinka. Przesuwamy przecinek w obu liczbach o tyle samo miejsc w prawo, aż dzielnik będzie liczbą naturalną. Gdy w dzielnej zabraknie cyfr, dopisujemy zera: $45:0{,}15=4500:15$.',
+  'Przecinek nad przecinkiem: w wyniku stawiamy przecinek dokładnie nad przecinkiem dzielnej.',
+  'Zapis: dzielna, dwukropek, dzielnik. Nad dzielną kreska, a nad kreską wynik. Każdą cyfrę wyniku piszemy nad ostatnią cyfrą liczby, którą właśnie dzieliliśmy.',
+  'Kroki powtarzamy w kółko: dzielę, mnożę, odejmuję, spisuję następną cyfrę.',
+  'Gdy pierwsza cyfra jest mniejsza od dzielnika, bierzemy od razu dwie (lub więcej) cyfry. Nad pierwszą nic nie piszemy.',
+  'Zero w wyniku: gdy po spisaniu cyfry liczba jest mniejsza od dzielnika, w wyniku piszemy 0 i spisujemy kolejną cyfrę. Tego zera nie wolno pominąć!',
+  'Wynik mniejszy od 1 zaczynamy od zera i przecinka: zero piszemy nad cyfrą jedności dzielnej, a dalej zera nad każdą cyfrą, która jest za mała do dzielenia.',
+  'Gdy cyfry dzielnej się skończą, a reszta nie jest zerem, dopisujemy w dzielnej 0 (za przecinkiem; jeśli przecinka nie było, najpierw go stawiamy) i liczymy dalej.',
+  'Ułamek okresowy: gdy jakaś reszta się powtórzy, cyfry wyniku też zaczną się powtarzać bez końca. Przerywamy liczenie, a powtarzającą się część piszemy w nawiasie: $341{,}666...=341{,}(6)$.',
+  'Wskazówka: przy dzielniku dwucyfrowym cyfrę wyniku zgadujemy z zaokrąglenia, np. $59:24\approx60:20=3$, ale $3\cdot24=72$, a to więcej niż $59$, więc bierzemy 2.',
+  'Sprawdzenie: wynik $\cdot$ dzielnik = dzielna. Dzielenie z resztą: jeśli polecenie każe podać resztę, kończymy na cyfrze jedności, np. $17:5=3$ r. $2$.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Oblicz $4824:24$.'
+steps = [
+  '$48:24=2$, reszta $0$.',
+  'Spisujemy 2: $2:24$ się nie da, więc w wyniku piszemy 0.',
+  'Spisujemy 4: $24:24=1$.',
+  '$\begin{array}{r}201\phantom{:24}\\\overline{4824}:24\\\underline{-48}\phantom{24:24}\\24\phantom{:24}\\\underline{-24}\phantom{:24}\\0\phantom{:24}\end{array}$',
+  'Wynik to $201$, a nie $21$.',
+]
+answer = '$201$'
+
+[[sections]]
+title = 'Skrót: 10, 100, 1000'
+short = 'Skróty'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Mnożenie: nie trzeba liczyć pod kreską. Przesuwamy przecinek w prawo o tyle miejsc, ile jest zer: $3{,}45\cdot10=34{,}5$, $3{,}45\cdot100=345$, $3{,}45\cdot1000=3450$. Brakujące miejsce uzupełniamy zerem.',
+  'Dzielenie: przesuwamy przecinek w lewo o tyle miejsc, ile jest zer: $45{,}6:10=4{,}56$, $45{,}6:100=0{,}456$, $45{,}6:1000=0{,}0456$. Brakujące miejsca uzupełniamy zerami.',
+]
+
+[[exercises]]
+content = 'Oblicz $4002-1357$.'
+kind = "liczba"
+answer = '$2645$'
+steps = [
+  '$2-7$ się nie da, a obok stoją zera. Pożyczamy od czwórki, oba zera zamieniają się w $9$, a dwójka w $12$.',
+  '$2645$, bo $2645+1357=4002$.',
+]
+trap = false
+
+[[exercises]]
+content = 'Oblicz $316\cdot405$.'
+kind = "liczba"
+answer = '$127980$'
+steps = [
+  '$316\cdot5=1580$',
+  'Wiersz z zerami pomijamy. $316\cdot4=1264$ przesuwamy o dwie kratki.',
+  '$1580+126\,400=127\,980$',
+]
+trap = false
+
+[[exercises]]
+content = 'Oblicz $0{,}06\cdot0{,}7$.'
+kind = "liczba"
+answer = '$0{,}042$'
+steps = [
+  'Liczymy $6\cdot7=42$.',
+  'Potrzebne są $2+1=3$ cyfry po przecinku, a mamy dwie, więc dopisujemy zera z przodu: $0{,}042$.',
+]
+trap = false
+
+[[exercises]]
+content = 'Oblicz $6{,}3:0{,}18$.'
+kind = "liczba"
+answer = '$35$'
+steps = [
+  'Przesuwamy przecinek w obu liczbach o dwa miejsca: $630:18$.',
+  '$630:18=35$, bo $35\cdot18=630$.',
+]
+trap = false
+
+[[exercises]]
+content = 'Oblicz $5535:27$.'
+kind = "liczba"
+answer = '$205$'
+steps = [
+  '$55:27=2$, reszta $1$.',
+  'Spisujemy 3: $13:27$ się nie da, więc w wyniku piszemy 0.',
+  'Spisujemy 5: $135:27=5$. Wynik to $205$, a nie $25$.',
+]
+trap = true
+
+[[practice]]
+title = 'Dodawanie liczb naturalnych'
+task = 'Podpisz do prawej i dodaj.'
+items = [
+  { content = '$4687+2756$', solution = '$\begin{array}{r}4687\\+2756\\\hline  7443\end{array}$' },
+  { content = '$38\,564+7849$', solution = '$\begin{array}{r}38564\\+7849\\\hline  46413\end{array}$' },
+  { content = '$64\,927+58\,386$', solution = '$\begin{array}{r}64927\\+58386\\\hline  123313\end{array}$' },
+  { content = '$578+694+887$', solution = '$\begin{array}{r}578\\694\\+887\\\hline  2159\end{array}$' },
+  { content = '$27\,385+946+6879$', solution = '$\begin{array}{r}27385\\946\\+6879\\\hline  35210\end{array}$' },
+  { content = '$99\,998+4567$', solution = '$\begin{array}{r}99998\\+4567\\\hline  104565\end{array}$' },
+]
+
+[practice.example]
+task = 'Oblicz $879+968+789$.'
+steps = [
+  'W kolumnie jedności $9+8+9=26$: piszemy 6, a nad dziesiątkami 2.',
+  'Przeniesienie dodajemy razem z cyframi kolumny.',
+  '$\begin{array}{r}879\\968\\+789\\\hline  2636\end{array}$',
+]
+answer = '$2636$'
+
+[[practice]]
+title = 'Dodawanie ułamków dziesiętnych'
+task = 'Podpisz przecinek pod przecinkiem i dodaj.'
+items = [
+  { content = '$4{,}7+8{,}265$', solution = '$\begin{array}{r}4{,}700\\+8{,}265\\\hline  12{,}965\end{array}$' },
+  { content = '$58+6{,}047$', solution = '$\begin{array}{r}58{,}000\\+6{,}047\\\hline  64{,}047\end{array}$' },
+  { content = '$36{,}85+7{,}392$', solution = '$\begin{array}{r}36{,}850\\+7{,}392\\\hline  44{,}242\end{array}$' },
+  { content = '$75{,}264+8{,}936$', solution = '$\begin{array}{r}75{,}264\\+8{,}936\\\hline  84{,}200\end{array}$ Zera na końcu skreślamy: $84{,}2$.' },
+  { content = '$9{,}08+0{,}957$', solution = '$\begin{array}{r}9{,}080\\+0{,}957\\\hline  10{,}037\end{array}$' },
+  { content = '$12{,}6+3{,}48+25$', solution = '$\begin{array}{r}12{,}60\\3{,}48\\+25{,}00\\\hline  41{,}08\end{array}$' },
+]
+
+[practice.example]
+task = 'Oblicz $98{,}143+9{,}037$.'
+steps = [
+  'Przecinek pod przecinkiem.',
+  '$\begin{array}{r}98{,}143\\+9{,}037\\\hline  107{,}180\end{array}$',
+  'Zero na końcu po przecinku nic nie znaczy, więc je skreślamy.',
+]
+answer = '$107{,}18$'
+
+[[practice]]
+title = 'Odejmowanie z pożyczaniem'
+task = 'Odejmij i sprawdź dodawaniem.'
+items = [
+  { content = '$7235-4867$', solution = '$\begin{array}{r}7235\\-4867\\\hline  2368\end{array}$' },
+  { content = '$8004-2569$', solution = '$\begin{array}{r}8004\\-2569\\\hline  5435\end{array}$' },
+  { content = '$60\,003-8457$', solution = '$\begin{array}{r}60003\\-8457\\\hline  51546\end{array}$' },
+  { content = '$40\,050-17\,386$', solution = '$\begin{array}{r}40050\\-17386\\\hline  22664\end{array}$' },
+  { content = '$52\,314-48\,756$', solution = '$\begin{array}{r}52314\\-48756\\\hline  3558\end{array}$' },
+  { content = '$300\,000-124\,683$', solution = '$\begin{array}{r}300000\\-124683\\\hline  175317\end{array}$' },
+]
+
+[practice.example]
+task = 'Oblicz $6128-3958$.'
+steps = [
+  '$8-8=0$. Dalej $2-5$ się nie da: pożyczamy od jedynki, dwójka staje się $12$.',
+  'Potem $0-9$ też się nie da: pożyczamy od szóstki, zero staje się $10$.',
+  '$\begin{array}{r}6128\\-3958\\\hline  2170\end{array}$',
+]
+answer = '$2170$'
+
+[[practice]]
+title = 'Odejmowanie ułamków dziesiętnych'
+task = 'Uzupełnij zera w górnej liczbie i odejmij.'
+items = [
+  { content = '$87{,}3-45{,}168$', solution = '$\begin{array}{r}87{,}300\\-45{,}168\\\hline  42{,}132\end{array}$' },
+  { content = '$23-8{,}475$', solution = '$\begin{array}{r}23{,}000\\-8{,}475\\\hline  14{,}525\end{array}$' },
+  { content = '$6{,}02-3{,}157$', solution = '$\begin{array}{r}6{,}020\\-3{,}157\\\hline  2{,}863\end{array}$' },
+  { content = '$31{,}824-30{,}956$', solution = '$\begin{array}{r}31{,}824\\-30{,}956\\\hline  0{,}868\end{array}$' },
+  { content = '$100-0{,}37$', solution = '$\begin{array}{r}100{,}00\\-0{,}37\\\hline  99{,}63\end{array}$' },
+  { content = '$54{,}7-9{,}86$', solution = '$\begin{array}{r}54{,}70\\-9{,}86\\\hline  44{,}84\end{array}$' },
+]
+
+[practice.example]
+task = 'Oblicz $15-7{,}368$.'
+steps = [
+  'Przecinek dopisujemy za piątką, potem zera: $15=15{,}000$.',
+  'Pożyczamy przez zera: każde, przez które przechodzimy, zamienia się w $9$.',
+  '$\begin{array}{r}15{,}000\\-7{,}368\\\hline  7{,}632\end{array}$',
+]
+answer = '$7{,}632$'
+
+[[practice]]
+title = 'Mnożenie przez liczbę wielocyfrową'
+task = 'Pomnóż pod kreską. Przy zerze w środku pomiń wiersz i przesuń następny o dwie kratki.'
+items = [
+  { content = '$3946\cdot7$', solution = '$\begin{array}{r}3946\\\cdot 7\\\hline  27622\end{array}$' },
+  { content = '$583\cdot46$', solution = '$\begin{array}{r}583\\\cdot 46\\\hline  3498\\+2332\phantom{0}\\\hline  26818\end{array}$' },
+  { content = '$2748\cdot35$', solution = '$\begin{array}{r}2748\\\cdot 35\\\hline  13740\\+8244\phantom{0}\\\hline  96180\end{array}$' },
+  { content = '$436\cdot258$', solution = '$\begin{array}{r}436\\\cdot 258\\\hline  3488\\2180\phantom{0}\\+872\phantom{00}\\\hline  112488\end{array}$' },
+  { content = '$637\cdot409$', solution = '$\begin{array}{r}637\\\cdot 409\\\hline  5733\\+2548\phantom{00}\\\hline  260533\end{array}$' },
+  { content = '$852\cdot306$', solution = '$\begin{array}{r}852\\\cdot 306\\\hline  5112\\+2556\phantom{00}\\\hline  260712\end{array}$' },
+]
+
+[practice.example]
+task = 'Oblicz $647\cdot54$.'
+steps = [
+  '$647\cdot4=2588$',
+  '$647\cdot5=3235$ przesunięte o kratkę w lewo, bo piątka to dziesiątki.',
+  'Wyniki częściowe dodajemy.',
+  '$\begin{array}{r}647\\\cdot 54\\\hline  2588\\+3235\phantom{0}\\\hline  34938\end{array}$',
+]
+answer = '$34\,938$'
+
+[[practice]]
+title = 'Zera na końcu'
+task = 'Pomnóż liczby bez zer, a potem dopisz zera z obu liczb.'
+items = [
+  { content = '$700\cdot60$', solution = '$7\cdot6=42$, dopisujemy 3 zera: $42\,000$.' },
+  { content = '$1800\cdot40$', solution = '$18\cdot4=72$, dopisujemy 3 zera: $72\,000$.' },
+  { content = '$2600\cdot350$', solution = '$26\cdot35=910$, dopisujemy 3 zera: $910\,000$.' },
+  { content = '$430\cdot1200$', solution = '$43\cdot12=516$, dopisujemy 3 zera: $516\,000$.' },
+  { content = '$56\,000\cdot70$', solution = '$56\cdot7=392$, dopisujemy 4 zera: $3\,920\,000$.' },
+  { content = '$120\,000\cdot3000$', solution = '$12\cdot3=36$, dopisujemy 7 zer: $360\,000\,000$.' },
+]
+
+[practice.example]
+task = 'Oblicz $3400\cdot250$.'
+steps = [
+  'Zera wysuwamy w prawo. Liczymy $34\cdot25=850$.',
+  'Dopisujemy wszystkie zera: $2+1=3$.',
+]
+answer = '$850\,000$'
+
+[[practice]]
+title = 'Mnożenie ułamków dziesiętnych'
+task = 'Pomnóż tak, jakby przecinków nie było, i odlicz cyfry po przecinku.'
+items = [
+  { content = '$4{,}6\cdot3{,}7$', solution = '$46\cdot37=1702$. Po przecinku $1+1=2$ cyfry: $17{,}02$.' },
+  { content = '$5{,}83\cdot2{,}4$', solution = '$583\cdot24=13\,992$. Po przecinku $2+1=3$ cyfry: $13{,}992$.' },
+  { content = '$2{,}94\cdot36$', solution = '$294\cdot36=10\,584$. Po przecinku $2+0=2$ cyfry: $105{,}84$.' },
+  { content = '$8{,}5\cdot6{,}4$', solution = '$85\cdot64=5440$. Po przecinku $1+1=2$ cyfry: $54{,}40=54{,}4$.' },
+  { content = '$12{,}5\cdot0{,}8$', solution = '$125\cdot8=1000$. Po przecinku $1+1=2$ cyfry: $10{,}00=10$.' },
+  { content = '$6{,}05\cdot4{,}2$', solution = '$605\cdot42=25\,410$. Po przecinku $2+1=3$ cyfry: $25{,}410=25{,}41$.' },
+]
+
+[practice.example]
+task = 'Oblicz $7{,}5\cdot4{,}8$.'
+steps = [
+  '$75\cdot48=3600$',
+  'Odliczamy $1+1=2$ cyfry: $36{,}00$.',
+  'Dopiero teraz skreślamy zera.',
+]
+answer = '$36$'
+
+[[practice]]
+title = 'Za mało cyfr w wyniku'
+task = 'Pomnóż i dopisz zera z przodu.'
+items = [
+  { content = '$0{,}2\cdot0{,}4$', solution = '$2\cdot4=8$. Po przecinku $1+1=2$ cyfry: $0{,}08$.' },
+  { content = '$0{,}07\cdot0{,}6$', solution = '$7\cdot6=42$. Po przecinku $2+1=3$ cyfry: $0{,}042$.' },
+  { content = '$0{,}05\cdot0{,}09$', solution = '$5\cdot9=45$. Po przecinku $2+2=4$ cyfry: $0{,}0045$.' },
+  { content = '$0{,}12\cdot0{,}3$', solution = '$12\cdot3=36$. Po przecinku $2+1=3$ cyfry: $0{,}036$.' },
+  { content = '$0{,}008\cdot0{,}7$', solution = '$8\cdot7=56$. Po przecinku $3+1=4$ cyfry: $0{,}0056$.' },
+  { content = '$0{,}25\cdot0{,}04$', solution = '$25\cdot4=100$. Po przecinku $2+2=4$ cyfry: $0{,}0100=0{,}01$.' },
+]
+
+[practice.example]
+task = 'Oblicz $0{,}04\cdot0{,}3$.'
+steps = [
+  'Zera z przodu czynników nic nie zmieniają: liczymy $4\cdot3=12$.',
+  'Potrzebne są $2+1=3$ cyfry po przecinku, a mamy dwie, więc dopisujemy zera z przodu.',
+]
+answer = '$0{,}012$'
+
+[[practice]]
+title = 'Dzielenie liczb naturalnych'
+task = 'Podziel i sprawdź mnożeniem. Uważaj na zera w wyniku.'
+items = [
+  { content = '$3948:6$', solution = '$658$, bo $658\cdot6=3948$.' },
+  { content = '$2821:7$', solution = '$403$, bo $403\cdot7=2821$.' },
+  { content = '$7488:16$', solution = '$468$, bo $468\cdot16=7488$.' },
+  { content = '$7308:36$', solution = '$203$, bo $203\cdot36=7308$.' },
+  { content = '$9576:19$', solution = '$504$, bo $504\cdot19=9576$.' },
+  { content = '$13\,984:46$', solution = '$304$, bo $304\cdot46=13\,984$.' },
+]
+
+[practice.example]
+task = 'Oblicz $2559:3$.'
+steps = [
+  '$2:3$ się nie da, więc bierzemy $25$. $25:3=8$, reszta $1$.',
+  'Spisujemy 5: $15:3=5$. Spisujemy 9: $9:3=3$.',
+  '$\begin{array}{r}853\phantom{:3}\\\overline{2559}:3\\\underline{-24}\phantom{59:3}\\15\phantom{9:3}\\\underline{-15}\phantom{9:3}\\9\phantom{:3}\\\underline{-9}\phantom{:3}\\0\phantom{:3}\end{array}$',
+]
+answer = '$853$'
+
+[[practice]]
+title = 'Dzielenie ułamka przez liczbę naturalną'
+task = 'Podziel. Gdy wynik jest mniejszy od 1, zacznij od zera i przecinka.'
+items = [
+  { content = '$37{,}8:7$', solution = '$5{,}4$, bo $5{,}4\cdot7=37{,}8$.' },
+  { content = '$86{,}16:12$', solution = '$7{,}18$, bo $7{,}18\cdot12=86{,}16$.' },
+  { content = '$9{,}18:9$', solution = '$1{,}02$, bo $1{,}02\cdot9=9{,}18$.' },
+  { content = '$0{,}432:18$', solution = '$0{,}024$, bo $0{,}024\cdot18=0{,}432$.' },
+  { content = '$0{,}085:5$', solution = '$0{,}017$, bo $0{,}017\cdot5=0{,}085$.' },
+  { content = '$2{,}16:24$', solution = '$0{,}09$, bo $0{,}09\cdot24=2{,}16$.' },
+]
+
+[practice.example]
+task = 'Oblicz $25{,}92:8$.'
+steps = [
+  'Dzielimy jak liczby naturalne. Gdy spisujemy pierwszą cyfrę po przecinku, w wyniku stawiamy przecinek nad przecinkiem dzielnej.',
+  '$\begin{array}{r}3{,}24\phantom{:8}\\\overline{25{,}92}:8\\\underline{-24}\phantom{92:8}\\19\phantom{2:8}\\\underline{-16}\phantom{2:8}\\32\phantom{:8}\\\underline{-32}\phantom{:8}\\0\phantom{:8}\end{array}$',
+]
+answer = '$3{,}24$'
+
+[[practice]]
+title = 'Dopisywanie zer'
+task = 'Dziel do końca, dopisując zera.'
+items = [
+  { content = '$9:4$', solution = '$2{,}25$, bo $2{,}25\cdot4=9$.' },
+  { content = '$3:8$', solution = '$0{,}375$, bo $0{,}375\cdot8=3$.' },
+  { content = '$21:6$', solution = '$3{,}5$, bo $3{,}5\cdot6=21$.' },
+  { content = '$7:16$', solution = '$0{,}4375$, bo $0{,}4375\cdot16=7$.' },
+  { content = '$5{,}4:12$', solution = '$0{,}45$, bo $0{,}45\cdot12=5{,}4$.' },
+  { content = '$30:48$', solution = '$0{,}625$, bo $0{,}625\cdot48=30$.' },
+]
+
+[practice.example]
+task = 'Oblicz $7:8$.'
+steps = [
+  '$7:8$ się nie da, więc piszemy zero i przecinek. Stawiamy przecinek w siódemce i dopisujemy zera, ile trzeba: $7{,}000$.',
+  '$70:8=8$, reszta $6$. $60:8=7$, reszta $4$. $40:8=5$, reszta $0$.',
+  '$\begin{array}{r}0{,}875\phantom{:8}\\\overline{7{,}000}:8\\\underline{-64}\phantom{00:8}\\60\phantom{0:8}\\\underline{-56}\phantom{0:8}\\40\phantom{:8}\\\underline{-40}\phantom{:8}\\0\phantom{:8}\end{array}$',
+]
+answer = '$0{,}875$'
+
+[[practice]]
+title = 'Dzielenie przez ułamek'
+task = 'Przesuń przecinek w obu liczbach i podziel.'
+items = [
+  { content = '$7{,}2:0{,}9$', solution = '$7{,}2:0{,}9=72:9=8$' },
+  { content = '$0{,}735:0{,}07$', solution = '$0{,}735:0{,}07=73{,}5:7=10{,}5$' },
+  { content = '$36:0{,}12$', solution = '$36:0{,}12=3600:12=300$' },
+  { content = '$9{,}1:0{,}26$', solution = '$9{,}1:0{,}26=910:26=35$' },
+  { content = '$5{,}04:1{,}4$', solution = '$5{,}04:1{,}4=50{,}4:14=3{,}6$' },
+  { content = '$6:0{,}015$', solution = '$6:0{,}015=6000:15=400$' },
+]
+
+[practice.example]
+task = 'Oblicz $1{,}28:0{,}8$.'
+steps = [
+  'Dzielnik ma przecinek, więc przesuwamy przecinki o jedno miejsce w prawo w obu liczbach: $12{,}8:8$.',
+  'Dalej przecinek nad przecinkiem.',
+  '$\begin{array}{r}1{,}6\phantom{:8}\\\overline{12{,}8}:8\\\underline{-8}\phantom{8:8}\\48\phantom{:8}\\\underline{-48}\phantom{:8}\\0\phantom{:8}\end{array}$',
+]
+answer = '$1{,}6$'
+
+[[practice]]
+title = 'Ułamek okresowy'
+task = 'Dziel, aż reszta się powtórzy, i zapisz okres w nawiasie.'
+items = [
+  { content = '$8:3$', solution = '$2{,}(6)$: powtarza się cyfra 6.' },
+  { content = '$50:9$', solution = '$5{,}(5)$: powtarza się cyfra 5.' },
+  { content = '$7:6$', solution = '$1{,}1(6)$: powtarza się cyfra 6, a 1 przed nawiasem się nie powtarza.' },
+  { content = '$4:11$', solution = '$0{,}(36)$: powtarza się para cyfr 36.' },
+  { content = '$1{,}9:6$', solution = '$0{,}31(6)$: powtarza się cyfra 6, a 31 przed nawiasem się nie powtarza.' },
+  { content = '$0{,}7:0{,}9$', solution = '$0{,}(7)$: powtarza się cyfra 7.' },
+]
+
+[practice.example]
+task = 'Oblicz $2{,}5:11$.'
+steps = [
+  '$25:11=2$, reszta $3$. $30:11=2$, reszta $8$. $80:11=7$, reszta $3$.',
+  'Reszty: $3$, potem $8$, potem znów $3$. Od miejsca, gdzie reszta $3$ pojawiła się pierwszy raz, cyfry 27 powtarzają się.',
+  'Dwójka przed nimi się nie powtarza.',
+]
+answer = '$0{,}2(27)$'
+
+[[practice]]
+title = 'Mnożenie i dzielenie przez 10, 100, 1000'
+task = 'Oblicz samym przesunięciem przecinka.'
+items = [
+  { content = '$7{,}28\cdot100$', solution = '$728$' },
+  { content = '$0{,}536\cdot10$', solution = '$5{,}36$' },
+  { content = '$2{,}9\cdot1000$', solution = '$2900$' },
+  { content = '$83{,}4:10$', solution = '$8{,}34$' },
+  { content = '$6{,}7:100$', solution = '$0{,}067$' },
+  { content = '$520:1000$', solution = '$0{,}52$' },
+]
+
+[practice.example]
+task = 'Oblicz $45{,}6:1000$.'
+steps = [
+  'Dzielimy, więc przecinek idzie w lewo. W 1000 są trzy zera, więc o trzy miejsca.',
+  'Brakujące miejsca uzupełniamy zerami.',
+]
+answer = '$0{,}0456$'
