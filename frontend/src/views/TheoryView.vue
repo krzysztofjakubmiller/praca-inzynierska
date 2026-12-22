@@ -74,10 +74,19 @@ watch(() => [props.topic, props.note], load, { immediate: true })
 
 // Wydruk czarno-biały to ten sam wydruk w skali szarości: kolory linii i szkiców tracą
 // znaczenie, a podpisy i kropki zostają.
+// Ciemny motyw na białej kartce dałby jasne litery, więc na czas druku wchodzi jasny.
 function print(grayscale: boolean) {
-  document.documentElement.classList.toggle('print-grayscale', grayscale)
+  const page = document.documentElement
+  const screenTheme = page.dataset.theme
+  page.classList.toggle('print-grayscale', grayscale)
+  page.dataset.theme = 'light'
+  const restore = () => {
+    page.classList.remove('print-grayscale')
+    if (screenTheme) page.dataset.theme = screenTheme
+    else delete page.dataset.theme
+  }
+  window.addEventListener('afterprint', restore, { once: true })
   window.print()
-  document.documentElement.classList.remove('print-grayscale')
 }
 </script>
 
@@ -166,6 +175,18 @@ function print(grayscale: boolean) {
               :about="current.title"
               @done="done++"
             />
+          </section>
+
+          <section v-if="current.exercises.length" class="theory__solutions">
+            <h2>Rozwiązania krok po kroku</h2>
+            <div v-for="(exercise, index) in current.exercises" :key="exercise.key">
+              <h3>Zadanie {{ index + 1 }}</h3>
+              <ol>
+                <li v-for="(step, stepIndex) in exercise.steps" :key="stepIndex">
+                  <MathText :text="step" />
+                </li>
+              </ol>
+            </div>
           </section>
 
           <div class="theory__buttons no-print">
@@ -466,23 +487,90 @@ function print(grayscale: boolean) {
   gap: 0.5rem;
 }
 
+.theory__solutions {
+  display: none;
+}
+
 @media print {
+  .theory {
+    page: note;
+    min-height: 0;
+  }
+
   .theory__top,
   .theory__rail,
   .no-print {
     display: none !important;
   }
 
+  .theory__topic-inner,
   .theory__layout {
-    display: block;
+    width: 100%;
   }
 
+  .theory__layout {
+    display: block;
+    margin: 1rem 0 0;
+  }
+
+  /* Bez ramek i odstępów kart notatka zajmuje mniej kartek. */
   .theory__stop {
-    margin-bottom: 1rem;
+    padding: 0;
+    border-radius: 0;
     box-shadow: none;
-    border: 1px solid var(--hairline);
+  }
+
+  .theory__stop--warning {
+    padding-left: 0.75rem;
+  }
+
+  #zadania {
+    gap: 0.6rem;
+  }
+
+  /* Na nową kartkę przechodzi cała tabela albo cały przykład, a nagłówek nie zostaje sam. */
+  .theory__stop > * {
     break-inside: avoid;
   }
+
+  .theory__stop h2 {
+    break-after: avoid;
+  }
+
+  /* Małe litery w dwóch kolumnach oszczędzają papier i tusz. */
+  .theory__solutions {
+    display: block;
+    break-before: page;
+    columns: 2;
+    column-gap: 8mm;
+    font-size: 9.5pt;
+  }
+
+  .theory__solutions h2 {
+    column-span: all;
+    margin-bottom: 0.75rem;
+    font-size: 1.3rem;
+    font-weight: 750;
+  }
+
+  .theory__solutions h3 {
+    font-weight: 700;
+  }
+
+  .theory__solutions > div {
+    margin-bottom: 0.75rem;
+    break-inside: avoid;
+  }
+
+  .theory__solutions ol {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+}
+
+@page note {
+  size: A4;
+  margin: 14mm;
 }
 </style>
 
@@ -491,6 +579,16 @@ function print(grayscale: boolean) {
 @media print {
   html.print-grayscale body {
     filter: grayscale(1);
+  }
+
+  html:has(.theory) {
+    font-size: 14px;
+  }
+
+  html:has(.theory),
+  html:has(.theory) body {
+    min-height: 0;
+    background: #fff;
   }
 }
 </style>

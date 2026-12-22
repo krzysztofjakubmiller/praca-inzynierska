@@ -71,12 +71,17 @@ async function newBoard(): Promise<Picture | null> {
   <article class="theory-exercise" :class="{ 'theory-exercise--done': solved }">
     <p class="theory-exercise__head">
       <span class="theory-exercise__dot" />
-      Zadanie {{ number }}<template v-if="status"> · {{ status }}</template>
+      <span>
+        Zadanie {{ number }}<span v-if="status" :class="{ 'no-print': solved }"> · {{ status }}</span>
+      </span>
     </p>
     <p class="theory-exercise__content"><MathText :text="exercise.content" /></p>
-    <TaskFigure v-if="exercise.figure" :figure="exercise.figure" />
+    <div class="theory-exercise__work">
+      <TaskFigure v-if="exercise.figure" :figure="exercise.figure" />
+      <div class="theory-exercise__space" />
+    </div>
 
-    <p v-if="solved" class="theory-exercise__result">
+    <p v-if="solved" class="theory-exercise__result no-print">
       Dobrze: <MathText :text="solved" />
     </p>
     <template v-else>
@@ -132,7 +137,7 @@ async function newBoard(): Promise<Picture | null> {
       </button>
     </div>
 
-    <ol v-if="shownSteps" class="theory-exercise__steps">
+    <ol v-if="shownSteps" class="theory-exercise__steps no-print">
       <li v-for="(step, index) in exercise.steps.slice(0, shownSteps)" :key="index">
         <MathText :text="step" />
       </li>
@@ -141,6 +146,7 @@ async function newBoard(): Promise<Picture | null> {
     <AiTutor
       v-if="profile"
       ref="tutor"
+      class="no-print"
       :task-id="exercise.key"
       :checked="!!solved"
       :about="`${about} · zadanie ${number}`"
@@ -210,5 +216,52 @@ async function newBoard(): Promise<Picture | null> {
   gap: 0.5rem;
   margin: 0;
   padding-left: 1.3rem;
+}
+
+.theory-exercise__work {
+  display: contents;
+}
+
+.theory-exercise__space {
+  display: none;
+}
+
+/* Na kartce zamiast pól i przycisków jest kratka 5 mm na rozwiązanie (obok rysunku, jeśli
+   zadanie go ma), a kroki są na końcu notatki. print-color-adjust, bo bez niego przeglądarka
+   pomija tła przy druku. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .theory-exercise {
+    break-inside: avoid;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border-width: 1px;
+  }
+
+  .theory-exercise__work {
+    display: flex;
+    gap: 4mm;
+    --text-scale: 1.2;
+  }
+
+  .theory-exercise__work > * {
+    width: 70mm;
+  }
+
+  .theory-exercise__space {
+    display: block;
+    flex: 1;
+    min-height: 40mm;
+    border: 1px solid #b5b5b5;
+    background-image:
+      linear-gradient(to right, #d4d4d4 1px, transparent 1px),
+      linear-gradient(to bottom, #d4d4d4 1px, transparent 1px);
+    background-size: 5mm 5mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 </style>

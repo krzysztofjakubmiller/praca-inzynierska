@@ -199,4 +199,16 @@ defineProps<{ block: NoteBlock }>()
 .theory-block__figure {
   margin: 0;
 }
+
+/* Rysunek obok kroków, żeby przykład zmieścił się na mniejszym kawałku kartki. */
+@media print {
+  .theory-block__route li {
+    padding-bottom: 0.5rem;
+  }
+
+  .theory-block__split:has(> .theory-block__steps + *) {
+    grid-template-columns: 1fr 15rem;
+    align-items: center;
+  }
+}
 </style>
