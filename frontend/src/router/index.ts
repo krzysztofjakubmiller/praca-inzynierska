@@ -411,6 +411,12 @@ const router = createRouter({
       meta: { title: 'Lista zadań' },
     },
     {
+      path: '/e8/dzialania-pisemne',
+      name: 'written-calculation',
+      component: () => import('@/views/WrittenCalculationView.vue'),
+      meta: { title: 'Działania pisemne', exam: 'e8' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/teoria',
       name: 'notes',
       component: () => import('@/views/NotesView.vue'),

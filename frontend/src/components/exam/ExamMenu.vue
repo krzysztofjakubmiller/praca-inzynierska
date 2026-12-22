@@ -55,7 +55,14 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
   },
   {
     title: 'Ćwiczenia',
-    items: [{ label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } }],
+    items: [
+      { label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } },
+      ...(exam.value === 'e8'
+        ? [
+            { label: 'Działania pisemne', to: { name: 'written-calculation' } },
+          ]
+        : []),
+    ],
   },
   {
     title: 'Arkusze',
