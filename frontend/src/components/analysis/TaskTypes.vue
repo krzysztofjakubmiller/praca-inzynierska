@@ -11,20 +11,24 @@ const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 const sum = (tasks: AnalysisTask[]) => tasks.reduce((total, task) => total + task.points, 0)
 
-const formats = computed(() =>
-  props.analysis.topics
+// Punkty przeliczone na jeden cały arkusz, tak jak w pozostałych wykresach.
+const formats = computed(() => {
+  const scale = props.analysis.params.full_points / sum(props.tasks)
+  return props.analysis.topics
     .map((topic) => {
       const own = props.tasks.filter((task) => task.topic_id === topic.id)
       return {
         name: topic.name,
-        closed: sum(own.filter((task) => task.closed)),
-        open: sum(own.filter((task) => !task.closed)),
+        closed: sum(own.filter((task) => task.closed)) * scale,
+        open: sum(own.filter((task) => !task.closed)) * scale,
       }
     })
     .filter((row) => row.closed + row.open > 0)
-    .sort((a, b) => b.closed + b.open - (a.closed + a.open)),
+    .sort((a, b) => b.closed + b.open - (a.closed + a.open))
+})
+const formatsMax = computed(() =>
+  Math.max(...formats.value.flatMap((row) => [row.closed, row.open])),
 )
-const formatsMax = computed(() => Math.max(1, ...formats.value.map((row) => row.closed + row.open)))
 
 const perTask = computed(() =>
   props.analysis.topics
@@ -50,24 +54,31 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
       <article class="types__card">
         <h3>Zamknięte i otwarte</h3>
         <p class="types__hint">
-          Punkty z zadań zamkniętych
-          <span class="types__swatch types__swatch--closed" /> i otwartych
-          <span class="types__swatch types__swatch--open" />.
+          Ile punktów z tematu jest w jednym arkuszu:
+          <span class="types__swatch types__swatch--closed" /> w lewo za zadania zamknięte,
+          <span class="types__swatch types__swatch--open" /> w prawo za otwarte.
         </p>
-        <ul class="types__bars">
+        <ul class="sides">
           <li v-for="row in formats" :key="row.name">
-            <span class="types__name">{{ row.name }}</span>
-            <span class="types__stack">
-              <span
-                class="types__part types__part--closed"
-                :style="{ width: `${(row.closed / formatsMax) * 100}%` }"
-              />
-              <span
-                class="types__part types__part--open"
-                :style="{ width: `${(row.open / formatsMax) * 100}%` }"
-              />
+            <span class="sides__name">{{ row.name }}</span>
+            <span
+              class="sides__number"
+              role="img"
+              :aria-label="`zamknięte: ${decimal.format(row.closed)} pkt`"
+              >{{ decimal.format(row.closed) }}</span
+            >
+            <span class="sides__half sides__half--closed" aria-hidden="true">
+              <span :style="{ width: `${(row.closed / formatsMax) * 100}%` }" />
             </span>
-            <span class="types__number">{{ row.closed }} / {{ row.open }}</span>
+            <span class="sides__half sides__half--open" aria-hidden="true">
+              <span :style="{ width: `${(row.open / formatsMax) * 100}%` }" />
+            </span>
+            <span
+              class="sides__number sides__number--open"
+              role="img"
+              :aria-label="`otwarte: ${decimal.format(row.open)} pkt`"
+              >{{ decimal.format(row.open) }}</span
+            >
           </li>
         </ul>
       </article>
@@ -80,7 +91,7 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
             <span class="types__name">{{ row.name }}</span>
             <span class="types__stack">
               <span
-                class="types__part types__part--closed"
+                class="types__part"
                 :style="{ width: `${(row.average / perTaskMax) * 100}%` }"
               />
             </span>
@@ -165,14 +176,74 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   height: 100%;
 }
 
-.types__part--closed,
-.types__swatch--closed {
+.types__part,
+.types__swatch--open,
+.sides__half--open span {
   background: var(--accent);
 }
 
-.types__part--open,
-.types__swatch--open {
-  background: color-mix(in srgb, var(--accent) 40%, var(--track));
+.types__swatch--closed,
+.sides__half--closed span {
+  background: color-mix(in srgb, var(--ink-soft) 55%, var(--surface));
+}
+
+.sides {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sides li {
+  display: grid;
+  grid-template-columns: 2rem 1fr 1fr 2rem;
+  align-items: center;
+  row-gap: 0.2rem;
+}
+
+.sides__name {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sides__half {
+  display: flex;
+  height: 1rem;
+}
+
+.sides__half span {
+  height: 100%;
+}
+
+.sides__half--closed {
+  justify-content: flex-end;
+  border-right: 1px solid var(--ink);
+}
+
+.sides__half--open {
+  border-left: 1px solid var(--ink);
+}
+
+.sides__half--closed span {
+  border-radius: 0.25rem 0 0 0.25rem;
+}
+
+.sides__half--open span {
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+
+.sides__number {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sides__number--open {
+  text-align: right;
 }
 
 .types__swatch {
