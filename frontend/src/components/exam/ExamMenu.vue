@@ -50,10 +50,7 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
   },
   {
     title: 'Ćwiczenia',
-    items: [
-      { label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } },
-      soon('Moje zestawy'),
-    ],
+    items: [{ label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } }],
   },
   {
     title: 'Arkusze',
@@ -82,10 +79,7 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
   },
   {
     title: 'Materiały',
-    items: [
-      { label: 'Notatki', to: { name: 'notes', params: { exam: exam.value } } },
-      soon('Moje materiały'),
-    ],
+    items: [{ label: 'Notatki', to: { name: 'notes', params: { exam: exam.value } } }],
   },
   ...(myExams.value.length > 1
     ? [

@@ -70,7 +70,9 @@ describe('ExamMenu', () => {
   })
 
   it('sends pages that do not exist yet to the coming soon page', async () => {
-    const link = (await render()).findAll('a').find((item) => item.text() === 'Moje zestawy')
+    const link = (await render())
+      .findAll('a')
+      .find((item) => item.text() === 'Arkusz diagnostyczny')
     expect(link?.attributes('href')).toBe('/wkrotce')
   })
 
