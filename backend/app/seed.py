@@ -72,7 +72,7 @@ TOPICS = {
         "stereometria": "Stereometria",
     },
     "e8": {
-        "katy-i-symetria": "Kąty i trójkąty",
+        "katy-i-symetria": "Kąty",
         "dlugosci-i-obwody": "Długości i obwody",
         "os-i-uklad-wspolrzednych": "Oś i układ współrzędnych",
         "pierwiastki": "Pierwiastki",

@@ -69,7 +69,7 @@ const stations = {
       'Liczysz, ile jest obiektów albo możliwych sytuacji. Do tego proste prawdopodobieństwo.',
   },
   'katy-i-symetria': {
-    name: 'Kąty i trójkąty',
+    name: 'Kąty',
     difficulty: 1,
     description:
       'Kąty w trójkątach i czworokątach oraz przy prostych równoległych. Do tego trójkąty przystające i osie symetrii.',
