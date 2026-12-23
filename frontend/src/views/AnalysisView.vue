@@ -227,7 +227,7 @@ function toggle<T>(set: Set<T>, value: T) {
                 <span class="ranking__place">{{ index + 1 }}</span>
                 <span class="ranking__name">{{ topic.name }}</span>
                 <span class="ranking__bar" aria-hidden="true">
-                  <span class="ranking__fill" :style="{ width: `${topic.tier * 10}%` }" />
+                  <span class="ranking__fill" :style="{ transform: `translateX(${topic.tier * 10 - 100}%)` }" />
                 </span>
                 <span class="ranking__tier">{{ decimal.format(topic.tier) }}</span>
                 <span class="ranking__points">{{ topic.points }} pkt</span>
@@ -513,7 +513,7 @@ function toggle<T>(set: Set<T>, value: T) {
   height: 100%;
   border-radius: inherit;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
 .ranking__tier {
