@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Ile wynosi $(\\sqrt{27}+\\sqrt{12})\\sqrt3$?"
+task = 'Oblicz $(\sqrt{27}+\sqrt{12})\cdot\sqrt3$.'
 steps = ["Z tabeli mam $3\\sqrt3+2\\sqrt3=5\\sqrt3$.", "Mnożę przez $\\sqrt3$. Dostaję $5\\cdot3=15$."]
 answer = "$15$"
 
@@ -53,7 +53,7 @@ steps = ["Rozpoznaję kwadraty 7 i 4.", "Dodaję $7+4=11$."]
 trap = false
 
 [[exercises]]
-content = "Podaj $a$, jeśli $\\sqrt{50}=a\\sqrt2$."
+content = 'Zapisz $\sqrt{50}$ w postaci $a\sqrt2$. Ile wynosi $a$?'
 kind = "liczba"
 answer = "$5$"
 steps = ["Zapisuję $50=25\\cdot2$.", "Wyjmuję $\\sqrt{25}=5$."]

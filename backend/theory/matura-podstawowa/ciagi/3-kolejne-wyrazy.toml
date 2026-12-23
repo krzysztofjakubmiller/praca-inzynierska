@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Dla $a_1=3$ i $a_n=n+2a_{n-1}$, $n\\ge2$, znajdź $a_4$."
+task = 'Ciąg zaczyna się od $a_1=3$, a każdy następny wyraz liczę ze wzoru $a_n=n+2a_{n-1}$. Oblicz $a_4$.'
 steps = ["Z tabeli mam $a_3=19$.", "Podstawiam numer 4 i wartość 19. $4+38=42$."]
 answer = "$42$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Regułę stosuję dopiero po wyrazach początkowych.", "$a_{n-1}$ to poprzedni wyraz. Zapis $a_n-1$ oznacza odejmowanie jedynki."]
 
 [[exercises]]
-content = "Dla $a_1=4$, $a_n=3n+a_{n-1}$ oblicz $a_2$."
+content = 'Ciąg zaczyna się od $a_1=4$, a każdy następny wyraz liczę ze wzoru $a_n=3n+a_{n-1}$. Oblicz $a_2$.'
 kind = "liczba"
 answer = "$10$"
 steps = ["Wpisuję $n=2$.", "$6+4=10$."]
 trap = false
 
 [[exercises]]
-content = "Dla $a_1=2$, $a_{n+1}=a_n+n$ oblicz $a_4$."
+content = 'Ciąg zaczyna się od $a_1=2$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=a_n+n$. Oblicz $a_4$.'
 kind = "liczba"
 answer = "$8$"
 steps = ["Dodaję najpierw 1, potem 2. Mam 5.", "Dodaję 3 i mam 8."]
 trap = false
 
 [[exercises]]
-content = "Dla $a_1=1,a_2=3,a_n=a_{n-1}+a_{n-2}$ oblicz $a_5$."
+content = 'Ciąg zaczyna się od $a_1=1$ i $a_2=3$, a każdy następny wyraz liczę ze wzoru $a_n=a_{n-1}+a_{n-2}$. Oblicz $a_5$.'
 kind = "liczba"
 answer = "$11$"
 steps = ["Kolejno mam 4 i 7.", "Dodaję $4+7=11$."]
 trap = false
 
 [[exercises]]
-content = "Dla $a_1=10$, $a_n=a_{n-1}-n$ oblicz $a_3$."
+content = 'Ciąg zaczyna się od $a_1=10$, a każdy następny wyraz liczę ze wzoru $a_n=a_{n-1}-n$. Oblicz $a_3$.'
 kind = "liczba"
 answer = "$5$"
 steps = ["Odejmuję 2 i mam 8.", "Odejmuję 3 i mam 5."]
 trap = false
 
 [[exercises]]
-content = "Dla $a_1=5$, $a_{n+1}=2a_n-n$ oblicz $a_2$."
+content = 'Ciąg zaczyna się od $a_1=5$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=2a_n-n$. Oblicz $a_2$.'
 kind = "liczba"
 answer = "$9$"
 steps = ["Po lewej $n+1=2$, więc $n=1$.", "$10-1=9$."]

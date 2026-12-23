@@ -90,7 +90,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz wartość wyrażenia $x^2-5x$ dla $x=-3$.'
+content = 'Oblicz $x^2-5x$, jeśli $x=-3$.'
 kind = "liczba"
 answer = '$24$'
 steps = [

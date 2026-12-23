@@ -18,7 +18,7 @@ title = "Podstawianie"
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Rozwiąż układ $\begin{cases} y=2x-1 \\ 3x+y=9 \end{cases}$'
+task = 'Rozwiąż układ równań $\begin{cases} y=2x-1 \\ 3x+y=9 \end{cases}$'
 steps = [
   '$y$ jest już wyliczony. Wstawiam go do drugiego równania: $3x+(2x-1)=9$.',
   '$5x=10$, więc $x=2$.',
@@ -41,7 +41,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Rozwiąż układ $\begin{cases} 2x+3y=12 \\ 5x-y=13 \end{cases}$'
+task = 'Rozwiąż układ równań $\begin{cases} 2x+3y=12 \\ 5x-y=13 \end{cases}$'
 steps = [
   'Drugie równanie mnożę przez $3$: $15x-3y=39$.',
   'Dodaję do pierwszego: $17x=51$, więc $x=3$.',
@@ -59,7 +59,7 @@ text = 'Robię tak samo jak przy podstawianiu. Gdy wyjdzie $x^2$, liczę $\Delta
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Rozwiąż układ $\begin{cases} x^2=2y \\ x+y=4 \end{cases}$'
+task = 'Rozwiąż układ równań $\begin{cases} x^2=2y \\ x+y=4 \end{cases}$'
 steps = [
   'Z drugiego równania: $y=4-x$. Wstawiam w nawiasie: $x^2=2(4-x)$.',
   '$x^2+2x-8=0$, $\Delta=36$, więc $x=2$ lub $x=-4$.',
@@ -80,7 +80,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Rozwiąż układ $\begin{cases} x=y+3 \\ 2x+y=12 \end{cases}$ Podaj rozwiązanie jako punkt $(x; y)$.'
+content = 'Rozwiąż układ równań $\begin{cases} x=y+3 \\ 2x+y=12 \end{cases}$ Wynik zapisz jako $(x; y)$.'
 kind = "punkt"
 answer = '$(5; 2)$'
 steps = [
@@ -90,7 +90,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Rozwiąż układ $\begin{cases} x+y=7 \\ x-y=1 \end{cases}$ Podaj rozwiązanie jako punkt $(x; y)$.'
+content = 'Rozwiąż układ równań $\begin{cases} x+y=7 \\ x-y=1 \end{cases}$ Wynik zapisz jako $(x; y)$.'
 kind = "punkt"
 answer = '$(4; 3)$'
 steps = [
@@ -99,7 +99,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Rozwiąż układ $\begin{cases} 3x+2y=16 \\ x-2y=0 \end{cases}$ Podaj rozwiązanie jako punkt $(x; y)$.'
+content = 'Rozwiąż układ równań $\begin{cases} 3x+2y=16 \\ x-2y=0 \end{cases}$ Wynik zapisz jako $(x; y)$.'
 kind = "punkt"
 answer = '$(4; 2)$'
 steps = [
@@ -108,7 +108,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Rozwiąż układ $\begin{cases} y=3x+1 \\ 5x-y=3 \end{cases}$ Podaj rozwiązanie jako punkt $(x; y)$.'
+content = 'Rozwiąż układ równań $\begin{cases} y=3x+1 \\ 5x-y=3 \end{cases}$ Wynik zapisz jako $(x; y)$.'
 kind = "punkt"
 answer = '$(2; 7)$'
 trap = true
@@ -119,7 +119,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Bilet ulgowy kosztuje $x$ zł, normalny $y$ zł. Dwa ulgowe i jeden normalny kosztują $40$ zł, a jeden ulgowy i trzy normalne $70$ zł. Ile kosztuje bilet normalny?'
+content = 'Dwa bilety ulgowe i jeden normalny kosztują razem $40$ zł. Jeden ulgowy i trzy normalne kosztują razem $70$ zł. Ile złotych kosztuje jeden bilet normalny?'
 kind = "liczba"
 answer = '$20$'
 steps = [
@@ -141,7 +141,7 @@ items = [
 ]
 
 [practice.example]
-task = 'Rozwiąż układ $\begin{cases} y=x^2 \\ y=3x-2 \end{cases}$'
+task = 'Rozwiąż układ równań $\begin{cases} y=x^2 \\ y=3x-2 \end{cases}$'
 steps = [
   '$y$ jest wyliczony, wstawiam: $x^2=3x-2$, czyli $x^2-3x+2=0$.',
   '$\Delta=9-8=1$, więc $x=1$ lub $x=2$.',

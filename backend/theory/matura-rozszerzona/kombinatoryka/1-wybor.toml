@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Z 4 gitarzystów i 5 perkusistów wybieram dwóch gitarzystów i jednego perkusistę. Ile mam zespołów?"
+task = 'Jest 4 gitarzystów i 5 perkusistów. Do zespołu wybieram dwóch gitarzystów i jednego perkusistę. Ile różnych zespołów mogę ułożyć?'
 steps = ["Gitarzystów wybieram na $\\binom42=6$ sposobów.", "Do każdej pary dobieram jedną z pięciu osób. $6\\cdot5=30$."]
 answer = "$30$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["W grupie funkcje są jednakowe. Kapitan i zastępca mają różne role.", "Gdy liczę kilka przypadków, sprawdzam, czy są rozłączne."]
 
 [[exercises]]
-content = "Ile czwórek wybiorę z 7 osób?"
+content = 'Z 7 osób wybieram 4. Na ile sposobów mogę to zrobić? Kolejność nie ma znaczenia.'
 kind = "liczba"
 answer = "$35$"
 steps = ["Mogę wskazać trzy pominięte osoby.", "$7\\cdot6\\cdot5/6=35$."]
 trap = false
 
 [[exercises]]
-content = "Ile różnych ustawień mają litery MAMA?"
+content = 'Ile różnych napisów mogę ułożyć ze wszystkich liter słowa MAMA?'
 kind = "liczba"
 answer = "$6$"
 steps = ["Zaczynam od $4!$.", "Dzielę przez $2!$ za każdą parę powtórzeń. Mam 6."]
 trap = false
 
 [[exercises]]
-content = "Ile przekątnych ma ośmiokąt wypukły?"
+content = 'Ile przekątnych ma ośmiokąt wypukły?'
 kind = "liczba"
 answer = "$20$"
 steps = ["Łączę pary wierzchołków na 28 sposobów.", "Odejmuję 8 boków. Zostaje 20."]
 trap = false
 
 [[exercises]]
-content = "Z 6 osób wybieram trzy, w tym przynajmniej jedną z dwóch wyznaczonych. Ile jest grup?"
+content = 'W grupie jest 6 osób, a wśród nich Ola i Jan. Wybieram trzy osoby tak, żeby była wśród nich Ola, Jan albo oboje. Ile jest takich trójek?'
 kind = "liczba"
 answer = "$16$"
 steps = ["Wszystkich jest $\\binom63=20$.", "Odejmuję $\\binom43=4$. Mam 16."]
 trap = false
 
 [[exercises]]
-content = "Na ile sposobów wybiorę spośród 6 osób kapitana i zastępcę?"
+content = 'Z 6 osób wybieram kapitana i jego zastępcę. Na ile sposobów mogę to zrobić?'
 kind = "liczba"
 answer = "$30$"
 steps = ["Mam 6 możliwości i potem 5.", "Nie dzielę przez dwa. Dostaję 30."]

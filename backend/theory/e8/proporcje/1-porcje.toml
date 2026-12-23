@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Ile gramów mąki z tabeli potrzebuję na 10 porcji?"
+task = 'W tabeli wyżej na 4 porcje idzie 300 g mąki. Ile gramów mąki potrzebuję na 10 porcji?'
 steps = ["Na jedną liczę $300:4=75$ g.", "Na dziesięć $75\\cdot10=750$ g."]
 answer = "$750$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Przy stosunku $2:3$ całość składa się z pięciu części.", "Stała opłata za dostawę nie rośnie wraz z liczbą porcji."]
 
 [[exercises]]
-content = "Trzy bułki kosztują 6 zł. Ile zł kosztuje pięć takich bułek?"
+content = 'Trzy bułki kosztują 6 zł. Ile złotych kosztuje pięć takich bułek?'
 kind = "liczba"
 answer = "$10$"
 steps = ["Jedna kosztuje $6:3=2$ zł.", "Pięć kosztuje $5\\cdot2=10$ zł."]
 trap = false
 
 [[exercises]]
-content = "Na 8 osób potrzeba 600 ml soku. Ile ml na 4 osoby?"
+content = '600 ml soku wystarcza dla 8 osób. Ile ml soku potrzeba dla 4 osób?'
 kind = "liczba"
 answer = "$300$"
 steps = ["Liczbę osób dzielę przez dwa.", "Dzielę też $600:2=300$."]
 trap = false
 
 [[exercises]]
-content = "Z 12 m sznurka robię 3 identyczne siatki bez resztek. Ile siatek zrobię z 28 m?"
+content = 'Z 12 m sznurka wychodzą 3 takie same siatki. Ile takich siatek wyjdzie z 28 m sznurka?'
 kind = "liczba"
 answer = "$7$"
 steps = ["Na jedną idą 4 m.", "$28:4=7$."]
 trap = false
 
 [[exercises]]
-content = "Długości listew są w stosunku $3:5$. Krótsza ma 12 cm. Ile cm ma dłuższa?"
+content = 'Mam dwie listwy. Ich długości są w stosunku $3:5$. Krótsza ma 12 cm. Ile cm ma dłuższa?'
 kind = "liczba"
 answer = "$20$"
 steps = ["Jedna część ma $12:3=4$ cm.", "Pięć części ma 20 cm."]
 trap = false
 
 [[exercises]]
-content = "Dzielę 42 zł w stosunku $2:5$. Ile zł ma mniejsza część?"
+content = 'Dzielę 42 zł na dwie części w stosunku $2:5$. Ile złotych ma mniejsza część?'
 kind = "liczba"
 answer = "$12$"
 steps = ["Dodaję $2+5=7$. Na jedną część przypada 6 zł.", "Biorę dwie części, czyli 12 zł."]

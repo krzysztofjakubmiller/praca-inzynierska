@@ -64,7 +64,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Dwa kąty trójkąta mają miary $48^\circ$ i $67^\circ$. Oblicz miarę trzeciego kąta w stopniach.'
+content = 'Dwa kąty trójkąta mają $48^\circ$ i $67^\circ$. Ile stopni ma trzeci kąt?'
 kind = "liczba"
 answer = '$65$'
 steps = [
@@ -72,7 +72,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Przeciwprostokątna trójkąta prostokątnego ma długość $13$, a jedna przyprostokątna $5$. Oblicz długość drugiej przyprostokątnej.'
+content = 'W trójkącie prostokątnym przeciwprostokątna ma długość $13$, a jedna przyprostokątna $5$. Oblicz długość drugiej przyprostokątnej.'
 kind = "liczba"
 answer = '$12$'
 trap = true
@@ -91,7 +91,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Kąt środkowy oparty na łuku ma miarę $110^\circ$. Oblicz w stopniach miarę kąta wpisanego opartego na tym samym łuku.'
+content = 'Kąt środkowy i kąt wpisany są oparte na tym samym łuku. Kąt środkowy ma $110^\circ$. Ile stopni ma kąt wpisany?'
 kind = "liczba"
 answer = '$55$'
 steps = [
@@ -100,7 +100,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Romb ma przekątne długości $6$ i $8$. Oblicz długość boku rombu.'
+content = 'Romb ma przekątne $6$ i $8$. Oblicz długość jego boku.'
 kind = "liczba"
 answer = '$5$'
 steps = [

@@ -67,7 +67,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Rzucamy raz kostką. Oblicz prawdopodobieństwo wyrzucenia liczby oczek podzielnej przez $3$.'
+content = 'Rzucamy raz kostką. Oblicz prawdopodobieństwo, że liczba oczek dzieli się przez $3$.'
 kind = "liczba"
 answer = '$\dfrac13$'
 steps = [
@@ -76,7 +76,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek jest równa $10$.'
+content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek wynosi $10$.'
 kind = "liczba"
 answer = '$\dfrac{1}{12}$'
 steps = [
@@ -86,7 +86,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że w obu rzutach wypadnie ta sama liczba oczek.'
+content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że za każdym razem wypadnie tyle samo oczek.'
 kind = "liczba"
 answer = '$\dfrac16$'
 steps = [
@@ -105,7 +105,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Z urny z kulami ponumerowanymi $1$, $2$, $3$, $4$ losujemy dwa razy po jednej kuli bez zwracania. Oblicz prawdopodobieństwo, że suma numerów jest równa $5$.'
+content = 'W pudełku są cztery kule z numerami $1$, $2$, $3$, $4$. Losujemy jedną kulę, nie wkładamy jej z powrotem i losujemy drugą. Oblicz prawdopodobieństwo, że suma numerów wynosi $5$.'
 kind = "liczba"
 answer = '$\dfrac13$'
 trap = true

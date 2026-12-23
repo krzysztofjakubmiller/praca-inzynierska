@@ -95,7 +95,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Usuń niewymierność z mianownika: $\dfrac{10}{\sqrt5}$.'
+content = 'Zapisz $\dfrac{10}{\sqrt5}$ bez pierwiastka w mianowniku.'
 kind = "liczba"
 answer = '$2\sqrt5$'
 steps = [
@@ -123,7 +123,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz $\dfrac{2}{\sqrt3+1}$ i zapisz bez pierwiastka w mianowniku.'
+content = 'Zapisz $\dfrac{2}{\sqrt3+1}$ bez pierwiastka w mianowniku.'
 kind = "liczba"
 answer = '$\sqrt3-1$'
 steps = [

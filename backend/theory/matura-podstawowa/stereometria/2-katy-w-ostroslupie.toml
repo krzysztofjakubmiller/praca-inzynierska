@@ -119,7 +119,7 @@ rows = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość $6$, a ściana boczna jest nachylona do płaszczyzny podstawy pod kątem $60^\circ$. Oblicz wysokość ostrosłupa.'
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$. Ściana boczna jest nachylona do podstawy pod kątem $60^\circ$. Oblicz wysokość ostrosłupa.'
 steps = [
   'Kąt ściany, więc trójkąt z $H$, $\dfrac{a}{2}=3$ i $h$.',
   'Mam bok przy kącie i szukam boku naprzeciw kąta: tangens.',
@@ -141,7 +141,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość $8$, a wysokość ostrosłupa $3$. Oblicz wysokość ściany bocznej.'
+content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $8$ i wysokość $3$. Oblicz wysokość ściany bocznej.'
 kind = "liczba"
 answer = '$5$'
 steps = [
@@ -150,7 +150,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość $10$, a wysokość ściany bocznej $13$. Oblicz wysokość ostrosłupa.'
+content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $10$, a wysokość ściany bocznej to $13$. Oblicz wysokość ostrosłupa.'
 kind = "liczba"
 answer = '$12$'
 steps = [
@@ -159,7 +159,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość $6$, a wysokość ostrosłupa $4$. Oblicz długość krawędzi bocznej.'
+content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$ i wysokość $4$. Oblicz długość krawędzi bocznej.'
 kind = "liczba"
 answer = '$\sqrt{34}$'
 trap = true
@@ -170,7 +170,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość $6$, a krawędź boczna jest nachylona do płaszczyzny podstawy pod kątem $45^\circ$. Oblicz wysokość ostrosłupa.'
+content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$. Krawędź boczna jest nachylona do podstawy pod kątem $45^\circ$. Oblicz wysokość ostrosłupa.'
 kind = "liczba"
 answer = '$3\sqrt2$'
 steps = [
@@ -180,7 +180,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość $4$, a wysokość ostrosłupa $2$. Oblicz miarę kąta nachylenia ściany bocznej do płaszczyzny podstawy.'
+content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $4$ i wysokość $2$. Ile stopni ma kąt między ścianą boczną a podstawą?'
 kind = "liczba"
 answer = '$45^\circ$'
 steps = [

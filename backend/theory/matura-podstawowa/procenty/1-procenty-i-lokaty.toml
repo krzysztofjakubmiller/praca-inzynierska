@@ -27,7 +27,7 @@ text = 'Kapitał $k_0$ na $p\%$ w skali roku, odsetki doliczane raz w roku. Po $
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Wpłacono $2000$ zł na lokatę $5\%$ w skali roku z roczną kapitalizacją. Ile będzie na lokacie po $2$ latach?'
+task = 'Wpłacamy $2000$ zł na lokatę $5\%$ w skali roku. Odsetki są doliczane raz w roku. Ile będzie na lokacie po $2$ latach?'
 steps = [
   'Mnożnik $1{,}05$, dwa lata: $2000\cdot1{,}05^2$.',
   '$1{,}05^2=1{,}1025$.',
@@ -65,7 +65,7 @@ text = 'Zwykłe działanie liczę zgodnie z kolejnością działań. Rozwiązuj�
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Na lokatę z roczną kapitalizacją wpłacono $60\,000$ zł. Po $2$ latach było na niej $67\,925{,}76$ zł. Jakie było oprocentowanie w skali roku?'
+task = 'Na lokatę wpłacono $60\,000$ zł. Odsetki doliczano raz w roku. Po $2$ latach na lokacie było $67\,925{,}76$ zł. Jakie było oprocentowanie w skali roku?'
 steps = [
   'Wstawiam do wzoru: $67\,925{,}76=60\,000\left(1+\dfrac{p}{100}\right)^2$.',
   'Dzielę przez $60\,000$: $1{,}132096=\left(1+\dfrac{p}{100}\right)^2$.',
@@ -87,7 +87,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Cena kurtki $240$ zł została obniżona o $15\%$. Ile kosztuje kurtka po obniżce?'
+content = 'Kurtka kosztowała $240$ zł. Cenę obniżono o $15\%$. Ile złotych kosztuje teraz?'
 kind = "liczba"
 answer = '$204$'
 steps = [
@@ -96,7 +96,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Po podwyżce o $25\%$ bilet kosztuje $30$ zł. Ile kosztował przed podwyżką?'
+content = 'Bilet podrożał o $25\%$ i teraz kosztuje $30$ zł. Ile złotych kosztował przed podwyżką?'
 kind = "liczba"
 answer = '$24$'
 trap = true
@@ -106,7 +106,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Cenę podniesiono o $10\%$, a potem nową cenę obniżono o $10\%$. O ile procent nowa cena jest niższa od pierwotnej?'
+content = 'Cenę podniesiono o $10\%$, a potem nową cenę obniżono o $10\%$. O ile procent cena na końcu jest niższa niż na początku?'
 kind = "liczba"
 answer = '$1$'
 steps = [
@@ -115,7 +115,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Na lokatę $4\%$ w skali roku z roczną kapitalizacją wpłacono $5000$ zł. Ile zł będzie na lokacie po $2$ latach?'
+content = 'Wpłacamy $5000$ zł na lokatę $4\%$ w skali roku. Odsetki są doliczane raz w roku. Ile złotych będzie na lokacie po $2$ latach?'
 kind = "liczba"
 answer = '$5408$'
 steps = [
@@ -124,7 +124,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Liczba $x$ to $40\%$ liczby $70$. Oblicz $x$.'
+content = 'Oblicz $40\%$ liczby $70$.'
 kind = "liczba"
 answer = '$28$'
 steps = [
@@ -145,7 +145,7 @@ items = [
 ]
 
 [practice.example]
-task = 'Wpłata $3000$ zł, po $2$ latach $3370{,}80$ zł.'
+task = 'Wpłata $3000$ zł, po $2$ latach $3370{,}80$ zł. Oblicz oprocentowanie w skali roku.'
 steps = [
   'Dzielę przez wpłatę: $3370{,}80:3000=1{,}1236$.',
   'Dwa lata, więc pierwiastek: $\sqrt{1{,}1236}=1{,}06$.',

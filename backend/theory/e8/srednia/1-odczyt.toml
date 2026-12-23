@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Jaką średnią liczbę punktów uzyskały osoby z tabeli? Podaj dokładny wynik."
+task = 'Tabela wyżej pokazuje, ile osób zdobyło ile punktów. Oblicz średnią liczbę punktów na osobę. Wynik zapisz jako ułamek zwykły.'
 steps = ["Mam $3+1+2=6$ osób.", "Razem zdobyły 20 punktów. Dzielę $20:6=\\frac{10}{3}$."]
 answer = "$\\frac{10}{3}$"
 
@@ -38,28 +38,28 @@ steps = ["Suma wynosi 27.", "Dzielę przez 3 i mam 9."]
 trap = false
 
 [[exercises]]
-content = "Średnia pięciu liczb to 14. Podaj sumę."
+content = 'Średnia pięciu liczb wynosi 14. Ile wynosi suma tych pięciu liczb?'
 kind = "liczba"
 answer = "$70$"
 steps = ["Gdyby każda wynosiła 14, suma byłaby taka sama.", "$5\\cdot14=70$."]
 trap = false
 
 [[exercises]]
-content = "Liczby 5, 9 i pewna trzecia mają średnią 8. Podaj trzecią."
+content = 'Średnia trzech liczb wynosi 8. Dwie z nich to 5 i 9. Jaka jest trzecia liczba?'
 kind = "liczba"
 answer = "$10$"
 steps = ["Potrzebuję $3\\cdot8=24$.", "Odejmuję $24-14=10$."]
 trap = false
 
 [[exercises]]
-content = "Podaj medianę liczb 12, 4, 9, 5."
+content = 'Oblicz medianę liczb 12, 4, 9, 5.'
 kind = "liczba"
 answer = "$7$"
 steps = ["Porządkuję 4, 5, 9, 12.", "Biorę $(5+9):2=7$."]
 trap = false
 
 [[exercises]]
-content = "Trzy osoby zdobyły po 0 punktów, jedna 8. Podaj średnią."
+content = 'Trzy osoby zdobyły po 0 punktów, a czwarta osoba 8 punktów. Oblicz średnią liczbę punktów tych czterech osób.'
 kind = "liczba"
 answer = "$2$"
 steps = ["Mam łącznie 8 punktów i cztery osoby.", "$8:4=2$."]

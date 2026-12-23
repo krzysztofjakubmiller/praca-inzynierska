@@ -15,7 +15,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Ile jest liczb trzycyfrowych o różnych cyfrach?'
+task = 'Ile jest liczb trzycyfrowych, w których żadna cyfra się nie powtarza?'
 steps = [
   'Pierwsza cyfra: bez zera, $9$ możliwości.',
   'Druga: dowolna oprócz pierwszej, $9$ możliwości (zero już wolno).',
@@ -60,7 +60,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Ile jest liczb trzycyfrowych parzystych, w których cyfry mogą się powtarzać?'
+content = 'Ile jest parzystych liczb trzycyfrowych? Cyfry mogą się powtarzać.'
 kind = "liczba"
 answer = '$450$'
 steps = [
@@ -78,7 +78,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W turnieju gra $6$ drużyn, każda z każdą jeden mecz. Ile meczów zostanie rozegranych?'
+content = 'W turnieju gra $6$ drużyn. Każda gra z każdą jeden mecz. Ile będzie wszystkich meczów?'
 kind = "liczba"
 answer = '$15$'
 steps = [
@@ -87,7 +87,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Ile jest liczb czterocyfrowych, w których wszystkie cyfry są nieparzyste?'
+content = 'Ile jest liczb czterocyfrowych, które mają same nieparzyste cyfry? Cyfry mogą się powtarzać.'
 kind = "liczba"
 answer = '$625$'
 steps = [

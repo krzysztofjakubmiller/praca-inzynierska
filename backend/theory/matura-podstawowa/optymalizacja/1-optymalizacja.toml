@@ -16,7 +16,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Prostokąt ma obwód $20$. Jakie wymiary ma prostokąt o największym polu i ile wynosi to pole?'
+task = 'Prostokąt ma obwód $20$. Jakie boki musi mieć, żeby jego pole było największe? Ile wynosi to pole?'
 steps = [
   'Jeden bok $x$. Obwód: $2x+2y=20$, więc $y=10-x$.',
   'Pole $P(x)=x(10-x)=-x^2+10x$, dziedzina $x\in(0; 10)$.',
@@ -38,7 +38,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Suma dwóch liczb wynosi $12$. Jaki jest największy możliwy iloczyn tych liczb?'
+content = 'Dwie liczby mają sumę $12$. Mnożymy je przez siebie. Jaki największy wynik może wyjść?'
 kind = "liczba"
 answer = '$36$'
 steps = [
@@ -47,7 +47,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Z płotu o długości $40$ m ogradzamy prostokątny wybieg przy ścianie budynku, więc płot stawiamy tylko z trzech stron. Jaka jest największa możliwa powierzchnia wybiegu w m$^2$?'
+content = 'Mamy $40$ m płotu. Grodzimy nim prostokątny wybieg przy ścianie budynku, więc płot stoi tylko z trzech stron. Ile m$^2$ może mieć największy taki wybieg?'
 kind = "liczba"
 answer = '$200$'
 trap = true
@@ -58,7 +58,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Funkcja $f(x)=x^2-8x+20$ opisuje koszt produkcji. Dla jakiego $x$ koszt jest najmniejszy?'
+content = 'Koszt produkcji opisuje funkcja $f(x)=x^2-8x+20$. Dla jakiego $x$ koszt jest najmniejszy?'
 kind = "liczba"
 answer = '$4$'
 steps = [
@@ -67,7 +67,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Różnica dwóch liczb wynosi $6$. Jaki jest najmniejszy możliwy iloczyn tych liczb?'
+content = 'Jedna liczba jest o $6$ większa od drugiej. Mnożymy je przez siebie. Jaki najmniejszy wynik może wyjść?'
 kind = "liczba"
 answer = '$-9$'
 steps = [

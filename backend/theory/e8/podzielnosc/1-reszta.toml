@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Jaka najmniejsza cyfra zamiast gwiazdki sprawia, że $4{*}2$ dzieli się przez 9?"
+task = 'W liczbie $4{*}2$ gwiazdka zastępuje środkową cyfrę. Jaka jest najmniejsza cyfra, przy której cała liczba dzieli się przez 9?'
 steps = ["Znane cyfry dają 6.", "Do 9 brakuje 3. Sprawdzam $432=9\\cdot48$."]
 answer = "$3$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Cyfra to jedna z liczb od 0 do 9.", "Podzielność przez 2 i 4 nie gwarantuje podzielności przez 8. Przykładem jest 12."]
 
 [[exercises]]
-content = "Ile różnych cyfr występuje w 202606?"
+content = 'Ile różnych cyfr jest w liczbie 202606?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Wypisuję 2, 0 i 6.", "Każdą liczę raz. Mam 3."]
 trap = false
 
 [[exercises]]
-content = "Podaj resztę z dzielenia 738 przez 4."
+content = 'Podziel 738 przez 4. Jaka zostaje reszta?'
 kind = "liczba"
 answer = "$2$"
 steps = ["Patrzę na 38.", "$38=9\\cdot4+2$."]
 trap = false
 
 [[exercises]]
-content = "Ile cyfr można wstawić w $71{*}$, by liczba dzieliła się przez 5?"
+content = 'W liczbie $71{*}$ gwiazdka zastępuje ostatnią cyfrę. Ile różnych cyfr można tam wstawić, żeby liczba dzieliła się przez 5?'
 kind = "liczba"
 answer = "$2$"
 steps = ["Pasują 0 i 5.", "Mam dwa wybory."]
 trap = false
 
 [[exercises]]
-content = "Jaka jest największa trzycyfrowa wielokrotność 10?"
+content = 'Jaka jest największa liczba trzycyfrowa, która dzieli się przez 10?'
 kind = "liczba"
 answer = "$990$"
 steps = ["Pierwsza czterocyfrowa to 1000.", "Cofam się o 10 do 990."]
 trap = false
 
 [[exercises]]
-content = "Ile cyfr pasuje w $2{*}4$, by liczba dzieliła się przez 6?"
+content = 'W liczbie $2{*}4$ gwiazdka zastępuje środkową cyfrę. Ile różnych cyfr można tam wstawić, żeby liczba dzieliła się przez 6?'
 kind = "liczba"
 answer = "$4$"
 steps = ["Ostatnia cyfra jest parzysta, więc sprawdzam jeszcze sumę $6+x$.", "Pasują 0, 3, 6 i 9, razem 4."]

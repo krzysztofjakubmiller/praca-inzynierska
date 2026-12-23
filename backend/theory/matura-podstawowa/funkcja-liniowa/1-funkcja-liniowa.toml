@@ -30,7 +30,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Wyznacz wzór funkcji liniowej, której wykres przechodzi przez punkty $A=(1; 3)$ i $B=(3; 7)$.'
+task = 'Prosta przechodzi przez punkty $A=(1; 3)$ i $B=(3; 7)$. Zapisz jej wzór w postaci $y=ax+b$.'
 steps = [
   '$a=\dfrac{7-3}{3-1}=\dfrac42=2$.',
   'Punkt $A$: $3=2\cdot1+b$, więc $b=1$.',
@@ -83,7 +83,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Wyznacz miejsce zerowe funkcji $f(x)=-4x+6$.'
+content = 'Podaj miejsce zerowe funkcji $f(x)=-4x+6$.'
 kind = "wartosci"
 answer = '$x=\dfrac32$'
 steps = [
@@ -92,7 +92,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz wzór funkcji liniowej, której wykres przechodzi przez punkty $(0; 4)$ i $(2; 0)$.'
+content = 'Prosta przechodzi przez punkty $(0; 4)$ i $(2; 0)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=-2x+4$'
 steps = [
@@ -101,7 +101,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz wzór prostej równoległej do $y=3x-1$, przechodzącej przez punkt $(1; 5)$.'
+content = 'Prosta jest równoległa do prostej $y=3x-1$ i przechodzi przez punkt $(1; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=3x+2$'
 steps = [
@@ -110,7 +110,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz wzór prostej prostopadłej do $y=-2x+7$, przechodzącej przez punkt $(4; 1)$.'
+content = 'Prosta jest prostopadła do prostej $y=-2x+7$ i przechodzi przez punkt $(4; 1)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=\dfrac12x-1$'
 trap = true
@@ -120,7 +120,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Dla jakiego $m$ funkcja $f(x)=(m-3)x+2$ jest malejąca? Podaj zbiór wartości $m$.'
+content = 'Dla jakich $m$ funkcja $f(x)=(m-3)x+2$ jest malejąca? Zapisz odpowiedź jako przedział.'
 kind = "przedzial"
 answer = '$m\in(-\infty; 3)$'
 steps = [

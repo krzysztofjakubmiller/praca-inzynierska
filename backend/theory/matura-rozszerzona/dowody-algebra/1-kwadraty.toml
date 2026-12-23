@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Wykaż, że $a^2+b^2\\ge 2ab$ dla liczb rzeczywistych. Podaj najmniejszą różnicę stron."
+task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ zachodzi $a^2+b^2\ge 2ab$. Jaką najmniejszą wartość ma różnica $a^2+b^2-2ab$?'
 steps = ["Odejmuję $2ab$. Mam $a^2-2ab+b^2=(a-b)^2$.", "Kwadrat jest nieujemny dla każdej pary. Dla $a=b$ wynosi zero, więc zero jest osiągalne."]
 answer = "$0$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Kilka podstawień może obalić zdanie, ale nie dowodzi go dla wszystkich liczb.", "Równość wymaga jednoczesnego wyzerowania wszystkich dodawanych kwadratów."]
 
 [[exercises]]
-content = "Podaj minimum $x^2-8x+19$ na prostej."
+content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2-8x+19$?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Dopisuję 16 do pierwszych dwóch składników.", "Mam $(x-4)^2+3$, więc minimum to 3."]
 trap = false
 
 [[exercises]]
-content = "Dla jakiego $x$ zachodzi $x^2+10x+25=0$?"
+content = 'Rozwiąż równanie $x^2+10x+25=0$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$-5$"
 steps = ["Mam $(x+5)^2=0$.", "$x+5=0$, więc $x=-5$."]
 trap = false
 
 [[exercises]]
-content = "Podaj największe $c$, dla którego $x^2+2x\\ge c$ dla każdego rzeczywistego $x$."
+content = 'Nierówność $x^2+2x\ge c$ ma być prawdziwa dla każdej liczby $x$. Jaka jest największa taka liczba $c$?'
 kind = "liczba"
 answer = "$-1$"
 steps = ["Piszę $(x+1)^2-1$.", "Przy $x=-1$ osiągam $-1$."]
 trap = false
 
 [[exercises]]
-content = "Podaj minimum $x^2+y^2$, gdy $x+y=6$."
+content = 'Dwie liczby $x$ i $y$ mają sumę $6$. Jaką najmniejszą wartość może mieć $x^2+y^2$?'
 kind = "liczba"
 answer = "$18$"
 steps = ["$2(x^2+y^2)=(x+y)^2+(x-y)^2\\ge36$.", "Dla $x=y=3$ mam 18."]
 trap = false
 
 [[exercises]]
-content = "Podaj minimum $x^2+(x-2)^2$ na prostej."
+content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2+(x-2)^2$?'
 kind = "liczba"
 answer = "$2$"
 steps = ["Kwadraty nie zerują się razem.", "Zwijam do $2(x-1)^2+2$. Minimum wynosi 2."]

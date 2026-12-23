@@ -52,14 +52,14 @@ steps = ["Skracam logarytmy szóstki po zmianie podstawy.", "$\\log_5 125=3$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz $\\log_2 7:\\log_8 7$."
+content = 'Podziel $\log_2 7$ przez $\log_8 7$. Ile wychodzi?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Mianownik to $\\log_2 7/3$.", "Dzielę liczbę przez jej trzecią część. Mam 3."]
 trap = false
 
 [[exercises]]
-content = "Rozwiąż $\\log_x 16=4$."
+content = 'Rozwiąż równanie $\log_x 16=4$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$2$"
 steps = ["$x^4=16$ daje kandydatów 2 i $-2$.", "Podstawa jest dodatnia, więc zostaje 2."]

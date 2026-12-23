@@ -35,7 +35,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Trójkąt o bokach $3$, $4$, $5$ i polu $6$ powiększono w skali $k=3$. Podaj obwód i pole nowego trójkąta.'
+task = 'Trójkąt ma boki $3$, $4$, $5$ i pole $6$. Powiększono go w skali $k=3$. Oblicz obwód i pole nowego trójkąta.'
 steps = [
   'Obwód starego: $12$. Długości razy $3$: obwód $36$.',
   'Pole razy $k^2=9$: $6\cdot9=54$.',
@@ -55,7 +55,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Oblicz promień okręgu opisanego na kwadracie o boku $6$.'
+content = 'Kwadrat ma bok $6$. Oblicz promień okręgu opisanego na tym kwadracie.'
 kind = "liczba"
 answer = '$3\sqrt2$'
 steps = [
@@ -64,7 +64,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz promień okręgu wpisanego w trójkąt równoboczny o boku $6$.'
+content = 'Trójkąt równoboczny ma bok $6$. Oblicz promień okręgu wpisanego w ten trójkąt.'
 kind = "liczba"
 answer = '$\sqrt3$'
 steps = [
@@ -73,7 +73,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Przyprostokątne trójkąta prostokątnego mają długości $6$ i $8$. Oblicz promień okręgu opisanego na tym trójkącie.'
+content = 'Trójkąt prostokątny ma przyprostokątne $6$ i $8$. Oblicz promień okręgu opisanego na tym trójkącie.'
 kind = "liczba"
 answer = '$5$'
 steps = [
@@ -82,7 +82,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Trójkąty są podobne w skali $k=2$. Pole mniejszego wynosi $7$. Oblicz pole większego.'
+content = 'Dwa trójkąty są podobne w skali $k=2$. Mniejszy ma pole $7$. Oblicz pole większego.'
 kind = "liczba"
 answer = '$28$'
 trap = true
@@ -92,7 +92,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Trójkąt $ABC$ ma boki $4$, $6$, $8$. Trójkąt do niego podobny ma najkrótszy bok $6$. Oblicz długość najdłuższego boku tego trójkąta.'
+content = 'Trójkąt ma boki $4$, $6$ i $8$. Drugi trójkąt jest do niego podobny, a jego najkrótszy bok ma $6$. Ile ma najdłuższy bok drugiego trójkąta?'
 kind = "liczba"
 answer = '$12$'
 steps = [

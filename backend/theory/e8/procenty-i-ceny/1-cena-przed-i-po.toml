@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Po przecenie o 15% plecak kosztuje 68 zł. Ile złotych kosztował wcześniej?"
+task = 'Plecak przeceniono o 15% i teraz kosztuje 68 zł. Ile złotych kosztował przed przeceną?'
 steps = ["Zostało $100-15=85$ procent ceny.", "Dzielę $68:85=0{,}80$ zł. Tyle wynosi jeden procent.", "Mnożę przez sto i dostaję 80 zł."]
 answer = "$80$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Obniżka o 15% nie oznacza obniżki o 15 zł.", "Przy drugiej zmianie liczę procent od kwoty na nowej metce."]
 
 [[exercises]]
-content = "Ile złotych wynosi rabat 20% od 65 zł?"
+content = 'Gra kosztuje 65 zł. Dostaję 20% rabatu. Ile złotych wynosi ten rabat?'
 kind = "liczba"
 answer = "$13$"
 steps = ["Zamieniam $20\\%$ na jedną piątą.", "Dzielę $65:5=13$."]
 trap = false
 
 [[exercises]]
-content = "Buty za 160 zł tanieją o 25%. Ile złotych zapłacę?"
+content = 'Buty kosztowały 160 zł. Przeceniono je o 25%. Ile złotych kosztują teraz?'
 kind = "liczba"
 answer = "$120$"
 steps = ["Ćwierć ze 160 zł to 40 zł.", "Odejmuję $160-40=120$."]
 trap = false
 
 [[exercises]]
-content = "Bilet drożeje o 10% i kosztuje 33 zł. Ile złotych kosztował wcześniej?"
+content = 'Bilet podrożał o 10% i teraz kosztuje 33 zł. Ile złotych kosztował przed podwyżką?'
 kind = "liczba"
 answer = "$30$"
 steps = ["33 zł to $110\\%$, więc $10\\%$ to $33:11=3$ zł.", "Odejmuję podwyżkę i mam $33-3=30$ zł."]
 trap = false
 
 [[exercises]]
-content = "Cena spadła z 80 do 60 zł. O ile procent? Wpisz samą liczbę."
+content = 'Cena spadła z 80 zł na 60 zł. O ile procent spadła? Wpisz samą liczbę, bez znaku %.'
 kind = "liczba"
 answer = "$25$"
 steps = ["Różnica wynosi 20 zł.", "Porównuję z dawną ceną. $20:80=0{,}25$, czyli $25\\%$."]
 trap = false
 
 [[exercises]]
-content = "Cena 200 zł wzrosła o 20%, po czym spadła o 20%. Ile złotych wynosi teraz?"
+content = 'Rower kosztował 200 zł. Najpierw podrożał o 20%, a potem nową cenę obniżono o 20%. Ile złotych kosztuje teraz?'
 kind = "liczba"
 answer = "$192$"
 steps = ["Dodaję 40 zł, mam 240 zł.", "Teraz odejmuję piątą część z 240 zł. Zostaje $240-48=192$ zł."]

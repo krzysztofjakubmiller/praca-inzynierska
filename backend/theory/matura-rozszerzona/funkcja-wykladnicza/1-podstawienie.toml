@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Oblicz sumę rozwiązań $4^x-10\\cdot2^x+16=0$."
+task = 'Rozwiąż równanie $4^x-10\cdot2^x+16=0$. Ile wynosi suma jego rozwiązań?'
 steps = ["Mam $t^2-10t+16=(t-2)(t-8)$.", "Wracam do $2^x=2$ lub $2^x=8$.", "Dodaję $1+3=4$."]
 answer = "$4$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Dodatnia podstawa daje dodatni wynik także przy ujemnym wykładniku.", "Przy podstawie pomiędzy zerem a jeden większy wykładnik daje mniejszą wartość."]
 
 [[exercises]]
-content = "Rozwiąż $9^x=27$."
+content = 'Rozwiąż równanie $9^x=27$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
 steps = ["Zapisuję $3^{2x}=3^3$.", "$2x=3$, więc $x=3/2$."]
 trap = false
 
 [[exercises]]
-content = "Rozwiąż $2^{x+1}+2^x=24$."
+content = 'Rozwiąż równanie $2^{x+1}+2^x=24$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Wyłączam $2^x(2+1)=24$.", "$2^x=8$, więc $x=3$."]
 trap = false
 
 [[exercises]]
-content = "Podaj mniejsze rozwiązanie $4^x-5\\cdot2^x+4=0$."
+content = 'Równanie $4^x-5\cdot2^x+4=0$ ma dwa rozwiązania. Podaj mniejsze z nich.'
 kind = "liczba"
 answer = "$0$"
 steps = ["$(t-1)(t-4)=0$.", "Wybieram $2^x=1$, więc $x=0$."]
 trap = false
 
 [[exercises]]
-content = "Podaj największe całkowite $x$, gdy $(1/2)^x>1/8$."
+content = 'Podaj największą liczbę całkowitą, która spełnia nierówność $\left(\frac12\right)^x>\frac18$.'
 kind = "liczba"
 answer = "$2$"
 steps = ["Po prawej mam $(1/2)^3$.", "Funkcja maleje, więc $x<3$. Biorę 2."]
 trap = false
 
 [[exercises]]
-content = "Ile rozwiązań ma $4^x-3\\cdot2^x-4=0$?"
+content = 'Ile rozwiązań ma równanie $4^x-3\cdot2^x-4=0$?'
 kind = "liczba"
 answer = "$1$"
 steps = ["$(t-4)(t+1)=0$.", "Odrzucam $-1$. Z $t=4$ mam tylko $x=2$."]

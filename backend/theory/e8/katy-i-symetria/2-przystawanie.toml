@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Dwa trójkąty mają kąty 40°, 60°, 80°. W obu bok między 40° i 60° ma tę samą długość. Pierwszy ma obwód 19 cm. Podaj obwód drugiego w cm."
+task = 'Dwa trójkąty mają takie same kąty: 40°, 60° i 80°. Bok między kątami 40° i 60° też jest w obu taki sam. Obwód pierwszego trójkąta to 19 cm. Ile cm ma obwód drugiego?'
 steps = ["Bok leży między tymi samymi kątami. Mam KBK.", "Trójkąty są przystające, więc drugiemu też przypisuję 19 cm."]
 answer = "$19$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Same trzy kąty nie ustalają rozmiaru.", "Z trzech odcinków zbuduję trójkąt, gdy dwa krótsze razem są dłuższe od najdłuższego."]
 
 [[exercises]]
-content = "Trójkąt ma boki 5, 7, 9 cm. Podaj obwód przystającego w cm."
+content = 'Trójkąt ma boki 5 cm, 7 cm i 9 cm. Drugi trójkąt jest do niego przystający, czyli taki sam. Ile cm ma obwód drugiego trójkąta?'
 kind = "liczba"
 answer = "$21$"
 steps = ["Przenoszę trzy długości odpowiadających sobie boków.", "$5+7+9=21$."]
 trap = false
 
 [[exercises]]
-content = "W trójkątach ABC i DEF przystających w tej kolejności $AB=4$, $BC=6$, $AC=8$. Ile wynosi $DF$?"
+content = 'Trójkąty ABC i DEF są przystające: A odpowiada D, B odpowiada E, a C odpowiada F. Wiadomo, że $AB=4$, $BC=6$ i $AC=8$. Ile wynosi $DF$?'
 kind = "liczba"
 answer = "$8$"
 steps = ["D odpowiada A, F odpowiada C.", "Biorę $AC=8$."]
 trap = false
 
 [[exercises]]
-content = "Z boków 4, 6 i $x$ buduję trójkąt. Podaj największe całkowite $x$."
+content = 'Trójkąt ma boki 4, 6 i $x$. Jaka jest największa liczba całkowita, którą można wstawić za $x$?'
 kind = "liczba"
 answer = "$9$"
 steps = ["Mam $x<10$.", "Dziewięć pasuje, bo $4+6>9$."]
 trap = false
 
 [[exercises]]
-content = "Ile stopni ma trzeci kąt trójkąta o kątach 53° i 67°?"
+content = 'Dwa kąty trójkąta mają 53° i 67°. Ile stopni ma trzeci kąt?'
 kind = "liczba"
 answer = "$60$"
 steps = ["Znam razem 120°.", "Do 180° brakuje 60°."]
 trap = false
 
 [[exercises]]
-content = "Ile z zestawów długości $(2,3,5),(3,4,6),(4,4,9)$ wyznacza trójkąt?"
+content = 'Mam trzy zestawy odcinków. Pierwszy: 2, 3, 5. Drugi: 3, 4, 6. Trzeci: 4, 4, 9. Z ilu z tych zestawów da się zbudować trójkąt?'
 kind = "liczba"
 answer = "$1$"
 steps = ["W pierwszym mam równość, w ostatnim $8<9$.", "Pasuje tylko środkowy."]

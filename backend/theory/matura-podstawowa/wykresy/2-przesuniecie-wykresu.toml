@@ -55,7 +55,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Wykres funkcji $y=x^2$ przesunięto o $4$ w prawo i o $1$ w górę. Podaj wierzchołek nowej paraboli.'
+content = 'Wykres funkcji $y=x^2$ przesunięto o $4$ w prawo i o $1$ w górę. Podaj współrzędne wierzchołka nowej paraboli.'
 kind = "punkt"
 answer = '$(4; 1)$'
 steps = [
@@ -74,7 +74,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wykres $y=x^2$ przesunięto tak, że powstał wykres $y=(x+2)^2-5$. O jaki wektor go przesunięto? Podaj współrzędne wektora jako punkt.'
+content = 'Wykres $y=x^2$ przesunięto i powstał wykres $y=(x+2)^2-5$. O jaki wektor go przesunięto? Zapisz go w nawiasie okrągłym: $(p; q)$.'
 kind = "punkt"
 answer = '$(-2; -5)$'
 steps = [

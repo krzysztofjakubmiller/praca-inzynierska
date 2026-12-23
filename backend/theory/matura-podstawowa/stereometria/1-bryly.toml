@@ -62,7 +62,7 @@ rows = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Oblicz pole powierzchni prostopadłościanu o krawędziach $8$, $6$ i $10$.'
+task = 'Prostopadłościan ma krawędzie $8$, $6$ i $10$. Oblicz jego pole powierzchni.'
 steps = [
   'Każda para krawędzi z wierzchołka $A$ daje jedną ścianę, a każda ściana jest dwa razy.',
   '$ab=48$, $bc=60$, $ca=80$.',
@@ -127,7 +127,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Oblicz długość przekątnej prostopadłościanu o krawędziach $4$, $3$ i $5$.'
+task = 'Prostopadłościan ma krawędzie $4$, $3$ i $5$. Oblicz długość jego przekątnej.'
 steps = [
   'Przekątna podstawy: $d=\sqrt{4^2+3^2}=5$.',
   'Przekątna bryły z trójkąta: przekątna podstawy $5$ i wysokość $5$.',
@@ -154,7 +154,7 @@ rows = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Krawędź bryły I ma długość $2$, a odpowiadająca jej krawędź podobnej bryły II ma długość $10$. Pole powierzchni bryły I wynosi $10$, a objętość $4$. Oblicz pole powierzchni i objętość bryły II.'
+task = 'Dwie bryły są podobne. Krawędź bryły I ma długość $2$, a ta sama krawędź w bryle II ma długość $10$. Bryła I ma pole powierzchni $10$ i objętość $4$. Oblicz pole powierzchni i objętość bryły II.'
 steps = [
   'Skala z krawędzi: $k=\dfrac{10}{2}=5$.',
   'Pole to 2D: $P_2=10\cdot5^2=10\cdot25=250$.',
@@ -164,7 +164,7 @@ answer = '$P_2=250$, $V_2=500$'
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Pola powierzchni dwóch brył podobnych wynoszą $3$ i $48$. Objętość mniejszej bryły jest równa $21$. Oblicz objętość większej.'
+task = 'Dwie bryły są podobne. Mniejsza ma pole powierzchni $3$ i objętość $21$. Większa ma pole powierzchni $48$. Oblicz objętość większej bryły.'
 steps = [
   'Pola to 2D, więc $k^2=\dfrac{48}{3}=16$ i $k=4$.',
   'Objętość to 3D: $k^3=64$.',
@@ -187,7 +187,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Oblicz objętość graniastosłupa prawidłowego czworokątnego o krawędzi podstawy $3$ i wysokości $10$.'
+content = 'Graniastosłup prawidłowy czworokątny ma krawędź podstawy $3$ i wysokość $10$. Oblicz jego objętość.'
 kind = "liczba"
 answer = '$90$'
 steps = [
@@ -196,7 +196,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz objętość ostrosłupa, którego podstawa jest kwadratem o boku $6$, a wysokość ma długość $5$.'
+content = 'Podstawa ostrosłupa to kwadrat o boku $6$. Wysokość ostrosłupa to $5$. Oblicz jego objętość.'
 kind = "liczba"
 answer = '$60$'
 trap = true
@@ -215,7 +215,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Stożek ma promień podstawy $3$ i wysokość $4$. Oblicz długość jego tworzącej.'
+content = 'Stożek ma promień podstawy $3$ i wysokość $4$. Oblicz długość tworzącej.'
 kind = "liczba"
 answer = '$5$'
 steps = [
@@ -224,7 +224,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz pole powierzchni kuli o promieniu $3$.'
+content = 'Kula ma promień $3$. Oblicz jej pole powierzchni.'
 kind = "liczba"
 answer = '$36\pi$'
 steps = [
@@ -233,7 +233,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Krawędzie prostopadłościanu wychodzące z jednego wierzchołka mają długości $3$, $4$ i $5$. Oblicz sumę długości wszystkich krawędzi tego prostopadłościanu.'
+content = 'Prostopadłościan ma krawędzie $3$, $4$ i $5$. Oblicz sumę długości wszystkich jego krawędzi.'
 kind = "liczba"
 answer = '$48$'
 trap = true
@@ -243,7 +243,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz długość dłuższej przekątnej sześciokąta foremnego o boku $5$.'
+content = 'Sześciokąt foremny ma bok $5$. Oblicz długość jego dłuższej przekątnej.'
 kind = "liczba"
 answer = '$10$'
 steps = [
@@ -252,7 +252,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Dwie bryły są podobne w skali $k=3$. Objętość mniejszej wynosi $5$. Oblicz objętość większej.'
+content = 'Dwie bryły są podobne w skali $k=3$. Mniejsza ma objętość $5$. Oblicz objętość większej.'
 kind = "liczba"
 answer = '$135$'
 steps = [
@@ -261,7 +261,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Pola powierzchni dwóch sześcianów wynoszą $6$ i $54$. Objętość mniejszego sześcianu jest równa $1$. Oblicz objętość większego.'
+content = 'Mniejszy sześcian ma pole powierzchni $6$ i objętość $1$. Większy sześcian ma pole powierzchni $54$. Oblicz objętość większego sześcianu.'
 kind = "liczba"
 answer = '$27$'
 trap = true

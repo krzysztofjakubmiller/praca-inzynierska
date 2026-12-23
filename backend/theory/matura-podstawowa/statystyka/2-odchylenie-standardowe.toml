@@ -79,7 +79,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Odchylenie standardowe pewnych danych wynosi $2$. Do każdej danej dodano $10$. Ile wynosi odchylenie standardowe nowych danych?'
+content = 'Odchylenie standardowe pewnych danych wynosi $2$. Do każdej liczby dodano $10$. Ile wynosi teraz odchylenie standardowe?'
 kind = "liczba"
 answer = '$2$'
 steps = [

@@ -47,7 +47,7 @@ rows = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'O jaki wektor przesunięto punkt $A=(4; -1)$, jeśli trafił na $B=(1; 6)$?'
+task = 'Punkt $A=(4; -1)$ przesunięto i trafił na $B=(1; 6)$. O jaki wektor go przesunięto?'
 steps = [
   'Koniec minus początek, osobno każda współrzędna.',
   'W bok: $1-4=-3$.',
@@ -82,7 +82,7 @@ answer = '$(-2; 2)$'
 steps = ['W bok: $3+(-5)=-2$.', 'W pionie: $-2+4=2$.', '$(-2; 2)$']
 
 [[exercises]]
-content = 'Po przesunięciu o wektor $[2; -3]$ punkt trafił na $B=(6; 1)$. Podaj współrzędne punktu przed przesunięciem.'
+content = 'Punkt $A$ przesunięto o wektor $[2; -3]$ i trafił na $B=(6; 1)$. Podaj współrzędne punktu $A$.'
 kind = "punkt"
 answer = '$(4; 4)$'
 steps = ['Cofam się: koniec minus wektor.', '$6-2=4$, $1-(-3)=4$', '$(4; 4)$']
@@ -94,7 +94,7 @@ answer = '$(3; -7)$'
 steps = ['Wierzchołek $y=x^2$ to $(0; 0)$.', '$(0+3; 0-7)=(3; -7)$']
 
 [[exercises]]
-content = 'Wykres $y=f(x)$ ma jedno miejsce zerowe $x=4$. Podaj miejsce zerowe funkcji $y=f(x+6)$.'
+content = 'Funkcja $y=f(x)$ ma jedno miejsce zerowe: $4$. Podaj miejsce zerowe funkcji $y=f(x+6)$.'
 kind = "liczba"
 answer = '$-2$'
 trap = true

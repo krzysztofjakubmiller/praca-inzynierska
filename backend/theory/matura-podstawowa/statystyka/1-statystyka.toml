@@ -76,7 +76,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Podaj dominantę danych $3, 5, 5, 2, 8, 5, 3$.'
+content = 'Podaj dominantę danych $3, 5, 5, 2, 8, 5, 3$, czyli liczbę, która powtarza się najczęściej.'
 kind = "liczba"
 answer = '$5$'
 steps = [
@@ -93,7 +93,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W klasie $4$ osoby dostały ocenę $5$, a $6$ osób ocenę $2$. Oblicz średnią ocen.'
+content = 'W klasie $4$ osoby dostały ocenę $5$, a $6$ osób dostało ocenę $2$. Oblicz średnią wszystkich ocen.'
 kind = "liczba"
 answer = '$3{,}2$'
 steps = [

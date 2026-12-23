@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "W dwóch koszykach jest 30 jabłek. W jednym jest o 6 więcej. Ile jest w większym?"
+task = 'W dwóch koszykach jest razem 30 jabłek. W jednym jest o 6 jabłek więcej niż w drugim. Ile jabłek jest w koszyku, w którym jest ich więcej?'
 steps = ["Z tabeli mam $2x+6=30$.", "Odejmuję 6 i dzielę przez 2. $x=12$.", "Szukam większej liczby. $12+6=18$."]
 answer = "$18$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["„O 6 więcej” oznacza dodawanie. „6 razy tyle” oznacza mnożenie.", "Wynik równania może opisywać inną rzecz niż ta w pytaniu."]
 
 [[exercises]]
-content = "Rozwiąż $3x+4=25$."
+content = 'Rozwiąż równanie $3x+4=25$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$7$"
 steps = ["Odejmuję 4. Mam $3x=21$.", "Dzielę przez 3 i mam 7."]
 trap = false
 
 [[exercises]]
-content = "Rozwiąż $5x=2x+27$."
+content = 'Rozwiąż równanie $5x=2x+27$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$9$"
 steps = ["Odejmuję $2x$ po obu stronach.", "$3x=27$, więc $x=9$."]
 trap = false
 
 [[exercises]]
-content = "Za cztery zeszyty i gumkę za 3 zł płacę 23 zł. Ile zł kosztuje jeden zeszyt, jeśli wszystkie kosztują tyle samo?"
+content = 'Kupuję cztery takie same zeszyty i gumkę za 3 zł. Płacę razem 23 zł. Ile złotych kosztuje jeden zeszyt?'
 kind = "liczba"
 answer = "$5$"
 steps = ["$4x+3=23$.", "Na zeszyty zostaje 20 zł, po 5 zł."]
 trap = false
 
 [[exercises]]
-content = "Za 7 lat będę mieć 21 lat. Ile mam teraz?"
+content = 'Za 7 lat będę mieć 21 lat. Ile lat mam teraz?'
 kind = "liczba"
 answer = "$14$"
 steps = ["$x+7=21$.", "$21-7=14$."]
 trap = false
 
 [[exercises]]
-content = "Dłuższa wstążka jest trzy razy tak długa jak krótsza. Razem mają 32 cm. Ile cm ma dłuższa?"
+content = 'Mam dwie wstążki. Dłuższa ma trzy razy tyle centymetrów co krótsza. Razem mają 32 cm. Ile cm ma dłuższa?'
 kind = "liczba"
 answer = "$24$"
 steps = ["$x+3x=32$, więc krótsza ma 8 cm.", "Potrajam 8 i mam 24 cm."]

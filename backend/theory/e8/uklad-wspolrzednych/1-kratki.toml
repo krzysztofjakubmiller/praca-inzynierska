@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Ile wynosi odległość między $(-2,1)$ a $(1,5)$?"
+task = 'Oblicz odległość między punktami $(-2,1)$ i $(1,5)$.'
 steps = ["W poziomie liczę $1-(-2)=3$.", "W pionie $5-1=4$.", "Po skosie $\\sqrt{9+16}=5$."]
 answer = "$5$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Na osi $x$ druga współrzędna jest zerem.", "Przy odbiciu w osi pionowej zmieniam stronę lewą na prawą, wysokość zostaje."]
 
 [[exercises]]
-content = "Między 2 a 14 jest 6 równych przerw. Ile ma jedna?"
+content = 'Na osi liczbowej odcinek od 2 do 14 podzielono na 6 równych części. Jaką długość ma jedna część?'
 kind = "liczba"
 answer = "$2$"
 steps = ["Odcinek ma $14-2=12$.", "$12:6=2$."]
 trap = false
 
 [[exercises]]
-content = "Z $(-4,7)$ idę o 9 w prawo. Podaj nowe $x$."
+content = 'Stoję w punkcie $(-4,7)$ i idę o 9 kratek w prawo. Ile wynosi teraz pierwsza współrzędna?'
 kind = "liczba"
 answer = "$5$"
 steps = ["Do zera są 4 jednostki.", "Zostaje $9-4=5$."]
 trap = false
 
 [[exercises]]
-content = "Jaka liczba leży w połowie między $-7$ i $13$?"
+content = 'Jaka liczba leży na osi liczbowej dokładnie w połowie między $-7$ a $13$?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Odległość to 20.", "Od lewej idę o 10. $-7+10=3$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz odległość punktów $(2,1)$ i $(8,9)$."
+content = 'Oblicz odległość między punktami $(2,1)$ i $(8,9)$.'
 kind = "liczba"
 answer = "$10$"
 steps = ["Przyprostokątne mają długości 6 i 8.", "$\\sqrt{36+64}=10$."]
 trap = false
 
 [[exercises]]
-content = "Odbijam $(6,-3)$ w osi $y$. Podaj drugą współrzędną obrazu."
+content = 'Punkt $(6,-3)$ odbijam symetrycznie względem osi $y$. Ile wynosi druga współrzędna nowego punktu?'
 kind = "liczba"
 answer = "$-3$"
 steps = ["Przechodzę na lewo do $x=-6$.", "Wysokość zostaje równa $-3$."]

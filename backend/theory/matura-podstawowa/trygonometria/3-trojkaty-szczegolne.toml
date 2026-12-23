@@ -66,7 +66,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'W trójkącie prostokątnym o kącie $60^\circ$ przyprostokątna leżąca naprzeciw tego kąta ma długość $6$. Oblicz pozostałe boki.'
+task = 'Trójkąt prostokątny ma kąt $60^\circ$. Bok naprzeciw tego kąta ma długość $6$. Oblicz dwa pozostałe boki.'
 steps = [
   'Naprzeciw $60^\circ$ leży $a\sqrt3$, więc $a\sqrt3=6$.',
   '$a=\dfrac{6}{\sqrt3}=\dfrac{6\sqrt3}{3}=2\sqrt3$',
@@ -199,7 +199,7 @@ angles = [
 ]
 
 [[exercises]]
-content = 'W trójkącie prostokątnym jeden z kątów ostrych ma $45^\circ$, a przeciwprostokątna ma długość $2$. Oblicz obwód tego trójkąta.'
+content = 'W trójkącie prostokątnym jeden z kątów ma $45^\circ$, a przeciwprostokątna ma długość $2$. Oblicz obwód tego trójkąta.'
 kind = "liczba"
 answer = '$2+2\sqrt2$'
 steps = [

@@ -18,9 +18,9 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Wpłacam 1000 zł na rok przy nominalnych 8% rocznie z kapitalizacją półroczną. Ile zł otrzymam?"
+task = 'Wpłacam 1000 zł na rok. Lokata ma 8% w skali roku, a odsetki są doliczane co pół roku. Ile złotych będzie na lokacie po roku?'
 steps = ["Na półrocze mam 4%, więc po pierwszym mam 1040 zł.", "Teraz dopisuję $0{,}04\\cdot1040=41{,}60$ zł. Razem $1081{,}60$ zł."]
-answer = "$\\frac{5408}{5}$"
+answer = '$1081{,}60$'
 
 [[sections]]
 title = "Pułapki"
@@ -31,36 +31,36 @@ type = "lista"
 items = ["Przy częstszej kapitalizacji zmieniam i wykładnik, i stopę.", "Jeżeli pytają o odsetki, odejmuję wpłatę."]
 
 [[exercises]]
-content = "Ile kapitalizacji kwartalnych nastąpi przez 3 lata?"
+content = 'Odsetki są doliczane co kwartał, czyli co 3 miesiące. Ile razy zostaną doliczone przez 3 lata?'
 kind = "liczba"
 answer = "$12$"
 steps = ["W roku są cztery.", "$4\\cdot3=12$."]
 trap = false
 
 [[exercises]]
-content = "Podaj procent na miesiąc dla nominalnych 18% rocznie z kapitalizacją miesięczną. Wpisz samą liczbę."
+content = 'Lokata ma 18% w skali roku, a odsetki są doliczane co miesiąc. Ile procent jest doliczane co miesiąc? Wpisz samą liczbę, bez znaku %.'
 kind = "liczba"
-answer = "$\\frac{3}{2}$"
+answer = '$1{,}5$'
 steps = ["Dzielę przez 12.", "$18:12=1{,}5$."]
 trap = false
 
 [[exercises]]
-content = "Wpłacam 200 zł na pół roku przy nominalnych 20% rocznie i kapitalizacji kwartalnej. Podaj końcową kwotę w zł."
+content = 'Wpłacam 200 zł na pół roku. Lokata ma 20% w skali roku, a odsetki są doliczane co kwartał. Ile złotych będzie na lokacie po pół roku?'
 kind = "liczba"
-answer = "$\\frac{441}{2}$"
+answer = '$220{,}50$'
 steps = ["Mam dwa razy po 5%. Po kwartale mam 210 zł.", "Dodaję $10{,}50$ zł i mam $220{,}50$ zł."]
 trap = false
 
 [[exercises]]
-content = "Po kwartale mam 515 zł przy nominalnych 12% rocznie i kwartalnej kapitalizacji. Ile zł wpłaciłem?"
+content = 'Lokata ma 12% w skali roku, a odsetki są doliczane co kwartał. Po pierwszym kwartale jest na niej 515 zł. Ile złotych wpłacono na początku?'
 kind = "liczba"
 answer = "$500$"
 steps = ["Mnożnik to $1{,}03$.", "$515:1{,}03=500$."]
 trap = false
 
 [[exercises]]
-content = "Wpłacam 100 zł na rok przy nominalnych 10% i kapitalizacji co pół roku. Ile zł wyniosą same odsetki?"
+content = 'Wpłacam 100 zł na rok. Lokata ma 10% w skali roku, a odsetki są doliczane co pół roku. Ile złotych wyniosą same odsetki po roku?'
 kind = "liczba"
-answer = "$\\frac{41}{4}$"
+answer = '$10{,}25$'
 steps = ["Mam $100\\cdot1{,}05^2=110{,}25$ zł.", "Odejmuję 100 zł i dostaję $10{,}25$ zł."]
 trap = true

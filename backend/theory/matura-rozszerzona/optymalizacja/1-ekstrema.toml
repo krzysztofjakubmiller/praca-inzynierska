@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Oblicz największą wartość $x^3-3x$ dla $-2\\le x\\le3$."
+task = 'Funkcja ma wzór $f(x)=x^3-3x$, a $x$ należy do przedziału $\langle-2;3\rangle$. Podaj jej największą wartość.'
 steps = ["Zeruję $3x^2-3$ i dostaję $-1,1$.", "Dodaję końce jak w tabeli. Najwięcej mam dla $x=3$, bo $27-9=18$."]
 answer = "$18$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Na otwartym końcu wartość może być tylko granicą.", "Gdy pytają o wartość, podaję $f(x)$, a nie samo $x$."]
 
 [[exercises]]
-content = "Podaj minimum $x^3-3x$ dla $0\\le x\\le2$."
+content = 'Funkcja ma wzór $f(x)=x^3-3x$, a $x$ należy do przedziału $\langle0;2\rangle$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$-2$"
 steps = ["Z zer pochodnej pasuje 1.", "Porównuję 0, $-2$, 2. Biorę $-2$."]
 trap = false
 
 [[exercises]]
-content = "Podaj maksimum $x^2(6-x)$ dla $0\\le x\\le6$."
+content = 'Funkcja ma wzór $f(x)=x^2(6-x)$, a $x$ należy do przedziału $\langle0;6\rangle$. Podaj jej największą wartość.'
 kind = "liczba"
 answer = "$32$"
 steps = ["Pochodna to $3x(4-x)$. Wewnątrz mam 4.", "Końce dają 0, a dla $x=4$ mam $16\\cdot2=32$."]
 trap = false
 
 [[exercises]]
-content = "Podaj minimum $x+9/x$ dla $1\\le x\\le9$."
+content = 'Funkcja ma wzór $f(x)=x+\frac9x$, a $x$ należy do przedziału $\langle1;9\rangle$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$6$"
 steps = ["$1-9/x^2=0$ daje w przedziale 3.", "Na końcach mam 10, dla 3 mam 6."]
 trap = false
 
 [[exercises]]
-content = "Podaj maksimum $x^3$ dla $-1\\le x\\le2$."
+content = 'Funkcja ma wzór $f(x)=x^3$, a $x$ należy do przedziału $\langle-1;2\rangle$. Podaj jej największą wartość.'
 kind = "liczba"
 answer = "$8$"
 steps = ["Pochodna zeruje się w 0.", "Porównuję $-1,0,8$. Wygrywa 8."]
 trap = false
 
 [[exercises]]
-content = "Podaj najmniejszą wartość $x^2$ dla $2\\le x\\le5$."
+content = 'Funkcja ma wzór $f(x)=x^2$, a $x$ należy do przedziału $\langle2;5\rangle$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$4$"
 steps = ["Zero pochodnej leży poza przedziałem.", "Porównuję 4 i 25. Mniejsza jest 4."]

@@ -82,7 +82,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Rozwiąż równanie $x^2-49=0$, rozkładając lewą stronę wzorem na różnicę kwadratów.'
+content = 'Rozwiąż równanie $x^2-49=0$. Użyj wzoru na różnicę kwadratów.'
 kind = "wartosci"
 answer = '$x=-7$, $x=7$'
 steps = [
@@ -157,17 +157,17 @@ steps = [
 answer = 'w $(4-x)^2$ tak, w $(-4x)^2$ nie'
 
 [[practice]]
-title = "Czy nawiasu nie da się najpierw wyliczyć?"
-task = 'Nie obliczaj całego wyrażenia. Napisz: tak (nie da się wyliczyć) albo nie (da się wyliczyć).'
+title = "Czy nawias da się wyliczyć?"
+task = 'Nie obliczaj całego wyrażenia. Zobacz tylko, czy da się wyliczyć to, co jest w nawiasie. Napisz: „da się” albo „nie da się”.'
 items = [
-  { content = '$(7-3)^2$', solution = 'Nie, da się: $7-3=4$.' },
-  { content = '$(7-x)^2$', solution = 'Tak, liczby $7$ i $x$ nie da się odjąć.' },
-  { content = '$(2x+5x)^2$', solution = 'Nie, da się: $2x+5x=7x$.' },
-  { content = '$(2x+5)^2$', solution = 'Tak, $2x$ i $5$ to różne rodzaje wyrazów, nie da się ich dodać.' },
-  { content = '$(\sqrt{50}-\sqrt2)^2$', solution = 'Nie, da się: $\sqrt{50}=5\sqrt2$, więc $5\sqrt2-\sqrt2=4\sqrt2$.' },
-  { content = '$(\sqrt5-\sqrt2)^2$', solution = 'Tak, $\sqrt5$ i $\sqrt2$ to różne pierwiastki, nie da się ich odjąć.' },
-  { content = '$(\sqrt{27}+\sqrt3)^2$', solution = 'Nie, da się: $\sqrt{27}=3\sqrt3$, więc $3\sqrt3+\sqrt3=4\sqrt3$.' },
-  { content = '$(\sqrt3+1)^2$', solution = 'Tak, $\sqrt3$ i $1$ nie da się dodać.' },
+  { content = '$(7-3)^2$', solution = 'Da się: $7-3=4$.' },
+  { content = '$(7-x)^2$', solution = 'Nie da się odjąć $x$ od $7$.' },
+  { content = '$(2x+5x)^2$', solution = 'Da się: $2x+5x=7x$.' },
+  { content = '$(2x+5)^2$', solution = 'Nie da się dodać $2x$ i $5$, bo jedno ma $x$, a drugie nie.' },
+  { content = '$(\sqrt{50}-\sqrt2)^2$', solution = 'Da się: $\sqrt{50}=5\sqrt2$, więc $5\sqrt2-\sqrt2=4\sqrt2$.' },
+  { content = '$(\sqrt5-\sqrt2)^2$', solution = 'Nie da się, bo $\sqrt5$ i $\sqrt2$ to różne pierwiastki.' },
+  { content = '$(\sqrt{27}+\sqrt3)^2$', solution = 'Da się: $\sqrt{27}=3\sqrt3$, więc $3\sqrt3+\sqrt3=4\sqrt3$.' },
+  { content = '$(\sqrt3+1)^2$', solution = 'Nie da się dodać $\sqrt3$ i $1$.' },
 ]
 
 [practice.example]

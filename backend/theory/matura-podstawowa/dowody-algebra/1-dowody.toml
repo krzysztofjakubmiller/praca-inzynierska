@@ -67,7 +67,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Suma trzech kolejnych liczb całkowitych $n$, $n+1$, $n+2$ dzieli się przez $3$. Zapisz tę sumę w najprostszej postaci.'
+content = 'Dodaj trzy kolejne liczby: $n$, $n+1$ i $n+2$. Zapisz wynik jak najkrócej. (Z tego wyniku widać potem, że suma dzieli się przez $3$.)'
 kind = "wyrazenie"
 answer = '$3n+3$'
 steps = [
@@ -76,7 +76,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Kwadrat liczby nieparzystej $2n+1$ daje resztę $1$ z dzielenia przez $4$. Zapisz $(2n+1)^2$ bez nawiasów.'
+content = 'Zapisz $(2n+1)^2$ bez nawiasów. (Z tego wyniku widać potem, że kwadrat liczby nieparzystej daje resztę $1$ z dzielenia przez $4$.)'
 kind = "wyrazenie"
 answer = '$4n^2+4n+1$'
 steps = [
@@ -85,7 +85,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Różnica kwadratów dwóch kolejnych liczb całkowitych $(n+1)^2-n^2$ jest liczbą nieparzystą. Zapisz tę różnicę w najprostszej postaci.'
+content = 'Uprość $(n+1)^2-n^2$. (Z tego wyniku widać potem, że różnica kwadratów dwóch kolejnych liczb jest nieparzysta.)'
 kind = "wyrazenie"
 answer = '$2n+1$'
 trap = true
@@ -95,7 +95,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Aby wykazać, że $x^2+4\ge 4x$, przenosimy wszystko na lewą stronę. Zapisz lewą stronę jako kwadrat wyrażenia.'
+content = 'Zapisz $x^2-4x+4$ jako jeden nawias do kwadratu. (Tak pokazujemy, że $x^2+4\ge4x$.)'
 kind = "wyrazenie"
 answer = '$(x-2)^2$'
 steps = [

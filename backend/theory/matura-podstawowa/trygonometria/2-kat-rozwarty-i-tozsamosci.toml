@@ -113,7 +113,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Prosta $y=\sqrt3x-1$ tworzy z osią $x$ kąt ostry $\alpha$. Podaj miarę $\alpha$ w stopniach.'
+content = 'Prosta $y=\sqrt3x-1$ tworzy z osią $x$ kąt ostry. Ile stopni ma ten kąt?'
 kind = "liczba"
 answer = '$60$'
 steps = [

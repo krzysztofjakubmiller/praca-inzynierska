@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Trójkąt prostokątny ma boki 8 i 15 cm przy kącie prostym. Ile cm ma obwód?"
+task = 'W trójkącie prostokątnym boki przy kącie prostym mają 8 cm i 15 cm. Oblicz obwód tego trójkąta w cm.'
 steps = ["Dodaję kwadraty. $64+225=289$.", "Pierwiastkuję i mam 17 cm.", "Dodaję $8+15+17=40$ cm."]
 answer = "$40$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Przekątna prostokąta biegnie wewnątrz. Nie dodaję jej do obwodu.", "Wspólna krawędź sklejonych figur znika z obu obwodów."]
 
 [[exercises]]
-content = "Kwadrat ma bok 12 cm. Podaj obwód w cm."
+content = 'Kwadrat ma bok 12 cm. Oblicz jego obwód w cm.'
 kind = "liczba"
 answer = "$48$"
 steps = ["Mam cztery równe boki.", "$4\\cdot12=48$."]
 trap = false
 
 [[exercises]]
-content = "Prostokąt ma boki 3 dm i 7 cm. Ile cm ma obwód?"
+content = 'Prostokąt ma boki 3 dm i 7 cm. Oblicz jego obwód w cm.'
 kind = "liczba"
 answer = "$74$"
 steps = ["Zamieniam 3 dm na 30 cm.", "$2(30+7)=74$."]
 trap = false
 
 [[exercises]]
-content = "Podaj długość przekątnej prostokąta 5 na 12 cm w cm."
+content = 'Prostokąt ma boki 5 cm i 12 cm. Ile cm ma jego przekątna?'
 kind = "liczba"
 answer = "$13$"
 steps = ["Rysuję trójkąt stanowiący połowę prostokąta.", "$\\sqrt{25+144}=13$."]
 trap = false
 
 [[exercises]]
-content = "Przeciwprostokątna ma 10 cm, jeden krótszy bok 6 cm. Ile cm ma drugi krótszy bok?"
+content = 'W trójkącie prostokątnym najdłuższy bok ma 10 cm, a jeden z krótszych boków 6 cm. Ile cm ma trzeci bok?'
 kind = "liczba"
 answer = "$8$"
 steps = ["Odejmuję kwadraty $100-36=64$.", "$\\sqrt{64}=8$."]
 trap = false
 
 [[exercises]]
-content = "Sklejam dwa kwadraty o boku 7 cm wzdłuż całego boku. Ile cm ma obwód?"
+content = 'Mam dwa kwadraty o boku 7 cm. Sklejam je bokami w jeden prostokąt. Oblicz obwód tego prostokąta w cm.'
 kind = "liczba"
 answer = "$42$"
 steps = ["Dwa obwody to 56 cm.", "Odejmuję długości dwóch sklejonych brzegów. $56-14=42$."]

@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Oblicz sumę szeregu geometrycznego $12-4+4/3-\\ldots$."
+task = 'Oblicz sumę nieskończonego szeregu geometrycznego $12-4+\frac43-\ldots$'
 steps = ["$q=-4/12=-1/3$ mieści się między $-1$ a 1.", "$S=12/(1+1/3)=9$."]
 answer = "$9$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Sam warunek $q<1$ nie wystarcza.", "Gdy pomijam kilka wyrazów, do wzoru biorę pierwszy pozostawiony wyraz."]
 
 [[exercises]]
-content = "Oblicz sumę szeregu geometrycznego $5+1+1/5+\\ldots$."
+content = 'Oblicz sumę nieskończonego szeregu geometrycznego $5+1+\frac15+\ldots$'
 kind = "liczba"
 answer = "$\\frac{25}{4}$"
 steps = ["$q=1/5$.", "$5:(4/5)=25/4$."]
 trap = false
 
 [[exercises]]
-content = "Szereg geometryczny ma sumę 18 i $q=1/3$. Podaj pierwszy wyraz."
+content = 'Nieskończony szereg geometryczny ma sumę 18 i iloraz $q=\frac13$. Oblicz jego pierwszy wyraz.'
 kind = "liczba"
 answer = "$12$"
 steps = ["$18=a_1/(2/3)$.", "$a_1=12$."]
 trap = false
 
 [[exercises]]
-content = "Szereg geometryczny ma sumę 8 i pierwszy wyraz 6. Oblicz $q$."
+content = 'Nieskończony szereg geometryczny ma sumę 8 i pierwszy wyraz 6. Oblicz $q$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
 steps = ["$1-q=6/8$.", "$q=1/4$."]
 trap = false
 
 [[exercises]]
-content = "Dla szeregu geometrycznego o $a_1=16$, $q=1/2$ oblicz sumę od trzeciego wyrazu włącznie."
+content = 'Nieskończony szereg geometryczny ma $a_1=16$ i $q=\frac12$. Pomijam dwa pierwsze wyrazy i dodaję wszystkie pozostałe. Ile wychodzi?'
 kind = "liczba"
 answer = "$8$"
 steps = ["Zaczynam od 4.", "$4:(1/2)=8$."]
 trap = false
 
 [[exercises]]
-content = "Dla ilu całkowitych $x$ szereg geometryczny o $a_1=1$ i $q=x/3$ jest zbieżny?"
+content = 'Szereg geometryczny ma $a_1=1$ i $q=\frac{x}{3}$. Dla ilu liczb całkowitych $x$ ten szereg jest zbieżny?'
 kind = "liczba"
 answer = "$5$"
 steps = ["Mam $-3<x<3$.", "Liczę od $-2$ do 2, bez końców przedziału. Dostaję 5."]

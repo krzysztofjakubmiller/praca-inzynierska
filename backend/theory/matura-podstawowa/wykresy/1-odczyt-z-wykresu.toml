@@ -61,7 +61,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Odczytaj z wykresu w notatce dziedzinę funkcji $f$.'
+content = 'Popatrz na wykres na początku notatki. Podaj dziedzinę funkcji $f$.'
 kind = "przedzial"
 answer = '$\langle -3; 7)$'
 steps = [
@@ -70,7 +70,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Odczytaj z wykresu w notatce zbiór wartości funkcji $f$.'
+content = 'Popatrz na wykres na początku notatki. Podaj zbiór wartości funkcji $f$.'
 kind = "przedzial"
 answer = '$\langle -2; 2\rangle$'
 trap = true
@@ -80,7 +80,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Odczytaj z wykresu w notatce miejsca zerowe funkcji $f$.'
+content = 'Popatrz na wykres na początku notatki. Podaj miejsca zerowe funkcji $f$.'
 kind = "wartosci"
 answer = '$x=-1$, $x=4$'
 steps = [
@@ -88,7 +88,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Odczytaj z wykresu w notatce, dla jakich $x$ funkcja $f$ przyjmuje wartości ujemne.'
+content = 'Popatrz na wykres na początku notatki. Dla jakich $x$ funkcja $f$ ma wartości ujemne?'
 kind = "przedzial"
 answer = '$(-1; 4)$'
 steps = [
@@ -97,7 +97,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Funkcja $f(x)=2x-6$. Oblicz $f(5)$.'
+content = 'Funkcja ma wzór $f(x)=2x-6$. Oblicz $f(5)$.'
 kind = "liczba"
 answer = '$4$'
 steps = [
@@ -118,7 +118,7 @@ items = [
 ]
 
 [practice.example]
-task = 'Miejsca zerowe to $-2$ i $3$. Między nimi wykres jest pod osią $x$, poza nimi nad osią.'
+task = 'Miejsca zerowe to $-2$ i $3$. Między nimi wykres jest pod osią $x$, poza nimi nad osią. Dla jakich $x$ wartości są dodatnie, a dla jakich ujemne?'
 steps = [
   'Dodatnie są tam, gdzie wykres jest nad osią: na lewo od $-2$ i na prawo od $3$.',
   'Ujemne są między miejscami zerowymi.',

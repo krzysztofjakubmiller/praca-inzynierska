@@ -126,7 +126,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Dla jakiej liczby $x$ wyrażenie $\dfrac{x+1}{3x-6}$ nie jest określone?'
+content = 'Jakiej liczby nie wolno wstawić za $x$ do wyrażenia $\dfrac{x+1}{3x-6}$?'
 kind = "wartosci"
 answer = '$x=2$'
 steps = [

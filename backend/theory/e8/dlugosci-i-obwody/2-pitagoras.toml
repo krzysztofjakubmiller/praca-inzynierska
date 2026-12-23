@@ -75,7 +75,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Przyprostokątne mają $7$ cm i $24$ cm. Ile cm ma przeciwprostokątna?'
+content = 'W trójkącie prostokątnym przyprostokątne mają $7$ cm i $24$ cm. Ile cm ma przeciwprostokątna?'
 kind = "liczba"
 answer = '$25$'
 steps = [
@@ -84,7 +84,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Przeciwprostokątna ma $26$ cm, a jedna z przyprostokątnych $10$ cm. Ile cm ma druga?'
+content = 'W trójkącie prostokątnym przeciwprostokątna ma $26$ cm, a jedna z przyprostokątnych $10$ cm. Ile cm ma druga przyprostokątna?'
 kind = "liczba"
 answer = '$24$'
 steps = [
@@ -93,7 +93,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Bok kwadratu ma $8$ cm. Ile cm ma jego przekątna? Wyłącz czynnik przed pierwiastek.'
+content = 'Kwadrat ma bok $8$ cm. Ile cm ma jego przekątna? Zapisz wynik z pierwiastkiem.'
 kind = "liczba"
 answer = '$8\sqrt2$'
 steps = [
@@ -102,7 +102,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz długość odcinka o końcach $(-1, 2)$ i $(8, 14)$.'
+content = 'Oblicz długość odcinka, który łączy punkty $(-1, 2)$ i $(8, 14)$.'
 kind = "liczba"
 answer = '$15$'
 steps = [

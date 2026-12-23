@@ -28,7 +28,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Punkt $S=(2; 1)$ jest środkiem odcinka $AB$, a $A=(-1; 4)$. Wyznacz $B$.'
+task = 'Punkt $S=(2; 1)$ jest środkiem odcinka $AB$, a jeden jego koniec to $A=(-1; 4)$. Podaj współrzędne drugiego końca $B$.'
 steps = [
   '$\dfrac{-1+x_B}{2}=2$, więc $x_B=5$.',
   '$\dfrac{4+y_B}{2}=1$, więc $y_B=-2$.',
@@ -48,7 +48,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Wyznacz środek odcinka o końcach $A=(-2; 3)$ i $B=(6; -1)$.'
+content = 'Podaj współrzędne środka odcinka o końcach $A=(-2; 3)$ i $B=(6; -1)$.'
 kind = "punkt"
 answer = '$(2; 1)$'
 steps = [
@@ -65,7 +65,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz wzór prostej przechodzącej przez punkty $(-1; 1)$ i $(1; 5)$.'
+content = 'Prosta przechodzi przez punkty $(-1; 1)$ i $(1; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=2x+3$'
 steps = [
@@ -74,7 +74,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Podaj promień okręgu $(x-2)^2+(y+5)^2=49$.'
+content = 'Okrąg ma równanie $(x-2)^2+(y+5)^2=49$. Ile wynosi jego promień?'
 kind = "liczba"
 answer = '$7$'
 trap = true
@@ -84,7 +84,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Podaj środek okręgu $(x+4)^2+(y-3)^2=10$.'
+content = 'Okrąg ma równanie $(x+4)^2+(y-3)^2=10$. Podaj współrzędne jego środka.'
 kind = "punkt"
 answer = '$(-4; 3)$'
 steps = [

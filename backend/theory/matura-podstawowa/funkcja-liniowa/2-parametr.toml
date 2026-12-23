@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Dla jakiego $m$ proste $y=(2m-3)x+5$ i $y=7x-1$ są równoległe?"
+task = 'Proste $y=(2m-3)x+5$ i $y=7x-1$ są równoległe. Oblicz $m$.'
 steps = ["Przyrównuję $2m-3=7$.", "Dzielę $2m=10$ przez 2. Mam 5. Wyrazy wolne są różne, więc proste się nie pokrywają."]
 answer = "$5$"
 
@@ -31,28 +31,28 @@ type = "lista"
 items = ["Przed porównaniem współczynników wyznaczam $y$.", "Jeśli dzielę przez wyrażenie z parametrem, oddzielnie badam przypadek, kiedy wynosi ono zero."]
 
 [[exercises]]
-content = "Dla jakiego $m$ prosta $y=mx+2$ przechodzi przez $(3,14)$?"
+content = 'Prosta $y=mx+2$ przechodzi przez punkt $(3,14)$. Oblicz $m$.'
 kind = "liczba"
 answer = "$4$"
 steps = ["Mam $14=3m+2$.", "Odejmuję 2 i dzielę przez 3. Mam 4."]
 trap = false
 
 [[exercises]]
-content = "Dla jakiego $m$ prosta $y=(m+1)x$ jest prostopadła do $y=x/2+7$?"
+content = 'Proste $y=(m+1)x$ i $y=\frac{x}{2}+7$ są prostopadłe. Oblicz $m$.'
 kind = "liczba"
 answer = "$-3$"
 steps = ["$(m+1)/2=-1$.", "$m+1=-2$, więc $m=-3$."]
 trap = false
 
 [[exercises]]
-content = "Dla jakiego $m$ równania $3x-12=0$ i $x+m=9$ mają wspólne rozwiązanie?"
+content = 'Równania $3x-12=0$ i $x+m=9$ mają to samo rozwiązanie. Oblicz $m$.'
 kind = "liczba"
 answer = "$5$"
 steps = ["Z pierwszego mam 4.", "Wstawiam $4+m=9$. Mam 5."]
 trap = false
 
 [[exercises]]
-content = "Dla jakiego $m$ proste $2y=6x+8$ i $y=mx-5$ są równoległe?"
+content = 'Proste $2y=6x+8$ i $y=mx-5$ są równoległe. Oblicz $m$.'
 kind = "liczba"
 answer = "$3$"
 steps = ["Dzielę pierwsze równanie przez 2.", "$y=3x+4$, więc $m=3$."]

@@ -39,7 +39,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Wyznacz $A\cap B$ oraz $A\setminus B$ dla $A=\langle -2; 5)$ i $B=(1; 7\rangle$.'
+task = 'Dane są przedziały $A=\langle -2; 5)$ i $B=(1; 7\rangle$. Podaj ich część wspólną $A\cap B$ oraz różnicę $A\setminus B$.'
 steps = [
   'Na osi: $A$ od $-2$ (pełna) do $5$ (pusta), $B$ od $1$ (pusta) do $7$ (pełna).',
   'Obie kreski są nad kawałkiem od $1$ do $5$; w $1$ i $5$ kropki puste. $A\cap B=(1; 5)$.',
@@ -60,7 +60,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Wyznacz $A\cup B$ dla $A=(-4; 1\rangle$ i $B=\langle 0; 6)$.'
+content = 'Dane są przedziały $A=(-4; 1\rangle$ i $B=\langle 0; 6)$. Podaj ich sumę $A\cup B$.'
 kind = "przedzial"
 answer = '$(-4; 6)$'
 steps = [
@@ -69,7 +69,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz $A\cap B$ dla $A=\langle -3; 4\rangle$ i $B=(2; +\infty)$.'
+content = 'Dane są przedziały $A=\langle -3; 4\rangle$ i $B=(2; +\infty)$. Podaj ich część wspólną $A\cap B$.'
 kind = "przedzial"
 answer = '$(2; 4\rangle$'
 steps = [
@@ -78,7 +78,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz $A\setminus B$ dla $A=\langle 0; 5\rangle$ i $B=\langle 3; 8\rangle$.'
+content = 'Dane są przedziały $A=\langle 0; 5\rangle$ i $B=\langle 3; 8\rangle$. Podaj ich różnicę $A\setminus B$.'
 kind = "przedzial"
 answer = '$\langle 0; 3)$'
 trap = true
@@ -88,7 +88,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz zbiór liczb spełniających jednocześnie $x>-1$ i $x\le 3$.'
+content = 'Liczba $x$ ma być większa od $-1$ i jednocześnie nie większa niż $3$. Zapisz wszystkie takie liczby jako przedział.'
 kind = "przedzial"
 answer = '$(-1; 3\rangle$'
 steps = [

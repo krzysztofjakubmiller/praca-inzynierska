@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Ile cm² papieru potrzeba na spód i boki pudełka bez wieczka o dnie 6 na 4 cm i wysokości 3 cm? Pomijam zakładki."
+task = 'Robię z papieru pudełko bez wieczka. Dno ma 6 cm na 4 cm, a wysokość to 3 cm. Ile cm² papieru potrzebuję?'
 steps = ["Na spód liczę $6\\cdot4=24$ cm².", "Dwa długie boki mają razem $2\\cdot6\\cdot3=36$ cm², krótkie $2\\cdot4\\cdot3=24$ cm².", "Dodaję $24+36+24=84$ cm²."]
 answer = "$84$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Wysokość mierzę prostopadle do podstawy. Krawędź boczna ostrosłupa może być dłuższa.", "Litr to $1$ dm³, czyli $1000$ cm³."]
 
 [[exercises]]
-content = "Ile cm³ ma sześcian o krawędzi 5 cm?"
+content = 'Sześcian ma krawędź 5 cm. Oblicz jego objętość w cm³.'
 kind = "liczba"
 answer = "$125$"
 steps = ["Warstwa ma $5\\cdot5=25$ kostek po 1 cm³.", "Mam 5 warstw, więc $25\\cdot5=125$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz pole całkowite sześcianu o krawędzi 4 cm w cm²."
+content = 'Sześcian ma krawędź 4 cm. Oblicz pole powierzchni wszystkich jego ścian w cm².'
 kind = "liczba"
 answer = "$96$"
 steps = ["Ściana ma $4^2=16$ cm².", "Mam sześć ścian. $6\\cdot16=96$."]
 trap = false
 
 [[exercises]]
-content = "Ostrosłup ma podstawę o polu 18 cm² i wysokość 7 cm. Ile ma cm³?"
+content = 'Ostrosłup ma pole podstawy 18 cm² i wysokość 7 cm. Oblicz jego objętość w cm³.'
 kind = "liczba"
 answer = "$42$"
 steps = ["Graniastosłup miałby $18\\cdot7=126$ cm³.", "Dzielę przez trzy. $126:3=42$."]
 trap = false
 
 [[exercises]]
-content = "Akwarium ma dno 30 na 20 cm. Ile litrów wody sięga do wysokości 15 cm?"
+content = 'Dno akwarium ma 30 cm na 20 cm. Woda sięga do wysokości 15 cm. Ile litrów wody jest w akwarium?'
 kind = "liczba"
 answer = "$9$"
 steps = ["Liczę $30\\cdot20\\cdot15=9000$ cm³.", "Dzielę przez 1000 i mam 9 litrów."]
 trap = false
 
 [[exercises]]
-content = "Suma długości krawędzi sześcianu to 36 cm. Ile cm³ ma sześcian?"
+content = 'Wszystkie krawędzie sześcianu mają razem 36 cm. Oblicz objętość tego sześcianu w cm³.'
 kind = "liczba"
 answer = "$27$"
 steps = ["Liczę po cztery krawędzie na dole, u góry i pionowo. $36:12=3$ cm.", "Podnoszę do sześcianu długość jednej krawędzi. $3^3=27$."]

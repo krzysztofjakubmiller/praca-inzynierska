@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Ile liczb z listy $\\sqrt7$, $\\sqrt{25}$, $0{,}(3)$, $\\sqrt{12}-2\\sqrt3$ jest niewymiernych?"
+task = 'Mam liczby: $\sqrt7$, $\sqrt{25}$, $0{,}(3)$ i $\sqrt{12}-2\sqrt3$. Ile z nich jest niewymiernych?'
 steps = ["Druga to 5, trzecia to jedna trzecia, ostatnia to zero.", "Został tylko $\\sqrt7$, bo 7 nie jest kwadratem liczby naturalnej. Liczę jedną liczbę."]
 answer = "$1$"
 
@@ -31,7 +31,7 @@ type = "lista"
 items = ["Liczba przeciwna do $a$ to $-a$. W sumie dają zero. Odwrotna do niezerowego $a$ daje z nim w iloczynie jeden.", "Dwa niewymierne składniki mogą się skrócić."]
 
 [[exercises]]
-content = "Ile z liczb $\\sqrt3,\\sqrt4,\\sqrt5$ jest niewymiernych?"
+content = 'Mam liczby: $\sqrt3$, $\sqrt4$ i $\sqrt5$. Ile z nich jest niewymiernych?'
 kind = "liczba"
 answer = "$2$"
 steps = ["Tylko 4 jest kwadratem.", "Zostają dwie."]
@@ -45,21 +45,21 @@ steps = ["Mam $-8$.", "Do zera brakuje 8."]
 trap = false
 
 [[exercises]]
-content = "Ile liczb całkowitych leży między $\\sqrt{10}$ i $\\sqrt{40}$?"
+content = 'Ile liczb całkowitych jest większych od $\sqrt{10}$ i mniejszych od $\sqrt{40}$?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Dolny koniec leży między 3 i 4, górny między 6 i 7.", "Biorę 4, 5, 6. Mam 3."]
 trap = false
 
 [[exercises]]
-content = "Podaj największą całkowitą liczbę mniejszą od $\\sqrt{60}$."
+content = 'Podaj największą liczbę całkowitą, która jest mniejsza od $\sqrt{60}$.'
 kind = "liczba"
 answer = "$7$"
 steps = ["$49<60<64$.", "Wybieram 7."]
 trap = false
 
 [[exercises]]
-content = "Ile z liczb $\\sqrt8:\\sqrt2$, $\\sqrt{18}-3\\sqrt2$ jest niewymiernych?"
+content = 'Oblicz $\sqrt8:\sqrt2$ oraz $\sqrt{18}-3\sqrt2$. Ile z tych dwóch wyników to liczby niewymierne?'
 kind = "liczba"
 answer = "$0$"
 steps = ["Pierwsza to $\\sqrt4=2$.", "Druga to 0. Żadna nie jest niewymierna."]

@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Oblicz $\\lim_{x\\to9}\\frac{\\sqrt{x}-3}{x-9}$."
+task = 'Oblicz granicę $\lim_{x\to9}\frac{\sqrt{x}-3}{x-9}$.'
 steps = ["Mnożę górę i dół przez $\\sqrt{x}+3$. U góry dostaję $x-9$.", "Dla $x\\ne9$ zostaje $1/(\\sqrt{x}+3)$.", "Podstawiam 9 i dostaję $1/6$."]
 answer = "$\\frac{1}{6}$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["$0/0$ nie jest wynikiem.", "Granica może istnieć, choć funkcja w punkcie nie jest określona."]
 
 [[exercises]]
-content = "Oblicz $\\lim_{x\\to4}(x^2-16)/(x-4)$."
+content = 'Oblicz granicę $\lim_{x\to4}\frac{x^2-16}{x-4}$.'
 kind = "liczba"
 answer = "$8$"
 steps = ["Rozkładam licznik na $(x-4)(x+4)$.", "Zostaje $x+4$, więc granica wynosi 8."]
 trap = false
 
 [[exercises]]
-content = "Oblicz $\\lim_{x\\to1}(x^3-1)/(x-1)$."
+content = 'Oblicz granicę $\lim_{x\to1}\frac{x^3-1}{x-1}$.'
 kind = "liczba"
 answer = "$3$"
 steps = ["Po skróceniu mam $x^2+x+1$.", "Podstawiam 1 i mam 3."]
 trap = false
 
 [[exercises]]
-content = "Oblicz $\\lim_{x\\to0}\\frac{\\sqrt{4+x}-2}{x}$."
+content = 'Oblicz granicę $\lim_{x\to0}\frac{\sqrt{4+x}-2}{x}$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
 steps = ["Po pomnożeniu przez sprzężenie i skróceniu mam $1/(\\sqrt{4+x}+2)$.", "Granica to $1/4$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz $\\lim_{x\\to+\\infty}\\frac{3x^2-2}{2x^2+x}$."
+content = 'Oblicz granicę $\lim_{x\to+\infty}\frac{3x^2-2}{2x^2+x}$.'
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
 steps = ["Dzielę przez $x^2$.", "W $(3-2/x^2)/(2+1/x)$ składniki $2/x^2$ i $1/x$ dążą do zera. Mam $3/2$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz $\\lim_{x\\to-\\infty}\\sqrt{x^2}/x$."
+content = 'Oblicz granicę $\lim_{x\to-\infty}\frac{\sqrt{x^2}}{x}$.'
 kind = "liczba"
 answer = "$-1$"
 steps = ["Pierwiastek to $\\lvert x\\rvert$.", "Dla ujemnych $x$ mam $-x/x=-1$."]

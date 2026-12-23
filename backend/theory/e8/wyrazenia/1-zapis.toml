@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "W każdym z 5 pudełek było po $x$ kredek. Do każdego dokładam 2. Ile mam razem dla $x=6$?"
+task = 'Mam 5 pudełek, a w każdym jest $x$ kredek. Do każdego pudełka dokładam 2 kredki. Ile kredek mam razem, jeśli $x=6$?'
 steps = ["W jednym mam $x+2$.", "W pięciu $5(x+2)=5\\cdot8=40$."]
 answer = "$40$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["W $3x+2$ dwójkę dodaję tylko raz.", "Wyrazy $x$ i $x^2$ liczę osobno."]
 
 [[exercises]]
-content = "Oblicz $4x+7$ dla $x=3$."
+content = 'Oblicz $4x+7$, jeśli $x=3$.'
 kind = "liczba"
 answer = "$19$"
 steps = ["Podstawiam $4\\cdot3+7$.", "Dodaję $12+7=19$."]
 trap = false
 
 [[exercises]]
-content = "Podaj współczynnik przy $a$ w $7a+2-3a$."
+content = 'Uprość wyrażenie $7a+2-3a$. Jaka liczba stoi teraz przy $a$?'
 kind = "liczba"
 answer = "$4$"
 steps = ["Zbieram tylko wyrazy z $a$.", "$7-3=4$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz $2a+b$ dla $a=5,b=8$."
+content = 'Oblicz $2a+b$, jeśli $a=5$ i $b=8$.'
 kind = "liczba"
 answer = "$18$"
 steps = ["Podwajam 5.", "$10+8=18$."]
 trap = false
 
 [[exercises]]
-content = "Trzy kolejne liczby zaczynają się od $n=9$. Oblicz sumę."
+content = 'Mam trzy kolejne liczby: $n$, $n+1$ i $n+2$. Oblicz ich sumę, jeśli $n=9$.'
 kind = "liczba"
 answer = "$30$"
 steps = ["Zapisuję $n+(n+1)+(n+2)$.", "$3n+3=27+3=30$."]
 trap = false
 
 [[exercises]]
-content = "Od potrojonej liczby 8 odejmij 5."
+content = 'Pomnóż liczbę 8 przez 3, a potem odejmij 5. Ile wychodzi?'
 kind = "liczba"
 answer = "$19$"
 steps = ["Najpierw potrajam samo 8.", "$24-5=19$."]

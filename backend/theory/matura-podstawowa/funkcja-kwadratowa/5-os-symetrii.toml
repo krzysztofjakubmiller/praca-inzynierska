@@ -41,7 +41,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Osią symetrii paraboli jest prosta $x=3$, a jednym z miejsc zerowych jest $-1$. Znajdź drugie miejsce zerowe.'
+task = 'Oś symetrii paraboli to prosta $x=3$. Jedno miejsce zerowe to $-1$. Podaj drugie miejsce zerowe.'
 steps = [
   'Od $-1$ do $3$ jest $4$.',
   'Po drugiej stronie osi: $3+4=7$.',
@@ -61,25 +61,25 @@ items = [
 ]
 
 [[exercises]]
-content = 'Miejscami zerowymi funkcji kwadratowej są $-2$ i $8$. Podaj pierwszą współrzędną wierzchołka jej wykresu.'
+content = 'Funkcja kwadratowa ma miejsca zerowe $-2$ i $8$. Ile wynosi pierwsza współrzędna wierzchołka jej wykresu?'
 kind = "liczba"
 answer = '$3$'
 steps = ['Wierzchołek leży w połowie: $\dfrac{-2+8}{2}=3$.']
 
 [[exercises]]
-content = 'Wierzchołek paraboli ma pierwszą współrzędną $-1$, a jedno z miejsc zerowych to $4$. Podaj drugie miejsce zerowe.'
+content = 'Wierzchołek paraboli ma pierwszą współrzędną $-1$. Jedno miejsce zerowe to $4$. Podaj drugie miejsce zerowe.'
 kind = "liczba"
 answer = '$-6$'
 steps = ['Od $-1$ do $4$ jest $5$.', '$-1-5=-6$']
 
 [[exercises]]
-content = 'Funkcja kwadratowa $f$ spełnia warunek $f(2)=f(10)$. Osią symetrii jej wykresu jest prosta $x=p$. Podaj $p$.'
+content = 'Funkcja kwadratowa ma taką samą wartość dla $x=2$ i dla $x=10$. Jej oś symetrii to prosta $x=p$. Ile wynosi $p$?'
 kind = "liczba"
 answer = '$6$'
 steps = ['Równe wartości, więc oś jest w połowie: $\dfrac{2+10}{2}=6$.']
 
 [[exercises]]
-content = 'Osią symetrii wykresu funkcji kwadratowej $f$ jest prosta $x=5$ i $f(1)=7$. Podaj $f(9)$.'
+content = 'Oś symetrii wykresu funkcji kwadratowej $f$ to prosta $x=5$. Wiadomo, że $f(1)=7$. Ile wynosi $f(9)$?'
 kind = "liczba"
 answer = '$7$'
 steps = [
@@ -88,7 +88,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Największa wartość funkcji kwadratowej $f$ jest dla $x=-2$, a $f(3)=0$. Podaj drugie miejsce zerowe.'
+content = 'Funkcja kwadratowa ma największą wartość dla $x=-2$. Jedno jej miejsce zerowe to $3$. Podaj drugie miejsce zerowe.'
 kind = "liczba"
 answer = '$-7$'
 trap = true

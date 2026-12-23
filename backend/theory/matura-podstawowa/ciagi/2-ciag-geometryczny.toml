@@ -59,7 +59,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz iloraz ciągu geometrycznego $48, 24, 12, 6, \ldots$'
+content = 'Oblicz iloraz $q$ ciągu geometrycznego $48, 24, 12, 6, \ldots$'
 kind = "liczba"
 answer = '$\dfrac12$'
 steps = [
@@ -67,7 +67,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Liczby $4$, $x$, $25$ są w podanej kolejności kolejnymi wyrazami ciągu geometrycznego o wyrazach dodatnich. Oblicz $x$.'
+content = 'Liczby $4$, $x$, $25$ to trzy kolejne wyrazy ciągu geometrycznego. Wszystkie wyrazy są dodatnie. Oblicz $x$.'
 kind = "wartosci"
 answer = '$x=10$'
 steps = [
@@ -76,7 +76,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz sumę pięciu początkowych wyrazów ciągu geometrycznego $1, 3, 9, \ldots$'
+content = 'Oblicz sumę pierwszych pięciu wyrazów ciągu geometrycznego $1, 3, 9, \ldots$'
 kind = "liczba"
 answer = '$121$'
 steps = [
@@ -85,7 +85,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'W ciągu geometrycznym $a_1=2$ i $a_3=18$. Podaj wszystkie możliwe wartości $q$.'
+content = 'Ciąg geometryczny ma $a_1=2$ i $a_3=18$. Ile może wynosić $q$? Podaj wszystkie możliwości.'
 kind = "wartosci"
 answer = '$q=-3$, $q=3$'
 trap = true

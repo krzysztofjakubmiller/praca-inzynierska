@@ -52,7 +52,7 @@ steps = ["W 94 mieści się sześć piętnastek. Zostaje 4.", "Spisuję 5 i dzie
 trap = false
 
 [[exercises]]
-content = "Podaj resztę z dzielenia 743 przez 6."
+content = 'Podziel 743 przez 6. Jaka zostaje reszta?'
 kind = "liczba"
 answer = "$5$"
 steps = ["Po 7 mam resztę 1, po 14 resztę 2.", "Z 23 odejmuję 18. Zostaje 5."]

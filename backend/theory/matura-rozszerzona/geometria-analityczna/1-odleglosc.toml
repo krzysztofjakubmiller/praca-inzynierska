@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Ile punktów wspólnych mają $(x-1)^2+(y+2)^2=9$ i $3x+4y-10=0$?"
+task = 'Dany jest okrąg $(x-1)^2+(y+2)^2=9$ i prosta $3x+4y-10=0$. Ile mają punktów wspólnych?'
 steps = ["Odczytuję środek $(1,-2)$ i promień 3.", "Liczę odległość $\\lvert3-8-10\\rvert/5=3$.", "To styczna, więc punkt jest jeden."]
 answer = "$1$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["W równaniu okręgu po prawej mam kwadrat promienia.", "W liczniku biorę wartość bezwzględną całej sumy."]
 
 [[exercises]]
-content = "Oblicz odległość $(2,1)$ od $3x+4y=0$."
+content = 'Oblicz odległość punktu $(2,1)$ od prostej $3x+4y=0$.'
 kind = "liczba"
 answer = "$2$"
 steps = ["W liczniku mam 10.", "Dzielę przez 5 i mam 2."]
 trap = false
 
 [[exercises]]
-content = "Podaj promień okręgu o środku $(-3,4)$ stycznego do $x=5$."
+content = 'Okrąg ma środek $(-3,4)$ i jest styczny do prostej $x=5$. Oblicz jego promień.'
 kind = "liczba"
 answer = "$8$"
 steps = ["Mierzę odległość poziomą.", "$5-(-3)=8$."]
 trap = false
 
 [[exercises]]
-content = "Ile punktów wspólnych mają $x^2+y^2=25$ i $y=3$?"
+content = 'Dany jest okrąg $x^2+y^2=25$ i prosta $y=3$. Ile mają punktów wspólnych?'
 kind = "liczba"
 answer = "$2$"
 steps = ["$d=3$, $r=5$.", "$3<5$, więc są dwa."]
 trap = false
 
 [[exercises]]
-content = "Podaj długość cięciwy w okręgu o promieniu 5 odległej od środka o 4."
+content = 'Okrąg ma promień 5. Cięciwa leży w odległości 4 od środka okręgu. Oblicz długość tej cięciwy.'
 kind = "liczba"
 answer = "$6$"
 steps = ["Prostopadła ze środka dzieli cięciwę na połowy.", "Podwajam $\\sqrt{25-16}=3$ i mam 6."]
 trap = false
 
 [[exercises]]
-content = "Ile punktów wspólnych mają $x^2+y^2=16$ i $x=-5$?"
+content = 'Dany jest okrąg $x^2+y^2=16$ i prosta $x=-5$. Ile mają punktów wspólnych?'
 kind = "liczba"
 answer = "$0$"
 steps = ["Promień to 4, odległość wynosi 5.", "Prosta omija okrąg. Mam 0 punktów."]

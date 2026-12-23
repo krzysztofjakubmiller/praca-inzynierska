@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Podaj setną cyfrę po przecinku w $5:12$."
+task = 'Dzielę $5:12$ i zapisuję wynik po przecinku. Jaka cyfra stoi na setnym miejscu po przecinku?'
 steps = ["Z tabeli odczytuję $0{,}41(6)$. Nawias obejmuje tylko szóstkę.", "Od trzeciego miejsca pojawia się sama szóstka, więc wpisuję 6."]
 answer = "$6$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["W $0{,}(037)$ zero należy do okresu.", "Zaokrąglając do setnych, patrzę na trzecią cyfrę po przecinku."]
 
 [[exercises]]
-content = "Jaka jest trzecia cyfra po przecinku w $2:11$?"
+content = 'Dzielę $2:11$ i zapisuję wynik po przecinku. Jaka cyfra stoi na trzecim miejscu po przecinku?'
 kind = "liczba"
 answer = "$1$"
 steps = ["Dzielę 20 przez 11, zostaje 9. Dzielę 90 przez 11, zostaje 2.", "Mam $0{,}(18)$, więc wraca 1."]
 trap = false
 
 [[exercises]]
-content = "Podaj długość najkrótszego okresu $0{,}16(204)$."
+content = 'W liczbie $0{,}16(204)$ cyfry w nawiasie powtarzają się bez końca. Z ilu cyfr składa się ten okres?'
 kind = "liczba"
 answer = "$3$"
 steps = ["Pomijam 16.", "W nawiasie są trzy różne cyfry."]
 trap = false
 
 [[exercises]]
-content = "Podaj 25. cyfrę po przecinku w $0{,}(385)$."
+content = 'W liczbie $0{,}(385)$ cyfry w nawiasie powtarzają się bez końca. Jaka cyfra stoi na 25. miejscu po przecinku?'
 kind = "liczba"
 answer = "$3$"
 steps = ["$25=8\\cdot3+1$.", "Wracam do pierwszej cyfry, czyli 3."]
 trap = false
 
 [[exercises]]
-content = "Zaokrąglij $1{,}2(67)$ do setnych."
+content = 'Zaokrąglij $1{,}2(67)$ do części setnych.'
 kind = "liczba"
-answer = "$\\frac{127}{100}$"
+answer = '$1{,}27$'
 steps = ["Czytam początek $1{,}267$.", "Siódemka podnosi szóstkę do 7. Mam $1{,}27$."]
 trap = false
 
 [[exercises]]
-content = "Podaj 42. cyfrę po przecinku w $0{,}1(304)$."
+content = 'W liczbie $0{,}1(304)$ cyfry w nawiasie powtarzają się bez końca. Jaka cyfra stoi na 42. miejscu po przecinku?'
 kind = "liczba"
 answer = "$0$"
 steps = ["Odejmuję jedną cyfrę przed okresem. Mam 41.", "$41=13\\cdot3+2$. Druga cyfra to 0."]

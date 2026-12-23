@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Losuję równomiernie jedną z osób z tabeli. Znam już informację o spóźnieniu tej osoby. Jaka jest szansa, że jechała autobusem?"
+task = 'Losuję jedną osobę z tabeli wyżej. Wiem już, że ta osoba się spóźniła. Jakie jest prawdopodobieństwo, że jechała autobusem?'
 steps = ["Zostawiam kolumnę z 10 spóźnieniami.", "W niej 8 osób jechało autobusem. Mam $8/10=4/5$."]
 answer = "$\\frac{4}{5}$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Odwrócenie warunku zwykle zmienia wynik.", "Niezależność sprawdzam równością $P(A\\cap B)=P(A)P(B)$."]
 
 [[exercises]]
-content = "Rzucam uczciwą kostką. Wynik jest parzysty. Podaj prawdopodobieństwo szóstki."
+content = 'Rzucam kostką i wiem, że wypadła liczba parzysta. Jakie jest prawdopodobieństwo, że to szóstka?'
 kind = "liczba"
 answer = "$\\frac{1}{3}$"
 steps = ["Zostają 2, 4, 6.", "Pasuje jeden z trzech wyników."]
 trap = false
 
 [[exercises]]
-content = "Dla $P(B)=0{,}6$ i $P(A\\cap B)=0{,}15$ oblicz $P(A\\mid B)$."
+content = 'Wiadomo, że $P(B)=0{,}6$ i $P(A\cap B)=0{,}15$. Oblicz $P(A\mid B)$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
 steps = ["Dzielę przez $0{,}6$.", "$15/60=1/4$."]
 trap = false
 
 [[exercises]]
-content = "Dla niezależnych zdarzeń o szansach $1/2$ i $2/5$ oblicz szansę zajścia obu."
+content = 'Zdarzenia $A$ i $B$ są niezależne. $P(A)=\frac12$, a $P(B)=\frac25$. Jakie jest prawdopodobieństwo, że zajdą oba?'
 kind = "liczba"
 answer = "$\\frac{1}{5}$"
 steps = ["Mnożę prawdopodobieństwa.", "$\\frac12\\cdot\\frac25=\\frac15$."]
 trap = false
 
 [[exercises]]
-content = "Rzucam dwiema uczciwymi kostkami. Suma wynosi 5. Podaj prawdopodobieństwo jedynki na pierwszej."
+content = 'Rzucam dwiema kostkami i wiem, że suma oczek to 5. Jakie jest prawdopodobieństwo, że na pierwszej kostce jest 1?'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
 steps = ["Pierwsza może pokazać 1, 2, 3 albo 4. Druga jest wtedy ustalona.", "Pasuje jedna para z czterech."]
 trap = false
 
 [[exercises]]
-content = "Z 30 osób 12 pływa, 10 biega, 6 robi jedno i drugie. Losuję spośród pływających. Podaj prawdopodobieństwo biegania."
+content = 'W grupie jest 30 osób. Pływa 12 osób, biega 10 osób, a 6 osób robi jedno i drugie. Losuję jedną osobę z tych, które pływają. Jakie jest prawdopodobieństwo, że ta osoba też biega?'
 kind = "liczba"
 answer = "$\\frac{1}{2}$"
 steps = ["Biorę 12 pływających, choć biega 10.", "Dzielę $6:12=1/2$."]

@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Oblicz sumę kwadratów pierwiastków $2x^2-10x+8=0$."
+task = 'Równanie $2x^2-10x+8=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $x_1^2+x_2^2$.'
 steps = ["Mam $\\Delta=36$, $S=5$, $P=4$.", "Rozwijam kwadrat sumy i odejmuję dwa iloczyny. $25-8=17$."]
 answer = "$17$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Przy sumie odwracam znak współczynnika $b$.", "Dodatni iloczyn może oznaczać dwa ujemne pierwiastki."]
 
 [[exercises]]
-content = "Podaj sumę pierwiastków $3x^2+9x+6=0$."
+content = 'Równanie $3x^2+9x+6=0$ ma dwa rozwiązania. Oblicz ich sumę.'
 kind = "liczba"
 answer = "$-3$"
 steps = ["$\\Delta=9$.", "$S=-9/3=-3$."]
 trap = false
 
 [[exercises]]
-content = "Podaj iloczyn pierwiastków $2x^2-x-3=0$."
+content = 'Równanie $2x^2-x-3=0$ ma dwa rozwiązania. Oblicz ich iloczyn.'
 kind = "liczba"
 answer = "$-\\frac{3}{2}$"
 steps = ["$\\Delta=25$.", "$P=-3/2$."]
 trap = false
 
 [[exercises]]
-content = "Oblicz kwadrat różnicy pierwiastków $x^2-7x+10=0$."
+content = 'Równanie $x^2-7x+10=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $(x_1-x_2)^2$.'
 kind = "liczba"
 answer = "$9$"
 steps = ["$\\Delta=9$, $S=7$, $P=10$.", "$49-40=9$."]
 trap = false
 
 [[exercises]]
-content = "Dla $x^2-6x+8=0$ oblicz sumę odwrotności pierwiastków."
+content = 'Równanie $x^2-6x+8=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $\frac1{x_1}+\frac1{x_2}$.'
 kind = "liczba"
 answer = "$\\frac{3}{4}$"
 steps = ["$\\Delta=4$, $P=8$ jest niezerowe.", "$S/P=6/8=3/4$."]
 trap = false
 
 [[exercises]]
-content = "Dla ilu całkowitych $m$ równanie $x^2-mx+4=0$ ma dwa różne dodatnie pierwiastki, gdy $-6\\le m\\le6$?"
+content = 'Liczba $m$ jest całkowita i $-6\le m\le6$. Dla ilu takich $m$ równanie $x^2-mx+4=0$ ma dwa różne rozwiązania i oba są dodatnie?'
 kind = "liczba"
 answer = "$2$"
 steps = ["Potrzebuję $m^2>16$ i $m>0$, bo iloczyn już jest dodatni.", "Zostają 5 i 6."]

@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Trapez równoramienny ma przy dłuższej podstawie kąt 57°. Ile stopni ma kąt przy krótszej?"
+task = 'W trapezie równoramiennym kąt przy dłuższej podstawie ma 57°. Ile stopni ma kąt przy krótszej podstawie?'
 steps = ["Wybieram to samo ramię i odejmuję $180-57=123$.", "Oba kąty przy krótszej podstawie są równe, więc każdy ma 123°."]
 answer = "$123$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Najpierw sprawdzam równoległość.", "W zwykłym trapezie kąty przy jednej podstawie mogą być różne. W ćwiczeniach wpisuję liczbę stopni."]
 
 [[exercises]]
-content = "Podaj wynik w stopniach. W trapezie przy jednym ramieniu jest kąt 71°. Podaj drugi przy tym ramieniu."
+content = 'Przy jednym ramieniu trapezu leżą dwa kąty. Jeden ma 71°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$109$"
 steps = ["Razem dają 180°.", "$180-71=109$."]
 trap = false
 
 [[exercises]]
-content = "Podaj wynik w stopniach. Równoległobok ma kąt 115°. Znajdź przeciwległy."
+content = 'Jeden kąt równoległoboku ma 115°. Ile stopni ma kąt naprzeciwko niego?'
 kind = "liczba"
 answer = "$115$"
 steps = ["Sąsiedni ma 65°.", "Następny ma $180-65=115$°."]
 trap = false
 
 [[exercises]]
-content = "Podaj wynik w stopniach. Kąt naprzemianległy do szukanego przy dwóch równoległych ma 42°. Znajdź szukany."
+content = 'Dwie proste równoległe przecina trzecia prosta. Jeden z kątów naprzemianległych ma 42°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$42$"
 steps = ["Rozpoznaję literę Z.", "Przenoszę 42°."]
 trap = false
 
 [[exercises]]
-content = "Podaj wynik w stopniach. W równoległoboku jeden kąt jest dwa razy większy od sąsiedniego. Podaj mniejszy."
+content = 'W równoległoboku jeden kąt jest dwa razy większy od kąta obok niego. Ile stopni ma mniejszy z tych kątów?'
 kind = "liczba"
 answer = "$60$"
 steps = ["$x+2x=180$.", "Dzielę przez 3 i mam 60°."]
 trap = false
 
 [[exercises]]
-content = "Podaj wynik w stopniach. Przekątna prostokąta tworzy z dłuższym bokiem kąt 25°. Jaki kąt ostry tworzy z krótszym?"
+content = 'Przekątna prostokąta tworzy z dłuższym bokiem kąt 25°. Ile stopni ma kąt między tą przekątną a krótszym bokiem?'
 kind = "liczba"
 answer = "$65$"
 steps = ["Te boki są prostopadłe.", "Do 90° brakuje 65°."]

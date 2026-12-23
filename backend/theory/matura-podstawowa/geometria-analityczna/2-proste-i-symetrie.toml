@@ -22,7 +22,7 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Wyznacz prostą prostopadłą do $y=3x-2$, przechodzącą przez punkt $(3; 1)$.'
+task = 'Prosta jest prostopadła do prostej $y=3x-2$ i przechodzi przez punkt $(3; 1)$. Zapisz jej wzór w postaci $y=ax+b$.'
 steps = [
   '$a=-\dfrac13$, bo $3\cdot\left(-\dfrac13\right)=-1$.',
   '$1=-\dfrac13\cdot3+b$, więc $b=2$.',
@@ -63,7 +63,7 @@ items = [
 ]
 
 [[exercises]]
-content = 'Wyznacz prostą równoległą do $y=-2x+5$, przechodzącą przez punkt $(1; 4)$.'
+content = 'Prosta jest równoległa do prostej $y=-2x+5$ i przechodzi przez punkt $(1; 4)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=-2x+6$'
 steps = [
@@ -72,7 +72,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz prostą prostopadłą do $y=\dfrac12x$, przechodzącą przez punkt $(2; 3)$.'
+content = 'Prosta jest prostopadła do prostej $y=\dfrac12x$ i przechodzi przez punkt $(2; 3)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=-2x+7$'
 trap = true
@@ -82,7 +82,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Podaj punkt symetryczny do $(-3; 4)$ względem osi $x$.'
+content = 'Punkt $(-3; 4)$ odbijamy symetrycznie względem osi $x$. Podaj współrzędne nowego punktu.'
 kind = "punkt"
 answer = '$(-3; -4)$'
 steps = [
@@ -90,7 +90,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Wyznacz punkt przecięcia prostych $y=3x-1$ i $y=x+5$.'
+content = 'W jakim punkcie przecinają się proste $y=3x-1$ i $y=x+5$?'
 kind = "punkt"
 answer = '$(3; 8)$'
 steps = [
@@ -99,7 +99,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Dla jakiego $m$ proste $y=(m+1)x+2$ i $y=4x-3$ są równoległe?'
+content = 'Proste $y=(m+1)x+2$ i $y=4x-3$ są równoległe. Oblicz $m$.'
 kind = "wartosci"
 answer = '$m=3$'
 steps = [

@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Przekrój osiowy ma obwód 32 i podstawę 12. Podaj pole przekroju."
+task = 'Przekrój osiowy stożka to trójkąt o podstawie 12 i obwodzie 32. Oblicz jego pole.'
 steps = ["Mam $r=6$, a $l=(32-12)/2=10$.", "Liczę $H=\\sqrt{100-36}=8$.", "Pole to $6\\cdot8=48$."]
 answer = "$48$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Pole przekroju nie zawiera czynnika $\\pi$ z pola koła.", "W połowie przekroju mam promień, w całym średnicę."]
 
 [[exercises]]
-content = "Oblicz obwód przekroju osiowego dla $r=5,l=13$."
+content = 'Stożek ma promień podstawy 5 i tworzącą 13. Oblicz obwód jego przekroju osiowego.'
 kind = "liczba"
 answer = "$36$"
 steps = ["Podstawa ma 10.", "Dwa ramiona mają razem 26. Mam 36."]
 trap = false
 
 [[exercises]]
-content = "Średnica podstawy stożka wynosi 16, tworząca 17. Oblicz wysokość."
+content = 'Stożek ma średnicę podstawy 16 i tworzącą 17. Oblicz jego wysokość.'
 kind = "liczba"
 answer = "$15$"
 steps = ["Biorę połowę średnicy, czyli 8.", "$\\sqrt{289-64}=15$."]
 trap = false
 
 [[exercises]]
-content = "Dla $r=3,H=4$ oblicz sinus połowy kąta rozwarcia."
+content = 'Stożek ma promień podstawy 3 i wysokość 4. Oblicz sinus połowy kąta rozwarcia.'
 kind = "liczba"
 answer = "$\\frac{3}{5}$"
 steps = ["Tworząca ma 5.", "Dzielę promień przez 5 i mam $3/5$."]
 trap = false
 
 [[exercises]]
-content = "Pole przekroju osiowego wynosi 60, wysokość 10. Podaj średnicę podstawy."
+content = 'Przekrój osiowy stożka ma pole 60, a wysokość stożka to 10. Oblicz średnicę podstawy.'
 kind = "liczba"
 answer = "$12$"
 steps = ["$r=60:10=6$.", "Podwajam i mam 12."]
 trap = false
 
 [[exercises]]
-content = "Kąt rozwarcia stożka wynosi 60°, a tworząca 12. Podaj promień."
+content = 'Stożek ma kąt rozwarcia 60° i tworzącą 12. Oblicz promień podstawy.'
 kind = "liczba"
 answer = "$6$"
 steps = ["W połówce trójkąta mam 30°.", "$r=12\\sin30°=6$."]

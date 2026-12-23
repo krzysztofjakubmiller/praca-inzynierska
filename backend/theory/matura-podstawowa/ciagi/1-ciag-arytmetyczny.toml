@@ -68,7 +68,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Oblicz sumę dziesięciu początkowych wyrazów ciągu arytmetycznego $3, 7, 11, \ldots$'
+content = 'Oblicz sumę pierwszych dziesięciu wyrazów ciągu arytmetycznego $3, 7, 11, \ldots$'
 kind = "liczba"
 answer = '$210$'
 steps = [
@@ -77,7 +77,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Liczby $x-1$, $6$, $2x+1$ są w podanej kolejności kolejnymi wyrazami ciągu arytmetycznego. Oblicz $x$.'
+content = 'Liczby $x-1$, $6$, $2x+1$ to trzy kolejne wyrazy ciągu arytmetycznego. Oblicz $x$.'
 kind = "wartosci"
 answer = '$x=4$'
 steps = [
@@ -86,7 +86,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Ciąg arytmetyczny ma $a_1=2$ i $r=3$. Który wyraz jest równy $50$?'
+content = 'Ciąg arytmetyczny ma $a_1=2$ i $r=3$. Jeden z jego wyrazów to $50$. Który to wyraz? Podaj jego numer.'
 kind = "liczba"
 answer = '$17$'
 trap = true

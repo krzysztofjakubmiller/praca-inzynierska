@@ -18,7 +18,7 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = "Rzucam dwa razy uczciwą monetą. Jakie jest prawdopodobieństwo dokładnie jednego orła?"
+task = 'Rzucam dwa razy monetą. Jakie jest prawdopodobieństwo, że orzeł wypadnie dokładnie raz?'
 steps = ["Zaznaczam OR i RO.", "Mam dwa pola z czterech. $2:4=\\frac12$."]
 answer = "$\\frac{1}{2}$"
 
@@ -31,35 +31,35 @@ type = "lista"
 items = ["Kolejność rzutów rozróżnia OR i RO.", "„Co najmniej jeden” obejmuje również dwa."]
 
 [[exercises]]
-content = "Mam 3 koszulki i 4 pary spodni. Ile różnych zestawów mogę założyć?"
+content = 'Mam 3 koszulki i 4 pary spodni. Zakładam jedną koszulkę i jedną parę spodni. Na ile sposobów mogę się ubrać?'
 kind = "liczba"
 answer = "$12$"
 steps = ["Do każdej koszulki pasują 4 pary.", "$3\\cdot4=12$."]
 trap = false
 
 [[exercises]]
-content = "Losuję jedną z 8 jednakowych kul, w tym 3 białe. Podaj prawdopodobieństwo na białą."
+content = 'W pudełku jest 8 kul, w tym 3 białe. Losuję jedną kulę. Jakie jest prawdopodobieństwo, że będzie biała?'
 kind = "liczba"
 answer = "$\\frac{3}{8}$"
 steps = ["Pasują 3 kule.", "Dzielę przez 8 i mam $\\frac38$."]
 trap = false
 
 [[exercises]]
-content = "Rzucam uczciwą kostką sześcienną. Podaj prawdopodobieństwo wyniku większego niż 4."
+content = 'Rzucam kostką do gry. Jakie jest prawdopodobieństwo, że wypadnie więcej niż 4 oczka?'
 kind = "liczba"
 answer = "$\\frac{1}{3}$"
 steps = ["Pasują 5 i 6.", "$\\frac26=\\frac13$."]
 trap = false
 
 [[exercises]]
-content = "Ile dwucyfrowych liczb ułożę z cyfr 1, 2, 3 bez powtarzania?"
+content = 'Układam liczby dwucyfrowe z cyfr 1, 2 i 3. W jednej liczbie cyfry nie mogą się powtarzać. Ile różnych liczb mogę ułożyć?'
 kind = "liczba"
 answer = "$6$"
 steps = ["Pierwszą wybieram na 3 sposoby, drugą na 2.", "$3\\cdot2=6$."]
 trap = false
 
 [[exercises]]
-content = "Rzucam dwukrotnie uczciwą monetą. Podaj prawdopodobieństwo co najmniej jednej reszki."
+content = 'Rzucam dwa razy monetą. Jakie jest prawdopodobieństwo, że reszka wypadnie co najmniej raz?'
 kind = "liczba"
 answer = "$\\frac{3}{4}$"
 steps = ["Odpada tylko OO.", "Zostają trzy z czterech pól."]
