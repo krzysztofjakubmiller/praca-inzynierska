@@ -69,3 +69,12 @@ it('szuka bez polskich znaków i po nazwie tematu', async () => {
   await wrapper.find('input').setValue('xyz')
   expect(wrapper.text()).toContain('Nie ma takiej notatki.')
 })
+
+it('przy E8 daje na początek ćwiczenia z liczenia, które też da się wyszukać', async () => {
+  const wrapper = await show('e8', [{ topic: 'ulamki', notes: [note('okres', 'Okres')] }])
+  expect(groups(wrapper)[0]).toBe('Ćwiczenia')
+
+  await wrapper.find('input').setValue('tablicz')
+  expect(wrapper.findAll('.notes__name').map((name) => name.text())).toEqual(['Tabliczka mnożenia'])
+  expect(groups(await show('matura-podstawowa', []))).not.toContain('Ćwiczenia')
+})

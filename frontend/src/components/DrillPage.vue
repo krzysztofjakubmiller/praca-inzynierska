@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import AppIcon from '@/components/AppIcon.vue'
-import StationMarker from '@/components/landing/StationMarker.vue'
-import { EXAMS } from '@/config/exams'
 
-// Wspólna rama krótkich ćwiczeń z E8: działania pisemne i tabliczka mnożenia.
+// Wspólna rama krótkich ćwiczeń z E8: działania pisemne i tabliczka mnożenia. Wchodzi się do nich
+// z notatek, więc tam prowadzi powrót.
 defineProps<{ title: string; lead: string }>()
-
-const exam = EXAMS.find((item) => item.id === 'e8')!
 </script>
 
 <template>
   <div class="drill">
     <header class="drill__top app-bar">
-      <RouterLink class="drill__back" to="/e8">
+      <RouterLink class="drill__back" to="/e8/teoria">
         <AppIcon name="chevron-left" class="drill__chevron" />
-        <StationMarker :shape="exam.solid" class="drill__marker" />
-        <span>{{ exam.name }}</span>
+        <span>Notatki</span>
       </RouterLink>
     </header>
     <main class="drill__main">
@@ -28,8 +24,6 @@ const exam = EXAMS.find((item) => item.id === 'e8')!
 
 <style scoped>
 .drill {
-  --marker-fill: var(--exam-e8);
-
   min-height: 100svh;
 }
 
@@ -61,10 +55,6 @@ const exam = EXAMS.find((item) => item.id === 'e8')!
 .drill__chevron {
   width: 1.25rem;
   height: 1.25rem;
-}
-
-.drill__marker {
-  font-size: 1.1rem;
 }
 
 .drill__main {

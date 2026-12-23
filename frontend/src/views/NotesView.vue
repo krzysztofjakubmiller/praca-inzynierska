@@ -46,6 +46,11 @@ function plain(text: string) {
   return text.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/\p{M}/gu, '')
 }
 
+const DRILLS = [
+  { name: 'Tabliczka mnożenia', to: { name: 'times-table' } },
+  { name: 'Działania pisemne', to: { name: 'written-calculation' } },
+]
+
 const groups = computed<Group[]>(() => {
   const examples = (topics.value ?? []).flatMap(({ topic, notes }) => {
     const open = notes.filter((note) => note.open)
@@ -103,6 +108,11 @@ const shown = computed(() => {
     .filter((group) => group.topics.length)
 })
 
+const drills = computed(() => {
+  const wanted = plain(search.value.trim())
+  return props.exam === 'e8' ? DRILLS.filter((drill) => plain(drill.name).includes(wanted)) : []
+})
+
 watch(() => props.exam, load, { immediate: true })
 </script>
 
@@ -151,8 +161,25 @@ watch(() => props.exam, load, { immediate: true })
           placeholder="Szukaj, np. ułamki"
           aria-label="Szukaj notatki"
         />
-        <p v-if="!shown.length" class="notes__lead" role="status">Nie ma takiej notatki.</p>
+        <p v-if="!shown.length && !drills.length" class="notes__lead" role="status">Nie ma takiej notatki.</p>
         <div class="notes__groups">
+          <section
+            v-if="drills.length"
+            class="notes__group"
+            :style="{ '--notes-line': 'var(--marker-fill)' }"
+          >
+            <h2 class="notes__line">Ćwiczenia</h2>
+            <p class="notes__hint">Liczenie bez kalkulatora.</p>
+            <ol class="notes__stations">
+              <li v-for="drill in drills" :key="drill.name" class="notes__station">
+                <RouterLink class="notes__note" :to="drill.to">
+                  <span class="notes__dot" />
+                  <span class="notes__name">{{ drill.name }}</span>
+                  <span v-if="!profile" class="notes__count">po zalogowaniu</span>
+                </RouterLink>
+              </li>
+            </ol>
+          </section>
           <section
             v-for="group in shown"
             :key="group.name"

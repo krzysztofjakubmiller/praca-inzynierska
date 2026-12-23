@@ -235,6 +235,13 @@ function print(grayscale: boolean, practice = false) {
               Dalej: {{ current.next.title }}
             </RouterLink>
             <RouterLink
+              v-if="exam === 'e8' && note === 'dzialania-pisemne'"
+              class="button button--quiet"
+              :to="{ name: 'written-calculation' }"
+            >
+              Ćwicz działania pisemne
+            </RouterLink>
+            <RouterLink
               v-if="onMap"
               class="button button--quiet"
               :to="{ name: 'practice-topic', params: { exam, topic } }"
