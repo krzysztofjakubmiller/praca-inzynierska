@@ -74,6 +74,8 @@ const tasks = computed(() =>
 const ranking = computed(() =>
   analysis.value ? rankTopics(analysis.value, tasks.value, olderWeight.value) : [],
 )
+// Przy zerowej wadze i samych starszych latach żaden temat nie ma punktów, stąd 1 zamiast zera.
+const topShare = computed(() => ranking.value[0]?.share || 1)
 const sheets = computed(() => sheetsOf(tasks.value))
 const points = computed(() => tasks.value.reduce((sum, task) => sum + task.points, 0))
 
@@ -101,6 +103,11 @@ function sheetLabel(sheet: Sheet) {
 }
 
 const decimal = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const percent = new Intl.NumberFormat('pl-PL', {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
 
 function toggle<T>(set: Set<T>, value: T) {
   const next = new Set(set)
@@ -221,15 +228,23 @@ function toggle<T>(set: Set<T>, value: T) {
 
           <section class="analysis__card" aria-labelledby="ranking-title">
             <h2 id="ranking-title" class="analysis__card-title">Ranking tematów</h2>
-            <p class="analysis__card-note">Najbardziej opłacalny temat ma 10.</p>
+            <p class="analysis__card-note">
+              Jaki procent punktów z wybranych arkuszy daje każdy temat<template
+                v-if="olderYears.length"
+                >, nowsze lata liczone mocniej</template
+              >.
+            </p>
             <ol class="ranking">
               <li v-for="(topic, index) in ranking" :key="topic.id" class="ranking__row">
                 <span class="ranking__place">{{ index + 1 }}</span>
                 <span class="ranking__name">{{ topic.name }}</span>
                 <span class="ranking__bar" aria-hidden="true">
-                  <span class="ranking__fill" :style="{ transform: `translateX(${topic.tier * 10 - 100}%)` }" />
+                  <span
+                    class="ranking__fill"
+                    :style="{ transform: `translateX(${(topic.share / topShare) * 100 - 100}%)` }"
+                  />
                 </span>
-                <span class="ranking__tier">{{ decimal.format(topic.tier) }}</span>
+                <span class="ranking__share">{{ percent.format(topic.share) }}</span>
                 <span class="ranking__points">{{ topic.points }} pkt</span>
               </li>
             </ol>
@@ -488,7 +503,7 @@ function toggle<T>(set: Set<T>, value: T) {
 
 .ranking__row {
   display: grid;
-  grid-template-columns: 1.75rem minmax(8rem, 14rem) 1fr 2.5rem 3.5rem;
+  grid-template-columns: 1.75rem minmax(8rem, 14rem) 1fr 3.25rem 3.5rem;
   align-items: center;
   gap: 0.75rem;
   min-height: 2rem;
@@ -520,14 +535,14 @@ function toggle<T>(set: Set<T>, value: T) {
   transition: transform 0.3s ease;
 }
 
-.ranking__tier {
+.ranking__share {
   font-weight: 750;
   text-align: right;
 }
 
 @media (max-width: 40rem) {
   .ranking__row {
-    grid-template-columns: 1.5rem 1fr 2.5rem;
+    grid-template-columns: 1.5rem 1fr 3.25rem;
     row-gap: 0.25rem;
   }
 

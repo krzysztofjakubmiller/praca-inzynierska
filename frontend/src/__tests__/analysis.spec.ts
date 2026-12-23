@@ -68,28 +68,30 @@ describe('rankTopics', () => {
   it('liczy punkty ze starszych lat z mniejszą wagą', () => {
     const analysis = sampleAnalysis()
     const ranked = rankTopics(analysis, analysis.tasks, OLDER_WEIGHT)
-    const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
+    const share = (code: string) => ranked.find((topic) => topic.name === code)!.share
 
     // Ciągi: (4 + 4) * 0,5 + 6 + 5 = 15, trygonometria: (4 + 3,5) * 0,5 + 4,5 + 3,5 = 11,75.
+    // Wszystkie tematy: (39 + 38) * 0,5 + 50 + 50 = 138,5.
     expect(ranked[0]!.name).toBe('ciagi')
-    expect(tier('ciagi')).toBe(10)
-    expect(tier('trygonometria')).toBeCloseTo((11.75 / 15) * 10, 5)
-    expect(tier('wartosc-bezwzgledna')).toBe(0)
+    expect(share('ciagi')).toBeCloseTo(15 / 138.5, 5)
+    expect(share('trygonometria')).toBeCloseTo(11.75 / 138.5, 5)
+    expect(share('wartosc-bezwzgledna')).toBe(0)
+    expect(ranked.reduce((sum, topic) => sum + topic.share, 0)).toBeCloseTo(1, 5)
   })
 
   it('przy zerowej wadze liczą się tylko nowsze arkusze', () => {
     const analysis = sampleAnalysis()
     const ranked = rankTopics(analysis, analysis.tasks, 0)
 
-    // Ciągi mają w 2025 i 2026 razem 11 punktów, wykresy 10.
-    const tier = (code: string) => ranked.find((topic) => topic.name === code)!.tier
-    expect(tier('ciagi')).toBe(10)
-    expect(tier('wykresy')).toBeCloseTo((10 / 11) * 10, 5)
+    // Ciągi mają w 2025 i 2026 razem 11 punktów ze 100, wykresy 10.
+    const share = (code: string) => ranked.find((topic) => topic.name === code)!.share
+    expect(share('ciagi')).toBeCloseTo(0.11, 5)
+    expect(share('wykresy')).toBeCloseTo(0.1, 5)
   })
 
   it('bez punktów wszystkie tematy mają zero', () => {
     const analysis = sampleAnalysis()
-    expect(rankTopics(analysis, [], OLDER_WEIGHT).every((topic) => topic.tier === 0)).toBe(true)
+    expect(rankTopics(analysis, [], OLDER_WEIGHT).every((topic) => topic.share === 0)).toBe(true)
   })
 })
 

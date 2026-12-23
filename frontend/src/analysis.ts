@@ -73,7 +73,7 @@ export interface RankedTopic {
   name: string
   tasks: number
   points: number
-  tier: number
+  share: number
 }
 
 export async function loadAnalysis(exam: Exam['id']): Promise<Analysis> {
@@ -94,13 +94,16 @@ export function sheetsOf(tasks: AnalysisTask[]): Sheet[] {
   return [...sheets.values()].sort((a, b) => a.year - b.year || a.month - b.month)
 }
 
-// Punkty tematu ze wszystkich arkuszy, starsze lata z mniejszą wagą. Najlepszy temat dostaje 10.
+// Udział tematu w punktach z podanych zadań, starsze lata z mniejszą wagą.
 export function rankTopics(
   analysis: Analysis,
   tasks: AnalysisTask[],
   olderWeight: number,
 ): RankedTopic[] {
   const weight = (year: number) => (year >= analysis.params.full_weight_from ? 1 : olderWeight)
+  const weighted = (list: AnalysisTask[]) =>
+    list.reduce((sum, task) => sum + task.points * weight(task.year), 0)
+  const total = weighted(tasks)
   const ranked = analysis.topics.map((topic) => {
     const own = tasks.filter((task) => task.topic_id === topic.id)
     return {
@@ -109,12 +112,10 @@ export function rankTopics(
       name: topic.name,
       tasks: own.length,
       points: own.reduce((sum, task) => sum + task.points, 0),
-      tier: own.reduce((sum, task) => sum + task.points * weight(task.year), 0),
+      share: total > 0 ? weighted(own) / total : 0,
     }
   })
-  const best = Math.max(...ranked.map((topic) => topic.tier))
-  for (const topic of ranked) topic.tier = best > 0 ? (topic.tier / best) * 10 : 0
-  return ranked.sort((a, b) => b.tier - a.tier)
+  return ranked.sort((a, b) => b.share - a.share)
 }
 
 // Najnowszy arkusz danego rodzaju na tle wszystkich wcześniejszych tego rodzaju.

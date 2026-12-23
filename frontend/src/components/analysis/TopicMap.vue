@@ -33,14 +33,13 @@ const lines = computed(() => TOPIC_MAPS.find((map) => map.examId === props.exam)
 
 // Stacja przesiadkowa leży na kilku liniach. Liczy się do pierwszej, żeby suma się zgadzała.
 const groups = computed(() => {
-  const total = props.ranking.reduce((sum, topic) => sum + topic.tier, 0)
   const topics = props.ranking
-    .filter((topic) => topic.tier > 0)
+    .filter((topic) => topic.share > 0)
     .map((topic) => ({
       id: topic.id,
       name: topic.name,
       line: lines.value.find((line) => line.stations.includes(topic.code))!,
-      points: (topic.tier / total) * props.fullPoints,
+      points: topic.share * props.fullPoints,
     }))
   return lines.value
     .map((line) => {
