@@ -33,7 +33,8 @@ usePageGround('#16224f')
 const email = ref('')
 const password = ref('')
 const acceptedTerms = ref(false)
-// Przycisku Google nie da się wyłączyć, więc do czasu zgody cały jego obszar nie reaguje.
+// Bez zgody oba przyciski są wyszarzone. Przycisku Google nie da się wyłączyć, więc cały jego
+// obszar nie reaguje.
 const needsConsent = computed(() => props.mode === 'register' && !acceptedTerms.value)
 const accessCode = ref('')
 const name = ref('')
@@ -197,20 +198,18 @@ function submitGoogle(credential: string) {
               >.
             </span>
           </label>
-          <button class="button as-cta login__enter" type="submit" :disabled="sending">
+          <button
+            class="button as-cta login__enter"
+            type="submit"
+            :disabled="sending || needsConsent"
+          >
             {{ mode === 'login' ? 'Wejdź' : 'Załóż konto' }}
           </button>
         </form>
         <p v-if="problem" class="auth__problem" role="alert">{{ problem }}</p>
         <p v-if="noPassword"><RouterLink :to="passwordLink">Dodaj hasło</RouterLink></p>
 
-        <div class="login__google">
-          <GoogleButton :inert="needsConsent" @credential="submitGoogle" />
-          <p v-if="needsConsent" class="auth__note">
-            Żeby założyć konto przez Google, zaznacz najpierw zgodę na regulamin i politykę
-            prywatności.
-          </p>
-        </div>
+        <GoogleButton class="login__google" :inert="needsConsent" @credential="submitGoogle" />
 
         <p class="login__links">
           <template v-if="mode === 'login'">
@@ -260,13 +259,13 @@ function submitGoogle(credential: string) {
   width: 100%;
 }
 
-.login__google [inert] {
-  opacity: 0.45;
+/* Wyłączony przycisk nie zmienia koloru pod kursorem, tak jak przycisk Google obok. */
+.login__enter:disabled:hover {
+  background: var(--accent);
 }
 
-.login__google {
-  display: grid;
-  gap: 0.6rem;
+.login__google[inert] {
+  opacity: 0.45;
 }
 
 .login__links {

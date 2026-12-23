@@ -53,11 +53,6 @@
   flex: none;
 }
 
-.auth__form .button:disabled {
-  opacity: 0.4;
-  cursor: wait;
-}
-
 .auth__note {
   color: var(--ink-soft);
   font-weight: 400;

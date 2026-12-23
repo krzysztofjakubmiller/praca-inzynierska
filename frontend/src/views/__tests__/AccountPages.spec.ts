@@ -469,23 +469,24 @@ describe('terms and privacy', () => {
     )
   })
 
-  it('blocks the Google button until the terms are accepted', async () => {
+  it('blocks both sign-up buttons until the terms are accepted', async () => {
     const wrapper = await renderAt('/rejestracja')
-    const hint = 'zaznacz najpierw zgodę'
-    const blocked = () => wrapper.find('.google-button').attributes('inert') !== 'false'
-    expect(blocked()).toBe(true)
-    expect(wrapper.text()).toContain(hint)
+    const blocked = () => [
+      wrapper.find('button[type="submit"]').attributes('disabled') !== undefined,
+      wrapper.find('.google-button').attributes('inert') !== 'false',
+    ]
+    expect(blocked()).toEqual([true, true])
 
     await wrapper.find('input[type="checkbox"]').setValue(true)
-    expect(blocked()).toBe(false)
-    expect(wrapper.text()).not.toContain(hint)
+    expect(blocked()).toEqual([false, false])
   })
 
   it('does not ask for consent on the login page', async () => {
     const wrapper = await renderAt('/logowanie')
 
     expect(wrapper.find('.google-button').attributes('inert')).toBe('false')
-    expect(wrapper.text()).not.toContain('zgodę')
+    expect(wrapper.find('button[type="submit"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
   })
 
   it.each([
