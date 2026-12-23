@@ -139,7 +139,7 @@ async function leave() {
 </script>
 
 <template>
-  <nav class="exam-menu" aria-label="Menu" :style="{ '--line': `var(--exam-${exam})` }">
+  <nav class="exam-menu" aria-label="Menu" :style="{ '--exam': `var(--exam-${exam})` }">
     <div v-for="(group, index) in groups" :key="group.title" class="exam-menu__group">
       <h2 :id="`${id}-${index}`" class="exam-menu__title">{{ group.title }}</h2>
       <ul class="exam-menu__list" :aria-labelledby="`${id}-${index}`">
@@ -169,48 +169,18 @@ async function leave() {
 <style scoped>
 .exam-menu {
   display: grid;
-}
-
-/* Grupy to stacje na jednej linii w kolorze egzaminu, jak na mapie tematów. */
-.exam-menu__group {
-  position: relative;
-  padding: 0 0 1rem 2rem;
-}
-
-.exam-menu__group::before {
-  content: '';
-  position: absolute;
-  inset: 1.125rem auto -1.125rem 0.6875rem;
-  width: 4px;
-  background: var(--line);
-}
-
-.exam-menu__group:last-of-type::before {
-  bottom: 1rem;
+  gap: 1rem;
 }
 
 .exam-menu__title {
   margin-bottom: 0.25rem;
   padding-inline: 0.75rem;
   border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--line) 20%, var(--surface));
+  background: color-mix(in srgb, var(--exam) 20%, var(--surface));
   color: var(--ink);
   font-size: 1.0625rem;
   font-weight: 750;
   line-height: 2.25rem;
-}
-
-.exam-menu__title::before {
-  content: '';
-  position: absolute;
-  top: 0.5625rem;
-  left: 0.25rem;
-  box-sizing: border-box;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 4px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
 }
 
 .exam-menu__list {
