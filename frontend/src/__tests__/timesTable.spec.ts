@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { afterAnswer, factKey, nextFact, saveMisses, savedMisses } from '@/timesTable'
+import { afterAnswer, factKey, newDeck, nextFact, saveMisses, savedMisses } from '@/timesTable'
 
 function seeded(seed: number) {
   return () => {
@@ -22,6 +22,13 @@ describe('times table', () => {
       fact = next
     }
     expect(seen.size).toBe(55)
+  })
+
+  it('puts every fact into the deck of cards once', () => {
+    const deck = newDeck(seeded(5))
+    expect(deck).toHaveLength(55)
+    expect(new Set(deck.map(factKey)).size).toBe(55)
+    expect(deck.some(({ a, b }) => a > b)).toBe(true)
   })
 
   it('brings a missed fact back more often', () => {

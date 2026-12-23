@@ -1,4 +1,4 @@
-// Fiszki z tabliczką mnożenia. Przy każdym działaniu zapisana jest liczba pomyłek do odrobienia:
+// Tabliczka mnożenia. Przy każdym działaniu zapisana jest liczba pomyłek do odrobienia:
 // zły wynik ją zwiększa, dobry zmniejsza, a im jest większa, tym częściej działanie wraca.
 export interface Fact {
   a: number
@@ -18,6 +18,24 @@ const FACTS: Fact[] = Array.from({ length: SIZE * SIZE }, (_, index) => ({
   a: Math.floor(index / SIZE) + 1,
   b: (index % SIZE) + 1,
 }))
+
+// Talia fiszek ma każde działanie raz, a kolejność czynników jest losowa: raz 7 · 8, raz 8 · 7.
+export function newDeck(random = Math.random): Fact[] {
+  const facts = FACTS.filter(({ a, b }) => a <= b)
+  return shuffled(
+    facts.map(({ a, b }) => (random() < 0.5 ? { a, b } : { a: b, b: a })),
+    random,
+  )
+}
+
+export function shuffled<T>(items: T[], random = Math.random): T[] {
+  const result = [...items]
+  for (let last = result.length - 1; last > 0; last--) {
+    const drawn = Math.floor(random() * (last + 1))
+    ;[result[last], result[drawn]] = [result[drawn]!, result[last]!]
+  }
+  return result
+}
 
 export function nextFact(misses: Misses, previous?: Fact, random = Math.random): Fact {
   const facts = FACTS.filter((fact) => !previous || factKey(fact) !== factKey(previous))

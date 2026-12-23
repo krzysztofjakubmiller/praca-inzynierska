@@ -3,6 +3,8 @@ defineProps<{
   name:
     | 'menu'
     | 'close'
+    | 'check'
+    | 'shuffle'
     | 'chevron-left'
     | 'chevron-right'
     | 'profile'
@@ -29,6 +31,11 @@ defineProps<{
   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
     <path v-if="name === 'menu'" d="M4 7H20M4 12H20M4 17H20" />
     <path v-else-if="name === 'close'" d="M6 6L18 18M18 6L6 18" />
+    <path v-else-if="name === 'check'" d="M5 12.5L10 17.5L19 7" />
+    <path
+      v-else-if="name === 'shuffle'"
+      d="M3.5 7H7C11 7 13 17 17 17H20.5M3.5 17H7C8.6 17 9.8 15.4 10.9 13.4M13.2 10.4C14.3 8.4 15.4 7 17 7H20.5M18 4.5L20.5 7L18 9.5M18 14.5L20.5 17L18 19.5"
+    />
     <path v-else-if="name === 'chevron-left'" d="M14.5 5.5L8 12L14.5 18.5" />
     <path v-else-if="name === 'chevron-right'" d="M9.5 5.5L16 12L9.5 18.5" />
     <template v-else-if="name === 'profile'">

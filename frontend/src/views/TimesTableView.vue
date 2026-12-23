@@ -1,78 +1,63 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { ref } from 'vue'
 import DrillPage from '@/components/DrillPage.vue'
-import { afterAnswer, nextFact, saveMisses, savedMisses } from '@/timesTable'
+import TimesTableCards from '@/components/TimesTableCards.vue'
+import TimesTableTyping from '@/components/TimesTableTyping.vue'
 
-const misses = ref(savedMisses())
-const fact = ref(nextFact(misses.value))
-const answer = ref('')
-const wrong = ref(false)
-const right = ref(0)
-const finished = ref(0)
+const MODES = [
+  { name: 'Fiszki', component: TimesTableCards },
+  { name: 'Wpisywanie', component: TimesTableTyping },
+]
 
-const input = useTemplateRef<HTMLInputElement>('input')
-
-const toRepeat = computed(() => Object.keys(misses.value).sort())
-
-async function next() {
-  fact.value = nextFact(misses.value, fact.value)
-  answer.value = ''
-  wrong.value = false
-  await nextTick()
-  input.value?.focus()
-}
-
-// Dobry wynik od razu daje następną fiszkę, a przy złym trzeba zobaczyć poprawny i iść dalej.
-function submit() {
-  if (wrong.value) {
-    next()
-    return
-  }
-  const correct = Number(answer.value) === fact.value.a * fact.value.b
-  misses.value = afterAnswer(misses.value, fact.value, correct)
-  saveMisses(misses.value)
-  finished.value++
-  if (correct) {
-    right.value++
-    next()
-  } else {
-    wrong.value = true
-  }
-}
+const mode = ref(0)
 </script>
 
 <template>
   <DrillPage
     title="Tabliczka mnożenia"
-    lead="Wpisuj wyniki po kolei. Działania, w których się pomylisz, będą wracać częściej."
+    lead="Działania, których jeszcze nie umiesz, wracają częściej w obu trybach."
   >
-    <div class="drill__card">
-      <p class="drill__task">
-        {{ fact.a }} · {{ fact.b }}<template v-if="wrong"> = {{ fact.a * fact.b }}</template>
-      </p>
-      <form class="drill__form" @submit.prevent="submit">
-        <label>
-          Twój wynik
-          <input
-            ref="input"
-            v-model="answer"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="3"
-            autocomplete="off"
-            :readonly="wrong"
-          />
-        </label>
-        <button class="button" :disabled="!wrong && !answer.trim()">
-          {{ wrong ? 'Dalej' : 'Sprawdź' }}
-        </button>
-      </form>
-      <p v-if="wrong" class="drill__wrong" role="status">
-        Zapamiętaj: {{ fact.a }} · {{ fact.b }} = {{ fact.a * fact.b }}. To działanie jeszcze wróci.
-      </p>
-      <p v-if="finished" class="drill__score">Dobrze: {{ right }} z {{ finished }}</p>
+    <div class="times__modes" role="group" aria-label="Tryb nauki">
+      <button
+        v-for="(item, index) in MODES"
+        :key="item.name"
+        type="button"
+        class="times__mode"
+        :aria-pressed="index === mode"
+        @click="mode = index"
+      >
+        {{ item.name }}
+      </button>
     </div>
-
-    <p v-if="toRepeat.length" class="drill__score">Do powtórki: {{ toRepeat.join(', ') }}</p>
+    <component :is="MODES[mode]!.component" />
   </DrillPage>
 </template>
+
+<style scoped>
+.times__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.times__mode {
+  min-height: 3rem;
+  border: 2px solid var(--hairline);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.times__mode:hover {
+  border-color: var(--ink);
+}
+
+.times__mode[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+</style>
