@@ -1,6 +1,6 @@
 import { API_URL, authorization, forgetPassword } from '@/access'
 import type { Figures } from '@/figures'
-import type { Rating, ResultKind } from '@/practice'
+import type { Feedback, Rating, ResultKind } from '@/practice'
 import type { Sheet, SheetResult } from '@/sheets'
 import router from '@/router'
 
@@ -317,6 +317,8 @@ export const panelApi = {
       json('PUT', { points }),
     ),
   accounts: () => request<AccountSummary[]>('/accounts'),
+  aiUsage: () => request<AiUsage>('/accounts/usage'),
+  accountData: (id: number) => request<AccountDetails>(`/accounts/${id}`),
   roles: () => request<AccountRoles[]>('/roles'),
   saveRoles: (roles: AccountRoles) => request<void>('/roles', json('PUT', roles)),
   students: () => request<Student[]>('/students'),
@@ -350,6 +352,8 @@ export interface AccountSummary {
   ai_ratings: number
   ai_good_feedback: number
   ai_bad_feedback: number
+  briefs: number
+  brief_cost: number
   solutions: number
   recent_solutions: number
   tasks: number
@@ -361,6 +365,58 @@ export interface AccountSummary {
   exercises_correct: number
   review_cards: number
   homework: number
+}
+
+export type AiKind = 'pytanie' | 'rozwiazanie' | 'ocena' | 'dopytanie' | 'ocena-trudnosci'
+
+/** Zużycie AI jednego konta albo wszystkich razem; koszty w dolarach. */
+export interface AiUsage {
+  kinds: {
+    kind: AiKind
+    requests: number
+    cost: number
+    input_tokens: number
+    output_tokens: number
+    seconds: number
+  }[]
+  /** Od najnowszego dnia; tylko dni, w których coś się działo. */
+  days: {
+    day: string
+    requests: number
+    cost: number
+    solutions: number
+    points: number
+    max_points: number
+  }[]
+}
+
+export interface AiRequestRow {
+  id: number
+  created_at: string
+  kind: AiKind
+  /** Zadanie z notatki; wtedy task jest pusty. */
+  exercise_key: string | null
+  task:
+    | (Pick<SolvedTask, 'source' | 'year' | 'month' | 'formula' | 'number' | 'subnumber'> & {
+        id: number
+      })
+    | null
+  photo: boolean
+  text: string | null
+  reply: string
+  model: string
+  input_tokens: number
+  output_tokens: number
+  cost: number | null
+  seconds: number
+  feedback: Feedback | null
+  feedback_comment: string | null
+}
+
+export interface AccountDetails extends AiUsage {
+  summary: AccountSummary
+  requests: AiRequestRow[]
+  solutions: SolvedTask[]
 }
 
 export interface AccountRoles {

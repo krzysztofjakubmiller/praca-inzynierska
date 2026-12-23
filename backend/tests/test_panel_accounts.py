@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 
 from app.models import AiRequest, Solution, TheoryAnswer
@@ -63,3 +64,30 @@ def test_account_without_any_work_is_on_the_list(client, account):
 
 def test_accounts_are_only_for_the_panel(client, account):
     assert client.get("/api/panel/accounts", headers=COOKIE).status_code == 401
+
+
+def test_account_data_lists_every_request_and_groups_costs(client, account, task, session):
+    grade = {"points": 2, "explanation": "Brakuje wniosku.", "reading": "x=2", "readable": True}
+    ask(session, account, task, "pytanie", 0.002, text="Jak zacząć?", reply="Od delty.")
+    ask(session, account, task, "pytanie", 0.004)
+    ask(session, account, task, "ocena", 0.001, reply=json.dumps(grade), image=b"x")
+    session.add(
+        Solution(account_id=account.id, task_id=task.id, mode="cwiczenie", points=task.max_points)
+    )
+    session.flush()
+
+    data = client.get(f"/api/panel/accounts/{account.id}", headers=PANEL).json()
+
+    assert data["summary"]["ai_questions"] == 2
+    assert [(row["kind"], row["requests"]) for row in data["kinds"]] == [("pytanie", 2), ("ocena", 1)]
+    assert data["kinds"][0]["input_tokens"] == 200
+    [day] = data["days"]
+    assert (day["requests"], day["solutions"], round(day["cost"], 6)) == (3, 1, 0.007)
+    graded, _, asked = data["requests"]
+    assert (graded["reply"], graded["photo"]) == ("Punkty: 2. Brakuje wniosku.", True)
+    assert (asked["text"], asked["reply"], asked["task"]["id"]) == ("Jak zacząć?", "Od delty.", task.id)
+    assert len(data["solutions"]) == 1
+    assert client.get("/api/panel/accounts/0", headers=PANEL).status_code == 404
+
+    everyone = client.get("/api/panel/accounts/usage", headers=PANEL).json()
+    assert everyone == {"kinds": data["kinds"], "days": data["days"]}

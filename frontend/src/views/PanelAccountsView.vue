@@ -1,19 +1,25 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import AccountData from '@/components/panel/AccountData.vue'
+import AiUsage from '@/components/panel/AiUsage.vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
-import { EXAMS } from '@/config/exams'
-import { panelApi, type AccountSummary } from '@/panel/api'
-import { useProblems } from '@/panel/format'
+import { panelApi, type AccountSummary, type AiUsage as Usage } from '@/panel/api'
+import { dollars, useProblems } from '@/panel/format'
 import '@/assets/panel.css'
 
 const { problems, run } = useProblems()
 
 const accounts = ref<AccountSummary[]>([])
+const usage = ref<Usage | null>(null)
+// Dane konta wczytują się dopiero po jego rozwinięciu.
+const opened = ref<number[]>([])
 const order = ref<'last_active' | 'ai_cost' | 'ai_questions' | 'solutions'>('last_active')
 
 onMounted(() =>
   run(async () => {
-    accounts.value = await panelApi.accounts()
+    const [rows, everyone] = await Promise.all([panelApi.accounts(), panelApi.aiUsage()])
+    accounts.value = rows
+    usage.value = everyone
   }),
 )
 
@@ -25,64 +31,12 @@ const sorted = computed(() =>
   }),
 )
 
-function sum(field: 'ai_cost' | 'ai_recent_cost' | 'ai_questions') {
-  return accounts.value.reduce((total, account) => total + account[field], 0)
-}
-
-function dollars(cost: number) {
-  return `${cost.toLocaleString('pl-PL', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} $`
-}
+const recentCost = computed(() =>
+  accounts.value.reduce((total, account) => total + account.ai_recent_cost, 0),
+)
 
 function day(moment: string | null) {
   return moment ? new Date(moment).toLocaleDateString('pl-PL', { dateStyle: 'medium' }) : 'nigdy'
-}
-
-function percent(part: number, whole: number) {
-  return whole ? `${Math.round((100 * part) / whole)}%` : 'brak'
-}
-
-function details(account: AccountSummary): { title: string; rows: [string, string | number][] }[] {
-  const exams = EXAMS.filter((exam) => account.exams.includes(exam.id)).map((exam) => exam.name)
-  const roles = [account.is_admin && 'administrator', account.is_tutor && 'korepetytor']
-  return [
-    {
-      title: 'AI',
-      rows: [
-        ['Koszt razem', dollars(account.ai_cost)],
-        ['Koszt z ostatnich 30 dni', dollars(account.ai_recent_cost)],
-        ['Pytania do Konduktora', account.ai_questions],
-        ['Pokazane rozwiązania', account.ai_shown_solutions],
-        ['Ocenione rozwiązania', account.ai_grades],
-        ['Oceny trudności', account.ai_ratings],
-        ['Reakcje: pomogło', account.ai_good_feedback],
-        ['Reakcje: nie pomogło', account.ai_bad_feedback],
-      ],
-    },
-    {
-      title: 'Nauka',
-      rows: [
-        ['Rozwiązania', account.solutions],
-        ['Rozwiązania z ostatnich 30 dni', account.recent_solutions],
-        ['Różne zadania', account.tasks],
-        ['Zdobyte punkty', percent(account.points, account.max_points)],
-        ['Arkusze oddane', `${account.sheets_finished} z ${account.sheets_started} zaczętych`],
-        ['Zadania z notatek', `${account.exercises_correct} dobrze z ${account.exercises}`],
-        ['Zadania w powtórkach', account.review_cards],
-        ['Prace domowe', account.homework],
-      ],
-    },
-    {
-      title: 'Konto',
-      rows: [
-        ['Założone', day(account.created_at)],
-        ['Logowanie', account.google ? 'Google' : 'hasło'],
-        ['Egzamin', exams.length ? `${exams.join(', ')} ${account.exam_year}` : 'nie wybrano'],
-        ['Cel', account.target_percent ? `${account.target_percent}%` : 'brak'],
-        ['Korepetytor', account.tutor ?? 'brak'],
-        ['Rola', roles.filter(Boolean).join(', ') || 'uczeń'],
-      ],
-    },
-  ]
 }
 </script>
 
@@ -94,13 +48,16 @@ function details(account: AccountSummary): { title: string; rows: [string, strin
       <li v-for="problem in problems" :key="problem">{{ problem }}</li>
     </ul>
 
+    <section v-if="usage" class="panel__card">
+      <h2>Zużycie AI, wszyscy razem</h2>
+      <p>
+        Ostatnie 30 dni: <strong>{{ dollars(recentCost) }}</strong>
+      </p>
+      <AiUsage :usage="usage" />
+    </section>
+
     <section class="panel__card">
       <h2>Konta ({{ accounts.length }})</h2>
-      <p>
-        AI razem: <strong>{{ dollars(sum('ai_cost')) }}</strong
-        >, ostatnie 30 dni: <strong>{{ dollars(sum('ai_recent_cost')) }}</strong
-        >, pytania: <strong>{{ sum('ai_questions') }}</strong>
-      </p>
       <label>
         Kolejność
         <select v-model="order">
@@ -111,7 +68,12 @@ function details(account: AccountSummary): { title: string; rows: [string, strin
         </select>
       </label>
 
-      <details v-for="account in sorted" :key="account.id" class="account">
+      <details
+        v-for="account in sorted"
+        :key="account.id"
+        class="account"
+        @toggle.once="opened.push(account.id)"
+      >
         <summary class="account__summary">
           <strong class="account__name">{{ account.label }}</strong>
           <span>AI {{ dollars(account.ai_cost) }}</span>
@@ -119,17 +81,11 @@ function details(account: AccountSummary): { title: string; rows: [string, strin
           <span>rozwiązania: {{ account.solutions }}</span>
           <span>ostatnio: {{ day(account.last_active) }}</span>
         </summary>
-        <div class="account__groups">
-          <section v-for="group in details(account)" :key="group.title">
-            <h3 class="account__title">{{ group.title }}</h3>
-            <dl class="account__rows">
-              <div v-for="[name, value] in group.rows" :key="name" class="account__row">
-                <dt>{{ name }}</dt>
-                <dd>{{ value }}</dd>
-              </div>
-            </dl>
-          </section>
-        </div>
+        <AccountData
+          v-if="opened.includes(account.id)"
+          :account-id="account.id"
+          :load="panelApi.accountData"
+        />
       </details>
     </section>
   </main>
@@ -164,42 +120,6 @@ function details(account: AccountSummary): { title: string; rows: [string, strin
 .account__name {
   flex: 1 1 calc(100% - 3rem);
   color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.account__groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
-  gap: 1.25rem 2rem;
-  padding-block: 0.25rem 1.25rem;
-}
-
-.account__title {
-  margin-bottom: 0.25rem;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.account__rows {
-  margin: 0;
-}
-
-.account__row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.3rem;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.account__row dt {
-  color: var(--ink-soft);
-}
-
-.account__row dd {
-  margin: 0;
-  font-weight: 650;
-  text-align: right;
   overflow-wrap: anywhere;
 }
 </style>

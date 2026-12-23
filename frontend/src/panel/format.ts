@@ -1,5 +1,11 @@
 import { ref } from 'vue'
-import { Rejected, type AnswerFormat, type ReviewStatus, type TemplateStatus } from './api'
+import {
+  Rejected,
+  type AiKind,
+  type AnswerFormat,
+  type ReviewStatus,
+  type TemplateStatus,
+} from './api'
 
 export const STATUS_LABELS: Record<ReviewStatus, string> = {
   'do-sprawdzenia': 'do sprawdzenia',
@@ -9,6 +15,14 @@ export const STATUS_LABELS: Record<ReviewStatus, string> = {
 export const TEMPLATE_STATUS_LABELS: Record<TemplateStatus, string> = {
   ...STATUS_LABELS,
   'bez-wariantu': 'bez wariantu',
+}
+
+export const AI_KINDS: Record<AiKind, string> = {
+  pytanie: 'Pytanie do Konduktora',
+  rozwiazanie: 'Pokazane rozwiązanie',
+  ocena: 'Ocena rozwiązania',
+  dopytanie: 'Rozmowa o rozwiązaniu z czatu',
+  'ocena-trudnosci': 'Ocena trudności',
 }
 
 export const ANSWER_FORMATS: Record<AnswerFormat, string> = {
@@ -26,6 +40,15 @@ export function formulaNote(task: { formula: number }): string {
 
 export function taskNumber(task: { number: number; subnumber: number | null }): string {
   return task.subnumber ? `${task.number}.${task.subnumber}` : String(task.number)
+}
+
+export function when(moment: string): string {
+  return new Date(moment).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
+}
+
+// Jedno zapytanie do AI kosztuje ok. 0,001 dolara, stąd cztery miejsca po przecinku.
+export function dollars(cost: number): string {
+  return `${cost.toLocaleString('pl-PL', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} $`
 }
 
 // Wykonuje akcję panelu i zamienia odrzucenie przez backend na listę problemów do pokazania.

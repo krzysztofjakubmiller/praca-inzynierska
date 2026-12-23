@@ -1,6 +1,7 @@
+import json
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -9,15 +10,19 @@ from app.db import get_session
 from app.models import (
     Account,
     AiRequest,
+    Brief,
     Homework,
     LoginSession,
     Profile,
     ReviewCard,
     SheetAttempt,
     Solution,
+    SourceKind,
     Task,
     TheoryAnswer,
 )
+from app.profile import polish_day
+from app.progress import HISTORY_LIMIT, solved_tasks
 
 router = APIRouter(prefix="/api/panel/accounts", dependencies=[Depends(require_admin)])
 
@@ -86,6 +91,13 @@ def accounts(session: Session = Depends(get_session)):
     )
     reviews = by_account(session, ReviewCard, func.count().label("cards"))
     homework = by_account(session, Homework, func.count().label("given"))
+    # Briefy zamawia korepetytor, więc ich koszt nie wchodzi do kosztu ucznia.
+    briefs = by_account(
+        session,
+        Brief,
+        func.count().label("count"),
+        func.coalesce(func.sum(Brief.cost), 0).label("cost"),
+    )
     logins = by_account(session, LoginSession, func.max(LoginSession.created_at).label("last"))
     profiles = {row.account_id: row for row in session.scalars(select(Profile))}
     people = session.scalars(select(Account).order_by(Account.id)).all()
@@ -122,6 +134,8 @@ def accounts(session: Session = Depends(get_session)):
             "ai_ratings": requests.get("ratings", 0),
             "ai_good_feedback": requests.get("good_feedback", 0),
             "ai_bad_feedback": requests.get("bad_feedback", 0),
+            "briefs": briefs.get(account.id, {}).get("count", 0),
+            "brief_cost": briefs.get(account.id, {}).get("cost", 0),
             "solutions": solutions.get("solutions", 0),
             "recent_solutions": solutions.get("recent_solutions", 0),
             "tasks": solutions.get("tasks", 0),
@@ -136,3 +150,129 @@ def accounts(session: Session = Depends(get_session)):
         }
 
     return [summary(account) for account in people]
+
+
+# Zużycie AI według rodzaju zapytania i dzień po dniu, razem z rozwiązanymi zadaniami, żeby było
+# widać, czy pomoc AI idzie w parze z pracą. Bez konta: wszyscy razem.
+def usage(session: Session, account_id: int | None = None) -> dict:
+    def mine(query, model):
+        return query if account_id is None else query.where(model.account_id == account_id)
+
+    totals = (
+        func.count().label("requests"),
+        func.coalesce(func.sum(AiRequest.cost), 0).label("cost"),
+    )
+    kinds = session.execute(
+        mine(
+            select(
+                AiRequest.kind,
+                *totals,
+                func.sum(AiRequest.input_tokens).label("input_tokens"),
+                func.sum(AiRequest.output_tokens).label("output_tokens"),
+                func.avg(AiRequest.seconds).label("seconds"),
+            ),
+            AiRequest,
+        )
+        .group_by(AiRequest.kind)
+        .order_by(func.sum(AiRequest.cost).desc())
+    ).mappings()
+    asked_on = polish_day(AiRequest.created_at).label("day")
+    solved_on = polish_day(Solution.created_at).label("day")
+    asked = session.execute(
+        mine(select(asked_on, *totals), AiRequest).group_by(asked_on)
+    ).mappings()
+    solved = session.execute(
+        mine(
+            select(
+                solved_on,
+                func.count().label("solutions"),
+                func.sum(Solution.points).label("points"),
+                func.sum(Task.max_points).label("max_points"),
+            ).join(Task, Task.id == Solution.task_id),
+            Solution,
+        ).group_by(solved_on)
+    ).mappings()
+    empty = {"requests": 0, "cost": 0, "solutions": 0, "points": 0, "max_points": 0}
+    days = {}
+    for row in [*asked, *solved]:
+        days.setdefault(row["day"], dict(empty)).update(row)
+    return {
+        "kinds": [dict(row) for row in kinds],
+        "days": [days[day] for day in sorted(days, reverse=True)],
+    }
+
+
+# Oceny są w bazie jako JSON; do czytania wystarcza to, co zobaczył uczeń.
+def reply_text(request: AiRequest) -> str:
+    if request.kind in ("pytanie", "rozwiazanie"):
+        return request.reply
+    reply = json.loads(request.reply)
+    if request.kind == "ocena-trudnosci":
+        return reply["reason"]
+    if reply.get("question"):
+        return reply["question"]
+    return f"Punkty: {reply['points']}. {reply['explanation']}"
+
+
+def ai_requests(session: Session, account_id: int) -> list[dict]:
+    rows = session.execute(
+        select(AiRequest, Task, SourceKind.name)
+        .outerjoin(Task, Task.id == AiRequest.task_id)
+        .outerjoin(SourceKind, SourceKind.id == Task.source_kind_id)
+        .where(AiRequest.account_id == account_id)
+        .order_by(AiRequest.id.desc())
+        .limit(HISTORY_LIMIT)
+    )
+    return [
+        {
+            "id": request.id,
+            "created_at": request.created_at,
+            "kind": request.kind,
+            "exercise_key": request.exercise_key,
+            "task": task
+            and {
+                "id": task.id,
+                "source": source,
+                "year": task.year,
+                "month": task.month,
+                "formula": task.formula,
+                "number": task.number,
+                "subnumber": task.subnumber,
+            },
+            "photo": request.image is not None or request.image_file is not None,
+            "text": request.text,
+            "reply": reply_text(request),
+            "model": request.model,
+            "input_tokens": request.input_tokens,
+            "output_tokens": request.output_tokens,
+            "cost": request.cost,
+            "seconds": request.seconds,
+            "feedback": request.feedback,
+            "feedback_comment": request.feedback_comment,
+        }
+        for request, task, source in rows
+    ]
+
+
+@router.get("/usage")
+def everyone_usage(session: Session = Depends(get_session)):
+    return usage(session)
+
+
+@router.get("/{account_id}")
+def account_data(account_id: int, session: Session = Depends(get_session)):
+    summary = next((row for row in accounts(session) if row["id"] == account_id), None)
+    if summary is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego konta."])
+    solutions = session.scalars(
+        select(Solution)
+        .where(Solution.account_id == account_id)
+        .order_by(Solution.id.desc())
+        .limit(HISTORY_LIMIT)
+    ).all()
+    return {
+        "summary": summary,
+        **usage(session, account_id),
+        "requests": ai_requests(session, account_id),
+        "solutions": solved_tasks(session, solutions),
+    }

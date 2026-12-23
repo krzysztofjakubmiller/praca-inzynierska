@@ -106,6 +106,7 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
           title: 'Administrator',
           items: [
             { label: 'Panel', to: { name: 'panel' } },
+            { label: 'Konta i koszty AI', to: { name: 'panel-accounts' } },
             { label: 'Wszystkie strony', to: { name: 'depot' } },
           ],
         },

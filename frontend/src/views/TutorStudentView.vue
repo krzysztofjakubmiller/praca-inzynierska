@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import AssignHomework from '@/components/homework/AssignHomework.vue'
+import AccountData from '@/components/panel/AccountData.vue'
 import StudentBriefs from '@/components/panel/StudentBriefs.vue'
 import { EXAMS } from '@/config/exams'
-import type { StatsIn } from '@/profile'
+import { profile, type StatsIn } from '@/profile'
 import { sheetTitle, type SolvedSheet } from '@/sheets'
 import { tutorApi, type TutorStudentDetails } from '@/tutor'
 import '@/assets/panel.css'
@@ -90,6 +91,11 @@ function day(moment: string): string {
       </p>
 
       <AssignHomework v-else :student="student" />
+
+      <section v-if="profile?.is_admin" class="tutor-student__card">
+        <h2>Koszt AI i wszystkie dane</h2>
+        <AccountData :account-id="studentId" :load="tutorApi.data" />
+      </section>
 
       <section
         v-for="exam in exams"

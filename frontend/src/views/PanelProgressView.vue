@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
-import MathText from '@/components/task/MathText.vue'
+import SolvedTasks from '@/components/panel/SolvedTasks.vue'
 import { panelApi, type SolvedTask, type StartedSheet, type Student } from '@/panel/api'
-import { useProblems } from '@/panel/format'
-import { formatTime, sheetTitle, taskNumber } from '@/sheets'
+import { useProblems, when } from '@/panel/format'
+import { sheetTitle } from '@/sheets'
 import '@/assets/panel.css'
-
-const MODES: Record<SolvedTask['mode'], string> = {
-  arkusz: 'arkusz',
-  cwiczenie: 'ćwiczenie',
-  losowe: 'losowe',
-  powtorka: 'powtórka',
-}
 
 const { problems, run } = useProblems()
 const started = ref<StartedSheet[]>([])
@@ -47,18 +40,6 @@ function show(title: string, tasks: Promise<SolvedTask[]>) {
     // Na telefonie lista zadań jest pod ekranem i bez tego nie widać, że coś się otworzyło.
     details.value?.scrollIntoView({ block: 'start' })
   })
-}
-
-function when(moment: string) {
-  return new Date(moment).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
-}
-
-function given(task: SolvedTask): string {
-  if (task.photo) return 'zdjęcie rozwiązania'
-  if (task.chat) return 'opis rozwiązania na czacie'
-  if (task.answer_format !== 'otwarte') return task.answer?.split('').join(', ') ?? 'brak'
-  const answers = (task.answers ?? []).filter((answer) => answer)
-  return answers.map((answer) => `$${answer}$`).join('; ') || 'brak wpisu'
 }
 </script>
 
@@ -108,26 +89,7 @@ function given(task: SolvedTask): string {
 
     <section v-if="solved" ref="details" class="panel__card">
       <h2>{{ solved.title }} ({{ solved.tasks.length }})</h2>
-      <ul v-if="solved.tasks.length" class="progress">
-        <li
-          v-for="task in solved.tasks"
-          :key="`${task.task_id} ${task.solved_at}`"
-          class="progress__item"
-        >
-          <span class="progress__head">
-            <RouterLink :to="{ name: 'panel-task', params: { id: task.task_id } }">
-              {{ sheetTitle(task) }}, zad. {{ taskNumber(task) }}
-            </RouterLink>
-            <strong>{{ task.points }}/{{ task.max_points }} pkt</strong>
-          </span>
-          <span>{{ task.topic_name }}</span>
-          <span>Odpowiedź: <MathText :text="given(task)" /></span>
-          <span class="progress__when">
-            {{ when(task.solved_at) }} · {{ MODES[task.mode] }}
-            <template v-if="task.seconds !== null"> · {{ formatTime(task.seconds) }}</template>
-          </span>
-        </li>
-      </ul>
+      <SolvedTasks v-if="solved.tasks.length" :tasks="solved.tasks" />
       <p v-else>Ten uczeń nie rozwiązał jeszcze żadnego zadania.</p>
     </section>
   </main>
@@ -148,16 +110,6 @@ function given(task: SolvedTask): string {
   border-top: 1px solid var(--hairline);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
-}
-
-.progress__head {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.progress__head strong {
-  white-space: nowrap;
 }
 
 .progress__when {

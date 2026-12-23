@@ -15,7 +15,7 @@ from app.accounts import (
     record_attempt,
     token_hash,
 )
-from app import briefs, profile, sheets
+from app import briefs, panel_accounts, profile, sheets
 from app.db import get_session
 from app.models import Account, Exam, Profile, Topic, TutorCode
 
@@ -175,6 +175,18 @@ def student_sheets(
     session: Session = Depends(get_session),
 ):
     return sheets.list_solved_sheets(exam, tutor_student(session, tutor, student_id), session)
+
+
+# Koszty i treść rozmów z AI widzi tylko korepetytor, który jest też administratorem.
+@router.get("/students/{student_id}/data")
+def student_data(
+    student_id: int,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    if not tutor.is_admin:
+        raise HTTPException(status_code=403, detail=["To konto nie ma roli administratora."])
+    return panel_accounts.account_data(tutor_student(session, tutor, student_id).id, session)
 
 
 @router.get("/students/{student_id}/briefs")

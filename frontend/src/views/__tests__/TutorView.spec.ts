@@ -24,6 +24,7 @@ vi.mock('@/tutor', () => ({
     student: vi.fn<Api['student']>(),
     stats: vi.fn<Api['stats']>(),
     sheets: vi.fn<Api['sheets']>(),
+    data: vi.fn<Api['data']>(),
     briefs: vi.fn<Api['briefs']>(),
     writeBrief: vi.fn<Api['writeBrief']>(),
     removeBrief: vi.fn<Api['removeBrief']>(),
@@ -170,6 +171,13 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
   expect(view.text()).toContain('64%')
   expect(view.text()).toContain('30/50 pkt')
   expect(tutorApi.briefs).toHaveBeenCalledWith(3)
+  // Koszty i treść rozmów są tylko dla korepetytora, który jest też administratorem.
+  expect(tutorApi.data).not.toHaveBeenCalled()
+  vi.mocked(tutorApi.data).mockRejectedValue(new Error('Nie udało się pobrać danych.'))
+  profile.value = { is_tutor: true, is_admin: true, exams: [] } as unknown as Profile
+  await flushPromises()
+  expect(tutorApi.data).toHaveBeenCalledWith(3)
+  expect(view.text()).toContain('Nie udało się pobrać danych.')
 
   const topics = view.findAll('form').find((form) => form.find('input[value="potegi"]').exists())!
   await topics.find('input[value="potegi"]').setValue(true)
