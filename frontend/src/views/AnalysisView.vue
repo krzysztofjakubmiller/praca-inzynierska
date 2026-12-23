@@ -238,10 +238,14 @@ function toggle<T>(set: Set<T>, value: T) {
           <section class="analysis__card" aria-labelledby="map-title">
             <h2 id="map-title" class="analysis__card-title">Arkusz pokrojony na tematy</h2>
             <p class="analysis__card-note">
-              Cały prostokąt to wszystkie punkty w arkuszu. Większe pole to więcej punktów,
-              mocniejszy kolor to droższe zadania.
+              Cały prostokąt to wszystkie punkty w arkuszu, większe pole to więcej punktów. Kolory są
+              takie jak linie na mapie tematów.
             </p>
-            <TopicMap :ranking="ranking" :full-points="analysis.params.full_points" />
+            <TopicMap
+              :exam="exam"
+              :ranking="ranking"
+              :full-points="analysis.params.full_points"
+            />
           </section>
 
           <section class="analysis__card" aria-labelledby="heatmap-title">

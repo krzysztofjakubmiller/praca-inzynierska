@@ -69,6 +69,7 @@ export interface Sheet {
 
 export interface RankedTopic {
   id: number
+  code: string
   name: string
   tasks: number
   points: number
@@ -104,6 +105,7 @@ export function rankTopics(
     const own = tasks.filter((task) => task.topic_id === topic.id)
     return {
       id: topic.id,
+      code: topic.code,
       name: topic.name,
       tasks: own.length,
       points: own.reduce((sum, task) => sum + task.points, 0),
