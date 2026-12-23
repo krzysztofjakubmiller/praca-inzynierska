@@ -31,7 +31,7 @@ const readable = defineModel<boolean | null>('readable', { default: null })
 const PLACEHOLDERS: Record<ResultKind, string> = {
   liczba: '\\text{np. }\\frac{a}{b}\\text{ albo }a\\sqrt{b}',
   wartosci: '\\text{wyniki po średniku: }a;\\ b',
-  przedzial: '\\text{np. }(a;\\ b)\\cup\\langle c;\\ \\infty)',
+  przedzial: '\\text{np. }(a;\\ b)\\cup[c;\\ \\infty)',
   punkt: '\\text{np. }(a;\\ b)',
   punkty: '\\text{punkty po średniku: }(a;\\ b);\\ (c;\\ d)',
   serie: '\\text{serie po średniku: }a+k\\pi;\\ b+2k\\pi',

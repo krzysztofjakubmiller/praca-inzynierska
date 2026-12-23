@@ -825,7 +825,7 @@ def interval_problem(text: str) -> str | None:
     for piece in text.split(" U "):
         match = INTERVAL.fullmatch(piece.strip())
         if not match:
-            return "Przedział wpisz w nawiasach, np. $(2;\\ 5)$ albo $\\langle 2;\\ 5)$."
+            return "Przedział wpisz w nawiasach, np. $(2;\\ 5)$ albo $[2;\\ 5)$."
         inner = match[2]
         ends = inner.split(";") if ";" in inner else inner.split(",")
         if len(ends) != 2 or not all(end.strip() for end in ends):

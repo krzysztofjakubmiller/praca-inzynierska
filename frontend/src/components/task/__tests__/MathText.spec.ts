@@ -17,6 +17,16 @@ describe('MathText', () => {
     expect(wrapper.text()).toBe('<b>uwaga</b>')
   })
 
+  it('shows closed intervals with square brackets', () => {
+    const text = '$\\langle 2;5)$ i $\\left(1;\\frac{5}{3}\\right\\rangle$'
+    const wrapper = mount(MathText, { props: { text } })
+    const shown = wrapper.findAll('.katex-html').map((formula) => formula.text())
+
+    expect(shown[0]).toBe('[2;5)')
+    expect(shown[1]).toContain(']')
+    expect(wrapper.text()).not.toMatch(/[⟨⟩]/)
+  })
+
   it('marks broken LaTeX instead of failing', () => {
     const wrapper = mount(MathText, { props: { text: '$\\frac{1}$' } })
 

@@ -5,7 +5,7 @@ type Key = string | Partial<VirtualKeyboardKeycap>
 type Layout = { label: string; rows: Key[][] }
 
 // Klawiatura do równań, osobna dla każdego egzaminu: są na niej tylko znaki, które występują
-// w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem ⟨.
+// w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem [.
 // Na 123 są liczby, potęgi i nawiasy przedziałów, a znaki zbiorów (∪, ∩, ∈) razem w symbolach.
 const BACKSPACE: Key = { label: '[backspace]', width: 1 }
 // W symbolach ostatni rząd ma mniej klawiszy, więc są szersze i rząd jest równy z resztą.
@@ -60,7 +60,7 @@ const MATURA_NUMBERS = numbers(
   [
     POWER,
     [FRACTION, '|#0|', '\\pi', '\\infty'],
-    ['(', ')', '\\langle', '\\rangle'],
+    ['(', ')', '[', ']'],
     [';', '\\%', '[left]', '[right]'],
   ],
   '=',

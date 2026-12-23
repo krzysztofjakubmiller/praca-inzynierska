@@ -6,6 +6,10 @@ import { breakableLists, fullSizeFractions, mathTable, splitMath } from '@/panel
 
 const props = defineProps<{ text: string }>()
 
+// CKE od formuły 2023 zapisuje przedziały domknięte jako [ ], a w starszych arkuszach jest ⟨ ⟩.
+// Uczeń ma widzieć wszędzie jeden zapis.
+const MACROS = { '\\langle': '[', '\\rangle': ']' }
+
 // Błędny LaTeX nie przerywa strony: KaTeX pokazuje go na czerwono, co ułatwia kontrolę.
 const pieces = computed(() =>
   splitMath(props.text).map((piece) => {
@@ -15,6 +19,7 @@ const pieces = computed(() =>
     const html = katex.renderToString(breakableLists(fullSizeFractions(piece.tex)), {
       displayMode: piece.display,
       throwOnError: false,
+      macros: MACROS,
     })
     return { text: null, html, table: null }
   }),
