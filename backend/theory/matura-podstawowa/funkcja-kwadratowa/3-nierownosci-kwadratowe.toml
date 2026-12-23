@@ -27,7 +27,7 @@ type = "tabela"
 head = ["znak", "kropka", "nawias"]
 rows = [
   ['$>$, $<$', "pusta", '$(2; 4)$'],
-  ['$\ge$, $\le$', "zamalowana", '$\langle 2; 4 \rangle$'],
+  ['$\ge$, $\le$', "zamalowana", '$[2; 4]$'],
 ]
 
 [[sections]]
@@ -43,7 +43,7 @@ steps = [
   '$x_1 = \dfrac{7-13}{12} = -\dfrac12$, $x_2 = \dfrac{7+13}{12} = \dfrac53$.',
   '$a = 6 > 0$, szukam $\ge 0$: biorę ramiona nad osią, kropki zamalowane.',
 ]
-answer = '$x \in \left(-\infty; -\frac12\right\rangle \cup \left\langle \frac53; +\infty\right)$'
+answer = '$x \in \left(-\infty; -\frac12\right] \cup \left[\frac53; +\infty\right)$'
 
 [sections.blocks.sketch]
 a = 6
@@ -92,44 +92,44 @@ steps = [
 [[exercises]]
 content = 'Rozwiąż nierówność $x^2-16 \le 0$.'
 kind = "przedzial"
-answer = '$x \in \langle -4; 4 \rangle$'
+answer = '$x \in [-4; 4]$'
 steps = [
   'Bez $\Delta$: $x^2 = 16$, więc $x_1 = -4$, $x_2 = 4$.',
   '$a = 1 > 0$, szukam $\le 0$: między miejscami zerowymi, kropki zamalowane.',
-  '$x \in \langle -4; 4 \rangle$',
+  '$x \in [-4; 4]$',
 ]
 
 [[exercises]]
 content = 'Rozwiąż nierówność $x^2-5x \le 0$.'
 kind = "przedzial"
-answer = '$x \in \langle 0; 5 \rangle$'
+answer = '$x \in [0; 5]$'
 steps = [
   'Wyciągam $x$ przed nawias: $x(x-5) \le 0$.',
   'Miejsca zerowe: $x_1 = 0$, $x_2 = 5$.',
   '$a = 1 > 0$, szukam $\le 0$: między miejscami zerowymi, kropki zamalowane.',
-  '$x \in \langle 0; 5 \rangle$',
+  '$x \in [0; 5]$',
 ]
 
 [[exercises]]
 content = 'Rozwiąż nierówność $-x^2-2x+15 \le 0$.'
 kind = "przedzial"
-answer = '$x \in (-\infty; -5\rangle \cup \langle 3; +\infty)$'
+answer = '$x \in (-\infty; -5] \cup [3; +\infty)$'
 steps = [
   '$\Delta = 4+60 = 64$, $\sqrt{\Delta} = 8$.',
   '$x_1 = \dfrac{2-8}{-2} = 3$, $x_2 = \dfrac{2+8}{-2} = -5$.',
   '$a = -1 < 0$, parabola smutna. Szukam $\le 0$: ramiona pod osią, na zewnątrz miejsc zerowych, kropki zamalowane.',
-  '$x \in (-\infty; -5\rangle \cup \langle 3; +\infty)$',
+  '$x \in (-\infty; -5] \cup [3; +\infty)$',
 ]
 
 [[exercises]]
 content = 'Rozwiąż nierówność $\frac12 x^2+2x-6 \ge 0$.'
 kind = "przedzial"
-answer = '$x \in (-\infty; -6\rangle \cup \langle 2; +\infty)$'
+answer = '$x \in (-\infty; -6] \cup [2; +\infty)$'
 steps = [
   'Mnożę przez $2$, żeby pozbyć się ułamka: $x^2+4x-12 \ge 0$. Liczba dodatnia nie zmienia znaku.',
   '$\Delta = 16+48 = 64$, $\sqrt{\Delta} = 8$, $x_1 = -6$, $x_2 = 2$.',
   '$a > 0$, szukam $\ge 0$: na zewnątrz miejsc zerowych, kropki zamalowane.',
-  '$x \in (-\infty; -6\rangle \cup \langle 2; +\infty)$',
+  '$x \in (-\infty; -6] \cup [2; +\infty)$',
 ]
 
 [[exercises]]

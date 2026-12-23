@@ -37,7 +37,7 @@ steps = [
   '$|x+1|=|x-(-1)|$: odległość od $-1$ co najwyżej $3$.',
   'Od $-1-3=-4$ do $-1+3=2$, z końcami.',
 ]
-answer = '$x\in\langle -4; 2\rangle$'
+answer = '$x\in[-4; 2]$'
 
 [[sections]]
 title = "Pułapki"
@@ -73,7 +73,7 @@ steps = [
 [[exercises]]
 content = 'Rozwiąż nierówność $|x+3|\ge 2$.'
 kind = "przedzial"
-answer = '$x\in(-\infty; -5\rangle\cup\langle -1; +\infty)$'
+answer = '$x\in(-\infty; -5]\cup[-1; +\infty)$'
 trap = true
 steps = [
   '$|x+3|=|x-(-3)|$: odległość od $-3$, a nie od $3$.',

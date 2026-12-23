@@ -24,12 +24,12 @@ graphs = [
 type = "tabela"
 head = ["pojęcie", "czytam", "dla tego wykresu"]
 rows = [
-  ["dziedzina", 'wszystkie $x$ wykresu, od lewej do prawej', '$\langle -3; 7)$'],
-  ["zbiór wartości", 'wszystkie $y$ wykresu, od dołu do góry', '$\langle -2; 2\rangle$'],
+  ["dziedzina", 'wszystkie $x$ wykresu, od lewej do prawej', '$[-3; 7)$'],
+  ["zbiór wartości", 'wszystkie $y$ wykresu, od dołu do góry', '$[-2; 2]$'],
   ["miejsca zerowe", 'gdzie wykres przecina oś $x$', '$-1$ i $4$'],
-  ["wartości dodatnie", '$x$, dla których wykres jest nad osią', '$\langle -3; -1) \cup (4; 7)$'],
-  ["funkcja rośnie", 'wykres idzie w górę, patrząc w prawo', '$\langle 3; 5\rangle$'],
-  ["funkcja maleje", 'wykres idzie w dół', '$\langle -3; 1\rangle$ i $\langle 5; 7)$'],
+  ["wartości dodatnie", '$x$, dla których wykres jest nad osią', '$[-3; -1) \cup (4; 7)$'],
+  ["funkcja rośnie", 'wykres idzie w górę, patrząc w prawo', '$[3; 5]$'],
+  ["funkcja maleje", 'wykres idzie w dół', '$[-3; 1]$ i $[5; 7)$'],
   ["największa wartość", 'najwyższy punkt, podaję jego $y$', '$2$'],
 ]
 
@@ -42,7 +42,7 @@ type = "kroki"
 steps = [
   'Pytanie o $x$ (dziedzina, miejsca zerowe, gdzie rośnie): patrzę wzdłuż osi $x$.',
   'Pytanie o $y$ (zbiór wartości, największa wartość): patrzę wzdłuż osi $y$.',
-  'Sprawdzam kropki na końcach: pełna to nawias ostry, pusta to okrągły.',
+  'Sprawdzam kropki na końcach: pełna to nawias kwadratowy, pusta to okrągły.',
   'Zapisuję przedział od mniejszej liczby do większej.',
 ]
 
@@ -63,16 +63,16 @@ items = [
 [[exercises]]
 content = 'Popatrz na wykres na początku notatki. Podaj dziedzinę funkcji $f$.'
 kind = "przedzial"
-answer = '$\langle -3; 7)$'
+answer = '$[-3; 7)$'
 steps = [
-  'Najbardziej na lewo jest $x=-3$ z pełną kropką: nawias ostry.',
+  'Najbardziej na lewo jest $x=-3$ z pełną kropką: nawias kwadratowy.',
   'Najbardziej na prawo jest $x=7$ z pustą kropką: nawias okrągły.',
 ]
 
 [[exercises]]
 content = 'Popatrz na wykres na początku notatki. Podaj zbiór wartości funkcji $f$.'
 kind = "przedzial"
-answer = '$\langle -2; 2\rangle$'
+answer = '$[-2; 2]$'
 trap = true
 steps = [
   'Patrzę na igreki, nie na iksy.',

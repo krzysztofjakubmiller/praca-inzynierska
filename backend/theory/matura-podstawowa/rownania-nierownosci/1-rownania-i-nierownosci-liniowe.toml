@@ -39,16 +39,16 @@ steps = [
   'Dzielę przez $-2$, liczbę ujemną, więc $\ge$ zmienia się na $\le$: $x\le -3$.',
   'Kropka przy $-3$ pełna, bo znak ma kreskę.',
 ]
-answer = '$x\in(-\infty; -3\rangle$'
+answer = '$x\in(-\infty; -3]$'
 
 [[sections.blocks]]
 type = "tabela"
 head = ["znak", "przedział", "na osi"]
 rows = [
   ['$x>a$', '$(a; +\infty)$', 'pusta kropka, w prawo'],
-  ['$x\ge a$', '$\langle a; +\infty)$', 'pełna kropka, w prawo'],
+  ['$x\ge a$', '$[a; +\infty)$', 'pełna kropka, w prawo'],
   ['$x<a$', '$(-\infty; a)$', 'pusta kropka, w lewo'],
-  ['$x\le a$', '$(-\infty; a\rangle$', 'pełna kropka, w lewo'],
+  ['$x\le a$', '$(-\infty; a]$', 'pełna kropka, w lewo'],
 ]
 
 [[sections]]
@@ -95,7 +95,7 @@ steps = [
 [[exercises]]
 content = 'Rozwiąż nierówność $4-3x\le 1$.'
 kind = "przedzial"
-answer = '$x\in\langle 1; +\infty)$'
+answer = '$x\in[1; +\infty)$'
 trap = true
 steps = [
   '$-3x\le -3$',

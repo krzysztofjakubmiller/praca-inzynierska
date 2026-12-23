@@ -119,7 +119,7 @@ type = "tabela"
 head = ["", '$a>0$, uśmiechnięta', '$a<0$, smutna']
 rows = [
   ['$q$ to wartość', 'najmniejsza', 'największa'],
-  ['zbiór wartości', '$\langle q; +\infty)$', '$(-\infty; q\rangle$'],
+  ['zbiór wartości', '$[q; +\infty)$', '$(-\infty; q]$'],
   ['do $x=p$ funkcja', 'maleje', 'rośnie'],
   ['od $x=p$ funkcja', 'rośnie', 'maleje'],
 ]
@@ -131,7 +131,7 @@ steps = [
   'W nawiasie jest $+2$, więc $p=-2$. Na końcu jest $+4$, więc $q=4$.',
   'Wierzchołek $W=(-2; 4)$, oś symetrii $x=-2$.',
   '$a=-3$, więc parabola jest smutna i $4$ to największa wartość.',
-  'Zbiór wartości: $(-\infty; 4\rangle$.',
+  'Zbiór wartości: $(-\infty; 4]$.',
 ]
 answer = '$W=(-2; 4)$, największa wartość $4$'
 
@@ -225,11 +225,11 @@ steps = [
 [[exercises]]
 content = 'Podaj zbiór wartości funkcji $f(x)=(x+2)^2-3$.'
 kind = "przedzial"
-answer = '$\langle -3; +\infty)$'
+answer = '$[-3; +\infty)$'
 steps = [
   'To postać kanoniczna, $q=-3$.',
   '$a=1$, więc parabola jest uśmiechnięta i $-3$ to najmniejsza wartość.',
-  'Zbiór wartości: $\langle -3; +\infty)$',
+  'Zbiór wartości: $[-3; +\infty)$',
 ]
 
 [[exercises]]
@@ -313,11 +313,11 @@ answer = 'dwa miejsca zerowe, bo $\Delta>0$'
 title = "Postać kanoniczna: wierzchołek i zbiór wartości"
 task = 'Podaj wierzchołek i zbiór wartości.'
 items = [
-  { content = '$(x-3)^2+2$', solution = '$W=(3; 2)$, zbiór wartości $\langle 2; +\infty)$' },
-  { content = '$-(x-1)^2+6$', solution = '$W=(1; 6)$, zbiór wartości $(-\infty; 6\rangle$' },
-  { content = '$4(x+5)^2-1$', solution = '$W=(-5; -1)$, zbiór wartości $\langle -1; +\infty)$' },
-  { content = '$-2(x+4)^2$', solution = 'Na końcu nic nie ma, więc $q=0$. $W=(-4; 0)$, zbiór wartości $(-\infty; 0\rangle$' },
-  { content = '$x^2+7$', solution = 'To samo co $(x-0)^2+7$. $W=(0; 7)$, zbiór wartości $\langle 7; +\infty)$' },
+  { content = '$(x-3)^2+2$', solution = '$W=(3; 2)$, zbiór wartości $[2; +\infty)$' },
+  { content = '$-(x-1)^2+6$', solution = '$W=(1; 6)$, zbiór wartości $(-\infty; 6]$' },
+  { content = '$4(x+5)^2-1$', solution = '$W=(-5; -1)$, zbiór wartości $[-1; +\infty)$' },
+  { content = '$-2(x+4)^2$', solution = 'Na końcu nic nie ma, więc $q=0$. $W=(-4; 0)$, zbiór wartości $(-\infty; 0]$' },
+  { content = '$x^2+7$', solution = 'To samo co $(x-0)^2+7$. $W=(0; 7)$, zbiór wartości $[7; +\infty)$' },
 ]
 
 [practice.example]
@@ -326,7 +326,7 @@ steps = [
   'W nawiasie jest $+1$, więc $p=-1$. Na końcu jest $+3$, więc $q=3$.',
   '$a=-5$, parabola jest smutna, więc $3$ to największa wartość.',
 ]
-answer = '$W=(-1; 3)$, zbiór wartości $(-\infty; 3\rangle$'
+answer = '$W=(-1; 3)$, zbiór wartości $(-\infty; 3]$'
 
 [[practice]]
 title = "Postać iloczynowa: miejsca zerowe"

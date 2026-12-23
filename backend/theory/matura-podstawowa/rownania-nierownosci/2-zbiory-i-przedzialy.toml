@@ -9,7 +9,7 @@ short = "Nawiasy"
 type = "tabela"
 head = ["na osi", "nawias", "liczba należy?"]
 rows = [
-  ["pełna kropka", '$\langle$ albo $\rangle$', "tak"],
+  ["pełna kropka", '$[$ albo $]$', "tak"],
   ["pusta kropka", '$($ albo $)$', "nie"],
   ["same pełne kropki, bez kreski", 'klamra $\{2; 4\}$', "tylko te konkretne liczby"],
   ['strzałka do $\pm\infty$', '$($ albo $)$', "nieskończoność nie jest liczbą"],
@@ -39,13 +39,13 @@ steps = [
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Dane są przedziały $A=\langle -2; 5)$ i $B=(1; 7\rangle$. Podaj ich część wspólną $A\cap B$ oraz różnicę $A\setminus B$.'
+task = 'Dane są przedziały $A=[-2; 5)$ i $B=(1; 7]$. Podaj ich część wspólną $A\cap B$ oraz różnicę $A\setminus B$.'
 steps = [
   'Na osi: $A$ od $-2$ (pełna) do $5$ (pusta), $B$ od $1$ (pusta) do $7$ (pełna).',
   'Obie kreski są nad kawałkiem od $1$ do $5$; w $1$ i $5$ kropki puste. $A\cap B=(1; 5)$.',
-  'Z $A$ wyrzucam $B$: zostaje od $-2$ do $1$. Punkt $1$ nie należy do $B$, więc zostaje w wyniku. $A\setminus B=\langle -2; 1\rangle$.',
+  'Z $A$ wyrzucam $B$: zostaje od $-2$ do $1$. Punkt $1$ nie należy do $B$, więc zostaje w wyniku. $A\setminus B=[-2; 1]$.',
 ]
-answer = '$A\cap B=(1; 5)$, $A\setminus B=\langle -2; 1\rangle$'
+answer = '$A\cap B=(1; 5)$, $A\setminus B=[-2; 1]$'
 
 [[sections]]
 title = "Pułapki"
@@ -55,12 +55,12 @@ warning = true
 type = "lista"
 items = [
   'Przedział zapisuję od mniejszej liczby do większej: $(-3; 2)$, a nie $(2; -3)$.',
-  'W różnicy wyrzucony koniec zmienia kropkę: $\langle 0; 5\rangle\setminus\langle 3; 8\rangle=\langle 0; 3)$.',
+  'W różnicy wyrzucony koniec zmienia kropkę: $[0; 5]\setminus[3; 8]=[0; 3)$.',
   'Gdy przedziały nie mają wspólnego kawałka, część wspólna jest pusta: $\varnothing$.',
 ]
 
 [[exercises]]
-content = 'Dane są przedziały $A=(-4; 1\rangle$ i $B=\langle 0; 6)$. Podaj ich sumę $A\cup B$.'
+content = 'Dane są przedziały $A=(-4; 1]$ i $B=[0; 6)$. Podaj ich sumę $A\cup B$.'
 kind = "przedzial"
 answer = '$(-4; 6)$'
 steps = [
@@ -69,18 +69,18 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Dane są przedziały $A=\langle -3; 4\rangle$ i $B=(2; +\infty)$. Podaj ich część wspólną $A\cap B$.'
+content = 'Dane są przedziały $A=[-3; 4]$ i $B=(2; +\infty)$. Podaj ich część wspólną $A\cap B$.'
 kind = "przedzial"
-answer = '$(2; 4\rangle$'
+answer = '$(2; 4]$'
 steps = [
   'Obie kreski są nad kawałkiem od $2$ do $4$.',
   'W $2$ kropka pusta (z $B$), w $4$ pełna (z $A$).',
 ]
 
 [[exercises]]
-content = 'Dane są przedziały $A=\langle 0; 5\rangle$ i $B=\langle 3; 8\rangle$. Podaj ich różnicę $A\setminus B$.'
+content = 'Dane są przedziały $A=[0; 5]$ i $B=[3; 8]$. Podaj ich różnicę $A\setminus B$.'
 kind = "przedzial"
-answer = '$\langle 0; 3)$'
+answer = '$[0; 3)$'
 trap = true
 steps = [
   'Z $A$ wyrzucam wszystko od $3$ w górę.',
@@ -90,7 +90,7 @@ steps = [
 [[exercises]]
 content = 'Liczba $x$ ma być większa od $-1$ i jednocześnie nie większa niż $3$. Zapisz wszystkie takie liczby jako przedział.'
 kind = "przedzial"
-answer = '$(-1; 3\rangle$'
+answer = '$(-1; 3]$'
 steps = [
   '„Jednocześnie” to część wspólna.',
   'Od $-1$ (pusta) do $3$ (pełna).',
@@ -103,9 +103,9 @@ items = [
   { content = 'Liczby większe od $2$ i mniejsze od $4$.', solution = '$(2; 4)$. Pusta kropka na obu końcach.' },
   { content = 'Tylko liczby $2$ i $4$.', solution = '$\{2; 4\}$. Dwie konkretne liczby.' },
   { content = 'Liczby całkowite większe od $2$ i mniejsze od $6$.', solution = '$\{3; 4; 5\}$' },
-  { content = 'Liczby od $-1$ do $3$, razem z $-1$ i bez $3$.', solution = '$\langle -1; 3)$' },
+  { content = 'Liczby od $-1$ do $3$, razem z $-1$ i bez $3$.', solution = '$[-1; 3)$' },
   { content = 'Rozwiązania równania $x^2=25$.', solution = '$\{-5; 5\}$' },
-  { content = 'Rozwiązania nierówności $x\ge5$.', solution = '$\langle 5; \infty)$' },
+  { content = 'Rozwiązania nierówności $x\ge5$.', solution = '$[5; \infty)$' },
 ]
 
 [practice.example]
@@ -114,4 +114,4 @@ steps = [
   'Równanie: $x=1$ lub $x=-3$. To dwie konkretne liczby, więc klamra.',
   'Nierówność: wszystkie liczby od $-3$ do $1$ razem z końcami, więc przedział.',
 ]
-answer = '$\{-3; 1\}$ oraz $\langle -3; 1\rangle$'
+answer = '$\{-3; 1\}$ oraz $[-3; 1]$'
