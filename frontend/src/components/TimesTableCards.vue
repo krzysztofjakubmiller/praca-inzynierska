@@ -11,9 +11,10 @@ import {
   type Misses,
 } from '@/timesTable'
 
-// Tyle pikseli trzeba przesunąć kartę, żeby liczyło się to jako odpowiedź, a nie stuknięcie.
+// Od tylu pikseli przesunięcie karty liczy się jako odpowiedź.
 const SWIPE = 80
-const TAP = 8
+// Przy szybkim stukaniu palec zawsze trochę się przesunie, a to dalej ma być stuknięcie.
+const TAP = 25
 
 const deck = ref(newDeck())
 // Pomyłki sprzed odpowiedzi są tu po to, żeby „Cofnij” mogło je przywrócić.
@@ -21,7 +22,6 @@ const answers = ref<{ known: boolean; missesBefore: Misses }[]>([])
 const flipped = ref(false)
 const drag = ref(0)
 let dragStart: number | null = null
-let swiped = false
 
 const card = useTemplateRef<HTMLButtonElement>('card')
 
@@ -35,14 +35,18 @@ const side = computed(() => {
 })
 const lastKnown = computed(() => answers.value[position.value - 1]?.known)
 
-async function answer(isKnown: boolean) {
+function answer(isKnown: boolean) {
   if (!fact.value) return
   const missesBefore = savedMisses()
   saveMisses(afterAnswer(missesBefore, fact.value, isKnown))
   answers.value.push({ known: isKnown, missesBefore })
   flipped.value = false
   drag.value = 0
-  // Spacja ma odwracać następną kartę, a nie wciskać drugi raz ten sam przycisk.
+}
+
+// Spacja ma odwracać następną kartę, a nie wciskać drugi raz ten sam przycisk.
+async function answerAndFocus(isKnown: boolean) {
+  answer(isKnown)
   await nextTick()
   card.value?.focus({ preventScroll: true })
 }
@@ -72,20 +76,21 @@ const repeatLearning = () =>
 
 function startDrag(event: PointerEvent) {
   dragStart = event.clientX
-  swiped = false
   card.value?.setPointerCapture(event.pointerId)
 }
 
 function moveDrag(event: PointerEvent) {
-  if (dragStart === null) return
-  drag.value = event.clientX - dragStart
-  if (Math.abs(drag.value) > TAP) swiped = true
+  if (dragStart !== null) drag.value = event.clientX - dragStart
 }
 
+// Karta odwraca się przy puszczeniu palca, bo tuż po przesunięciu poprzedniej telefon nie wysyła
+// kliknięcia i pierwsze stuknięcie by przepadło.
 function endDrag() {
+  if (dragStart === null) return
   dragStart = null
   if (side.value) answer(side.value === 'known')
-  else drag.value = 0
+  else if (Math.abs(drag.value) < TAP) flipped.value = !flipped.value
+  drag.value = 0
 }
 
 // Przewijanie strony palcem przerywa przesuwanie karty i nie może liczyć się jako odpowiedź.
@@ -94,15 +99,14 @@ function cancelDrag() {
   drag.value = 0
 }
 
-// Po przesunięciu przeglądarka wysyła też kliknięcie, które odwróciłoby kartę.
-function flip() {
-  if (!swiped) flipped.value = !flipped.value
-  swiped = false
+// Kliknięcie z klawiatury ma detail równe 0. Te od palca i myszy obsłużyło już endDrag.
+function flipByKey(event: MouseEvent) {
+  if (event.detail === 0) flipped.value = !flipped.value
 }
 
 function onKey(event: KeyboardEvent) {
-  if (event.key === 'ArrowRight') answer(true)
-  else if (event.key === 'ArrowLeft') answer(false)
+  if (event.key === 'ArrowRight') answerAndFocus(true)
+  else if (event.key === 'ArrowLeft') answerAndFocus(false)
   else if (event.key === ' ' && event.target === document.body) {
     event.preventDefault()
     flipped.value = !flipped.value
@@ -143,8 +147,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
                 ? `${fact.a} · ${fact.b} = ${fact.a * fact.b}`
                 : `${fact.a} · ${fact.b}, odwróć fiszkę`
             "
-            @click="flip"
-            @pointerdown="startDrag"
+            @click="flipByKey"
+            @pointerdown.left="startDrag"
             @pointermove="moveDrag"
             @pointerup="endDrag"
             @pointercancel="cancelDrag"
@@ -174,7 +178,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           type="button"
           class="cards__answer cards__answer--learning"
           aria-label="Jeszcze się uczę"
-          @click="answer(false)"
+          @click="answerAndFocus(false)"
         >
           <AppIcon name="close" />
         </button>
@@ -183,7 +187,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           type="button"
           class="cards__answer cards__answer--known"
           aria-label="Umiem"
-          @click="answer(true)"
+          @click="answerAndFocus(true)"
         >
           <AppIcon name="check" />
         </button>
@@ -291,7 +295,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
   display: block;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.4s ease;
+  transition: transform 0.3s ease-out;
 }
 
 .cards__card--flipped .cards__sides {
@@ -345,8 +349,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 .cards__card.fly-left-leave-active {
   z-index: 1;
   transition:
-    transform 0.3s ease-in,
-    opacity 0.3s ease-in;
+    transform 0.2s ease-out,
+    opacity 0.2s ease-out;
   pointer-events: none;
 }
 
@@ -376,6 +380,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .cards__answer {

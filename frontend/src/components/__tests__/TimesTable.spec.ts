@@ -55,20 +55,36 @@ it('obsługuje strzałki, a po talii powtarza tylko nieumiane', async () => {
   wrapper.unmount()
 })
 
+async function move(wrapper: VueWrapper, distance: number) {
+  const card = wrapper.find('.cards__card:not([class*="leave"])').element as HTMLElement
+  card.setPointerCapture = () => {}
+  card.dispatchEvent(new MouseEvent('pointerdown', { clientX: 200 }))
+  card.dispatchEvent(new MouseEvent('pointermove', { clientX: 200 + distance }))
+  card.dispatchEvent(new MouseEvent('pointerup', { clientX: 200 + distance }))
+  await wrapper.vm.$nextTick()
+}
+
 it('przesunięcie w lewo to „jeszcze się uczę”, a krótkie nic nie zmienia', async () => {
   const wrapper = showCards()
-  const swipe = async (distance: number) => {
-    const card = wrapper.find('.cards__card').element as HTMLElement
-    card.setPointerCapture = () => {}
-    card.dispatchEvent(new MouseEvent('pointerdown', { clientX: 200 }))
-    card.dispatchEvent(new MouseEvent('pointermove', { clientX: 200 + distance }))
-    card.dispatchEvent(new MouseEvent('pointerup', { clientX: 200 + distance }))
-    await wrapper.vm.$nextTick()
-  }
-  await swipe(-30)
+  await move(wrapper, -40)
   expect(counts(wrapper)).toEqual(['0', '0'])
-  await swipe(-120)
+  expect(wrapper.find('.cards__card--flipped').exists()).toBe(false)
+  await move(wrapper, -120)
   expect(counts(wrapper)).toEqual(['1', '0'])
+  wrapper.unmount()
+})
+
+// Tuż po przesunięciu przeglądarka w telefonie nie wysyła kliknięcia, tylko samo puszczenie palca.
+it('odwraca następną fiszkę od razu po przesunięciu, także gdy palec lekko drgnie', async () => {
+  const wrapper = showCards()
+  await move(wrapper, 120)
+  await move(wrapper, 12)
+  const card = wrapper.find('.cards__card:not([class*="leave"])')
+  expect(card.classes()).toContain('cards__card--flipped')
+
+  card.element.dispatchEvent(new MouseEvent('click', { detail: 1 }))
+  await wrapper.vm.$nextTick()
+  expect(card.classes()).toContain('cards__card--flipped')
   wrapper.unmount()
 })
 
