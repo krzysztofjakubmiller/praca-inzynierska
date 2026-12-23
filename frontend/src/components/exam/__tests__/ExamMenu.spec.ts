@@ -28,10 +28,8 @@ describe('ExamMenu', () => {
     const menu = await render()
     expect(menu.findAll('h2').map((heading) => heading.text())).toEqual([
       'Dziś',
-      'Ćwiczenia',
+      'Nauka',
       'Arkusze',
-      'Postęp',
-      'Materiały',
       'Egzaminy',
       'Konto',
     ])

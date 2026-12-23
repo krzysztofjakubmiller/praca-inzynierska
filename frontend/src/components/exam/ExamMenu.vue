@@ -55,8 +55,15 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
     ],
   },
   {
-    title: 'Ćwiczenia',
-    items: [{ label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } }],
+    title: 'Nauka',
+    items: [
+      { label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } },
+      { label: 'Notatki', to: { name: 'notes', params: { exam: exam.value } } },
+      {
+        label: 'Wykresy i prognoza',
+        to: { name: 'account-progress', params: { exam: exam.value } },
+      },
+    ],
   },
   {
     title: 'Arkusze',
@@ -77,19 +84,6 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
       },
       { label: 'Analiza arkuszy', to: { name: 'analysis', params: { exam: exam.value } } },
     ],
-  },
-  {
-    title: 'Postęp',
-    items: [
-      {
-        label: 'Wykresy i prognoza',
-        to: { name: 'account-progress', params: { exam: exam.value } },
-      },
-    ],
-  },
-  {
-    title: 'Materiały',
-    items: [{ label: 'Notatki', to: { name: 'notes', params: { exam: exam.value } } }],
   },
   ...(myExams.value.length > 1
     ? [
@@ -145,7 +139,7 @@ async function leave() {
 </script>
 
 <template>
-  <nav class="exam-menu" aria-label="Menu">
+  <nav class="exam-menu" aria-label="Menu" :style="{ '--line': `var(--exam-${exam})` }">
     <div v-for="(group, index) in groups" :key="group.title" class="exam-menu__group">
       <h2 :id="`${id}-${index}`" class="exam-menu__title">{{ group.title }}</h2>
       <ul class="exam-menu__list" :aria-labelledby="`${id}-${index}`">
@@ -175,16 +169,48 @@ async function leave() {
 <style scoped>
 .exam-menu {
   display: grid;
-  gap: 1.25rem;
+}
+
+/* Grupy to stacje na jednej linii w kolorze egzaminu, jak na mapie tematów. */
+.exam-menu__group {
+  position: relative;
+  padding: 0 0 1rem 2rem;
+}
+
+.exam-menu__group::before {
+  content: '';
+  position: absolute;
+  inset: 1.125rem auto -1.125rem 0.6875rem;
+  width: 4px;
+  background: var(--line);
+}
+
+.exam-menu__group:last-of-type::before {
+  bottom: 1rem;
 }
 
 .exam-menu__title {
   margin-bottom: 0.25rem;
   padding-inline: 0.75rem;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  font-weight: 650;
-  line-height: 1.5rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--line) 20%, var(--surface));
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 750;
+  line-height: 2.25rem;
+}
+
+.exam-menu__title::before {
+  content: '';
+  position: absolute;
+  top: 0.5625rem;
+  left: 0.25rem;
+  box-sizing: border-box;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 4px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 .exam-menu__list {
@@ -197,7 +223,7 @@ async function leave() {
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   padding-inline: 0.75rem;
   border: 0;
   border-radius: 999px;
