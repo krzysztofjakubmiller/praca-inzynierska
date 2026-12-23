@@ -467,9 +467,14 @@ def read_set_piece(piece: str):
     return Interval(low, high, opening == "(" or low == -oo, closing == ")" or high == oo)
 
 
-def read_set(text: str):
+def set_text(text: str) -> str:
     for old, new in SET_REPLACEMENTS:
         text = text.replace(old, new)
+    return text
+
+
+def read_set(text: str):
+    text = set_text(text)
     # "x \in (-3, 1)", "x ∈ (-3, 1)" i dziedzina "D=(0, 11)" to sam przedział.
     text = re.sub(r"^\s*[A-Za-z]\s*(?:\\in(?!fty)|∈|=(?![<>]))\s*", "", text)
     pieces = re.split(r"\s*U\s*|\s+lub\s+", text.strip())
@@ -766,6 +771,70 @@ def read_latex(student: str, kind: str) -> str | None:
     return with_mixed_numbers(result, text)
 
 
+EMPTY_PLACE = re.compile(r"\\placeholder\{\}|\{\s*\}")
+UNFINISHED = re.compile(r"(?:[-+*/:=<>,;^]| U|\\(?:cdot|times|div|pm|in))\s*$")
+NEXT_TO_EACH_OTHER = re.compile(r"[\])]\s*[,;]?\s*[\[(]")
+LETTER = re.compile(r"(?<![\\A-Za-z])[A-Za-z]")
+
+
+# Najczęstsze pomyłki w zapisie, od ogólnych do właściwych dla rodzaju wyniku. Przykłady mają
+# zmyślone liczby, żeby nie podpowiadały wyniku.
+def writing_problem(text: str, kind: str) -> str | None:
+    if len(text) > MAX_LENGTH:
+        return "Zapis jest za długi. Wpisz sam wynik."
+    if EMPTY_PLACE.search(text):
+        return "W zapisie zostało puste okienko. Uzupełnij je albo skasuj."
+    text = set_text(TEXT.sub(r" \1 ", text)).strip()
+    if UNFINISHED.search(text):
+        return "Na końcu czegoś brakuje. Dopisz resztę albo skasuj ostatni znak."
+    opened, closed = len(re.findall(r"[\[(]", text)), len(re.findall(r"[\])]", text))
+    if opened != closed:
+        return f"Brakuje nawiasu {'zamykającego' if opened > closed else 'otwierającego'}."
+    if kind == "przedzial":
+        return interval_problem(text)
+    if kind == "punkt":
+        return "Punkt ma dwie współrzędne oddzielone średnikiem, np. $(2;\\ 5)$."
+    if kind == "punkty":
+        return "Każdy punkt wpisz w osobnym nawiasie, np. $(1;\\ 4);\\ (2;\\ 5)$."
+    if kind == "rownanie":
+        if text.count("=") != 1:
+            return "Wpisz jedno równanie z jednym znakiem $=$, np. $y=5x-4$."
+        return None if LETTER.search(text) else "W równaniu brakuje niewiadomej, np. $x$."
+    if kind == "serie":
+        return "Każda seria potrzebuje okresu z literą $k$ i z $\\pi$, np. $a+k\\pi$ albo $a+2k\\pi$."
+    if "\\pm" in text or "±" in text:
+        return "Zamiast $\\pm$ wpisz liczbę ze znakiem plus albo minus."
+    if kind == "wyrazenie":
+        return "Wpisz samo wyrażenie, bez znaku $=$." if "=" in text else None
+    if kind == "wartosci" and re.fullmatch(r"[\[({].*;.*[\])}]", text):
+        return "Wpisz same liczby po średniku, bez nawiasów, np. $2;\\ 5$."
+    if kind == "liczba" and ";" in text:
+        return "Tu wpisz tylko jedną liczbę."
+    if INEQUALITY.search(text):
+        return "Wpisz samą liczbę, bez znaku nierówności."
+    return "Wpisz same liczby, bez liter i słów." if LETTER.search(text) else None
+
+
+def interval_problem(text: str) -> str | None:
+    if re.search(r"\\(?:setminus|backslash|neq?)(?![a-z])|≠", text):
+        return "Zapisz to jako sumę przedziałów, np. $(-\\infty;\\ a)\\cup(a;\\ \\infty)$."
+    if NEXT_TO_EACH_OTHER.search(text):
+        return "Między przedziałami wstaw znak sumy $\\cup$. Jest na klawiaturze w „symbole”."
+    if INEQUALITY.search(text):
+        return None
+    for piece in text.split(" U "):
+        match = INTERVAL.fullmatch(piece.strip())
+        if not match:
+            return "Przedział wpisz w nawiasach, np. $(2;\\ 5)$ albo $\\langle 2;\\ 5)$."
+        inner = match[2]
+        ends = inner.split(";") if ";" in inner else inner.split(",")
+        if len(ends) != 2 or not all(end.strip() for end in ends):
+            return "Przedział ma dwa końce oddzielone średnikiem, np. $(1{,}5;\\ 4)$."
+        if LETTER.search(inner):
+            return "Końce przedziału to liczby, bez liter."
+    return None
+
+
 # Wskazówka pod polem, gdy wpisu nie da się odczytać, a wiadomo dlaczego.
 def reading_hint(student: str, kind: str) -> str | None:
     try:
@@ -773,5 +842,5 @@ def reading_hint(student: str, kind: str) -> str | None:
     except ReversedInterval:
         return "Przedział zapisujemy od mniejszej liczby do większej, np. (2; 4)."
     except Unreadable:
-        pass
+        return writing_problem(student, kind)
     return None

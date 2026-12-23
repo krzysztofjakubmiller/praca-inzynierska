@@ -114,10 +114,11 @@ watch(
     />
     <p class="answer-input__read" aria-live="polite">
       <template v-if="latex">Odczytano: <MathText :text="`$${latex}$`" /></template>
-      <template v-else-if="hint">{{ hint }}</template>
-      <template v-else-if="readable === false"
-        >Nie rozumiem tego zapisu. Wpisz go inaczej.</template
-      >
+      <MathText v-else-if="hint" :text="hint" />
+      <MathText
+        v-else-if="readable === false"
+        :text="`Nie rozumiem tego zapisu. Wpisz go inaczej, $${PLACEHOLDERS[kind]}$.`"
+      />
       <template v-else-if="failed">Nie udało się sprawdzić zapisu. Spróbuj jeszcze raz.</template>
     </p>
   </div>

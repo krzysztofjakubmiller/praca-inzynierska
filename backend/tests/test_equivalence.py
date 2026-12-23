@@ -282,4 +282,40 @@ def test_reversed_interval_gets_a_hint():
     assert read_latex("(4;2)", "przedzial") is None
     assert "od mniejszej liczby do większej" in reading_hint("(4;2)", "przedzial")
     assert reading_hint("(2;4)", "przedzial") is None
-    assert reading_hint("???", "przedzial") is None
+
+
+@pytest.mark.parametrize(
+    "student, kind, reason",
+    [
+        ("(-\\infty,-\\frac{4}{3}\\rangle\\langle2,+\\infty)", "przedzial", "znak sumy"),
+        ("(-\\infty;1),(3;\\infty)", "przedzial", "znak sumy"),
+        ("(1;2)\\cup", "przedzial", "Na końcu czegoś brakuje"),
+        ("1;2", "przedzial", "w nawiasach"),
+        ("(1;2", "przedzial", "nawiasu zamykającego"),
+        ("1;2)", "przedzial", "nawiasu otwierającego"),
+        ("(1,5,3)", "przedzial", "oddzielone średnikiem"),
+        ("(a;b)", "przedzial", "bez liter"),
+        ("\\mathbb{R}\\setminus\\{2\\}", "przedzial", "sumę przedziałów"),
+        ("\\frac{\\placeholder{}}{2}", "liczba", "puste okienko"),
+        ("\\sqrt{}", "liczba", "puste okienko"),
+        ("3\\cdot", "liczba", "Na końcu czegoś brakuje"),
+        ("2;3", "liczba", "jedną liczbę"),
+        (">2", "liczba", "nierówności"),
+        ("2x", "liczba", "bez liter"),
+        ("2\\pm1", "liczba", "Zamiast"),
+        ("(1;2)", "wartosci", "bez nawiasów"),
+        ("(2 3)", "punkt", "dwie współrzędne"),
+        ("1;2;3;4", "punkty", "osobnym nawiasie"),
+        ("2x+1", "rownanie", "jednym znakiem"),
+        ("2=2", "rownanie", "niewiadomej"),
+        ("x+1=0", "wyrazenie", "bez znaku"),
+        ("\\frac{\\pi}{6}", "serie", "okresu"),
+        ("1" * 201, "liczba", "za długi"),
+    ],
+)
+def test_unreadable_answer_tells_what_is_wrong(student, kind, reason):
+    assert reason in reading_hint(student, kind)
+
+
+def test_no_hint_when_the_reason_is_unknown():
+    assert reading_hint("2=2", "liczba") is None
