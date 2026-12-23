@@ -8,6 +8,7 @@ import {
   loadProgress,
   saveProgress,
   startProgress,
+  type CheckedTask,
   type Sheet,
 } from '@/sheets'
 
@@ -68,6 +69,7 @@ async function open(key = KEY) {
       { path: '/', component: page },
       { path: '/:exam', name: 'sheets', component: page },
       { path: '/:exam/sprawdzajace', name: 'check-sheets', component: page },
+      { path: '/:exam/wyniki/:id', name: 'sheet-result', component: page },
     ],
   })
   const view = mount(SheetView, {
@@ -76,7 +78,7 @@ async function open(key = KEY) {
   })
   await flushPromises()
   const button = (name: string) => view.findAll('button').find((item) => item.text() === name)
-  return { view, button }
+  return { view, button, router }
 }
 
 beforeEach(() => {
@@ -98,6 +100,7 @@ beforeEach(() => {
         return answer({ attempt_id: 9 })
       }
       sent.push({ url: String(url), body })
+      if (String(url).endsWith(KEY)) return answer({ id: 9 })
       const open = body.answer.task_id === 2
       return answer({
         attempt_id: 9,
@@ -274,8 +277,11 @@ it('zaznaczone odpowiedzi zapisuje na serwerze przy zmianie zadania i przy wyjś
   await flushPromises()
   expect(saved).toEqual([])
 
+  const bar = () => view.get('[role=progressbar]').attributes('aria-valuenow')
+  expect(bar()).toBe('0')
   await button('Poprzednie')!.trigger('click')
   await view.findAll('.sheet-task__choice')[0]!.trigger('click')
+  expect(bar()).toBe('2')
   await button('Następne')!.trigger('click')
   await flushPromises()
   expect(saved).toHaveLength(1)
@@ -286,6 +292,55 @@ it('zaznaczone odpowiedzi zapisuje na serwerze przy zmianie zadania i przy wyjś
   expect(saved).toHaveLength(2)
   expect(saved[1]).toMatchObject({ attempt_id: 9 })
   expect(sent).toEqual([])
+})
+
+it('na ostatnim zadaniu zamiast „Następne” jest „Oddaj arkusz”', async () => {
+  Element.prototype.scrollIntoView = vi.fn<typeof Element.prototype.scrollIntoView>()
+  const { view, button, router } = await open()
+  await button('Zacznij arkusz')!.trigger('click')
+  await button('Następne')!.trigger('click')
+
+  expect(button('Następne')).toBeUndefined()
+  const buttons = view.findAll('button').filter((item) => item.text() === 'Oddaj arkusz')
+  expect(buttons).toHaveLength(1)
+  await buttons[0]!.trigger('click')
+  expect(view.text()).toContain('Bez odpowiedzi: 1, 2.')
+  await button('Oddaj')!.trigger('click')
+  await flushPromises()
+  expect(router.currentRoute.value.name).toBe('sheet-result')
+})
+
+it('oddaje się sam, gdy wszystkie zadania są sprawdzone', async () => {
+  const progress = startProgress(sheet.tasks, Date.now())
+  progress.given[2]!.checked = { id: 22, points: 2, max_points: 2, answer: 'dowód' } as CheckedTask
+  saveProgress(EXAM, KEY, progress)
+  const { view, button, router } = await open()
+  await button('Wznów')!.trigger('click')
+  await view.findAll('.sheet-task__choice')[0]!.trigger('click')
+  await button('Sprawdź odpowiedź')!.trigger('click')
+  await flushPromises()
+
+  expect(sent.map((item) => item.url)).toEqual([
+    `/api/sheets/${EXAM}/${KEY}/sprawdz`,
+    `/api/sheets/${EXAM}/${KEY}`,
+  ])
+  expect(router.currentRoute.value.name).toBe('sheet-result')
+  expect(loadProgress(EXAM, KEY)).toBeNull()
+})
+
+it('po wyjściu w trakcie sprawdzania nie przenosi ucznia na wynik', async () => {
+  const progress = startProgress(sheet.tasks, Date.now())
+  progress.given[2]!.checked = { id: 22, points: 2, max_points: 2, answer: 'dowód' } as CheckedTask
+  saveProgress(EXAM, KEY, progress)
+  const { view, button, router } = await open()
+  await button('Wznów')!.trigger('click')
+  await view.findAll('.sheet-task__choice')[0]!.trigger('click')
+  await button('Sprawdź odpowiedź')!.trigger('click')
+  view.unmount()
+  await flushPromises()
+
+  expect(sent).toHaveLength(1)
+  expect(router.currentRoute.value.name).not.toBe('sheet-result')
 })
 
 describe('zostawiony arkusz', () => {

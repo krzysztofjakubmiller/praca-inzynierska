@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { sheetSolutions } from '@/components/task/solutionState'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
@@ -97,15 +106,21 @@ const leadText = computed(() => {
   if (Math.abs(lead.value) < 60) return 'zgodnie z planem'
   return `${formatTime(Math.abs(lead.value))} ${lead.value > 0 ? 'przed planem' : 'za planem'}`
 })
+const score = computed(() =>
+  sheet.value && progress.value ? liveScore(sheet.value, progress.value) : null,
+)
+const donePercent = computed(() =>
+  score.value ? Math.round((score.value.done / sheet.value!.points) * 100) : 0,
+)
 // Wskaźniki na bieżąco; kreska, dopóki nie ma z czego liczyć.
 const stats = computed(() => {
-  if (!sheet.value || !progress.value) return []
-  const { done, graded, points } = liveScore(sheet.value, progress.value)
+  if (!sheet.value || !score.value) return []
+  const { done, graded, points } = score.value
   const total = sheet.value.points
   return [
     {
       name: 'Zrobione',
-      value: `${Math.round((done / total) * 100)}%`,
+      value: `${donePercent.value}%`,
       detail: `${done} z ${total} pkt`,
     },
     {
@@ -155,9 +170,8 @@ async function load() {
       pauseAt(saved, sheet.value.tasks, saved.savedAt ?? saved.enteredAt)
     }
     progress.value = fits ? saved : null
-    if (!fits) {
-      unfinished.value = await loadUnfinished(props.exam, props.sheetKey)
-    }
+    if (fits) await finishIfChecked()
+    else unfinished.value = await loadUnfinished(props.exam, props.sheetKey)
   } catch (error) {
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
@@ -171,6 +185,7 @@ async function load() {
 function restore() {
   progress.value = restoreProgress(sheet.value!.tasks, unfinished.value!)
   goOn()
+  finishIfChecked()
 }
 
 function goOn() {
@@ -255,8 +270,9 @@ const sheetCheck = useTemplateRef<InstanceType<typeof SheetCheck>>('sheetCheck')
 async function check(messages?: ChatMessage[]) {
   busy.value = true
   const picture = photos.value[task.value!.id]?.picture
+  let reply
   try {
-    return await checkTask(
+    reply = await checkTask(
       props.exam,
       props.sheetKey,
       sheet.value!.tasks,
@@ -267,6 +283,22 @@ async function check(messages?: ChatMessage[]) {
   } finally {
     busy.value = false
   }
+  finishIfChecked()
+  return reply
+}
+
+// Sprawdzonej odpowiedzi nie da się zmienić, więc po sprawdzeniu wszystkich zadań nie ma na co
+// czekać z oddaniem.
+async function finishIfChecked() {
+  if (sheet.value!.tasks.every((item) => progress.value?.given[item.id]!.checked)) await finish()
+}
+
+const finishBox = useTemplateRef<HTMLElement>('finishBox')
+
+async function askToFinish() {
+  confirming.value = true
+  await nextTick()
+  finishBox.value!.scrollIntoView({ block: 'center' })
 }
 
 async function finish() {
@@ -320,6 +352,9 @@ onBeforeUnmount(() => {
   for (const move of MOVES) document.removeEventListener(move, onMove)
   stopOnLeave()
   keepScreenOn(false)
+  // Ocena wysłanego zdjęcia może przyjść już po wyjściu. Bez tego oddałaby arkusz i przeniosła
+  // ucznia z innej strony na wynik.
+  progress.value = null
 })
 </script>
 
@@ -352,12 +387,15 @@ onBeforeUnmount(() => {
           </strong>
           <span>{{ left < 0 ? 'po czasie' : 'zostało' }}</span>
         </div>
-        <div class="sheet__track">
-          <span
-            :style="{
-              width: `${Math.min(elapsed / (sheet.minutes * 60), 1) * 100}%`,
-            }"
-          />
+        <div
+          class="sheet__track"
+          role="progressbar"
+          aria-label="Zrobione"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="donePercent"
+        >
+          <span :style="{ width: `${donePercent}%` }" />
         </div>
       </div>
 
@@ -474,6 +512,9 @@ onBeforeUnmount(() => {
               >
                 Następne
               </button>
+              <button v-else type="button" class="button" @click="askToFinish">
+                Oddaj arkusz
+              </button>
             </div>
           </section>
 
@@ -525,16 +566,16 @@ onBeforeUnmount(() => {
             {{ sheet.tasks.length - studied }} z nowych.
           </p>
 
-          <section class="sheet__finish">
+          <section ref="finishBox" class="sheet__finish">
             <button
-              v-if="!confirming"
+              v-if="!confirming && progress.current < sheet.tasks.length - 1"
               type="button"
               class="button button--quiet"
-              @click="confirming = true"
+              @click="askToFinish"
             >
               Oddaj arkusz
             </button>
-            <template v-else>
+            <template v-if="confirming">
               <p>
                 <template v-if="unanswered.length">
                   Bez odpowiedzi: {{ unanswered.map(taskNumber).join(', ') }}.
