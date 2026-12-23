@@ -73,6 +73,8 @@ export const tutorApi = {
   removeHomework: (id: number, workId: number) =>
     call<Homework[]>(`/students/${id}/homework/${workId}`, 'DELETE'),
   ownSheets: () => call<TutorSheet[]>('/sheets'),
+  sheetAnswers: (exam: string, key: string) =>
+    call<{ task_id: number; key: string }[]>(`/sheets/${exam}/${key}/answers`),
   addSheet: (sheet: { exam: string; title: string; task_ids: number[] }) =>
     call<TutorSheet[]>('/sheets', 'POST', sheet),
   removeSheet: (id: number) => call<TutorSheet[]>(`/sheets/${id}`, 'DELETE'),

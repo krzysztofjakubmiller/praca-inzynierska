@@ -361,6 +361,17 @@ def tutor_sheets(tutor: Account = Depends(current_tutor), session: Session = Dep
     return sheets_view
 
 
+# Klucz do wydruku arkusza tylko dla korepetytora: uczeń mógłby go pobrać w trakcie arkusza.
+@router.get("/tutor/sheets/{exam}/{key}/answers")
+def sheet_answers(
+    exam: ExamCode,
+    key: str,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    return sheets.sheet_keys(session, exam, key, tutor)
+
+
 # Arkusz trzyma kopię zadań, więc późniejsza poprawka zadania nie zmienia oddanych podejść.
 @router.post("/tutor/sheets")
 def add_tutor_sheet(

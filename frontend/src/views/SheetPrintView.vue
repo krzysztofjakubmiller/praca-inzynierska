@@ -7,12 +7,13 @@ import ServerProblem from '@/components/ServerProblem.vue'
 import MatchingTable from '@/components/task/MatchingTable.vue'
 import MathText from '@/components/task/MathText.vue'
 import TrueFalseTable from '@/components/task/TrueFalseTable.vue'
-import { savedPassword } from '@/access'
 import { EXAMS } from '@/config/exams'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
 import { panelApi } from '@/panel/api'
 import { Rejected, splitInstructions, type PracticeTask } from '@/practice'
+import { profile } from '@/profile'
 import { keyText, loadSheet, sheetsPage, sheetTitle, taskNumber, type Sheet } from '@/sheets'
+import { tutorApi } from '@/tutor'
 
 // Arkusz do wydruku z przeglądarki (A4, także „Zapisz jako PDF”). Wariant arkusza przychodzi
 // z serwera już ze swoimi liczbami, więc wydruk pokazuje to samo co ekran.
@@ -25,9 +26,8 @@ const withKey = ref(false)
 // Domyślnie czarno-biały, bo tak drukuje większość szkolnych drukarek.
 const inColor = ref(false)
 const practice = computed(() => props.previewId && props.edition === 'dom' && props.exam === 'matura-podstawowa')
-const canShowKey = computed(() => owner && (!(props.previewId && props.edition === 'dom') || practice.value))
-// Klucz drukuje tylko właściciel; uczeń mógłby go pobrać w trakcie arkusza.
-const owner = savedPassword() !== null
+// Serwer daje klucz tylko korepetytorowi i w panelu; uczeń mógłby go pobrać w trakcie arkusza.
+const canShowKey = computed(() => Object.keys(answers.value).length > 0)
 const offline = ref(false)
 // Miejsce na rozwiązanie w milimetrach, według id zadania (fitToPages).
 const room = ref<Record<number, number>>({})
@@ -42,7 +42,7 @@ async function load() {
           .then(({ sheet, answers }) => [sheet, answers] as const)
       : await Promise.all([
           loadSheet(props.exam, props.sheetKey),
-          owner ? panelApi.sheetAnswers(props.exam, props.sheetKey) : [],
+          profile.value?.is_tutor ? tutorApi.sheetAnswers(props.exam, props.sheetKey) : [],
         ])
     sheet.value = loaded
     answers.value = Object.fromEntries(keys.map((row) => [row.task_id, row.key]))
@@ -207,7 +207,7 @@ onMounted(load)
           :connector="task.connector ?? ''"
         />
 
-        <details v-if="practice && owner" class="no-print print-sheet__answer">
+        <details v-if="practice" class="no-print print-sheet__answer">
           <summary>Odpowiedź do zadania {{ taskNumber(task) }}</summary>
           <MathText v-if="answers[task.id]" :text="keyText({ answer_format: task.answer_format, key: answers[task.id]! })" />
           <span v-else>Brak odpowiedzi w kluczu</span>

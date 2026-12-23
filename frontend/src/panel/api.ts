@@ -294,8 +294,6 @@ export const panelApi = {
   startedSheets: () => request<StartedSheet[]>('/progress/sheets'),
   startedSheet: (id: number) => request<SolvedTask[]>(`/progress/sheets/${id}`),
   studentHistory: (id: number) => request<SolvedTask[]>(`/progress/students/${id}`),
-  sheetAnswers: (exam: string, key: string) =>
-    request<{ task_id: number; key: string }[]>(`/sheets/${exam}/${key}/answers`),
   sheetSources: (exam: string) => request<SheetSource[]>(`/sheet-compositions/sources/${exam}`),
   sheetCompositions: () => request<CompositionSummary[]>('/sheet-compositions'),
   sheetComposition: (id: number) =>

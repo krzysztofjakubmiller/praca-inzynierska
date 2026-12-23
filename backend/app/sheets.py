@@ -1044,14 +1044,12 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
     return {**attempt_result(session, attempt), "variant_name": None, "student": student}
 
 
-# Klucz do wydruku arkusza tylko dla właściciela: uczeń mógłby go pobrać w trakcie arkusza.
-# W wariancie z jego liczb, tych samych co na ekranie.
-@panel_router.get("/{exam}/{key}/answers")
-def sheet_answers(exam: ExamCode, key: str, session: Session = Depends(get_session)):
+# W wariancie klucz z jego liczb, tych samych co na ekranie.
+def sheet_keys(session: Session, exam: str, key: str, account: Account) -> list[dict]:
     if key.startswith("zestaw-"):
-        _, _, items = load_edition(session, exam, key)
+        _, _, items = open_edition(session, exam, key, account)
         return edition_keys(items)
-    _, tasks, variants = sheet_for_student(session, exam, key)
+    _, tasks, variants = sheet_for_student(session, exam, key, account)
     return [
         {"task_id": task.id, "key": answer_key(shown)}
         for task, shown in zip(tasks, shown_tasks(session, tasks, variants), strict=True)

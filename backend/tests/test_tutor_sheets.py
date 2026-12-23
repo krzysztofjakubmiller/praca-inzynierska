@@ -60,6 +60,17 @@ def test_only_students_of_the_tutor_get_the_sheet(client, session, tutor, linked
     assert client.get(SHEETS, headers=other_tutor[1]).json() == []
 
 
+def test_key_of_own_sheet_only_for_its_tutor(client, session, tutor, linked, tasks, own_sheet):
+    path = f"{SHEETS}/{EXAM}/{own_sheet['key']}/answers"
+    other_tutor = logged_in(session, "inny@example.com", is_tutor=True)
+
+    assert client.get(path, headers=tutor[1]).json() == [
+        {"task_id": task.id, "key": task.answer} for task in (tasks[2], tasks[0])
+    ]
+    assert client.get(path, headers=other_tutor[1]).status_code == 404
+    assert client.get(path, headers=linked[1]).status_code == 403
+
+
 def test_assigned_sheet_shows_the_result(client, tutor, linked, tasks, own_sheet):
     key = own_sheet["key"]
     assert assign(client, tutor, linked, kind="arkusz", item_key=key).status_code == 200

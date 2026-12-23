@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import router from '@/router'
 import SheetPrintView from '@/views/SheetPrintView.vue'
+import { profile, type Profile } from '@/profile'
 import { withChoice, withMatching, withTrueFalse, type PracticeTask } from '@/practice'
 import {
   canCheck,
@@ -75,7 +76,6 @@ const SECOND = 1000
 
 it.each([true, false])('drukuje zestaw bez klucza (podgląd szkicu: %s)', async (draft) => {
   const key = 'zestaw-1-dom'
-  if (draft) localStorage.setItem('haslo-panelu', 'test')
   const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(
     draft ? { sheet, answers: sheet.tasks.map(task => ({ task_id: task.id, key: 'B' })) } : sheet,
   )))
@@ -110,7 +110,34 @@ it.each([true, false])('drukuje zestaw bez klucza (podgląd szkicu: %s)', async 
     wrapper.unmount()
     print.mockRestore()
     vi.unstubAllGlobals()
-    localStorage.removeItem('haslo-panelu')
+  }
+})
+
+it('korepetytor drukuje arkusz z kluczem bez hasła panelu', async () => {
+  profile.value = { is_tutor: true } as Profile
+  const keys = sheet.tasks.map((item) => ({ task_id: item.id, key: 'B' }))
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) =>
+    new Response(JSON.stringify(String(url).endsWith('/answers') ? keys : sheet)),
+  )
+  vi.stubGlobal('fetch', fetcher)
+  const wrapper = mount(SheetPrintView, {
+    props: { exam: 'matura-podstawowa', sheetKey: sheet.key },
+    global: { plugins: [router], stubs: { MathText: true, RouterLink: true } },
+  })
+  try {
+    await flushPromises()
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      `/api/sheets/matura-podstawowa/${sheet.key}`,
+      `/api/tutor/sheets/matura-podstawowa/${sheet.key}/answers`,
+    ])
+    expect(wrapper.text()).toContain('Klucz odpowiedzi na końcu')
+    expect(wrapper.find('.print-sheet__key').exists()).toBe(false)
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    expect(wrapper.findAll('.print-sheet__key tbody tr')).toHaveLength(2)
+  } finally {
+    wrapper.unmount()
+    vi.unstubAllGlobals()
+    profile.value = null
   }
 })
 

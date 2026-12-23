@@ -104,13 +104,15 @@ def test_sheet_has_tasks_in_order_without_key(client, account, sheet):
     assert "answer" not in data["tasks"][0]
 
 
-def test_only_the_owner_gets_the_answer_key(client, account, sheet):
-    path = f"/api/panel/sheets/matura-podstawowa/{KEY_2025}/answers"
+def test_only_a_tutor_gets_the_answer_key(client, account, sheet, session):
+    path = f"/api/tutor/sheets/matura-podstawowa/{KEY_2025}/answers"
+    assert client.get(path, headers=COOKIE).status_code == 403
 
-    response = client.get(path, headers=PANEL)
+    account.is_tutor = True
+    session.commit()
 
+    response = client.get(path, headers=COOKIE)
     assert response.json() == [{"task_id": task.id, "key": task.answer} for task in sheet]
-    assert client.get(path, headers=COOKIE).status_code == 401
 
 
 def test_tasks_from_studied_topics_are_marked(client, account, sheet, session):
