@@ -579,6 +579,8 @@ function closeOutside(event: MouseEvent) {
 
 .exam-page__corner {
   position: absolute;
+  /* Nad paskiem pierwszej grupy menu. */
+  z-index: 1;
   top: calc(var(--sheet-pad) - 0.5rem);
   right: calc(var(--sheet-pad) - 0.625rem);
 }
