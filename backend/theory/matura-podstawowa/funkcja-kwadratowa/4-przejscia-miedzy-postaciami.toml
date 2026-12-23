@@ -11,7 +11,7 @@ head = ["przejście", "skąd i dokąd", "co robię"]
 rows = [
   ['I', 'ogólna $\rightarrow$ iloczynowa', 'liczę $\Delta$, $x_1$ i $x_2$'],
   ['II', 'iloczynowa $\rightarrow$ ogólna', 'wymnażam nawiasy'],
-  ['III', 'ogólna $\rightarrow$ kanoniczna', 'liczę $p=\dfrac{-b}{2a}$ i $q=f(p)$'],
+  ['III', 'ogólna $\rightarrow$ kanoniczna', 'liczę $p=\dfrac{-b}{2a}$ i $q=f(p)$ albo $q=\dfrac{-\Delta}{4a}$'],
   ['IV', 'kanoniczna $\rightarrow$ ogólna', 'podnoszę nawias do kwadratu'],
   ['V', 'iloczynowa $\rightarrow$ kanoniczna', 'liczę $p=\dfrac{x_1+x_2}{2}$ i $q=f(p)$'],
 ]
@@ -22,23 +22,23 @@ short = "I i III"
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Przejście I. Zapisz $f(x)=x^2-3x-10$ w postaci iloczynowej.'
+task = 'Przejście I. Zapisz $x^2-3x-10$ w postaci iloczynowej.'
 steps = [
   '$\Delta=9+40=49$, $\sqrt\Delta=7$.',
   '$x_1=\dfrac{3-7}{2}=-2$, $x_2=\dfrac{3+7}{2}=5$.',
   'Wstawiam do $a(x-x_1)(x-x_2)$, znaki się odwracają.',
 ]
-answer = '$f(x)=(x+2)(x-5)$'
+answer = '$(x+2)(x-5)$'
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Przejście III. Zapisz $f(x)=x^2-4x+7$ w postaci kanonicznej.'
+task = 'Przejście III. Zapisz $x^2-4x+7$ w postaci kanonicznej.'
 steps = [
   '$p=\dfrac{4}{2}=2$',
-  '$q=f(2)=4-8+7=3$',
+  '$q$ liczę, wstawiając $2$ za $x$: $q=2^2-4\cdot2+7=3$.',
   'Wstawiam do $a(x-p)^2+q$.',
 ]
-answer = '$f(x)=(x-2)^2+3$'
+answer = '$(x-2)^2+3$'
 
 [[sections]]
 title = "Do postaci ogólnej"
@@ -46,19 +46,19 @@ short = "II i IV"
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Przejście II. Zapisz $f(x)=2(x-3)(x+6)$ w postaci ogólnej.'
+task = 'Przejście II. Zapisz $2(x-3)(x+6)$ w postaci ogólnej.'
 steps = [
   'Najpierw nawiasy, dwójka czeka: $2(x^2+6x-3x-18)$.',
   '$2(x^2+3x-18)$',
   'Teraz mnożę wszystko przez $2$.',
 ]
-answer = '$f(x)=2x^2+6x-36$'
+answer = '$2x^2+6x-36$'
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Przejście IV. Zapisz $f(x)=(x-1)^2+2$ w postaci ogólnej.'
+task = 'Przejście IV. Zapisz $(x-1)^2+2$ w postaci ogólnej.'
 steps = ['Wzór skróconego mnożenia: $x^2-2x+1+2$.']
-answer = '$f(x)=x^2-2x+3$'
+answer = '$x^2-2x+3$'
 
 [[sections]]
 title = "Z iloczynowej prosto do kanonicznej"
@@ -66,12 +66,12 @@ short = "V"
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Przejście V. Zapisz $f(x)=2(x-3)(x-7)$ w postaci kanonicznej.'
+task = 'Przejście V. Zapisz $2(x-3)(x-7)$ w postaci kanonicznej.'
 steps = [
   'Wierzchołek leży w połowie między miejscami zerowymi: $p=\dfrac{3+7}{2}=5$.',
-  '$q=f(5)=2\cdot2\cdot(-2)=-8$',
+  '$q$ liczę, wstawiając $5$ za $x$: $q=2\cdot(5-3)\cdot(5-7)=2\cdot2\cdot(-2)=-8$.',
 ]
-answer = '$f(x)=2(x-5)^2-8$'
+answer = '$2(x-5)^2-8$'
 
 [[sections.blocks]]
 type = "tekst"
@@ -86,12 +86,13 @@ type = "lista"
 items = [
   'Nie gub $a$. $2(x-3)(x-7)$ i $(x-3)(x-7)$ to dwie różne funkcje.',
   'Miejsce zerowe $-2$ daje nawias $(x+2)$.',
+  'Przy ujemnym $b$ licznik w $p=\dfrac{-b}{2a}$ jest dodatni: dla $b=-8$ jest $-b=8$.',
   'Gdy $\Delta<0$, postaci iloczynowej nie ma.',
   '$2(x-1)^2$: najpierw kwadrat, dopiero potem mnożenie przez $2$.',
 ]
 
 [[exercises]]
-content = 'Zapisz funkcję $f(x)=x^2+2x-15$ w postaci iloczynowej. Podaj samo wyrażenie po prawej stronie.'
+content = 'Zapisz $x^2+2x-15$ w postaci iloczynowej, czyli jako dwa nawiasy pomnożone przez siebie.'
 kind = "wyrazenie"
 answer = '$(x+5)(x-3)$'
 steps = [
@@ -101,7 +102,7 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Funkcja $f(x)=3(x-1)(x+4)$ ma w postaci ogólnej wzór $f(x)=3x^2+bx+c$. Oblicz $b$.'
+content = 'Zapisz $3(x-1)(x+4)$ w postaci ogólnej, czyli jako $ax^2+bx+c$. Ile wynosi $b$?'
 kind = "liczba"
 answer = '$9$'
 steps = [
@@ -110,13 +111,13 @@ steps = [
 ]
 
 [[exercises]]
-content = 'Podaj wierzchołek paraboli $y=x^2-10x+21$.'
+content = 'Podaj współrzędne wierzchołka paraboli $y=x^2-10x+21$.'
 kind = "punkt"
 answer = '$(5; -4)$'
 steps = ['$p=\dfrac{10}{2}=5$', '$q=25-50+21=-4$', '$W=(5; -4)$']
 
 [[exercises]]
-content = 'Podaj wierzchołek paraboli $y=-2(x+1)(x-5)$.'
+content = 'Podaj współrzędne wierzchołka paraboli $y=-2(x+1)(x-5)$.'
 kind = "punkt"
 answer = '$(2; 18)$'
 steps = [
