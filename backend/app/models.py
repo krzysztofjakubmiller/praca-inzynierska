@@ -500,6 +500,10 @@ class SheetAttempt(Base):
     sheet_variant_id: Mapped[int | None] = mapped_column(
         ForeignKey("sheet_variant.id", ondelete="CASCADE")
     )
+    # Odpowiedzi z arkusza w trakcie: {"saved_at", "answers": [{"task_id", "answer", "answers",
+    # "seconds", "points"}]}. Uczeń może je jeszcze zmienić, więc rozwiązaniami stają się dopiero
+    # po sprawdzeniu albo oddaniu. Puste points to zadanie bez odpowiedzi.
+    draft: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
 
 # Każde zapytanie ucznia do AI z pełną odpowiedzią modelu: do dziennego limitu i do analizy

@@ -158,7 +158,7 @@ def test_sheet_is_done_after_handing_in(client, tutor, linked, sheet):
     assert item["result"] == {"id": response.json()["id"], "points": 1, "max_points": 50}
 
 
-def test_started_sheet_shows_checked_tasks(client, tutor, linked, sheet):
+def test_tutor_sees_marked_answers_and_the_student_not_their_result(client, tutor, linked, sheet):
     path = f"/api/sheets/{EXAM}/{KEY_2025}"
     started = (datetime.now(UTC) - timedelta(minutes=30)).isoformat()
     first, second = sheet[:2]
@@ -173,12 +173,19 @@ def test_started_sheet_shows_checked_tasks(client, tutor, linked, sheet):
         return client.post(f"{path}/sprawdz", json=body, headers=linked[1]).json()["attempt_id"]
 
     attempt = check(None, first, first.answer)
-    wrong = next(letter for letter in "AB" if letter != second.answer)
-    check(attempt, second, wrong)
+    body = {
+        "started_at": started,
+        "attempt_id": attempt,
+        "paused_seconds": 0,
+        "answers": [{"task_id": second.id, "answers": ["4"], "seconds": 60}],
+    }
+    client.put(f"{path}/odpowiedzi", json=body, headers=linked[1])
 
     [item] = client.get(address(linked), headers=tutor[1]).json()
     assert (item["done"], item["correct"], item["total"]) == (2, 1, item["sheet"]["tasks"])
     assert (item["finished"], item["result"]) == (False, None)
+    [item] = homework(client, linked)
+    assert (item["done"], item["correct"]) == (2, None)
 
     body = {"started_at": started, "attempt_id": attempt, "paused_seconds": 0, "answers": []}
     client.post(path, json=body, headers=linked[1])

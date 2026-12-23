@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.access import require_admin
 from app.db import get_session
 from app.models import Account, Exam, SheetAttempt, Solution, SourceKind, Task, Topic
 from app.practice import sent_as
-from app.sheets import sheet_info
+from app.sheets import sheet_info, started_solutions
 
 router = APIRouter(
     prefix="/api/panel/progress", dependencies=[Depends(require_admin)]
@@ -16,55 +16,47 @@ router = APIRouter(
 HISTORY_LIMIT = 500
 
 
-# Arkusze zaczęte i nieoddane. Serwer zna z nich tylko zadania, które uczeń już sprawdził;
-# reszta odpowiedzi do oddania arkusza jest w przeglądarce ucznia.
+# Arkusze zaczęte i nieoddane, od ostatnio rozwiązywanego.
 @router.get("/sheets")
 def started_sheets(session: Session = Depends(get_session)):
-    last_at = func.max(Solution.created_at)
-    rows = session.execute(
-        select(
-            SheetAttempt,
-            Account,
-            last_at,
-            func.count(),
-            func.sum(Solution.points),
-            func.sum(Task.max_points),
-        )
+    attempts = session.execute(
+        select(SheetAttempt, Account)
         .join(Account, Account.id == SheetAttempt.account_id)
-        .join(Solution, Solution.sheet_attempt_id == SheetAttempt.id)
-        .join(Task, Task.id == Solution.task_id)
         .where(SheetAttempt.finished_at.is_(None))
-        .group_by(SheetAttempt.id, Account.id)
-        .order_by(last_at.desc())
     ).all()
+    rows = []
+    for attempt, student in attempts:
+        solved = started_solutions(session, attempt)
+        if solved:
+            last = max(solution.created_at for solution, _ in solved)
+            rows.append((last, attempt, student, solved))
+    rows.sort(key=lambda row: row[0], reverse=True)
     return [
         {
             **sheet_info(session, attempt),
             "student": student.label,
             "started_at": attempt.started_at.isoformat(),
             "last_at": last.isoformat(),
-            "checked": checked,
-            "points": points,
-            "checked_points": checked_points,
+            "done": len(solved),
+            "points": sum(solution.points for solution, _ in solved),
+            "done_points": sum(task.max_points for _, task in solved),
         }
-        for attempt, student, last, checked, points, checked_points in rows
+        for last, attempt, student, solved in rows
     ]
 
 
-def solved_tasks(session: Session, condition) -> list[dict]:
-    rows = session.execute(
-        select(Solution, Task, Topic.name, SourceKind.name, Exam.code)
-        .join(Task, Task.id == Solution.task_id)
+def solved_tasks(session: Session, solutions: list[Solution]) -> list[dict]:
+    tasks = session.execute(
+        select(Task, Topic.name, SourceKind.name, Exam.code)
         .join(Topic, Topic.id == Task.topic_id)
         .join(SourceKind, SourceKind.id == Task.source_kind_id)
         .join(Exam, Exam.id == Task.exam_id)
-        .where(condition)
-        .order_by(Solution.created_at.desc(), Solution.id.desc())
-        .limit(HISTORY_LIMIT)
+        .where(Task.id.in_([solution.task_id for solution in solutions]))
     ).all()
+    by_id = {row[0].id: row for row in tasks}
+    rows = [(solution, *by_id[solution.task_id]) for solution in solutions]
     return [
         {
-            "id": solution.id,
             "solved_at": solution.created_at.isoformat(),
             "mode": solution.mode,
             "exam": exam,
@@ -90,13 +82,23 @@ def solved_tasks(session: Session, condition) -> list[dict]:
 
 @router.get("/sheets/{attempt_id}")
 def started_sheet(attempt_id: int, session: Session = Depends(get_session)):
-    if session.get(SheetAttempt, attempt_id) is None:
+    attempt = session.get(SheetAttempt, attempt_id)
+    if attempt is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
-    return solved_tasks(session, Solution.sheet_attempt_id == attempt_id)
+    solutions = [solution for solution, _ in started_solutions(session, attempt)]
+    return solved_tasks(
+        session, sorted(solutions, key=lambda solution: solution.created_at, reverse=True)
+    )
 
 
 @router.get("/students/{account_id}")
 def student_history(account_id: int, session: Session = Depends(get_session)):
     if session.get(Account, account_id) is None:
         raise HTTPException(status_code=404, detail=["Nie ma takiego ucznia."])
-    return solved_tasks(session, Solution.account_id == account_id)
+    solutions = session.scalars(
+        select(Solution)
+        .where(Solution.account_id == account_id)
+        .order_by(Solution.created_at.desc(), Solution.id.desc())
+        .limit(HISTORY_LIMIT)
+    )
+    return solved_tasks(session, list(solutions))

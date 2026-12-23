@@ -72,7 +72,7 @@ class SheetAnswer(BaseModel):
 
 
 class SheetIn(BaseModel):
-    # Podejście rozpoczęte przy pierwszym sprawdzonym zadaniu; puste, gdy żadnego nie sprawdzono.
+    # Podejście założone przy pierwszym zapisie odpowiedzi; puste, gdy nic jeszcze nie zapisano.
     attempt_id: int | None = None
     started_at: datetime
     paused_seconds: int = Field(ge=0)
@@ -591,28 +591,44 @@ def sheet_to_solve(
     }
 
 
-def new_attempt(
-    account: Account, exam: str, tasks: list[Task], started_at: datetime, sheet: dict
-) -> SheetAttempt:
-    return SheetAttempt(
-        account_id=account.id,
-        minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
-        started_at=started_at,
-        paused_seconds=0,
-        **sheet,
-    )
-
-
+# Bez numeru podejście poznaje się po chwili startu, bo odpowiedź serwera z numerem mogła nie
+# dojść do ucznia.
 def started_attempt(
-    session: Session, attempt_id: int, account: Account, sheet: dict
-) -> SheetAttempt:
-    attempt = session.get(SheetAttempt, attempt_id)
+    session: Session, account: Account, sheet: dict, body: SheetIn | CheckIn
+) -> SheetAttempt | None:
+    if body.attempt_id is None:
+        return session.scalar(
+            select(SheetAttempt)
+            .filter_by(account_id=account.id, started_at=body.started_at, **sheet)
+            .limit(1)
+        )
+    attempt = session.get(SheetAttempt, body.attempt_id)
     if (
         attempt is None
         or attempt.account_id != account.id
         or any(getattr(attempt, field) != value for field, value in sheet.items())
     ):
         raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
+    return attempt
+
+
+def open_attempt(
+    session: Session, account: Account, exam: str, tasks: list[Task], sheet: dict,
+    body: SheetIn | CheckIn,
+) -> SheetAttempt:
+    # Bez blokady konta dwa zapytania naraz założyłyby dwa podejścia do tego samego arkusza.
+    session.get(Account, account.id, with_for_update=True)
+    attempt = started_attempt(session, account, sheet, body)
+    if attempt is None:
+        attempt = SheetAttempt(
+            account_id=account.id,
+            minutes=sheet_minutes(exam, sum(task.max_points for task in tasks)),
+            started_at=body.started_at,
+            paused_seconds=0,
+            **sheet,
+        )
+        session.add(attempt)
+        session.flush()
     return attempt
 
 
@@ -666,9 +682,9 @@ def check_task(
     task = next((task for task in tasks if task.id == body.answer.task_id), None)
     if task is None:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
-    attempt = solution = None
-    if body.attempt_id is not None:
-        attempt = started_attempt(session, body.attempt_id, account, sheet)
+    solution = None
+    attempt = started_attempt(session, account, sheet, body)
+    if attempt:
         solution = session.scalar(
             select(Solution).where(
                 Solution.sheet_attempt_id == attempt.id, Solution.task_id == task.id
@@ -692,10 +708,7 @@ def check_task(
             )
             if graded.question:
                 return grading_question(session, account, task, graded, body.messages)
-        if attempt is None:
-            attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
-            session.add(attempt)
-            session.flush()
+        attempt = open_attempt(session, account, exam, tasks, sheet, body)
         solution = new_solution(attempt, task, body.answer, variants.get(task.id))
         session.add(solution)
         if graded:
@@ -724,8 +737,90 @@ def checked_view(session: Session, solution: Solution, task: Task) -> dict:
     }
 
 
-# Nieoddane podejście ze sprawdzonymi zadaniami, gdy przeglądarka nie ma swojego zapisu: uczeń
-# zmienił urządzenie albo przeglądarka wyczyściła dane. Niesprawdzonych odpowiedzi tu nie ma.
+def given_answers(tasks: list[Task], body: SheetIn) -> dict[int, SheetAnswer]:
+    given = {answer.task_id: answer for answer in body.answers}
+    if not given.keys() <= {task.id for task in tasks}:
+        raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
+    return given
+
+
+# Dowód jest na kartce ucznia, więc przed oddaniem nic o nim nie wiadomo.
+def draft_points(task: Task, given: SheetAnswer) -> int | None:
+    is_proof = task.answer_format == "otwarte" and not task.scoring["results"]
+    return None if is_proof or not answered(task, given) else sheet_points(task, given)
+
+
+# Zapis odpowiedzi w trakcie arkusza, bez zdradzania wyniku. Dzięki niemu korepetytor widzi
+# zadania zrobione, choć niesprawdzone, a uczeń może dokończyć arkusz na innym urządzeniu.
+@router.put("/{exam}/{key}/odpowiedzi")
+def save_answers(
+    exam: ExamCode,
+    key: str,
+    body: SheetIn,
+    account: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    tasks, _, sheet = sheet_to_solve(session, exam, key, account)
+    given = given_answers(tasks, body)
+    attempt = open_attempt(session, account, exam, tasks, sheet, body)
+    if attempt.finished_at:
+        raise HTTPException(status_code=409, detail=["Ten arkusz jest już oddany."])
+    before = {row["task_id"]: row for row in (attempt.draft or {}).get("answers", [])}
+    rows = []
+    for task in tasks:
+        if task.id not in given:
+            continue
+        row = given[task.id].model_dump()
+        old = before.get(task.id)
+        # Porównanie wpisanego wzoru z kluczem trwa, więc liczy się go tylko po zmianie odpowiedzi.
+        same = old and (old["answer"], old["answers"]) == (row["answer"], row["answers"])
+        row["points"] = old["points"] if same else draft_points(task, given[task.id])
+        rows.append(row)
+    attempt.draft = {"saved_at": datetime.now(UTC).isoformat(), "answers": rows}
+    session.commit()
+    return {"attempt_id": attempt.id}
+
+
+def checked_solutions(session: Session, attempt: SheetAttempt) -> list[Solution]:
+    return list(session.scalars(
+        select(Solution).where(Solution.sheet_attempt_id == attempt.id).order_by(Solution.id)
+    ))
+
+
+def unchecked_answers(attempt: SheetAttempt, checked: list[Solution]) -> list[dict]:
+    ids = {solution.task_id for solution in checked}
+    return [row for row in (attempt.draft or {}).get("answers", []) if row["task_id"] not in ids]
+
+
+# Zadania zrobione w nieoddanym arkuszu. Odpowiedź tylko zaznaczona ma tu taką samą postać jak
+# sprawdzona, ale tego rozwiązania nie ma w bazie.
+def started_solutions(session: Session, attempt: SheetAttempt) -> list[tuple[Solution, Task]]:
+    checked = checked_solutions(session, attempt)
+    solutions = checked + [
+        Solution(
+            task_id=row["task_id"],
+            mode="arkusz",
+            answer=row["answer"],
+            open_answer={"answers": row["answers"]} if row["answers"] else None,
+            points=row["points"],
+            seconds=row["seconds"],
+            created_at=datetime.fromisoformat(attempt.draft["saved_at"]),
+        )
+        for row in unchecked_answers(attempt, checked)
+        if row["points"] is not None
+    ]
+    ids = [solution.task_id for solution in solutions]
+    tasks = {task.id: task for task in session.scalars(select(Task).where(Task.id.in_(ids)))}
+    # Zadanie mogło zostać usunięte już po zapisie odpowiedzi.
+    return [
+        (solution, tasks[solution.task_id])
+        for solution in solutions
+        if solution.task_id in tasks
+    ]
+
+
+# Nieoddane podejście, gdy przeglądarka nie ma swojego zapisu: uczeń zmienił urządzenie albo
+# przeglądarka wyczyściła dane.
 @router.get("/{exam}/{key}/rozpoczete")
 def unfinished_attempt(
     exam: ExamCode,
@@ -743,13 +838,14 @@ def unfinished_attempt(
     if attempt is None or attempt.finished_at:
         return None
     by_id = {task.id: task for task in tasks}
-    solutions = session.scalars(
-        select(Solution).where(Solution.sheet_attempt_id == attempt.id).order_by(Solution.id)
-    ).all()
+    solutions = checked_solutions(session, attempt)
+    moments = [solution.created_at for solution in solutions]
+    if attempt.draft:
+        moments.append(datetime.fromisoformat(attempt.draft["saved_at"]))
     return {
         "attempt_id": attempt.id,
         "started_at": attempt.started_at.isoformat(),
-        "last_at": max(solution.created_at for solution in solutions).isoformat(),
+        "last_at": max(moments).isoformat(),
         "solutions": [
             {
                 "task_id": solution.task_id,
@@ -759,6 +855,11 @@ def unfinished_attempt(
                 "checked": checked_view(session, solution, by_id[solution.task_id]),
             }
             for solution in solutions
+        ]
+        + [
+            {key: row[key] for key in ("task_id", "answer", "answers", "seconds")}
+            | {"checked": None}
+            for row in unchecked_answers(attempt, solutions)
         ],
     }
 
@@ -794,24 +895,12 @@ def hand_in_sheet(
     session: Session = Depends(get_session),
 ):
     tasks, variants, sheet = sheet_to_solve(session, exam, key, account)
-    given = {answer.task_id: answer for answer in body.answers}
-    if not given.keys() <= {task.id for task in tasks}:
-        raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
-    if body.attempt_id is None:
-        attempt = new_attempt(account, exam, tasks, body.started_at, sheet)
-        session.add(attempt)
-        session.flush()
-    else:
-        attempt = started_attempt(session, body.attempt_id, account, sheet)
-        # Ponowione oddanie, gdy odpowiedź na pierwsze nie doszła do ucznia.
-        if attempt.finished_at:
-            return {"id": attempt.id}
-    checked = {
-        solution.task_id: solution
-        for solution in session.scalars(
-            select(Solution).where(Solution.sheet_attempt_id == attempt.id)
-        )
-    }
+    given = given_answers(tasks, body)
+    attempt = open_attempt(session, account, exam, tasks, sheet, body)
+    # Ponowione oddanie, gdy odpowiedź na pierwsze nie doszła do ucznia.
+    if attempt.finished_at:
+        return {"id": attempt.id}
+    checked = {solution.task_id: solution for solution in checked_solutions(session, attempt)}
     skipped = {}
     for task in tasks:
         answer = given.get(task.id)
@@ -824,6 +913,7 @@ def hand_in_sheet(
             skipped[str(task.id)] = answer.seconds if answer else 0
     attempt.skipped_seconds = skipped
     attempt.paused_seconds = body.paused_seconds
+    attempt.draft = None
     attempt.finished_at = datetime.now(UTC)
     session.commit()
     return {"id": attempt.id}

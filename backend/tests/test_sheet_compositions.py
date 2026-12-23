@@ -5,7 +5,14 @@ from sqlalchemy import select
 
 from app import practice
 from app.grading import Grade, UnreadableSolution
-from app.models import Account, SheetAttempt, SheetComposition, SourceKind, TaskTemplate
+from app.models import (
+    Account,
+    SheetAttempt,
+    SheetComposition,
+    Solution,
+    SourceKind,
+    TaskTemplate,
+)
 from app.sheet_catalog import DECEMBER_2026, MAY_2026
 from tests.test_practice import COOKIE, account, client, model_reply  # noqa: F401
 from tests.test_task import make_task, row_id
@@ -199,9 +206,14 @@ def checkable(client, session, account):
 STARTED = {"started_at": "2026-12-19T10:00:00Z"}
 
 
-def check(client, path, attempt_id=None, **answer):
-    body = {**STARTED, "attempt_id": attempt_id, "answer": {"seconds": 5, **answer}}
+def check(client, path, attempt_id=None, started=STARTED, **answer):
+    body = {**started, "attempt_id": attempt_id, "answer": {"seconds": 5, **answer}}
     return client.post(f"{path}/sprawdz", json=body, headers=COOKIE)
+
+
+def save(client, path, attempt_id=None, *answers):
+    body = {**STARTED, "attempt_id": attempt_id, "paused_seconds": 0, "answers": answers}
+    return client.put(f"{path}/odpowiedzi", json=body, headers=COOKIE)
 
 
 def test_checked_answer_is_final(client, session, checkable):
@@ -294,10 +306,47 @@ def test_unfinished_sheet_comes_back_from_the_server(client, session, checkable,
     assert (opened["checked"]["points"], opened["checked"]["explanation"]) == (1, "Ocena na 1.")
 
 
+def test_marked_answers_are_kept_without_showing_the_result(client, session, checkable):
+    may, december, path = checkable
+    marked = {"task_id": may.id, "answer": may.answer, "seconds": 30}
+    empty = {"task_id": december.id, "answers": [""], "seconds": 10}
+    reply = save(client, path, None, marked, empty).json()
+    attempt_id = reply["attempt_id"]
+    assert reply == {"attempt_id": attempt_id}
+    assert session.scalar(select(Solution)) is None
+    # Numer podejścia nie doszedł do przeglądarki, więc następny zapis znów go nie ma.
+    assert save(client, path, None, marked, empty).json()["attempt_id"] == attempt_id
+
+    saved = client.get(f"{path}/rozpoczete", headers=COOKIE).json()
+    assert saved["attempt_id"] == attempt_id
+    rows = {row["task_id"]: (row["seconds"], row["checked"]) for row in saved["solutions"]}
+    assert rows == {may.id: (30, None), december.id: (10, None)}
+
+    # Sprawdzona odpowiedź zastępuje zapisaną, a oddanie liczy ostateczne odpowiedzi.
+    check(client, path, attempt_id, task_id=may.id, answer="D")
+    save(client, path, attempt_id, marked, empty | {"answers": ["3"]})
+    rows = client.get(f"{path}/rozpoczete", headers=COOKIE).json()["solutions"]
+    assert [(row["task_id"], bool(row["checked"])) for row in rows] == [
+        (may.id, True), (december.id, False),
+    ]
+    body = {
+        **STARTED, "attempt_id": attempt_id, "paused_seconds": 0,
+        "answers": [marked, empty | {"answers": ["3"]}],
+    }
+    assert client.post(path, json=body, headers=COOKIE).json()["id"] == attempt_id
+    result = client.get(f"/api/sheets/attempts/{attempt_id}", headers=COOKIE).json()
+    assert result["points"] == december.max_points
+    kept = select(SheetAttempt.id).where(SheetAttempt.draft.is_not(None))
+    assert session.scalar(kept) is None
+    assert save(client, path, attempt_id, marked).status_code == 409
+
+
 def test_only_the_latest_unfinished_attempt_of_the_student_comes_back(client, session, checkable):
     may, _, path = checkable
     first = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]
-    latest = check(client, path, task_id=may.id, answer="D").json()["attempt_id"]
+    later = {"started_at": "2026-12-19T12:00:00Z"}
+    latest = check(client, path, started=later, task_id=may.id, answer="D").json()["attempt_id"]
+    assert latest != first
     assert client.get(f"{path}/rozpoczete", headers=COOKIE).json()["attempt_id"] == latest
 
     body = {**STARTED, "attempt_id": latest, "paused_seconds": 0, "answers": []}

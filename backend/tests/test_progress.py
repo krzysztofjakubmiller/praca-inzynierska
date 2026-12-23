@@ -18,16 +18,25 @@ def check(client, task, answer, attempt_id=None):
     ).json()["attempt_id"]
 
 
-def test_started_sheet_shows_checked_tasks_until_it_is_handed_in(client, account, sheet):
+def test_started_sheet_shows_done_tasks_until_it_is_handed_in(client, account, sheet):
     attempt_id = check(client, sheet[0], sheet[0].answer)
-    check(client, sheet[2], "Z", attempt_id)
+    client.put(
+        f"/api/sheets/matura-podstawowa/{KEY_2025}/odpowiedzi",
+        json={
+            "attempt_id": attempt_id,
+            "started_at": datetime.now(UTC).isoformat(),
+            "paused_seconds": 0,
+            "answers": [{"task_id": sheet[2].id, "answer": "Z", "seconds": 40}],
+        },
+        headers=COOKIE,
+    )
 
     [started] = client.get("/api/panel/progress/sheets", headers=PANEL).json()
     solved = client.get(f"/api/panel/progress/sheets/{attempt_id}", headers=PANEL).json()
 
     assert (started["id"], started["student"]) == (attempt_id, account.email)
-    assert (started["checked"], started["tasks"]) == (2, 3)
-    assert (started["points"], started["checked_points"], started["max_points"]) == (1, 48, 50)
+    assert (started["done"], started["tasks"]) == (2, 3)
+    assert (started["points"], started["done_points"], started["max_points"]) == (1, 48, 50)
     assert [(row["number"], row["answer"], row["points"]) for row in solved] == [
         (3, "Z", 0),
         (1, sheet[0].answer, 1),

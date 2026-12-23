@@ -175,16 +175,11 @@ def sheet_view(session: Session, student: Account, work: Homework) -> dict:
     latest = session.scalar(attempts.order_by(SheetAttempt.id.desc()).limit(1))
     if latest is None or latest.finished_at:
         return {"sheet": sheet}
-    # Serwer zna tylko zadania sprawdzone przyciskiem; reszta odpowiedzi czeka w przeglądarce.
-    checked = session.scalars(
-        select(Solution.points >= Task.max_points)
-        .join(Task, Task.id == Solution.task_id)
-        .where(Solution.sheet_attempt_id == latest.id)
-    ).all()
+    solved = sheets.started_solutions(session, latest)
     return {
         "sheet": sheet,
-        "done": len(checked),
-        "correct": sum(checked),
+        "done": len(solved),
+        "correct": sum(solution.points >= task.max_points for solution, task in solved),
         "total": sheet["tasks"],
     }
 
@@ -268,7 +263,11 @@ def tutor_work(session: Session, tutor: Account, student: Account, homework_id: 
 def my_homework(
     account: Account = Depends(current_account), session: Session = Depends(get_session)
 ):
-    return homework_list(session, account)
+    # Liczba dobrych odpowiedzi w nieoddanym arkuszu zdradzałaby wynik niesprawdzonych zadań.
+    return [
+        work | {"correct": None} if work["kind"] == "arkusz" else work
+        for work in homework_list(session, account)
+    ]
 
 
 @router.post("/homework/seen", status_code=204)
