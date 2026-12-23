@@ -1,12 +1,17 @@
-title = "Jak zapisać treść literami?"
-lead = "Zamiast zgadywać liczbę, nazywam ją $x$. Potem czytam swój zapis na głos."
+title = 'Zapisywanie wyrażeń z literami'
+lead = 'Gdy nie znamy liczby, piszemy zamiast niej literę, np. $x$. Gdy ją poznamy, wstawiamy ją w miejsce litery.'
 
 [[sections]]
-title = "Co robię najpierw?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Podkreślam wyrażenie, które mam pomnożyć w całości.", "Gdy obejmuje sumę, otaczam ją nawiasem. Na końcu podstawiam łatwą liczbę na próbę."]
+steps = [
+  '„O 2 więcej niż $x$” to $x+2$. „3 razy więcej niż $x$” to $3x$, czyli $3\cdot x$.',
+  'Gdy mnożymy całą sumę, dajemy ją w nawias: pięć razy $x+2$ to $5(x+2)$.',
+  'Dodajemy tylko to, co ma taką samą literę: $5a+2+4a=9a+2$.',
+  'Żeby obliczyć wartość, wstawiamy liczbę zamiast litery: $6x$ dla $x=5$ to $6\cdot5=30$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Mam 5 pudełek, a w każdym jest $x$ kredek. Do każdego pudełka dokładam 2 kredki. Ile kredek mam razem, jeśli $x=6$?'
-steps = ["W jednym mam $x+2$.", "W pięciu $5(x+2)=5\\cdot8=40$."]
+steps = [
+  'W jednym pudełku po dołożeniu jest $x+2$ kredek.',
+  'W pięciu pudełkach jest $5(x+2)$ kredek.',
+  'Wstawiamy $x=6$: $5\cdot(6+2)=5\cdot8=40$.',
+]
 answer = "$40$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W $3x+2$ dwójkę dodaję tylko raz.", "Wyrazy $x$ i $x^2$ liczę osobno."]
+items = [
+  '$5(x+2)$ to nie $5x+2$. Dwie kredki dokładamy do każdego pudełka.',
+  '$x$ i $x^2$ to różne rzeczy. Nie da się ich dodać w jeden wyraz.',
+]
 
 [[exercises]]
 content = 'Oblicz $4x+7$, jeśli $x=3$.'

@@ -1,12 +1,17 @@
-title = "Które wyniki liczę?"
-lead = "Rysuję tabelkę. Każde pole opisuje jeden możliwy przebieg losowania."
+title = 'Prawdopodobieństwo'
+lead = 'Prawdopodobieństwo to ułamek: na dole wszystkie możliwe wyniki, na górze te, o które pytają.'
 
 [[sections]]
-title = "Jak układam tabelę?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dla dwóch rzutów monetą wiersz odpowiada pierwszemu rzutowi, kolumna drugiemu. O oznacza orła, R reszkę.", "Gdy pola są jednakowo prawdopodobne, dzielę liczbę pasujących pól przez liczbę wszystkich pól."]
+steps = [
+  'Wypisujemy wszystkie możliwe wyniki. Dla dwóch rzutów monetą: OO, OR, RO, RR. To 4 wyniki.',
+  'Zaznaczamy wyniki, które pasują do pytania.',
+  'Dzielimy liczbę pasujących przez liczbę wszystkich.',
+  'Gdy wybieramy kilka rzeczy po kolei, liczbę możliwości mnożymy. $2$ czapki i $5$ szalików to $2\cdot5=10$ zestawów.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Rzucam dwa razy monetą. Jakie jest prawdopodobieństwo, że orzeł wypadnie dokładnie raz?'
-steps = ["Zaznaczam OR i RO.", "Mam dwa pola z czterech. $2:4=\\frac12$."]
+steps = [
+  'Wszystkie wyniki: OO, OR, RO, RR. Jest ich 4.',
+  'Dokładnie jeden orzeł jest w OR i RO. To 2 wyniki.',
+  '$\frac24=\frac12$',
+]
 answer = "$\\frac{1}{2}$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Kolejność rzutów rozróżnia OR i RO.", "„Co najmniej jeden” obejmuje również dwa."]
+items = [
+  'OR i RO to dwa różne wyniki: raz orzeł wypadł jako pierwszy, raz jako drugi.',
+  '„Co najmniej raz” znaczy raz albo więcej razy.',
+]
 
 [[exercises]]
 content = 'Mam 3 koszulki i 4 pary spodni. Zakładam jedną koszulkę i jedną parę spodni. Na ile sposobów mogę się ubrać?'

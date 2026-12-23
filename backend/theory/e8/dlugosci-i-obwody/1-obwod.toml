@@ -1,12 +1,16 @@
-title = "Obchodzę figurę dookoła"
-lead = "Prowadzę palec po brzegu. Każdy odcinek na tej trasie liczę raz."
+title = 'Obwód figury'
+lead = 'Obwód to długość całego brzegu figury. Dodajemy do siebie wszystkie boki.'
 
 [[sections]]
-title = "Jak znajduję brakujący bok?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przeliczam długości na jedną jednostkę.", "W trójkącie prostokątnym zaznaczam najdłuższy bok $c$ naprzeciw kąta prostego. Stosuję $a^2+b^2=c^2$."]
+steps = [
+  'Sprawdzamy, czy boki są w tej samej jednostce. $4$ dm to $40$ cm.',
+  'Gdy w trójkącie prostokątnym brakuje boku, liczymy go z twierdzenia Pitagorasa: $a^2+b^2=c^2$. Bok $c$ jest najdłuższy i leży naprzeciw kąta prostego.',
+  'Dodajemy wszystkie boki.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'W trójkącie prostokątnym boki przy kącie prostym mają 8 cm i 15 cm. Oblicz obwód tego trójkąta w cm.'
-steps = ["Dodaję kwadraty. $64+225=289$.", "Pierwiastkuję i mam 17 cm.", "Dodaję $8+15+17=40$ cm."]
+steps = [
+  'Brakuje najdłuższego boku. Z Pitagorasa: $c^2=8^2+15^2=64+225=289$.',
+  '$c=\sqrt{289}=17$ cm',
+  'Dodajemy trzy boki: $8+15+17=40$ cm.',
+]
 answer = "$40$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przekątna prostokąta biegnie wewnątrz. Nie dodaję jej do obwodu.", "Wspólna krawędź sklejonych figur znika z obu obwodów."]
+items = [
+  'Przekątna jest w środku prostokąta, a nie na brzegu. Nie dodajemy jej do obwodu.',
+  'Gdy sklejamy dwie figury, sklejony bok jest już w środku. Nie liczymy go do obwodu.',
+]
 
 [[exercises]]
 content = 'Kwadrat ma bok 12 cm. Oblicz jego obwód w cm.'

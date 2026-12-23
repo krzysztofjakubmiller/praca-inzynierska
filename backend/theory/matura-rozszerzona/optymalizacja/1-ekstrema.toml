@@ -1,12 +1,17 @@
 title = "Największa wartość na przedziale"
-lead = "Po znalezieniu miejsc zerowych pochodnej mam dopiero kandydatów. Dokładam końce przedziału i porównuję wartości funkcji."
+lead = 'Funkcja na przedziale ma największą i najmniejszą wartość albo na jego końcach, albo tam, gdzie pochodna jest zerem. Wystarczy sprawdzić te miejsca.'
 
 [[sections]]
-title = "Gdzie szukam?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dla funkcji ciągłej na przedziale domkniętym wypisuję końce, wewnętrzne zera pochodnej oraz punkty wewnętrzne bez pochodnej.", "W każdym z tych miejsc liczę wartość pierwotnej funkcji. W zadaniu geometrycznym sprawdzam, czy wymiary są dopuszczalne."]
+steps = [
+  'Liczymy pochodną i przyrównujemy ją do zera.',
+  'Zostawiamy tylko te $x$, które leżą w przedziale. Dopisujemy oba końce przedziału.',
+  'Każdy z tych $x$ wstawiamy do funkcji, a nie do pochodnej.',
+  'Wybieramy największy albo najmniejszy wynik.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Funkcja ma wzór $f(x)=x^3-3x$, a $x$ należy do przedziału $\langle-2;3\rangle$. Podaj jej największą wartość.'
-steps = ["Zeruję $3x^2-3$ i dostaję $-1,1$.", "Dodaję końce jak w tabeli. Najwięcej mam dla $x=3$, bo $27-9=18$."]
+steps = [
+  "$f'(x)=3x^2-3=0$, więc $x=-1$ albo $x=1$. Oba leżą w przedziale.",
+  'Dopisujemy końce: $x=-2$ i $x=3$.',
+  '$f(-2)=-2$, $f(-1)=2$, $f(1)=-2$, $f(3)=18$',
+  'Największa wartość to $18$.',
+]
 answer = "$18$"
 
 [[sections]]
@@ -28,7 +38,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Na otwartym końcu wartość może być tylko granicą.", "Gdy pytają o wartość, podaję $f(x)$, a nie samo $x$."]
+items = [
+  'Pytają o wartość, więc odpowiedź to $18$, a nie $x=3$.',
+  'O końcach przedziału łatwo zapomnieć, a często to tam jest wynik.',
+]
 
 [[exercises]]
 content = 'Funkcja ma wzór $f(x)=x^3-3x$, a $x$ należy do przedziału $\langle0;2\rangle$. Podaj jej najmniejszą wartość.'

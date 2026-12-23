@@ -1,12 +1,16 @@
-title = "Szansa po otrzymaniu informacji"
-lead = "Słowa „wiadomo, że” zmieniają zbiór, z którego wybieram. W tabeli zakrywam niepasujące wiersze."
+title = 'Prawdopodobieństwo warunkowe'
+lead = 'Gdy coś już wiemy, np. że wypadła liczba parzysta, część wyników odpada. Liczymy tylko wśród tych, które zostały.'
 
 [[sections]]
-title = "Co zostaje w mianowniku?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Zdarzenie $B$ to otrzymana informacja. Sprawdzam $P(B)>0$.", "Wśród wyników z $B$ szukam tych, które należą też do $A$. Liczę $P(A\\mid B)=P(A\\cap B)/P(B)$."]
+steps = [
+  'Skreślamy wyniki, które nie pasują do tego, co już wiemy. Zostaje mniej wyników i to one idą na dół ułamka.',
+  'Wśród nich liczymy te, o które pytają. Idą na górę ułamka.',
+  'Wzór: $P(A\mid B)=\frac{P(A\cap B)}{P(B)}$. $B$ to to, co wiemy, a $A$ to to, o co pytają.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Losuję jedną osobę z tabeli wyżej. Wiem już, że ta osoba się spóźniła. Jakie jest prawdopodobieństwo, że jechała autobusem?'
-steps = ["Zostawiam kolumnę z 10 spóźnieniami.", "W niej 8 osób jechało autobusem. Mam $8/10=4/5$."]
+steps = [
+  'Wiemy, że osoba się spóźniła. Spóźnionych jest $10$ osób.',
+  'Autobusem jechało z nich $8$.',
+  '$\frac{8}{10}=\frac45$',
+]
 answer = "$\\frac{4}{5}$"
 
 [[sections]]
@@ -28,7 +36,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Odwrócenie warunku zwykle zmienia wynik.", "Niezależność sprawdzam równością $P(A\\cap B)=P(A)P(B)$."]
+items = [
+  'Na dole nie stoją wszyscy, tylko ci, którzy pasują do tego, co wiemy.',
+  '$P(A\mid B)$ i $P(B\mid A)$ to dwie różne rzeczy.',
+  'Dla zdarzeń niezależnych $P(A\cap B)=P(A)\cdot P(B)$.',
+]
 
 [[exercises]]
 content = 'Rzucam kostką i wiem, że wypadła liczba parzysta. Jakie jest prawdopodobieństwo, że to szóstka?'

@@ -1,12 +1,18 @@
-title = "Która prosta spełnia warunek?"
-lead = "Gdy we wzorze obok $x$ widzę jeszcze $m$, traktuję $m$ jak nieznaną liczbę. Pytanie mówi mi, jakie równanie dla niej ułożyć."
+title = 'Parametr w funkcji liniowej'
+lead = 'Parametr $m$ to liczba, której nie znamy. Z treści zadania układamy równanie i liczymy $m$.'
 
 [[sections]]
-title = "Co porównuję?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Najpierw sprowadzam obie proste do postaci $y=ax+b$, jeżeli nie są pionowe.", "Jeśli dwa równania mają mieć wspólne rozwiązanie, rozwiązuję prostsze. Każdy uzyskany wynik wstawiam do drugiego równania i sprawdzam w obu."]
+steps = [
+  'Obie proste zapisujemy jako $y=ax+b$.',
+  'Proste równoległe mają takie samo $a$: $a_1=a_2$.',
+  'Proste prostopadłe: $a_1\cdot a_2=-1$.',
+  'Prosta przechodzi przez punkt: wstawiamy współrzędne punktu za $x$ i $y$.',
+  'Dwa równania mają to samo rozwiązanie: rozwiązujemy to bez $m$ i wynik wstawiamy do drugiego.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +25,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Proste $y=(2m-3)x+5$ i $y=7x-1$ są równoległe. Oblicz $m$.'
-steps = ["Przyrównuję $2m-3=7$.", "Dzielę $2m=10$ przez 2. Mam 5. Wyrazy wolne są różne, więc proste się nie pokrywają."]
+steps = [
+  'Proste równoległe mają takie samo $a$, więc $2m-3=7$.',
+  '$2m=10$, więc $m=5$.',
+]
 answer = "$5$"
 
 [[sections]]
@@ -28,7 +37,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przed porównaniem współczynników wyznaczam $y$.", "Jeśli dzielę przez wyrażenie z parametrem, oddzielnie badam przypadek, kiedy wynosi ono zero."]
+items = [
+  'Z $3y=6x+9$ nie czytamy, że $a=6$. Najpierw dzielimy przez $3$: $y=2x+3$, więc $a=2$.',
+  'Liczba stojąca przy $x$ to całe $2m-3$, a nie samo $2m$.',
+  'Gdy przy $x$ wychodzi $0$, równanie może nie mieć rozwiązania. Np. $0\cdot x=5$: żadna liczba nie pasuje, bo $0$ razy cokolwiek to $0$.',
+]
 
 [[exercises]]
 content = 'Prosta $y=mx+2$ przechodzi przez punkt $(3,14)$. Oblicz $m$.'

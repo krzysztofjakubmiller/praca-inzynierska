@@ -1,12 +1,16 @@
-title = "Przepis na inną liczbę porcji"
-lead = "Gdy zmieniam liczbę porcji, ilość każdego składnika zmieniam tyle samo razy."
+title = 'Proporcje i podział w stosunku'
+lead = 'Gdy porcji jest 2 razy więcej, każdego składnika też potrzeba 2 razy więcej.'
 
 [[sections]]
-title = "Droga przez jedną porcję"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dzielę znaną ilość przez liczbę porcji.", "Mnożę wynik przez nową liczbę porcji. Sprawdzam, czy przy większej liczbie porcji zużywam więcej."]
+steps = [
+  'Najpierw liczymy, ile wypada na jedną porcję. Dzielimy: $300$ g na $4$ porcje to $300:4=75$ g.',
+  'Potem mnożymy przez liczbę porcji, o którą pytają: na $6$ porcji potrzeba $75\cdot6=450$ g.',
+  'Podział w stosunku $2:3$ znaczy: dzielimy całość na $2+3=5$ równych części. Pierwszy dostaje 2 części, drugi 3.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'W tabeli wyżej na 4 porcje idzie 300 g mąki. Ile gramów mąki potrzebuję na 10 porcji?'
-steps = ["Na jedną liczę $300:4=75$ g.", "Na dziesięć $75\\cdot10=750$ g."]
+steps = [
+  'Na jedną porcję: $300:4=75$ g.',
+  'Na dziesięć porcji: $75\cdot10=750$ g.',
+]
 answer = "$750$"
 
 [[sections]]
@@ -28,7 +35,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przy stosunku $2:3$ całość składa się z pięciu części.", "Stała opłata za dostawę nie rośnie wraz z liczbą porcji."]
+items = [
+  'Stosunek $2:3$ to nie $\frac23$ całości. Całość ma $5$ części, więc pierwszy dostaje $\frac25$.',
+  'Opłata za dostawę jest taka sama dla jednej i dla dziesięciu sztuk. Nie mnożymy jej.',
+]
 
 [[exercises]]
 content = 'Trzy bułki kosztują 6 zł. Ile złotych kosztuje pięć takich bułek?'

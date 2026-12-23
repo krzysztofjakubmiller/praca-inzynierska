@@ -1,12 +1,18 @@
-title = "Która cyfra się powtarza?"
-lead = "W dzieleniu pisemnym zapisuję reszty. Gdy wraca ta sama reszta, od tego miejsca wrócą też te same cyfry."
+title = 'Ułamki okresowe'
+lead = 'Czasem dzielenie nigdy się nie kończy i te same cyfry wracają w kółko. Te cyfry to okres. Zapisujemy go w nawiasie: $0{,}333\ldots=0{,}(3)$.'
 
 [[sections]]
-title = "Dzielę 5 przez 12"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Po przecinku dopisuję zero do reszty i znów dzielę. Reszta zero kończy dzielenie.", "Przy szukaniu dalekiej cyfry pomijam cyfry przed okresem. Numer dzielę przez długość okresu. Reszta zero wskazuje ostatnią cyfrę okresu."]
+steps = [
+  'Dzielimy pisemnie, aż cyfry zaczną się powtarzać.',
+  'Daleka cyfra: liczymy, z ilu cyfr składa się okres. W $0{,}(472)$ są to $3$ cyfry.',
+  'Numer miejsca dzielimy przez tę liczbę i patrzymy na resztę. Miejsce 20.: $20:3=6$ reszty $2$, więc jest tam druga cyfra okresu, czyli $7$.',
+  'Gdy reszta to $0$, bierzemy ostatnią cyfrę okresu.',
+  'Gdy przed okresem stoją inne cyfry, najpierw odejmujemy je od numeru miejsca.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +25,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Dzielę $5:12$ i zapisuję wynik po przecinku. Jaka cyfra stoi na setnym miejscu po przecinku?'
-steps = ["Z tabeli odczytuję $0{,}41(6)$. Nawias obejmuje tylko szóstkę.", "Od trzeciego miejsca pojawia się sama szóstka, więc wpisuję 6."]
+steps = [
+  'Dzielimy: $5:12=0{,}41666\ldots=0{,}41(6)$.',
+  'Od trzeciego miejsca są już same szóstki.',
+  'Na setnym miejscu też jest $6$.',
+]
 answer = "$6$"
 
 [[sections]]
@@ -28,7 +38,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W $0{,}(037)$ zero należy do okresu.", "Zaokrąglając do setnych, patrzę na trzecią cyfrę po przecinku."]
+items = [
+  'W $0{,}(037)$ zero też należy do okresu. Okres ma tu $3$ cyfry.',
+  'Zaokrąglanie do części setnych: patrzymy na trzecią cyfrę po przecinku. Gdy jest $5$ albo więcej, drugą cyfrę zwiększamy o $1$.',
+]
 
 [[exercises]]
 content = 'Dzielę $2:11$ i zapisuję wynik po przecinku. Jaka cyfra stoi na trzecim miejscu po przecinku?'

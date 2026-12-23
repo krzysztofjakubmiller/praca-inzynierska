@@ -1,12 +1,17 @@
 title = "Równanie kwadratowe ukryte w potęgach"
-lead = "Para $4^x$ i $2^x$ podpowiada mi podstawienie. Jedna potęga jest kwadratem drugiej."
+lead = 'Gdy w równaniu są $4^x$ i $2^x$, to ukryte równanie kwadratowe, bo $4^x=(2^x)^2$.'
 
 [[sections]]
-title = "Nowa niewiadoma"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Zapisuję $4^x=(2^x)^2$. Wstawiam $t=2^x$, koniecznie $t>0$.", "Rozwiązuję równanie dla $t$. Każdy dodatni wynik zamieniam z powrotem na $x$."]
+steps = [
+  'Zamiast $2^x$ piszemy $t$. Wtedy $4^x=t^2$.',
+  'Rozwiązujemy zwykłe równanie kwadratowe z $t$.',
+  'Zostawiamy tylko $t>0$, bo $2^x$ jest zawsze dodatnie.',
+  'Wracamy do $x$. Gdy $t=8$, to $2^x=8$, więc $x=3$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Rozwiąż równanie $4^x-10\cdot2^x+16=0$. Ile wynosi suma jego rozwiązań?'
-steps = ["Mam $t^2-10t+16=(t-2)(t-8)$.", "Wracam do $2^x=2$ lub $2^x=8$.", "Dodaję $1+3=4$."]
+steps = [
+  'Piszemy $t=2^x$: $t^2-10t+16=0$.',
+  '$\Delta=100-64=36$, więc $t=2$ albo $t=8$. Oba są dodatnie.',
+  '$2^x=2$ daje $x=1$, a $2^x=8$ daje $x=3$.',
+  'Suma: $1+3=4$.',
+]
 answer = "$4$"
 
 [[sections]]
@@ -28,7 +38,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Dodatnia podstawa daje dodatni wynik także przy ujemnym wykładniku.", "Przy podstawie pomiędzy zerem a jeden większy wykładnik daje mniejszą wartość."]
+items = [
+  '$t$ to jeszcze nie odpowiedź. Trzeba wrócić do $x$.',
+  'Gdy podstawa jest mniejsza od $1$, np. $\frac12$, w nierówności odwracamy znak: $\left(\frac12\right)^x>\left(\frac12\right)^5$ daje $x<5$.',
+]
 
 [[exercises]]
 content = 'Rozwiąż równanie $9^x=27$. Ile wynosi $x$?'

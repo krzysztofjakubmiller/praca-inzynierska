@@ -1,12 +1,17 @@
-title = "Ile razy bank dopisuje odsetki?"
-lead = "W zadaniu z nominalną stopą roczną liczę oddzielnie procent na okres i liczbę okresów. Pomijam podatki i zaokrąglenia pośrednie."
+title = 'Odsetki doliczane kilka razy w roku'
+lead = 'Kapitalizacja to doliczenie odsetek do lokaty. Bank może to robić raz w roku, co pół roku, co kwartał albo co miesiąc.'
 
 [[sections]]
-title = "Rozbijam rok"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przy $m$ równych okresach w roku dzielę nominalny procent $p$ przez $m$. Na każdy okres przypada mnożnik $1+p/(100m)$.", "Po $t$ latach dostaję $K_0(1+p/(100m))^{mt}$, jeśli minęła całkowita liczba okresów."]
+steps = [
+  'Dzielimy procent z całego roku przez liczbę doliczeń w roku. $8\%$ co pół roku to dwa razy po $4\%$, a co kwartał to cztery razy po $2\%$.',
+  'Liczymy, ile razy odsetki zostaną doliczone. Co kwartał przez $2$ lata to $4\cdot2=8$ razy.',
+  'Za każdym razem mnożymy kwotę. $4\%$ więcej to razy $1{,}04$.',
+  'Wzór: $K=K_0\cdot\left(1+\frac{p}{100}\right)^n$. $K_0$ to wpłata, $p$ to procent za jeden okres, a $n$ to liczba doliczeń.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Wpłacam 1000 zł na rok. Lokata ma 8% w skali roku, a odsetki są doliczane co pół roku. Ile złotych będzie na lokacie po roku?'
-steps = ["Na półrocze mam 4%, więc po pierwszym mam 1040 zł.", "Teraz dopisuję $0{,}04\\cdot1040=41{,}60$ zł. Razem $1081{,}60$ zł."]
+steps = [
+  'Co pół roku to $2$ razy w roku, więc za każdym razem $8\%:2=4\%$.',
+  'Po pół roku: $1000\cdot1{,}04=1040$ zł.',
+  'Po roku: $1040\cdot1{,}04=1081{,}60$ zł.',
+]
 answer = '$1081{,}60$'
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przy częstszej kapitalizacji zmieniam i wykładnik, i stopę.", "Jeżeli pytają o odsetki, odejmuję wpłatę."]
+items = [
+  'Przy doliczaniu co pół roku nie bierzemy od razu $8\%$, tylko dwa razy po $4\%$.',
+  'Same odsetki to kwota na końcu minus wpłata.',
+]
 
 [[exercises]]
 content = 'Odsetki są doliczane co kwartał, czyli co 3 miesiące. Ile razy zostaną doliczone przez 3 lata?'

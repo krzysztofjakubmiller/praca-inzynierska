@@ -1,12 +1,17 @@
 title = "Punkty na kratkach"
-lead = "Pierwsza liczba prowadzi mnie w bok, druga w górę lub w dół."
+lead = 'Punkt ma dwie współrzędne. Pierwsza mówi, ile kratek iść w bok, a druga, ile w górę albo w dół.'
 
 [[sections]]
-title = "Od punktu do punktu"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Sprawdzam, ile jednostek oznacza kratka. Liczę przerwy między kreskami.", "Odległość w poziomie i w pionie daje mi dwa boki trójkąta prostokątnego. Odcinek skośny liczę z Pitagorasa."]
+steps = [
+  'Punkt $(3,2)$: od zera idziemy $3$ w prawo i $2$ w górę. Minus znaczy w lewo albo w dół.',
+  'Odległość dwóch punktów: liczymy, ile kratek jest między nimi w bok i ile w górę.',
+  'Te dwie liczby to krótsze boki trójkąta prostokątnego. Odległość to najdłuższy bok, więc liczymy ją z Pitagorasa.',
+  'Liczba w połowie między dwiema liczbami to ich średnia: między $2$ a $8$ jest $(2+8):2=5$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Oblicz odległość między punktami $(-2,1)$ i $(1,5)$.'
-steps = ["W poziomie liczę $1-(-2)=3$.", "W pionie $5-1=4$.", "Po skosie $\\sqrt{9+16}=5$."]
+steps = [
+  'W bok: od $-2$ do $1$ są $3$ kratki.',
+  'W górę: od $1$ do $5$ są $4$ kratki.',
+  'Z Pitagorasa: $\sqrt{3^2+4^2}=\sqrt{9+16}=\sqrt{25}=5$.',
+]
 answer = "$5$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Na osi $x$ druga współrzędna jest zerem.", "Przy odbiciu w osi pionowej zmieniam stronę lewą na prawą, wysokość zostaje."]
+items = [
+  'Najpierw idziemy w bok, potem w górę. $(3,2)$ i $(2,3)$ to dwa różne punkty.',
+  'Odbicie względem osi $y$ zmienia znak pierwszej współrzędnej: z $(3,2)$ robi się $(-3,2)$. Druga zostaje bez zmian.',
+]
 
 [[exercises]]
 content = 'Na osi liczbowej odcinek od 2 do 14 podzielono na 6 równych części. Jaką długość ma jedna część?'

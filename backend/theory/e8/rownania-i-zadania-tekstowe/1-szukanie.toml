@@ -1,12 +1,17 @@
 title = "Równanie z treści"
-lead = "Przy literze zapisuję, co ona oznacza. Po obliczeniach wracam do pytania."
+lead = 'Liczbę, której szukamy, nazywamy $x$. Potem zapisujemy treść zadania jako równanie.'
 
 [[sections]]
-title = "Dwie strony tej samej historii"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Wybieram jedną niewiadomą. Pozostałe wielkości opisuję za jej pomocą.", "Układam równanie i wykonuję to samo działanie po obu stronach. Sprawdzam wynik w treści."]
+steps = [
+  'Zapisujemy, co oznacza $x$. Najlepiej wybrać mniejszą rzecz.',
+  'Resztę opisujemy za pomocą $x$. „O 6 więcej” to $x+6$, a „3 razy tyle” to $3x$.',
+  'Układamy równanie i je rozwiązujemy.',
+  'Czytamy pytanie jeszcze raz i sprawdzamy, czy pytają o $x$, czy o coś innego.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'W dwóch koszykach jest razem 30 jabłek. W jednym jest o 6 jabłek więcej niż w drugim. Ile jabłek jest w koszyku, w którym jest ich więcej?'
-steps = ["Z tabeli mam $2x+6=30$.", "Odejmuję 6 i dzielę przez 2. $x=12$.", "Szukam większej liczby. $12+6=18$."]
+steps = [
+  'W mniejszym koszyku jest $x$ jabłek, a w większym $x+6$.',
+  'Razem jest 30: $x+x+6=30$, czyli $2x+6=30$.',
+  '$2x=24$, więc $x=12$. Tyle jest w mniejszym koszyku.',
+  'Pytają o większy: $12+6=18$.',
+]
 answer = "$18$"
 
 [[sections]]
@@ -28,7 +38,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["„O 6 więcej” oznacza dodawanie. „6 razy tyle” oznacza mnożenie.", "Wynik równania może opisywać inną rzecz niż ta w pytaniu."]
+items = [
+  '„O 6 więcej” to dodawanie, a „6 razy tyle” to mnożenie.',
+  '$x$ to nie zawsze odpowiedź. Tu $x=12$, a odpowiedź to $18$.',
+]
 
 [[exercises]]
 content = 'Rozwiąż równanie $3x+4=25$. Ile wynosi $x$?'

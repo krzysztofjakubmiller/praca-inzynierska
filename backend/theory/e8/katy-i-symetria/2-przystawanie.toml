@@ -1,12 +1,16 @@
-title = "Czy trójkąty się pokryją?"
-lead = "Obracam jeden trójkąt albo odwracam kartkę. Szukam odpowiadających sobie boków i kątów."
+title = 'Trójkąty przystające'
+lead = 'Trójkąty przystające są takie same: mają takie same boki i takie same kąty. Jeden może być tylko obrócony albo odbity.'
 
 [[sections]]
-title = "Co musi się zgadzać?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przy dwóch danych kątach wyliczam trzeci. Oznaczam równe kąty tym samym kolorem.", "Sprawdzam położenie zaznaczonego boku. Ma łączyć kąty tych samych kolorów w obu trójkątach."]
+steps = [
+  'Trzy boki takie same: trójkąty są przystające. To cecha BBB.',
+  'Dwa boki i kąt między nimi takie same: trójkąty są przystające. To cecha BKB.',
+  'Bok i dwa kąty przy nim takie same: trójkąty są przystające. To cecha KBK.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Dwa trójkąty mają takie same kąty: 40°, 60° i 80°. Bok między kątami 40° i 60° też jest w obu taki sam. Obwód pierwszego trójkąta to 19 cm. Ile cm ma obwód drugiego?'
-steps = ["Bok leży między tymi samymi kątami. Mam KBK.", "Trójkąty są przystające, więc drugiemu też przypisuję 19 cm."]
+steps = [
+  'Znamy bok i dwa kąty przy nim, a w obu trójkątach są one takie same. To cecha KBK.',
+  'Trójkąty są przystające, więc mają taki sam obwód: $19$ cm.',
+]
 answer = "$19$"
 
 [[sections]]
@@ -28,7 +35,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Same trzy kąty nie ustalają rozmiaru.", "Z trzech odcinków zbuduję trójkąt, gdy dwa krótsze razem są dłuższe od najdłuższego."]
+items = [
+  'Same takie same kąty nie wystarczą. Jeden trójkąt może być mały, a drugi duży.',
+  'Trójkąt da się zbudować, gdy dwa krótsze boki razem są dłuższe od najdłuższego. Z $3, 5, 7$ się da, bo $3+5>7$. Z $1, 4, 5$ się nie da, bo $1+4=5$.',
+]
 
 [[exercises]]
 content = 'Trójkąt ma boki 5 cm, 7 cm i 9 cm. Drugi trójkąt jest do niego przystający, czyli taki sam. Ile cm ma obwód drugiego trójkąta?'

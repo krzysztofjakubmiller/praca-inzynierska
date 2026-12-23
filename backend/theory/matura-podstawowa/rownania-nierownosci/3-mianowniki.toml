@@ -1,12 +1,17 @@
-title = "Przez ile pomnożyć obie strony?"
-lead = "Gdy widzę kilka mianowników liczbowych, szukam najmniejszej dodatniej liczby całkowitej, która usunie je wszystkie."
+title = 'Równania z ułamkami'
+lead = 'Gdy w równaniu są ułamki, pozbywamy się ich. Mnożymy obie strony przez liczbę, która dzieli się przez każdy mianownik.'
 
 [[sections]]
-title = "Każdy wyraz dostaje mnożnik"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Rozkładam mianowniki na czynniki pierwsze i biorę każdy czynnik w największej potrzebnej potędze. To najmniejsza wspólna wielokrotność.", "Mnożę także liczby bez kreski ułamkowej. Jeśli w liczniku jest suma, zostawiam ją w nawiasie."]
+steps = [
+  'Szukamy najmniejszej liczby, która dzieli się przez wszystkie mianowniki. Dla $6$ i $8$ to $24$. Nazywa się NWW, czyli najmniejsza wspólna wielokrotność.',
+  'Mnożymy przez nią każdy wyraz po obu stronach. Liczby bez kreski ułamkowej też.',
+  'Skracamy, a licznik zostawiamy w nawiasie: $24\cdot\frac{x+1}{6}=4(x+1)$.',
+  'Rozwiązujemy zwykłe równanie.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Rozwiąż równanie $\frac{x+1}6+\frac{x-1}8=2$.'
-steps = ["Mnożę przez 24. Mam $4(x+1)+3(x-1)=48$.", "Zbieram $7x+1=48$. Dzielę $47$ przez $7$."]
+steps = [
+  'Mnożymy wszystko przez $24$: $4(x+1)+3(x-1)=48$.',
+  'Opuszczamy nawiasy: $4x+4+3x-3=48$, czyli $7x+1=48$.',
+  '$7x=47$, więc $x=\frac{47}{7}$.',
+]
 answer = "$\\frac{47}{7}$"
 
 [[sections]]
@@ -28,7 +37,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W nierówności dodatni mnożnik nie odwraca znaku.", "Gdy w mianowniku jest litera, najpierw ustalam dziedzinę. W nierówności muszę znać znak mnożnika."]
+items = [
+  'Prawą stronę też mnożymy: z $2$ robi się $48$.',
+  'Licznik zostaje w nawiasie. $4(x+1)$ to $4x+4$, a nie $4x+1$.',
+  'Gdy nierówność mnożymy przez liczbę ujemną, odwracamy znak. Przy dodatniej znak zostaje.',
+]
 
 [[exercises]]
 content = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 8 i 12.'

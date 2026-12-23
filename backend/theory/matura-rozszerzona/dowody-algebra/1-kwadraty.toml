@@ -1,12 +1,17 @@
 title = "Dowód przez sumę kwadratów"
-lead = "Żeby wykazać nierówność, odejmuję prawą stronę od lewej. Próbuję pokazać, że różnica nie spada poniżej zera."
+lead = 'Kwadrat liczby nigdy nie jest ujemny: $(\ldots)^2\ge0$. Dlatego wiele nierówności da się udowodnić, gdy zapiszemy je z kwadratem.'
 
 [[sections]]
-title = "Jak domykam kwadrat?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przy $x^2+bx$ biorę połowę $b$. Dodaję i odejmuję jej kwadrat.", "Po zapisaniu kwadratu sprawdzam, kiedy jest równy zeru. Wtedy wiem, czy granicę można osiągnąć."]
+steps = [
+  'Przenosimy wszystko na lewą stronę, żeby po prawej zostało $0$.',
+  'Lewą stronę zapisujemy jako kwadrat albo sumę kwadratów. Przy $x^2-6x$ bierzemy połowę z $6$, czyli $3$: $x^2-6x+9=(x-3)^2$.',
+  'Kwadrat jest zawsze $\ge0$, więc nierówność jest prawdziwa.',
+  'Najmniejszą wartość dostajemy wtedy, gdy nawias jest zerem. Np. $(x-3)^2+1$ ma najmniejszą wartość $1$, dla $x=3$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ zachodzi $a^2+b^2\ge 2ab$. Jaką najmniejszą wartość ma różnica $a^2+b^2-2ab$?'
-steps = ["Odejmuję $2ab$. Mam $a^2-2ab+b^2=(a-b)^2$.", "Kwadrat jest nieujemny dla każdej pary. Dla $a=b$ wynosi zero, więc zero jest osiągalne."]
+steps = [
+  'Przenosimy $2ab$ na lewo: $a^2+b^2-2ab\ge0$.',
+  'To wzór na kwadrat różnicy: $(a-b)^2\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa.',
+  'Dla $a=b$ nawias jest zerem, więc najmniejsza wartość to $0$.',
+]
 answer = "$0$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Kilka podstawień może obalić zdanie, ale nie dowodzi go dla wszystkich liczb.", "Równość wymaga jednoczesnego wyzerowania wszystkich dodawanych kwadratów."]
+items = [
+  'Sprawdzenie kilku liczb to nie dowód. Dowód ma działać dla wszystkich liczb.',
+  'Suma dwóch kwadratów jest zerem tylko wtedy, gdy oba nawiasy są zerem naraz.',
+]
 
 [[exercises]]
 content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2-8x+19$?'

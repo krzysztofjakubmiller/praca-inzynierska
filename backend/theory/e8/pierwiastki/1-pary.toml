@@ -1,12 +1,16 @@
-title = "Jak wyciągam liczbę spod pierwiastka?"
-lead = "W rozkładzie na czynniki szukam par. Każda para daje jedną liczbę przed znakiem pierwiastka."
+title = 'Wyłączanie liczby spod pierwiastka'
+lead = 'Żeby wyjąć liczbę spod pierwiastka, rozkładamy ją na mnożenie i szukamy par takich samych liczb.'
 
 [[sections]]
-title = "Rozkład"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dzielę kolejno przez małe liczby pierwsze. W $\\sqrt{72}$ mam $2\\cdot2\\cdot2\\cdot3\\cdot3$.", "Wyjmuję dwójkę i trójkę. Samotna dwójka zostaje pod znakiem. Mam $6\\sqrt2$."]
+steps = [
+  'Rozkładamy liczbę na mnożenie: $72=2\cdot2\cdot2\cdot3\cdot3$.',
+  'Każda para wychodzi przed pierwiastek jako jedna liczba. Mamy parę dwójek i parę trójek, więc wychodzi $2\cdot3=6$.',
+  'To, co nie ma pary, zostaje pod pierwiastkiem. Została jedna dwójka: $\sqrt{72}=6\sqrt2$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Oblicz $(\sqrt{27}+\sqrt{12})\cdot\sqrt3$.'
-steps = ["Z tabeli mam $3\\sqrt3+2\\sqrt3=5\\sqrt3$.", "Mnożę przez $\\sqrt3$. Dostaję $5\\cdot3=15$."]
+steps = [
+  'Wyjmujemy liczby spod pierwiastków: $\sqrt{27}=3\sqrt3$ i $\sqrt{12}=2\sqrt3$.',
+  'Dodajemy: $3\sqrt3+2\sqrt3=5\sqrt3$.',
+  'Mnożymy: $5\sqrt3\cdot\sqrt3=5\cdot3=15$.',
+]
 answer = "$15$"
 
 [[sections]]
@@ -43,7 +51,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Dodaję współczynniki tylko przy jednakowych pierwiastkach.", "Przy pierwiastku trzeciego stopnia szukam trójek równych czynników."]
+items = [
+  '$3\sqrt3+2\sqrt3=5\sqrt3$, ale $\sqrt3+\sqrt2$ nie da się dodać, bo pod pierwiastkami są różne liczby.',
+  '$\sqrt{9+16}=\sqrt{25}=5$, a nie $3+4$. Najpierw liczymy to, co jest pod pierwiastkiem.',
+  'Przy pierwiastku trzeciego stopnia szukamy trójek, a nie par.',
+]
 
 [[exercises]]
 content = "Oblicz $\\sqrt{49}+\\sqrt{16}$."

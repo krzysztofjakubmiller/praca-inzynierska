@@ -1,12 +1,17 @@
-title = "Jak usunąć nieoznaczoność w granicy?"
-lead = "Wstawienie liczby czasem daje zero na górze i na dole. Wtedy szukam wspólnego czynnika."
+title = 'Liczenie granic'
+lead = 'Granica mówi, do jakiej liczby zbliża się funkcja. Gdy po wstawieniu wychodzi $\frac00$, trzeba najpierw przekształcić ułamek i coś skrócić.'
 
 [[sections]]
-title = "Jak zmieniam zapis?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dla granicy w punkcie mogę skrócić czynnik, który znika tylko w tym punkcie.", "Przy różnicy pierwiastków mnożę licznik i mianownik przez ich sumę. Korzystam z różnicy kwadratów."]
+steps = [
+  'Najpierw wstawiamy liczbę. Gdy wychodzi zwykły wynik, to jest to granica.',
+  'Gdy wychodzi $\frac00$, rozkładamy górę i dół na nawiasy i skracamy: $\frac{x^2-25}{x-5}=\frac{(x-5)(x+5)}{x-5}=x+5$.',
+  'Gdy jest różnica z pierwiastkiem, np. ${\sqrt x-3}$, mnożymy górę i dół przez ${\sqrt x+3}$. Pierwiastek znika, bo ${(\sqrt x-3)(\sqrt x+3)}=x-9$.',
+  'Gdy $x$ dąży do nieskończoności, dzielimy górę i dół przez najwyższą potęgę $x$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Oblicz granicę $\lim_{x\to9}\frac{\sqrt{x}-3}{x-9}$.'
-steps = ["Mnożę górę i dół przez $\\sqrt{x}+3$. U góry dostaję $x-9$.", "Dla $x\\ne9$ zostaje $1/(\\sqrt{x}+3)$.", "Podstawiam 9 i dostaję $1/6$."]
+steps = [
+  'Po wstawieniu $9$ wychodzi $\frac00$. Mnożymy górę i dół przez ${\sqrt x+3}$.',
+  'Góra: $(\sqrt x-3)(\sqrt x+3)=x-9$. Skraca się z $x-9$ na dole.',
+  'Zostaje $\frac{1}{\sqrt x+3}$. Wstawiamy $9$: $\frac{1}{3+3}=\frac16$.',
+]
 answer = "$\\frac{1}{6}$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["$0/0$ nie jest wynikiem.", "Granica może istnieć, choć funkcja w punkcie nie jest określona."]
+items = [
+  '$\frac00$ to nie wynik, tylko znak, że trzeba liczyć dalej.',
+  '$\sqrt{x^2}=\lvert x\rvert$. Dla ujemnych $x$ to $-x$.',
+]
 
 [[exercises]]
 content = 'Oblicz granicę $\lim_{x\to4}\frac{x^2-16}{x-4}$.'

@@ -1,12 +1,17 @@
-title = "Czy wynik jest wymierny?"
-lead = "Najpierw upraszczam całe wyrażenie. Sam znak pierwiastka jeszcze o niczym nie przesądza."
+title = 'Liczby wymierne i niewymierne'
+lead = 'Liczba wymierna to taka, którą da się zapisać jako ułamek z liczb całkowitych, np. $5=\frac51$ albo $0{,}5=\frac12$. Liczby niewymiernej tak zapisać się nie da.'
 
 [[sections]]
-title = "Jak rozpoznaję liczbę?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Liczbę wymierną zapiszę jako iloraz dwóch liczb całkowitych z niezerowym mianownikiem. Jej rozwinięcie jest skończone albo okresowe.", "Pierwiastek kwadratowy z naturalnej liczby, która nie jest kwadratem liczby całkowitej, jest niewymierny."]
+steps = [
+  'Najpierw liczymy wszystko, co się da.',
+  '$\sqrt{25}=5$, więc to liczba wymierna.',
+  '$\sqrt7$ nie wychodzi równo, więc to liczba niewymierna.',
+  'Ułamek okresowy, np. $0{,}(3)=\frac13$, jest liczbą wymierną.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Mam liczby: $\sqrt7$, $\sqrt{25}$, $0{,}(3)$ i $\sqrt{12}-2\sqrt3$. Ile z nich jest niewymiernych?'
-steps = ["Druga to 5, trzecia to jedna trzecia, ostatnia to zero.", "Został tylko $\\sqrt7$, bo 7 nie jest kwadratem liczby naturalnej. Liczę jedną liczbę."]
+steps = [
+  '$\sqrt7$ nie wychodzi równo, więc jest niewymierna.',
+  '$\sqrt{25}=5$ i $0{,}(3)=\frac13$ są wymierne.',
+  '$\sqrt{12}-2\sqrt3=2\sqrt3-2\sqrt3=0$, a zero jest wymierne.',
+  'Niewymierna jest tylko jedna liczba.',
+]
 answer = "$1$"
 
 [[sections]]
@@ -28,7 +38,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Liczba przeciwna do $a$ to $-a$. W sumie dają zero. Odwrotna do niezerowego $a$ daje z nim w iloczynie jeden.", "Dwa niewymierne składniki mogą się skrócić."]
+items = [
+  'Sam znak pierwiastka nie wystarcza. $\sqrt{25}$ to po prostu $5$.',
+  'Liczba przeciwna ma zmieniony znak: do $5$ przeciwna jest $-5$. Liczba odwrotna to odwrócony ułamek: do $5$ odwrotna jest $\frac15$.',
+]
 
 [[exercises]]
 content = 'Mam liczby: $\sqrt3$, $\sqrt4$ i $\sqrt5$. Ile z nich jest niewymiernych?'

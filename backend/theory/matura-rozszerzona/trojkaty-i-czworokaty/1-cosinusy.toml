@@ -1,12 +1,17 @@
-title = "Trójkąt bez kąta prostego"
-lead = "Gdy znam dwa boki i kąt między nimi, do Pitagorasa dokładam jeden składnik. To twierdzenie cosinusów."
+title = 'Twierdzenie cosinusów'
+lead = 'Pitagoras działa tylko w trójkącie prostokątnym. W każdym innym używamy twierdzenia cosinusów.'
 
 [[sections]]
-title = "Który bok kładę po lewej?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Naprzeciw kąta $\\gamma$ zaznaczam bok $c$. Przy kącie leżą $a,b$.", "Piszę $c^2=a^2+b^2-2ab\\cos\\gamma$. Jeśli znam trzy boki, wyznaczam $\\cos\\gamma=(a^2+b^2-c^2)/(2ab)$."]
+steps = [
+  'Wzór: $c^2=a^2+b^2-2ab\cos\gamma$. Kąt $\gamma$ leży między bokami $a$ i $b$, a bok $c$ naprzeciw niego.',
+  'Znamy dwa boki i kąt między nimi: wstawiamy do wzoru i liczymy $c$.',
+  'Znamy trzy boki: liczymy kąt ze wzoru $\cos\gamma=\frac{a^2+b^2-c^2}{2ab}$.',
+  'Największy kąt leży naprzeciw najdłuższego boku.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Trójkąt ma boki 3 i 5, a kąt między nimi ma 120°. Oblicz trzeci bok.'
-steps = ["Podstawiam $c^2=9+25-30(-1/2)$.", "Dodaję $34+15=49$ i biorę dodatni pierwiastek. Mam 7."]
+steps = [
+  '$\cos120^\circ=-\frac12$',
+  '$c^2=3^2+5^2-2\cdot3\cdot5\cdot\left(-\frac12\right)=9+25+15=49$',
+  '$c=\sqrt{49}=7$',
+]
 answer = "$7$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przy kącie rozwartym odejmuję liczbę ujemną.", "Sprawdzam, czy bok jest krótszy niż suma pozostałych."]
+items = [
+  'Dla kąta rozwartego cosinus jest ujemny. Minus razy minus daje plus.',
+  'Na końcu wyciągamy pierwiastek. Z wzoru wychodzi $c^2$, a nie $c$.',
+]
 
 [[exercises]]
 content = 'Trójkąt ma boki 5 i 8, a kąt między nimi ma 60°. Oblicz trzeci bok.'

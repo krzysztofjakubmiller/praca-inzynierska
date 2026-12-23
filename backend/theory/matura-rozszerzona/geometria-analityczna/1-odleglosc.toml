@@ -1,12 +1,16 @@
-title = "Ile punktów wspólnych ma prosta z okręgiem?"
-lead = "Zamiast rozwiązywać układ, porównuję promień z odległością środka od prostej."
+title = 'Prosta i okrąg'
+lead = 'Żeby sprawdzić, ile punktów wspólnych ma prosta z okręgiem, porównujemy dwie liczby: odległość $d$ środka okręgu od prostej i promień $r$.'
 
 [[sections]]
-title = "Odległość punktu od prostej"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Zapisuję prostą jako $Ax+By+C=0$, gdzie $A,B$ nie są jednocześnie zerami. Środek oznaczam przez $(p,q)$.", "Podstawiam współrzędne i liczę $d=\\frac{\\lvert Ap+Bq+C\\rvert}{\\sqrt{A^2+B^2}}$."]
+steps = [
+  'Prostą zapisujemy tak, żeby po prawej było $0$: $Ax+By+C=0$.',
+  'Odległość punktu $(p,q)$ od prostej: $d=\frac{\lvert Ap+Bq+C\rvert}{\sqrt{A^2+B^2}}$.',
+  '$d<r$: dwa punkty wspólne. $d=r$: jeden punkt, prosta jest styczna. $d>r$: nie ma punktów wspólnych.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Dany jest okrąg $(x-1)^2+(y+2)^2=9$ i prosta $3x+4y-10=0$. Ile mają punktów wspólnych?'
-steps = ["Odczytuję środek $(1,-2)$ i promień 3.", "Liczę odległość $\\lvert3-8-10\\rvert/5=3$.", "To styczna, więc punkt jest jeden."]
+steps = [
+  'Środek okręgu to $(1,-2)$, a promień $r=\sqrt9=3$.',
+  '$d=\frac{\lvert3\cdot1+4\cdot(-2)-10\rvert}{\sqrt{3^2+4^2}}=\frac{\lvert-15\rvert}{5}=3$',
+  '$d=r$, więc punkt wspólny jest jeden.',
+]
 answer = "$1$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W równaniu okręgu po prawej mam kwadrat promienia.", "W liczniku biorę wartość bezwzględną całej sumy."]
+items = [
+  'W równaniu okręgu po prawej stoi $r^2$. Gdy jest tam $9$, promień to $3$.',
+  'Odległość nie może być ujemna. Dlatego w liczniku jest wartość bezwzględna.',
+]
 
 [[exercises]]
 content = 'Oblicz odległość punktu $(2,1)$ od prostej $3x+4y=0$.'

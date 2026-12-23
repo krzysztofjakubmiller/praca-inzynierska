@@ -1,12 +1,16 @@
-title = "Kiedy można dodać nieskończenie wiele wyrazów?"
-lead = "Patrzę na granicę sum częściowych. Dla szeregu geometrycznego z niezerowym pierwszym wyrazem decyduje iloraz."
+title = 'Szereg geometryczny'
+lead = 'Szereg to suma, która nigdy się nie kończy. Gdy każdy wyraz jest odpowiednio mniejszy od poprzedniego, taka suma i tak jest zwykłą liczbą.'
 
 [[sections]]
-title = "Kiedy wolno użyć wzoru?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dzielę drugi wyraz przez pierwszy i sprawdzam $-1<q<1$. Wtedy $q^n$ dąży do zera.", "W $S_n=a_1(1-q^n)/(1-q)$ zostaje w granicy $S=a_1/(1-q)$."]
+steps = [
+  'Liczymy iloraz $q$: drugi wyraz dzielimy przez pierwszy.',
+  'Sprawdzamy, czy $-1<q<1$. Tylko wtedy suma jest liczbą. Mówimy, że szereg jest zbieżny.',
+  'Wzór na sumę: $S=\frac{a_1}{1-q}$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Oblicz sumę nieskończonego szeregu geometrycznego $12-4+\frac43-\ldots$'
-steps = ["$q=-4/12=-1/3$ mieści się między $-1$ a 1.", "$S=12/(1+1/3)=9$."]
+steps = [
+  '$q=\frac{-4}{12}=-\frac13$. To jest między $-1$ a $1$, więc suma istnieje.',
+  '$S=\frac{12}{1-\left(-\frac13\right)}=\frac{12}{\frac43}=9$',
+]
 answer = "$9$"
 
 [[sections]]
@@ -28,7 +35,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Sam warunek $q<1$ nie wystarcza.", "Gdy pomijam kilka wyrazów, do wzoru biorę pierwszy pozostawiony wyraz."]
+items = [
+  'Warunek ma dwie strony. $q=-2$ jest mniejsze od $1$, a i tak nie pasuje.',
+  'Gdy pomijamy pierwsze wyrazy, za $a_1$ bierzemy pierwszy wyraz, który został.',
+]
 
 [[exercises]]
 content = 'Oblicz sumę nieskończonego szeregu geometrycznego $5+1+\frac15+\ldots$'

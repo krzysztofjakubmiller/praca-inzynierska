@@ -1,12 +1,16 @@
-title = "Logarytmy o różnych podstawach"
-lead = "Szukam jednej podstawy, przy której potrafię zapisać wszystkie liczby."
+title = 'Zamiana podstawy logarytmu'
+lead = 'Logarytmy o różnych podstawach trudno porównać. Dlatego zamieniamy je na logarytmy o tej samej podstawie.'
 
 [[sections]]
-title = "Jak zmieniam podstawę?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Piszę $x=\\log_a b$, czyli $a^x=b$. Biorę logarytm obu stron przy podstawie $c$.", "Mam $x\\log_c a=\\log_c b$. Dzielę przez $\\log_c a$. Podstawy są dodatnie i różne od 1, a $b>0$."]
+steps = [
+  'Wzór: $\log_a b=\frac{\log_c b}{\log_c a}$. Nową podstawę $c$ wybieramy sami.',
+  'Wybieramy taką podstawę, żeby wszystko ładnie wyszło. Dla $4$ i $32$ dobra jest $2$, bo $4=2^2$ i $32=2^5$.',
+  'Przykład: $\log_4 8=\frac{\log_2 8}{\log_2 4}=\frac32$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = "Oblicz $\\log_4 7\\cdot\\log_7 32$."
-steps = ["Zmieniam obie podstawy na 2. Mam $\\frac{\\log_2 7}{2}\\cdot\\frac{5}{\\log_2 7}$.", "Skracam niezerowy czynnik i dostaję $5/2$."]
+steps = [
+  'Zamieniamy na podstawę $2$: $\log_4 7=\frac{\log_2 7}{\log_2 4}=\frac{\log_2 7}{2}$.',
+  '$\log_7 32=\frac{\log_2 32}{\log_2 7}=\frac{5}{\log_2 7}$',
+  'Mnożymy: $\frac{\log_2 7}{2}\cdot\frac{5}{\log_2 7}$. $\log_2 7$ się skraca i zostaje $\frac52$.',
+]
 answer = "$\\frac{5}{2}$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Stara podstawa trafia do mianownika.", "Przy zamianie argumentu z podstawą dostaję odwrotność, jeśli oba logarytmy istnieją."]
+items = [
+  'Stara podstawa idzie na dół ułamka, a nie na górę.',
+  'Zamiana miejscami daje odwrotność: $\log_2 8=3$, a $\log_8 2=\frac13$.',
+]
 
 [[exercises]]
 content = "Oblicz $\\log_9 27$."

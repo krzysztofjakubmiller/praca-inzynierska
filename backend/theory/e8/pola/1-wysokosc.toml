@@ -1,12 +1,17 @@
-title = "Którą wysokość biorę do pola?"
-lead = "Wybieram podstawę i szukam odcinka prostopadłego do niej."
+title = 'Pola figur'
+lead = 'Do pola trójkąta, trapezu i równoległoboku potrzebna jest wysokość. To odcinek, który z podstawą tworzy kąt prosty.'
 
 [[sections]]
-title = "Od podstawy do wysokości"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["W trójkącie prowadzę wysokość z przeciwległego wierzchołka. Czasem przedłużam bok.", "W trapezie mierzę odległość między równoległymi podstawami."]
+steps = [
+  'Prostokąt: bok razy bok. Równoległobok: podstawa razy wysokość.',
+  'Trójkąt: podstawa razy wysokość i podzielić przez 2.',
+  'Trapez: dodajemy podstawy, mnożymy przez wysokość i dzielimy przez 2.',
+  'Romb: mnożymy przekątne i dzielimy przez 2.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Trapez ma podstawy 6 cm i 14 cm oraz wysokość 5 cm. Oblicz jego pole w cm².'
-steps = ["Dodaję podstawy $6+14=20$.", "Mnożę przez 5 i dzielę przez 2. Mam 50 cm²."]
+steps = [
+  'Dodajemy podstawy: $6+14=20$.',
+  'Mnożymy przez wysokość: $20\cdot5=100$.',
+  'Dzielimy przez 2: $100:2=50$ cm².',
+]
 answer = "$50$"
 
 [[sections]]
@@ -28,7 +37,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Skośny bok rzadko jest wysokością.", "W trójkącie połowę biorę tylko raz."]
+items = [
+  'Skośny bok to nie wysokość.',
+  'Bierzemy tę wysokość, która jest opuszczona na wybrany bok.',
+  'W trójkącie nie zapominamy podzielić przez 2.',
+]
 
 [[exercises]]
 content = 'Prostokąt ma boki 7 cm i 8 cm. Oblicz jego pole w cm².'

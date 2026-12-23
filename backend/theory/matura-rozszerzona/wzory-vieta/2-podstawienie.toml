@@ -1,12 +1,17 @@
-title = "Jak wrócić z podstawienia do miejsc zerowych?"
-lead = "Szukam fragmentu, który raz występuje sam, a raz w kwadracie. Nazywam go $t$ i zapisuję dopuszczalne wartości."
+title = 'Równania z podstawieniem'
+lead = 'W $x^4-5x^2+4=0$ jest $x^2$ i jego kwadrat, czyli $x^4$. Piszemy $t$ zamiast $x^2$ i mamy zwykłe równanie kwadratowe.'
 
 [[sections]]
-title = "Dwa etapy"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Rozwiązuję równanie kwadratowe względem $t$. Przy pierwiastkach we współczynnikach szukam pary o właściwej sumie i iloczynie. Na przykład $t^2-(\\sqrt2+\\sqrt3)t+\\sqrt6=(t-\\sqrt2)(t-\\sqrt3)$.", "Wracam do definicji $t$ i zliczam różne wyniki dla $x$. Gdy widzę $\\lvert W(x)\\rvert=c$ dla $c>0$, rozwiązuję $W(x)=c$ oraz $W(x)=-c$."]
+steps = [
+  'Piszemy $t=x^2$. Wtedy $x^4=t^2$. Liczba $t$ nie może być ujemna.',
+  'Rozwiązujemy równanie z $t$.',
+  'Wracamy do $x$: $x^2=4$ daje $x=2$ i $x=-2$, $x^2=0$ daje tylko $x=0$, a $x^2=-3$ nie daje nic.',
+  '$\lvert\ldots\rvert=7$ rozbijamy na dwa równania: to, co w środku, równa się $7$ albo $-7$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Ile miejsc zerowych ma funkcja $f(x)=x^4-5x^2+4$?'
-steps = ["Podstawiam $t=x^2$. Mam $(t-1)(t-4)=0$.", "Z 1 dostaję $-1,1$, z 4 mam $-2,2$. Liczę cztery zera."]
+steps = [
+  'Piszemy $t=x^2$: $t^2-5t+4=0$, więc $t=1$ albo $t=4$.',
+  '$x^2=1$ daje $x=1$ i $x=-1$.',
+  '$x^2=4$ daje $x=2$ i $x=-2$. Razem są $4$ miejsca zerowe.',
+]
 answer = "$4$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przy $t=0$ dwa znaki mogą dać tę samą liczbę.", "W równaniu z parametrem sprawdzam najpierw, czy wyraz kwadratowy nie znika."]
+items = [
+  '$t=1$ to jeszcze nie rozwiązanie. Trzeba wrócić do $x$.',
+  'Dla $t=0$ jest jedno rozwiązanie, a nie dwa.',
+]
 
 [[exercises]]
 content = 'Ile rozwiązań ma równanie $x^4-9=0$?'

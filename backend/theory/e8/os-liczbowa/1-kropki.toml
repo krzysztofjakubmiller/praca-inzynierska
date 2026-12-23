@@ -1,12 +1,16 @@
-title = "Które liczby należą do zbioru?"
-lead = "Na osi sprawdzam dwie rzeczy. W którą stronę biegnie kreska i czy punkt na końcu jest zamalowany?"
+title = 'Nierówności na osi liczbowej'
+lead = 'Nierówność, np. $x>2$, to polecenie: zaznacz wszystkie liczby większe od 2. Zaznaczamy je na osi kreską z kropką na końcu.'
 
 [[sections]]
-title = "Czytam od końca kreski"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Zapisuję liczbę przy końcu. Jeżeli jest dopuszczona, dorysowuję kreskę pod znakiem nierówności.", "Sprawdzam jedną liczbę z zaznaczonej strony. Gdy szukam liczb całkowitych, wypisuję pierwszą i ostatnią."]
+steps = [
+  '$<$ i $>$: kropka pusta. Ta liczba nie należy. W $x>2$ liczba $2$ nie pasuje.',
+  '$\le$ i $\ge$: kropka zamalowana. Ta liczba należy. W $x\ge2$ liczba $2$ pasuje.',
+  'Gdy szukamy liczb całkowitych, wypisujemy je po kolei od najmniejszej do największej.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Ile liczb całkowitych spełnia nierówność $-2<x\le4$?'
-steps = ["Przy $-2$ mam pustą kropkę. Zaczynam od $-1$.", "Kończę na 4. Liczę $4-(-1)+1=6$."]
+steps = [
+  'Przy $-2$ jest znak $<$, więc $-2$ nie pasuje. Pierwsza pasująca liczba to $-1$.',
+  'Przy $4$ jest znak $\le$, więc $4$ pasuje.',
+  'Wypisujemy: $-1, 0, 1, 2, 3, 4$. To $6$ liczb.',
+]
 answer = "$6$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Pusta kropka wyklucza tylko sam koniec.", "Przy liczeniu punktów dodaję jeden do liczby przerw."]
+items = [
+  'Nie zapominamy o zerze. Ono też jest liczbą całkowitą.',
+  'Od $5$ do $9$ jest $5$ liczb, a nie $9-5=4$, bo liczymy też pierwszą.',
+]
 
 [[exercises]]
 content = 'Podaj największą liczbę całkowitą, która jest mniejsza od 7.'

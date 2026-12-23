@@ -1,12 +1,16 @@
-title = "Ile wleję, ile okleję?"
-lead = "Do pudełka wlewam wodę, a na jego ścianki naklejam papier. Te dwa pytania wymagają innych jednostek."
+title = 'Objętość i pole powierzchni'
+lead = 'Objętość mówi, ile się zmieści w środku, np. ile wody wlejemy. Pole powierzchni mówi, ile papieru potrzeba, żeby okleić bryłę z zewnątrz.'
 
 [[sections]]
-title = "Co mierzę?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Na spodzie zaznaczam podstawę. Jej pole oznaczam przez $P_p$.", "W graniastosłupie mnożę pole podstawy przez wysokość $H$. W ostrosłupie wynik dzielę jeszcze przez trzy.", "Gdy oklejam bryłę, rozkładam siatkę i dodaję pola potrzebnych ścian."]
+steps = [
+  'Objętość graniastosłupa: pole podstawy razy wysokość, ${V=P_p\cdot H}$. Podstawa $24$ cm², wysokość $3$ cm: $24\cdot3=72$ cm³.',
+  'Objętość ostrosłupa: to samo, ale na końcu dzielimy przez $3$. Podstawa $24$ cm², wysokość $3$ cm: $72:3=24$ cm³.',
+  'Pole powierzchni: liczymy pole każdej ściany osobno i wszystkie dodajemy.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Robię z papieru pudełko bez wieczka. Dno ma 6 cm na 4 cm, a wysokość to 3 cm. Ile cm² papieru potrzebuję?'
-steps = ["Na spód liczę $6\\cdot4=24$ cm².", "Dwa długie boki mają razem $2\\cdot6\\cdot3=36$ cm², krótkie $2\\cdot4\\cdot3=24$ cm².", "Dodaję $24+36+24=84$ cm²."]
+steps = [
+  'Dno: $6\cdot4=24$ cm².',
+  'Dwie dłuższe ściany: $2\cdot6\cdot3=36$ cm².',
+  'Dwie krótsze ściany: $2\cdot4\cdot3=24$ cm².',
+  'Wieczka nie ma, więc razem: $24+36+24=84$ cm².',
+]
 answer = "$84$"
 
 [[sections]]
@@ -28,7 +37,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Wysokość mierzę prostopadle do podstawy. Krawędź boczna ostrosłupa może być dłuższa.", "Litr to $1$ dm³, czyli $1000$ cm³."]
+items = [
+  'Objętość podajemy w cm³, a pole w cm².',
+  'Wysokość ostrosłupa idzie ze szczytu prosto w dół. To nie jest krawędź boczna.',
+  '$1$ litr to $1000$ cm³.',
+]
 
 [[exercises]]
 content = 'Sześcian ma krawędź 5 cm. Oblicz jego objętość w cm³.'

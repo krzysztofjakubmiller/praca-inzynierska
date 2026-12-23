@@ -1,12 +1,17 @@
-title = "Ostatnia cyfra czy suma cyfr?"
-lead = "Nie zawsze muszę dzielić całą liczbę. Najpierw patrzę na dzielnik."
+title = 'Podzielność liczb'
+lead = 'Często nie trzeba dzielić całej liczby. Wystarczy spojrzeć na jej ostatnie cyfry albo dodać wszystkie cyfry.'
 
 [[sections]]
-title = "Które cyfry sprawdzam?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dla 2, 5 i 10 wystarcza ostatnia cyfra. Dla 4 sprawdzam liczbę z dwóch ostatnich cyfr.", "Dla 3 i 9 dodaję cyfry. Sprawdzam, czy suma dzieli się przez wybrany dzielnik."]
+steps = [
+  'Przez 2: ostatnia cyfra to 0, 2, 4, 6 albo 8. Przez 5: ostatnia cyfra to 0 albo 5. Przez 10: ostatnia cyfra to 0.',
+  'Przez 4: liczba z dwóch ostatnich cyfr dzieli się przez 4. W 516 patrzymy na 16.',
+  'Przez 3 albo 9: dodajemy wszystkie cyfry i sprawdzamy sumę. W 513 suma to $5+1+3=9$, więc 513 dzieli się przez 9.',
+  'Przez 6: liczba dzieli się i przez 2, i przez 3.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'W liczbie $4{*}2$ gwiazdka zastępuje środkową cyfrę. Jaka jest najmniejsza cyfra, przy której cała liczba dzieli się przez 9?'
-steps = ["Znane cyfry dają 6.", "Do 9 brakuje 3. Sprawdzam $432=9\\cdot48$."]
+steps = [
+  'Dodajemy znane cyfry: $4+2=6$.',
+  'Suma ma się dzielić przez 9, więc do 6 brakuje 3.',
+  'Sprawdzamy: $432:9=48$.',
+]
 answer = "$3$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Cyfra to jedna z liczb od 0 do 9.", "Podzielność przez 2 i 4 nie gwarantuje podzielności przez 8. Przykładem jest 12."]
+items = [
+  'Przy dzieleniu przez 3 i 9 ostatnia cyfra nic nie mówi. Liczba 13 kończy się na 3, a nie dzieli się przez 3.',
+  'Cyfry to 0, 1, 2, 3, 4, 5, 6, 7, 8 i 9. Zero też jest cyfrą.',
+]
 
 [[exercises]]
 content = 'Ile różnych cyfr jest w liczbie 202606?'

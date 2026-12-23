@@ -1,12 +1,16 @@
 title = "Styczna w punkcie"
-lead = "Pochodna mówi mi, jak nachylona jest styczna. Do jej równania potrzebuję jeszcze punktu."
+lead = 'Styczna to prosta, która dotyka wykresu w jednym miejscu i ma tam takie samo nachylenie jak wykres. To nachylenie to pochodna.'
 
 [[sections]]
-title = "Dwa podstawienia"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dla wykresu $y=f(x)$ w punkcie o odciętej $p$ liczę wysokość $f(p)$ i nachylenie $f'(p)$.", "Wstawiam do $y=f'(p)(x-p)+f(p)$. Przy sumie różniczkuję każdy składnik osobno."]
+steps = [
+  'Liczymy pochodną. Z $x^2$ robi się $2x$, z $x^3$ robi się $3x^2$, a liczba bez $x$ znika.',
+  "Dla punktu, w którym $x=p$, liczymy dwie rzeczy: $f(p)$, czyli wysokość, i $f'(p)$, czyli nachylenie.",
+  "Wstawiamy do wzoru stycznej: $y=f'(p)(x-p)+f(p)$.",
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Rysuję styczną do wykresu $f(x)=x^2+3$ w punkcie, w którym $x=2$. Ta styczna przecina oś $y$. Podaj drugą współrzędną punktu przecięcia.'
-steps = ["Mam $f(2)=7$ i $f'(x)=2x$, więc $f'(2)=4$.", "Piszę $y=4(x-2)+7=4x-1$.", "Dla $x=0$ odczytuję $-1$."]
+steps = [
+  '$f(2)=2^2+3=7$',
+  "$f'(x)=2x$, więc $f'(2)=4$.",
+  'Styczna: $y=4(x-2)+7=4x-1$.',
+  'Oś $y$ przecina dla $x=0$: $y=-1$.',
+]
 answer = "$-1$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Wysokość i nachylenie to dwie różne liczby.", "Przy stycznej poziomej zeruję pochodną."]
+items = [
+  "$f(p)$ to wysokość, a $f'(p)$ to nachylenie. Nie zamieniamy ich miejscami.",
+  "Styczna jest pozioma wtedy, gdy $f'(x)=0$.",
+]
 
 [[exercises]]
 content = "Funkcja ma wzór $f(x)=x^2-5x$. Oblicz $f'(3)$."

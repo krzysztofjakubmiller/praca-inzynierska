@@ -1,12 +1,16 @@
-title = "Suma odległości na osi"
-lead = "Dwie wartości bezwzględne mogą dać cały odcinek rozwiązań. Sprawdzam, co dzieje się między punktami."
+title = 'Suma dwóch wartości bezwzględnych'
+lead = '$\lvert x-2\rvert$ to odległość liczby $x$ od liczby $2$ na osi. Suma $\lvert x-2\rvert+\lvert x-8\rvert$ to odległość od $2$ plus odległość od $8$.'
 
 [[sections]]
-title = "Dwa punkty podziału"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["W $f(x)=\\lvert x-2\\rvert+\\lvert x-8\\rvert$ zaznaczam 2 i 8. Między nimi odległości sumują się do 6.", "Poza odcinkiem każdy krok w bok zwiększa obie odległości o jeden."]
+steps = [
+  'Zaznaczamy na osi $2$ i $8$. Odległość między nimi to $6$.',
+  'Gdy $x$ jest między $2$ a $8$, suma odległości zawsze wynosi $6$.',
+  'Gdy wychodzimy poza ten odcinek o $1$, suma rośnie o $2$, bo oddalamy się od obu liczb.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Ile liczb całkowitych spełnia nierówność $f(x)\le10$?'
-steps = ["Mam zapas $10-6=4$.", "Mogę wyjść o 2 w każdą stronę, więc $0\\le x\\le10$.", "Liczę oba końce. Mam 11 liczb."]
+steps = [
+  'Między $2$ a $8$ suma wynosi $6$. Może być najwyżej $10$, więc zostaje $10-6=4$.',
+  'Każdy krok poza odcinek dodaje $2$, więc możemy wyjść o $4:2=2$ w każdą stronę.',
+  '$0\le x\le10$, a to $11$ liczb całkowitych.',
+]
 answer = "$11$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Gdy suma odległości ma być mniejsza od odległości między punktami, nie ma rozwiązań.", "Gdy suma jest minimalna, pasują również wszystkie punkty wewnętrzne."]
+items = [
+  'Suma nigdy nie będzie mniejsza niż $6$. Równanie z wynikiem $5$ nie ma rozwiązań.',
+  'Równanie z wynikiem $6$ ma nieskończenie wiele rozwiązań: cały odcinek od $2$ do $8$.',
+]
 
 [[exercises]]
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Oblicz $f(-3)$.'

@@ -1,12 +1,16 @@
 title = "Przekrój osiowy stożka"
-lead = "Przecinam stożek płaszczyzną zawierającą oś. Na kartce zostaje trójkąt równoramienny."
+lead = 'Gdy przetniemy stożek z góry na dół przez sam środek, zobaczymy trójkąt równoramienny. To przekrój osiowy.'
 
 [[sections]]
-title = "Od bryły do trójkąta"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Podstawą trójkąta jest średnica $2r$, a ramiona mają długość tworzącej $l$.", "Prowadzę wysokość $H$. Dostaję dwie połówki z $l^2=r^2+H^2$. Kąt rozwarcia stożka dzielę na pół."]
+steps = [
+  'Podstawa trójkąta to średnica stożka, czyli $2r$. Ramiona to tworzące $l$.',
+  'Wysokość stożka $H$ dzieli ten trójkąt na dwa trójkąty prostokątne. W każdym $r^2+H^2=l^2$.',
+  'Kąt rozwarcia to kąt na górze trójkąta. Wysokość dzieli go na pół.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Przekrój osiowy stożka to trójkąt o podstawie 12 i obwodzie 32. Oblicz jego pole.'
-steps = ["Mam $r=6$, a $l=(32-12)/2=10$.", "Liczę $H=\\sqrt{100-36}=8$.", "Pole to $6\\cdot8=48$."]
+steps = [
+  'Podstawa trójkąta ma $12$, więc $r=6$.',
+  'Ramiona mają razem $32-12=20$, więc $l=10$.',
+  '$H=\sqrt{10^2-6^2}=\sqrt{64}=8$',
+  'Pole: $\frac{12\cdot8}{2}=48$.',
+]
 answer = "$48$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Pole przekroju nie zawiera czynnika $\\pi$ z pola koła.", "W połowie przekroju mam promień, w całym średnicę."]
+items = [
+  'Podstawa trójkąta to średnica, a nie promień.',
+  'Przekrój to trójkąt, więc w jego polu nie ma $\pi$.',
+]
 
 [[exercises]]
 content = 'Stożek ma promień podstawy 5 i tworzącą 13. Oblicz obwód jego przekroju osiowego.'

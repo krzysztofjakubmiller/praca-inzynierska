@@ -1,12 +1,16 @@
 title = "Kąt podwójny"
-lead = "Gdy widzę $2x$, sprawdzam, czy całe równanie da się zapisać za pomocą jednej funkcji kąta $x$."
+lead = 'Gdy w zadaniu jest $\sin2x$ albo $\cos2x$, zamieniamy je tak, żeby został sam $x$.'
 
 [[sections]]
-title = "Który wzór wybieram?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Szukam obok cosinusa podwojonego kąta potęgi sinusa albo cosinusa. Dobieram wzór do tego, co już mam.", "Jeśli wyłączam wspólny czynnik, rozpatruję również jego zera."]
+steps = [
+  '$\sin2x=2\sin x\cos x$',
+  '$\cos2x=\cos^2x-\sin^2x$. Można też pisać $\cos2x=2\cos^2x-1$ albo $\cos2x=1-2\sin^2x$.',
+  'W równaniu przenosimy wszystko na jedną stronę i wyciągamy przed nawias. Potem każdą część przyrównujemy do zera.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Ile rozwiązań ma równanie $\sin 2x=\sin x$, jeśli $0\le x<2\pi$?'
-steps = ["Przenoszę i wyłączam $\\sin x(2\\cos x-1)=0$.", "Z sinusa mam $0,\\pi$. Z cosinusa $\\pi/3,5\\pi/3$.", "Zliczam cztery różne kąty."]
+steps = [
+  'Zamieniamy: $2\sin x\cos x=\sin x$.',
+  'Przenosimy i wyciągamy przed nawias: $\sin x(2\cos x-1)=0$.',
+  '$\sin x=0$ daje $x=0$ i $x=\pi$.',
+  '$\cos x=\frac12$ daje $x=\frac\pi3$ i $x=\frac{5\pi}3$. Razem są $4$ rozwiązania.',
+]
 answer = "$4$"
 
 [[sections]]
@@ -28,7 +37,11 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Dzieląc przez sinus, zgubiłbym jego zera.", "Przy wyciąganiu pierwiastka wybieram znak według ćwiartki."]
+items = [
+  '$\sin2x$ to nie $2\sin x$.',
+  'Nie dzielimy równania przez $\sin x$, bo zgubimy rozwiązania, dla których $\sin x=0$.',
+  'W drugiej ćwiartce sinus jest dodatni, a cosinus ujemny.',
+]
 
 [[exercises]]
 content = 'Wiadomo, że $\cos x=\frac35$. Oblicz $\cos 2x$.'

@@ -1,12 +1,17 @@
-title = "Gdzie schował się kąt?"
-lead = "Zanim zacznę liczyć, szukam prostej albo dwóch równych boków."
+title = 'Kąty w trójkącie i przy prostych'
+lead = 'Brakujący kąt liczymy zwykle z tego, że kąty razem mają 180° albo że dwa kąty są równe.'
 
 [[sections]]
-title = "Co zaznaczam?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przy przecięciu prostych koloruję kąty leżące naprzeciwko siebie. Są równe.", "W trójkącie równoramiennym oś symetrii dzieli kąt między ramionami na połowy. Kąty przy podstawie są równe."]
+steps = [
+  'Kąty przyległe leżą obok siebie na prostej. Razem mają 180°.',
+  'Kąty wierzchołkowe leżą naprzeciwko siebie przy przecięciu dwóch prostych. Są równe.',
+  'Kąty w trójkącie mają razem 180°.',
+  'W trójkącie równoramiennym dwa kąty przy podstawie są równe.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'W trójkącie równoramiennym kąt między ramionami ma 74°. Ile stopni ma kąt przy podstawie?'
-steps = ["Odejmuję $180-74=106$.", "Dzielę resztę na dwa równe kąty. $106:2=53$."]
+steps = [
+  'Kąty przy podstawie mają razem $180^\circ-74^\circ=106^\circ$.',
+  'Są równe, więc każdy ma $106^\circ:2=53^\circ$.',
+]
 answer = "$53$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Kąty wierzchołkowe mają wspólny wierzchołek i leżą naprzeciw siebie. Sam wspólny wierzchołek nie wystarcza.", "W zadaniach wpisuję liczbę stopni."]
+items = [
+  'Pełny obrót ma 360°, a nie 180°.',
+  'Kąt między ramionami to nie kąt przy podstawie. Najpierw sprawdzamy, który z nich jest podany.',
+]
 
 [[exercises]]
 content = 'Dwa kąty są przyległe. Jeden ma 39°. Ile stopni ma drugi?'

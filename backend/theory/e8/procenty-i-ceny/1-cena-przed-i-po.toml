@@ -1,12 +1,16 @@
-title = "Ile kosztowało przed obniżką?"
-lead = "Na metce widzę 68 zł po obniżce o 15%. Co mam przyjąć za sto procent?"
+title = 'Cena przed zmianą i po zmianie'
+lead = 'Cena przed zmianą to zawsze $100\%$. Od niej liczymy obniżkę albo podwyżkę.'
 
 [[sections]]
-title = "Co jest całością?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Podkreślam cenę sprzed zmiany. To moje $100\\%$.", "Po obniżce o $15\\%$ płacę $85\\%$ starej ceny. Po podwyżce o tyle samo płaciłbym $115\\%$.", "Gdy znam kwotę po zmianie, dzielę ją przez liczbę procentów. Dostaję wartość $1\\%$."]
+steps = [
+  'Po obniżce o $15\%$ zostaje $100\%-15\%=85\%$ starej ceny.',
+  'Po podwyżce o $15\%$ mamy $100\%+15\%=115\%$ starej ceny.',
+  'Gdy znamy nową cenę, a szukamy starej: dzielimy nową cenę przez jej procenty i mamy $1\%$. Potem mnożymy przez $100$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Plecak przeceniono o 15% i teraz kosztuje 68 zł. Ile złotych kosztował przed przeceną?'
-steps = ["Zostało $100-15=85$ procent ceny.", "Dzielę $68:85=0{,}80$ zł. Tyle wynosi jeden procent.", "Mnożę przez sto i dostaję 80 zł."]
+steps = [
+  'Po obniżce zostało $100\%-15\%=85\%$ ceny, i to jest $68$ zł.',
+  '$1\%$ to $68:85=0{,}80$ zł.',
+  '$100\%$ to $0{,}80\cdot100=80$ zł.',
+]
 answer = "$80$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Obniżka o 15% nie oznacza obniżki o 15 zł.", "Przy drugiej zmianie liczę procent od kwoty na nowej metce."]
+items = [
+  'Obniżka o $15\%$ to nie to samo co obniżka o $15$ zł.',
+  'Gdy cena zmienia się dwa razy, drugi procent liczymy od nowej ceny, a nie od pierwszej.',
+]
 
 [[exercises]]
 content = 'Gra kosztuje 65 zł. Dostaję 20% rabatu. Ile złotych wynosi ten rabat?'

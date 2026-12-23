@@ -1,12 +1,16 @@
-title = "Połowa kwadratu i połowa trójkąta"
-lead = "Przekątna kwadratu daje kąty 45°. Wysokość trójkąta równobocznego daje kąty 30° i 60°."
+title = 'Trójkąty z kątami 30°, 60° i 45°'
+lead = 'Przekątna dzieli kwadrat na dwa trójkąty z kątami 45°, 45° i 90°. Wysokość dzieli trójkąt równoboczny na dwa trójkąty z kątami 30°, 60° i 90°.'
 
 [[sections]]
-title = "Jak wybieram bok startowy?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przy 30° szukam boku naprzeciw tego kąta. Oznaczam go przez $a$.", "Przy dwóch kątach 45° obie przyprostokątne mają długość $a$. Korzystam z Pitagorasa."]
+steps = [
+  'Trójkąt 45°, 45°, 90°: dwa krótsze boki mają po $a$, a najdłuższy $a\sqrt2$. Dla $a=3$ są to $3$, $3$ i $3\sqrt2$.',
+  'Trójkąt 30°, 60°, 90°: bok naprzeciw kąta 30° ma $a$, naprzeciw 60° ma $a\sqrt3$, a najdłuższy ma $2a$. Dla $a=3$ są to $3$, $3\sqrt3$ i $6$.',
+  'Patrzymy, który bok znamy, i z niego liczymy $a$. Potem liczymy resztę.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Trójkąt równoboczny ma wysokość $5\sqrt3$ cm. Ile cm ma bok tego trójkąta?'
-steps = ["Po podziale wysokością widzę $a\\sqrt3=5\\sqrt3$, czyli $a=5$.", "Odtwarzam cały bok $2a=10$ cm."]
+steps = [
+  'Wysokość leży naprzeciw kąta 60°, więc $a\sqrt3=5\sqrt3$. Stąd $a=5$.',
+  'Bok trójkąta równobocznego to najdłuższy bok połówki: $2a=10$ cm.',
+]
 answer = "$10$"
 
 [[sections]]
@@ -28,7 +35,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Bok przy kącie 30° to nie ten sam co bok naprzeciw niego.", "Przekątna kwadratu jest dłuższa od boku."]
+items = [
+  'Bok $a$ leży naprzeciw kąta 30°, a nie przy nim.',
+  'Najdłuższy bok jest zawsze naprzeciw kąta prostego.',
+]
 
 [[exercises]]
 content = 'Trójkąt ma kąty 30°, 60° i 90°. Najdłuższy bok ma 18 cm. Ile cm ma bok naprzeciw kąta 30°?'

@@ -1,12 +1,17 @@
-title = "Wybieram grupę czy przydzielam role?"
-lead = "Zamieniam dwie osoby miejscami. Jeśli dostałem ten sam wynik, muszę usunąć powtórzenia."
+title = 'Kiedy liczy się kolejność'
+lead = 'Najważniejsze pytanie: czy kolejność ma znaczenie? Przy wyborze grupy nie ma. Przy przydzielaniu ról ma.'
 
 [[sections]]
-title = "Skąd bierze się silnia?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Ustawiając $k$ różnych osób w rzędzie, mam $k!$ kolejności. Przyjmuję $0!=1$.", "Każdą grupę policzyłem tyle razy, ile ma ustawień. Dzielę przez $k!$."]
+steps = [
+  'Ustawienie $n$ osób w kolejce: $n!$ sposobów. Dla $4$ osób: $4!=4\cdot3\cdot2\cdot1=24$.',
+  'Wybór grupy, kolejność nie ma znaczenia: $\binom nk=\frac{n!}{k!(n-k)!}$. Dwie osoby z czterech: $\binom42=\frac{4\cdot3}{2}=6$.',
+  'Role, np. kapitan i zastępca: mnożymy możliwości. Z $5$ osób: $5\cdot4=20$.',
+  '„I” znaczy mnożymy, „albo” znaczy dodajemy.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Jest 4 gitarzystów i 5 perkusistów. Do zespołu wybieram dwóch gitarzystów i jednego perkusistę. Ile różnych zespołów mogę ułożyć?'
-steps = ["Gitarzystów wybieram na $\\binom42=6$ sposobów.", "Do każdej pary dobieram jedną z pięciu osób. $6\\cdot5=30$."]
+steps = [
+  'Dwóch gitarzystów z czterech: $\binom42=6$ sposobów.',
+  'Jeden perkusista z pięciu: $5$ sposobów.',
+  'Potrzebni są gitarzyści i perkusista, więc mnożymy: $6\cdot5=30$.',
+]
 answer = "$30$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W grupie funkcje są jednakowe. Kapitan i zastępca mają różne role.", "Gdy liczę kilka przypadków, sprawdzam, czy są rozłączne."]
+items = [
+  'Ola i Jan w grupie to to samo co Jan i Ola. Ale Ola jako kapitan i Jan jako zastępca to co innego niż odwrotnie.',
+  'Gdy litery się powtarzają, dzielimy. Słowo OKO: $\frac{3!}{2!}=3$ napisy.',
+]
 
 [[exercises]]
 content = 'Z 7 osób wybieram 4. Na ile sposobów mogę to zrobić? Kolejność nie ma znaczenia.'

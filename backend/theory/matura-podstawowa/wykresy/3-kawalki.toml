@@ -1,12 +1,16 @@
-title = "Funkcja określona przedziałami"
-lead = "Każdy wzór ma swój odcinek osi. Najpierw wybieram wiersz, dopiero potem podstawiam liczbę."
+title = 'Funkcja z kilkoma wzorami'
+lead = 'Taka funkcja ma kilka wzorów. To, którego użyć, zależy od tego, ile wynosi $x$.'
 
 [[sections]]
-title = "Który wzór działa?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Szukam warunku spełnionego przez mój argument. Przy granicy patrzę na znak równości.", "Gdy szukam miejsca zerowego, sprawdzam w każdym wierszu, czy wynik należy do jego przedziału."]
+steps = [
+  'Patrzymy, jaki jest $x$, i sprawdzamy, do którego warunku pasuje. Dla $f(1)$ mamy $x=1$.',
+  'Wstawiamy $x$ tylko do tego jednego wzoru.',
+  'Miejsca zerowe: każdy wzór przyrównujemy do zera. Potem sprawdzamy, czy wynik pasuje do warunku obok tego wzoru. Gdy nie pasuje, skreślamy go.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Ile miejsc zerowych ma funkcja z tabeli wyżej?'
-steps = ["Z pierwszego wiersza mam $-2$, które pasuje.", "Drugi daje 4 poza przedziałem. Trzeci daje 0 poza przedziałem.", "Zostaje jedno miejsce zerowe."]
+steps = [
+  'Pierwszy wzór daje $x=-2$. Pasuje do swojego warunku, więc zostaje.',
+  'Drugi wzór daje $x=4$, a trzeci $x=0$. Nie pasują do swoich warunków, więc je skreślamy.',
+  'Zostało jedno miejsce zerowe.',
+]
 answer = "$1$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Pusta kropka nie podaje wartości funkcji w punkcie.", "Wykres może przeskoczyć z jednego wzoru na drugi."]
+items = [
+  'Dla $x<3$ i $x\ge3$ liczba $3$ należy do drugiego wzoru, bo tam jest znak $\ge$.',
+  'Pusta kropka na wykresie znaczy, że ten punkt nie należy do wykresu.',
+]
 
 [[exercises]]
 content = 'Funkcja ma dwa wzory: $f(x)=x+1$ dla $x<2$ oraz $f(x)=7$ dla $x\ge2$. Oblicz $f(1)$.'

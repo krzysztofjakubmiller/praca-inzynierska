@@ -1,12 +1,16 @@
 title = "Działania pisemne z przecinkiem"
-lead = "Przy dodawaniu ustawiam przecinki pod sobą. Przy mnożeniu najpierw je zasłaniam."
+lead = 'Przy dodawaniu i odejmowaniu przecinek stoi pod przecinkiem. Przy mnożeniu przecinek wstawiamy dopiero na końcu.'
 
 [[sections]]
-title = "Jak ustawiam liczby?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["W dodawaniu i odejmowaniu dopisuję zera na końcu części dziesiętnej. Liczę od prawej.", "W mnożeniu dodaję liczby miejsc po przecinku w obu czynnikach. W dzieleniu przesuwam oba przecinki o tyle samo miejsc, aż dzielnik będzie całkowity."]
+steps = [
+  'Dodawanie i odejmowanie: przecinek pod przecinkiem. Puste miejsca uzupełniamy zerami, np. $2{,}5=2{,}50$.',
+  'Mnożenie: liczymy bez przecinków. Potem w wyniku odliczamy od prawej tyle cyfr, ile było po przecinku w obu liczbach razem. $1{,}2\cdot0{,}3$: liczymy $12\cdot3=36$, odliczamy dwie cyfry i mamy $0{,}36$.',
+  'Dzielenie: przesuwamy przecinek w obu liczbach o tyle samo miejsc, aż druga liczba będzie bez przecinka. $1{,}5:0{,}3=15:3=5$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,12 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = "Oblicz $3{,}75+2{,}5$."
-steps = ["W setnych dodaję $5+0=5$.", "W dziesiątych mam $7+5=12$. Piszę 2 i przenoszę jedną całość.", "W kolumnie jedności wpisuję $3+2+1=6$. Odczytuję $6{,}25$."]
+steps = [
+  'Piszemy przecinek pod przecinkiem i dopisujemy zero: $3{,}75+2{,}50$.',
+  'Setne: $5+0=5$.',
+  'Dziesiąte: $7+5=12$. Piszemy $2$, a $1$ przenosimy.',
+  'Jedności: $3+2+1=6$. Wynik to $6{,}25$.',
+]
 answer = '$6{,}25$'
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W liczbie $2{,}5$ piątka oznacza pięć dziesiątych.", "Przy dzieleniu przez liczbę mniejszą od jedności wynik dodatni może wzrosnąć."]
+items = [
+  '$2{,}5$ to $2{,}50$, a nie $2{,}05$.',
+  'Gdy dzielimy przez liczbę mniejszą od 1, wynik jest większy: $2:0{,}5=4$.',
+]
 
 [[exercises]]
 content = "Oblicz $8{,}04+1{,}6$."

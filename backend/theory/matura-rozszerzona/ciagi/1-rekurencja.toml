@@ -1,12 +1,17 @@
-title = "Jak wyjść z rekurencji?"
-lead = "Jeśli każdy kolejny wyraz powstaje przez mnożenie i dodanie stałej, szukam liczby, która po tych działaniach się nie zmieni."
+title = 'Ciąg ze wzorem rekurencyjnym'
+lead = 'Wzór rekurencyjny mówi, jak z jednego wyrazu zrobić następny. Np. $a_{n+1}=2a_n+3$ znaczy: weź wyraz, pomnóż przez $2$ i dodaj $3$.'
 
 [[sections]]
-title = "Przesuwam ciąg"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Dla $a_{n+1}=qa_n+b$ i $q\\ne1$ rozwiązuję $L=qL+b$.", "Odejmuję stronami i mam $a_{n+1}-L=q(a_n-L)$. Stąd $a_n=L+(a_1-L)q^{n-1}$."]
+steps = [
+  'Mały numer: liczymy wyrazy po kolei, jeden po drugim.',
+  'Duży numer: szukamy liczby $L$, która się nie zmienia. Dla $a_{n+1}=qa_n+b$ rozwiązujemy $L=qL+b$.',
+  'Od każdego wyrazu odejmujemy $L$. Wychodzi zwykły ciąg geometryczny o ilorazie $q$.',
+  'Gotowy wzór: $a_n=L+(a_1-L)\cdot q^{n-1}$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Ciąg zaczyna się od $a_1=1$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=2a_n+3$. Oblicz $a_6$.'
-steps = ["$L=2L+3$, więc $L=-3$.", "Przesunięty ciąg startuje od 4. Mam $a_6+3=4\\cdot2^5=128$.", "Odejmuję 3 i mam 125."]
+steps = [
+  'Szukamy liczby, która się nie zmienia: $L=2L+3$, więc $L=-3$.',
+  'Pierwszy wyraz po odjęciu $L$: $1-(-3)=4$. Iloraz to $2$.',
+  '$a_6=-3+4\cdot2^5=-3+128=125$',
+]
 answer = "$125$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Od pierwszego do szóstego wyrazu robię pięć przejść.", "Gdy $q=1$, dodaję stałą w każdym kroku. Mam ciąg arytmetyczny."]
+items = [
+  'Od pierwszego do szóstego wyrazu jest $5$ kroków, a nie $6$.',
+  'Gdy $q=1$, za każdym razem tylko dodajemy $b$. To zwykły ciąg arytmetyczny.',
+]
 
 [[exercises]]
 content = 'Każdy następny wyraz ciągu liczę ze wzoru $a_{n+1}=3a_n-8$. Od jakiej liczby trzeba zacząć, żeby wszystkie wyrazy były takie same?'

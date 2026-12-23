@@ -1,12 +1,17 @@
-title = "Z mapy na trasę"
-lead = "Najpierw liczę rzeczywistą długość trasy. Dopiero wtedy sprawdzam, ile czasu zajmie droga."
+title = 'Droga, prędkość, czas i skala'
+lead = 'Z mapy liczymy prawdziwą długość drogi. Potem z prędkości liczymy, ile czasu zajmie jej przejście.'
 
 [[sections]]
-title = "Którą jednostkę wybieram?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["W skali $1:50\\,000$ każdy centymetr na mapie oznacza 50 000 cm w terenie, czyli 500 m.", "Przy km/h czas wyrażam w godzinach. Minuty dzielę przez 60."]
+steps = [
+  'Skala $1:50\,000$ znaczy: $1$ cm na mapie to $50\,000$ cm w terenie, czyli $500$ m.',
+  'Droga to prędkość razy czas. Z prędkością $4$ km/h w $2$ godziny przejdziemy $4\cdot2=8$ km.',
+  'Czas to droga podzielona przez prędkość. $8$ km z prędkością $4$ km/h to $8:4=2$ godziny.',
+  'Przy km/h czas musi być w godzinach. Minuty dzielimy przez $60$: $30$ min to $30:60=0{,}5$ h.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Na mapie w skali $1:50\,000$ ścieżka ma 6 cm. Idę z prędkością 4 km/h. Ile minut zajmie mi przejście tej ścieżki?'
-steps = ["Liczę $6\\cdot500=3000$ m, czyli 3 km.", "Dzielę $3:4$ godziny. Trzy kwadranse to 45 minut."]
+steps = [
+  '$1$ cm na mapie to $500$ m, więc $6$ cm to $6\cdot500=3000$ m, czyli $3$ km.',
+  'Czas to droga podzielona przez prędkość: $3:4=\frac34$ godziny.',
+  '$\frac34$ godziny to $\frac34\cdot60=45$ minut.',
+]
 answer = "$45$"
 
 [[sections]]
@@ -28,7 +37,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Pół godziny to $0{,}5$ h.", "Jeden kilometr ma 100 000 cm."]
+items = [
+  '$30$ minut to $0{,}5$ h, a nie $0{,}3$ h.',
+  '$1$ km to $1000$ m, czyli $100\,000$ cm.',
+]
 
 [[exercises]]
 content = 'Jest godzina 9.48. Ile minut zostało do 10.17?'

@@ -1,12 +1,17 @@
-title = "Co powtarza się w potędze?"
-lead = "W zapisie $3^4$ widzę cztery trójki połączone mnożeniem."
+title = 'Działania na potęgach'
+lead = 'Potęga to skrócony zapis mnożenia: $3^4=3\cdot3\cdot3\cdot3$. Dolna liczba to podstawa, a mała górna to wykładnik.'
 
 [[sections]]
-title = "Kiedy dodaję wykładniki?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Sprawdzam, czy podstawy są takie same. Jeśli trzeba, zamieniam $8$ na $2^3$.", "Przy mnożeniu liczę wszystkie czynniki. Przy dzieleniu skreślam pary z góry i z dołu."]
+steps = [
+  'Mnożymy potęgi o tej samej podstawie: wykładniki dodajemy. $2^3\cdot2^4=2^7$.',
+  'Dzielimy potęgi o tej samej podstawie: wykładniki odejmujemy. $2^7:2^4=2^3$.',
+  'Potęga potęgi: wykładniki mnożymy. $(2^3)^2=2^6$.',
+  'Gdy podstawy są różne, próbujemy zamienić je na taką samą: $8=2^3$.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +24,7 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = "Oblicz $8^2:2^3$."
-steps = ["Zamieniam $8^2$ na $(2^3)^2=2^6$.", "Odejmuję wykładniki. $2^3=8$."]
+steps = ["Zamieniamy $8$ na $2^3$: $8^2=(2^3)^2=2^6$.", "Podstawy są takie same, więc odejmujemy wykładniki: $2^6:2^3=2^3=8$."]
 answer = "$8$"
 
 [[sections]]
@@ -28,7 +33,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Przy dodawaniu potęg nie dodaję wykładników.", "Każda niezerowa liczba do potęgi zero daje jeden."]
+items = [
+  '$2^3+2^4$ to nie $2^7$. Przy dodawaniu liczymy każdą potęgę osobno: $8+16=24$.',
+  '$5^0=1$. Każda liczba oprócz zera do potęgi 0 daje 1.',
+]
 
 [[exercises]]
 content = "Oblicz $3^2\\cdot3^2$."

@@ -1,12 +1,16 @@
 title = "Mnożenie i dzielenie pod kreską"
-lead = "Każda kolumna ma swoje miejsce. Gdy w ilorazie wypada zero, zapisuję je tak samo jak każdą inną cyfrę."
+lead = 'Duże liczby mnożymy i dzielimy pisemnie, cyfra po cyfrze.'
 
 [[sections]]
-title = "Dwa kierunki"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["W mnożeniu idę od prawej. Drugi wiersz zaczynam o jedno miejsce w lewo, bo mnożę przez dziesiątki.", "W dzieleniu idę od lewej. Dzielę, mnożę, odejmuję i spisuję kolejną cyfrę. Reszta musi być mniejsza od dzielnika."]
+steps = [
+  'Mnożenie: zaczynamy od prawej. Mnożymy górną liczbę przez każdą cyfrę dolnej. Drugi wynik piszemy o jedną kratkę dalej w lewo i na końcu dodajemy.',
+  'Dzielenie: zaczynamy od lewej. Dzielimy, mnożymy, odejmujemy, spisujemy następną cyfrę i tak w kółko.',
+  'Reszta zawsze jest mniejsza od liczby, przez którą dzielimy.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = "Oblicz pisemnie $824:4$."
-steps = ["Dzielę 8 przez 4 i piszę 2.", "Spisuję 2. Czwórka się nie mieści, więc piszę 0 i zostawiam resztę 2.", "Spisuję 4. Mam $24:4=6$, odczytuję 206."]
+steps = [
+  '$8:4=2$. Piszemy $2$.',
+  'Spisujemy $2$. Czwórka nie mieści się w dwójce, więc w wyniku piszemy $0$.',
+  'Spisujemy $4$ i mamy $24$. $24:4=6$. Wynik to $206$.',
+]
 answer = "$206$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Nie pomijam zera między cyframi wyniku.", "Sprawdzam, czy iloraz razy dzielnik plus reszta daje dzielną."]
+items = [
+  'Zera w środku wyniku nie wolno pominąć: $824:4=206$, a nie $26$.',
+  'Sprawdzenie: wynik razy dzielnik ma dać liczbę, którą dzieliliśmy. $206\cdot4=824$.',
+]
 
 [[exercises]]
 content = "Oblicz $127\\cdot4$."

@@ -1,12 +1,16 @@
 title = "Trzy kolejne wyrazy"
-lead = "Gdy znam trzy kolejne wyrazy, mogę porównać sąsiadujące różnice albo ilorazy. Nie potrzebuję numerów wyrazów."
+lead = 'Gdy trzy liczby to kolejne wyrazy ciągu, środkowa jest powiązana z dwiema skrajnymi. Z tego układamy równanie.'
 
 [[sections]]
-title = "Który warunek wybieram?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["W ciągu arytmetycznym $b-a=c-b$. Po przeniesieniu mam $2b=a+c$.", "W geometrycznym, gdy $a,b$ są niezerowe, porównuję $b/a=c/b$. Dostaję $b^2=ac$. Jeśli pojawia się zero, wracam do definicji $b=aq$, $c=bq$."]
+steps = [
+  'Ciąg arytmetyczny $a, b, c$: dwa razy środkowa to suma skrajnych, $2b=a+c$. Np. $3, 5, 7$: $2\cdot5=3+7$.',
+  'Ciąg geometryczny $a, b, c$: środkowa do kwadratu to iloczyn skrajnych, $b^2=a\cdot c$. Np. $2, 6, 18$: $6^2=2\cdot18$.',
+  'Wstawiamy wyrazy z zadania i rozwiązujemy równanie.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,11 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'Liczby $x$, $7$, $3x+2$ to trzy kolejne wyrazy ciągu arytmetycznego. Oblicz $x$.'
-steps = ["Podwajam środkową liczbę. $14=x+3x+2$.", "$4x=12$, więc $x=3$. Różnice wynoszą 4."]
+steps = [
+  'Ciąg jest arytmetyczny, więc $2\cdot7=x+(3x+2)$.',
+  '$14=4x+2$, czyli $4x=12$, więc $x=3$.',
+  'Sprawdzamy: $3, 7, 11$. Za każdym razem jest o $4$ więcej.',
+]
 answer = "$3$"
 
 [[sections]]
@@ -28,7 +36,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["W ciągu geometrycznym środkowy wyraz może być ujemny.", "Trójka $0,0,5$ spełnia równość kwadratową, ale pomnożenie zera nie da piątki."]
+items = [
+  'W ciągu geometrycznym $b^2=36$ daje dwie możliwości: $b=6$ albo $b=-6$. Czytamy w zadaniu, czy wyrazy mają być dodatnie.',
+  'Najpierw sprawdzamy, czy ciąg jest arytmetyczny (dodajemy), czy geometryczny (mnożymy).',
+]
 
 [[exercises]]
 content = 'Ciąg arytmetyczny ma trzy wyrazy: $9$, $x$, $23$. Oblicz $x$.'

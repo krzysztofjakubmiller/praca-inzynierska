@@ -1,12 +1,16 @@
 title = "Kąty przy prostych równoległych"
-lead = "Rysuję dwie poziome proste równoległe i przecinam je ukośną. Szukam litery Z."
+lead = 'Gdy jedna prosta przecina dwie proste równoległe, wiele kątów jest równych. Wystarczy znać jeden, żeby policzyć pozostałe.'
 
 [[sections]]
-title = "Co przenoszę?"
+title = 'Jak to zrobić'
 
 [[sections.blocks]]
 type = "kroki"
-steps = ["Przy literze Z kąty wewnętrzne po przeciwnych stronach siecznej są równe. To kąty naprzemianległe.", "Przy tym samym ramieniu trapezu dwa kąty wewnętrzne sumują się do 180°. Ramię przecina równoległe podstawy."]
+steps = [
+  'Kąty naprzemianległe układają się jak w literze Z. Są równe.',
+  'Dwa kąty przy tym samym ramieniu trapezu mają razem 180°.',
+  'W równoległoboku kąty naprzeciwko siebie są równe, a kąty obok siebie mają razem 180°.',
+]
 
 [[sections.blocks]]
 type = "tabela"
@@ -19,7 +23,10 @@ title = "Przykład"
 [[sections.blocks]]
 type = "przyklad"
 task = 'W trapezie równoramiennym kąt przy dłuższej podstawie ma 57°. Ile stopni ma kąt przy krótszej podstawie?'
-steps = ["Wybieram to samo ramię i odejmuję $180-57=123$.", "Oba kąty przy krótszej podstawie są równe, więc każdy ma 123°."]
+steps = [
+  'Kąt przy dłuższej i kąt przy krótszej podstawie leżą przy tym samym ramieniu, więc razem mają 180°.',
+  '$180^\circ-57^\circ=123^\circ$',
+]
 answer = "$123$"
 
 [[sections]]
@@ -28,7 +35,10 @@ warning = true
 
 [[sections.blocks]]
 type = "lista"
-items = ["Najpierw sprawdzam równoległość.", "W zwykłym trapezie kąty przy jednej podstawie mogą być różne. W ćwiczeniach wpisuję liczbę stopni."]
+items = [
+  'Te kąty są równe tylko wtedy, gdy proste są równoległe.',
+  'W trapezie równoramiennym kąty przy jednej podstawie są równe. W zwykłym trapezie mogą być różne.',
+]
 
 [[exercises]]
 content = 'Przy jednym ramieniu trapezu leżą dwa kąty. Jeden ma 71°. Ile stopni ma drugi?'
