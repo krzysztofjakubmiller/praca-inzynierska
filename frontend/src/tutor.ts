@@ -1,5 +1,5 @@
 import { API_URL } from '@/access'
-import type { Homework, Lesson, NewHomework } from '@/homework'
+import type { Homework, NewHomework } from '@/homework'
 import type { StudentBriefs } from '@/panel/api'
 import type { StatsIn } from '@/profile'
 import type { SolvedSheet } from '@/sheets'
@@ -13,7 +13,8 @@ export interface TutorStudent {
 export interface TutorStudentDetails extends TutorStudent {
   exams: string[]
   /** Stały termin zajęć; null, dopóki korepetytor go nie wpisze. */
-  lesson: Lesson | null
+  /** Stały dzień zajęć; 0 to poniedziałek. */
+  lesson_weekday: number | null
   studied_topics: Record<string, string[]>
   // Tematy do zaznaczenia według egzaminu, tylko matury ucznia.
   topics: Record<string, { code: string; name: string }[]>
@@ -64,7 +65,8 @@ export const tutorApi = {
   sheets: (id: number, exam: string) => call<SolvedSheet[]>(`/students/${id}/sheets/${exam}`),
   saveTopics: (id: number, topics: Record<string, string[]>) =>
     call<Pick<TutorStudentDetails, 'studied_topics'>>(`/students/${id}/topics`, 'PUT', { topics }),
-  saveLesson: (id: number, lesson: Lesson) => call<void>(`/students/${id}/lesson`, 'PUT', lesson),
+  saveLesson: (id: number, weekday: number) =>
+    call<void>(`/students/${id}/lesson`, 'PUT', { weekday }),
   homework: (id: number) => call<Homework[]>(`/students/${id}/homework`),
   assign: (id: number, work: NewHomework) =>
     call<Homework[]>(`/students/${id}/homework`, 'POST', work),

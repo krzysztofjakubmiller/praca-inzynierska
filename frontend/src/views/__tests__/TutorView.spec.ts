@@ -125,7 +125,7 @@ it('pokazuje korepetytorowi postęp, arkusze i briefy ucznia', async () => {
     label: 'ola@example.com',
     nickname: 'Ola z 3b',
     exams: ['matura-podstawowa'],
-    lesson: null,
+    lesson_weekday: null,
     studied_topics: {},
     topics: { 'matura-podstawowa': [{ code: 'potegi', name: 'Potęgi' }] },
   })

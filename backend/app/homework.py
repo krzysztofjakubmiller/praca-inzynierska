@@ -1,8 +1,8 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -37,7 +37,7 @@ class HomeworkIn(BaseModel):
     task_count: int | None = Field(default=None, ge=1)
     task_ids: list[int] = []
     message: str = Field(default="", max_length=500)
-    due_at: AwareDatetime | None = None
+    due_at: date | None = None
 
 
 class TutorSheetIn(BaseModel):

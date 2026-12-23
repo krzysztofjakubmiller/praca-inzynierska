@@ -1,4 +1,4 @@
-from datetime import datetime, time
+from datetime import date, datetime
 
 from sqlalchemy import (
     CheckConstraint,
@@ -267,10 +267,9 @@ class Account(Base):
     )
     # Nazwa ucznia nadana przez korepetytora, widoczna tylko u niego. Znika przy odłączeniu.
     nickname: Mapped[str | None]
-    # Stały termin zajęć w tygodniu (0 to poniedziałek), z którego liczy się termin pracy domowej.
+    # Stały dzień zajęć w tygodniu (0 to poniedziałek), z którego liczy się termin pracy domowej.
     # Ustawia go korepetytor; znika przy odłączeniu.
     lesson_weekday: Mapped[int | None] = mapped_column(SmallInteger)
-    lesson_time: Mapped[time | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     # Tak konto widać w panelu i u korepetytora: nazwa z adresem, a bez nazwy sam adres.
@@ -665,7 +664,8 @@ class Homework(Base):
     # Id wybranych zadań, tylko przy rodzaju „zadania”.
     task_ids: Mapped[list[int]] = mapped_column(JSONB, server_default="[]")
     message: Mapped[str | None]
-    due_at: Mapped[datetime | None]
+    # Ostatni dzień na zrobienie pracy; zaległa jest dopiero od następnego.
+    due_at: Mapped[date | None]
     # Puste, dopóki uczeń nie otworzy listy prac; do tego czasu w menu świeci kropka.
     seen_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())

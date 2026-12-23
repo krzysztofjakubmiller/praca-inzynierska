@@ -42,8 +42,6 @@ def solve(session, student, task, points, **values):
 
 
 def test_student_sees_note_with_message_and_deadline(client, tutor, linked):
-    due = datetime(2027, 1, 5, 16, tzinfo=UTC)
-
     response = assign(
         client,
         tutor,
@@ -51,14 +49,14 @@ def test_student_sees_note_with_message_and_deadline(client, tutor, linked):
         kind="notatka",
         item_key=NOTE,
         message="  Na wtorek ",
-        due_at=due.isoformat(),
+        due_at="2027-01-05",
     )
 
     assert response.status_code == 200
     [item] = homework(client, linked)
     assert item["title"] == dict(topic_notes(EXAM, "funkcja-kwadratowa"))[f"{EXAM}/{NOTE}"].title
     assert item["message"] == "Na wtorek"
-    assert datetime.fromisoformat(item["due_at"]) == due
+    assert item["due_at"] == "2027-01-05"
     assert (item["done"], item["finished"]) == (0, False)
     assert response.json() == [item]
 
@@ -191,8 +189,8 @@ def test_started_sheet_shows_checked_tasks(client, tutor, linked, sheet):
 def test_unfinished_with_nearest_deadline_goes_first(client, tutor, linked):
     note = {"kind": "notatka", "item_key": NOTE}
     assign(client, tutor, linked, **note, message="bez terminu")
-    assign(client, tutor, linked, **note, message="później", due_at="2027-02-01T10:00:00Z")
-    assign(client, tutor, linked, **note, message="najpierw", due_at="2027-01-01T10:00:00Z")
+    assign(client, tutor, linked, **note, message="później", due_at="2027-02-01")
+    assign(client, tutor, linked, **note, message="najpierw", due_at="2027-01-01")
 
     assert [item["message"] for item in homework(client, linked)] == [
         "najpierw",
@@ -242,16 +240,15 @@ def test_changed_homework_keeps_progress(client, session, tutor, linked, tasks):
     topic = {"exam": EXAM, "kind": "temat", "item_key": "logarytmy"}
     [item] = assign(client, tutor, linked, **topic, task_count=1, message="Na wtorek").json()
     solve(session, linked, tasks[0], 1)
-    due = datetime.now(UTC).replace(microsecond=0) + timedelta(days=7)
     url = f"{address(linked)}/{item['id']}"
-    body = topic | {"task_count": 3, "due_at": due.isoformat()}
+    body = topic | {"task_count": 3, "due_at": "2027-01-12"}
 
     [changed] = client.put(url, json=body, headers=tutor[1]).json()
 
     assert homework(client, linked) == [changed]
     assert (changed["id"], changed["created_at"]) == (item["id"], item["created_at"])
     assert (changed["done"], changed["total"], changed["message"]) == (1, 3, None)
-    assert datetime.fromisoformat(changed["due_at"]) == due
+    assert changed["due_at"] == "2027-01-12"
 
     assert client.put(url, json=body | {"task_count": 4}, headers=tutor[1]).status_code == 422
     assert homework(client, linked) == [changed]
@@ -333,14 +330,12 @@ def test_new_homework_is_marked_until_the_student_opens_the_list(client, tutor, 
 
 def test_tutor_saves_weekly_lesson_and_detaching_forgets_it(client, tutor, linked):
     base = f"/api/tutor/students/{linked[0].id}"
-    assert client.get(base, headers=tutor[1]).json()["lesson"] is None
+    assert client.get(base, headers=tutor[1]).json()["lesson_weekday"] is None
 
-    lesson = {"weekday": 1, "time": "17:30"}
-    assert client.put(f"{base}/lesson", json=lesson, headers=tutor[1]).status_code == 204
-    assert client.get(base, headers=tutor[1]).json()["lesson"] == lesson
-    wrong = {"weekday": 7, "time": "17:30"}
-    assert client.put(f"{base}/lesson", json=wrong, headers=tutor[1]).status_code == 422
+    assert client.put(f"{base}/lesson", json={"weekday": 1}, headers=tutor[1]).status_code == 204
+    assert client.get(base, headers=tutor[1]).json()["lesson_weekday"] == 1
+    assert client.put(f"{base}/lesson", json={"weekday": 7}, headers=tutor[1]).status_code == 422
 
     client.delete("/api/tutor/link", headers=linked[1])
     link(client, linked, new_code(client, tutor))
-    assert client.get(base, headers=tutor[1]).json()["lesson"] is None
+    assert client.get(base, headers=tutor[1]).json()["lesson_weekday"] is None

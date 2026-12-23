@@ -22,6 +22,7 @@ export interface Homework {
   /** Temat zadany w całości, a nie wybrana liczba zadań. */
   whole_topic: boolean
   message: string | null
+  /** Ostatni dzień na zrobienie pracy, np. „2027-01-05”. */
   due_at: string | null
   created_at: string
   /** false, gdy zadanej rzeczy nie ma już w aplikacji. */
@@ -47,12 +48,6 @@ export interface NewHomework {
   task_ids: number[]
   message: string
   due_at: string | null
-}
-
-/** Stały termin zajęć w tygodniu; 0 to poniedziałek. */
-export interface Lesson {
-  weekday: number
-  time: string
 }
 
 export const WEEKDAYS = [
@@ -90,44 +85,48 @@ export async function loadHomework(): Promise<Homework[]> {
   return response.json()
 }
 
-/** Pierwsze zajęcia po dzisiejszym dniu albo te o weeks tygodni później. Dzisiejsze nie liczą się
-    o żadnej godzinie, bo pracę zadaje się w trakcie zajęć, także przełożonych na wcześniej. */
-export function nextLesson(lesson: Lesson, now: Date, weeks = 0): Date {
-  const [hours, minutes] = lesson.time.split(':').map(Number) as [number, number]
+/** Pierwsze zajęcia po dzisiejszym dniu albo te o weeks tygodni później. Dzisiejsze nie liczą się,
+    bo pracę zadaje się w trakcie zajęć. weekday: 0 to poniedziałek. */
+export function nextLesson(weekday: number, now: Date, weeks = 0): Date {
   // W JS tydzień zaczyna się od niedzieli. Wychodzi od 1 (jutro) do 7 (ten sam dzień za tydzień).
-  const days = ((lesson.weekday + 1 - now.getDay() + 6) % 7) + 1
-  const day = now.getDate() + days + 7 * weeks
-  return new Date(now.getFullYear(), now.getMonth(), day, hours, minutes)
+  const days = ((weekday + 1 - now.getDay() + 6) % 7) + 1
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days + 7 * weeks)
 }
 
-/** Wartość pola datetime-local, które nie zna stref czasowych. */
+/** Dzień w zapisie pola daty i serwera, np. „2027-01-05”. */
 export function fieldValue(date: Date): string {
   const two = (value: number) => `${value}`.padStart(2, '0')
-  const day = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
-  return `${day}T${two(date.getHours())}:${two(date.getMinutes())}`
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
-/** Np. „2 dni 5 godz.”, a na ostatnią dobę „5 godz. 12 min”. */
-export function duration(milliseconds: number): string {
-  const minutes = Math.floor(milliseconds / 60000)
-  const hours = Math.floor(minutes / 60)
-  const days = Math.floor(hours / 24)
-  if (days) {
-    const text = `${days} ${plural(days, ['dzień', 'dni', 'dni'])}`
-    return hours % 24 ? `${text} ${hours % 24} godz.` : text
-  }
-  if (hours) return `${hours} godz. ${minutes % 60} min`
-  return minutes ? `${minutes} min` : 'mniej niż minuta'
+// Bez godziny w zapisie JS przyjąłby północ w Londynie, a nie u ucznia.
+function localDay(day: string): Date {
+  return new Date(`${day}T00:00`)
+}
+
+/** Np. „piątek, 8 stycznia”. */
+export function dayText(day: Date | string): string {
+  const date = typeof day === 'string' ? localDay(day) : day
+  return date.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+function daysLeft(day: string, now: Date): number {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  // Doba ze zmianą czasu ma 23 albo 25 godzin, stąd zaokrąglenie.
+  return Math.round((localDay(day).getTime() - today.getTime()) / 86_400_000)
 }
 
 export function isOverdue(work: Homework, now: Date): boolean {
-  return !work.finished && !!work.due_at && new Date(work.due_at) <= now
+  return !work.finished && !!work.due_at && daysLeft(work.due_at, now) < 0
 }
 
 export function deadlineText(work: Homework, now: Date): string {
   if (work.finished || !work.due_at) return ''
-  const left = new Date(work.due_at).getTime() - now.getTime()
-  return left > 0 ? `Zostało: ${duration(left)}` : `Po terminie: ${duration(-left)}`
+  const days = daysLeft(work.due_at, now)
+  if (days === 0) return 'Na dziś'
+  if (days === 1) return 'Na jutro'
+  const count = `${Math.abs(days)} ${plural(Math.abs(days), ['dzień', 'dni', 'dni'])}`
+  return days > 0 ? `Zostało: ${count}` : `Po terminie: ${count}`
 }
 
 export function homeworkTitle(work: Homework): string {

@@ -10,7 +10,7 @@ vi.mock('@/practice', async (original) => ({
   topicTasks: vi.fn<typeof topicTasks>(),
 }))
 
-const LESSON = { weekday: 1, time: '17:30' }
+const TUESDAY = 1
 
 const task: TopicTask = {
   id: 11,
@@ -42,13 +42,13 @@ beforeEach(() => {
   })
 })
 
-async function open(lesson: typeof LESSON | null) {
+async function open(lesson_weekday: number | null) {
   const student = {
     id: 3,
     label: 'ola@example.com',
     nickname: null,
     exams: ['matura-podstawowa'],
-    lesson,
+    lesson_weekday,
     studied_topics: {},
     topics: {},
   }
@@ -61,7 +61,7 @@ async function open(lesson: typeof LESSON | null) {
 }
 
 it('zadaje wybrane zadania na najbliższe zajęcia', async () => {
-  const view = await open(LESSON)
+  const view = await open(TUESDAY)
   const form = view.find('.assign__form')
   await form.findAll('select')[0]!.setValue('zadania')
   await flushPromises()
@@ -81,19 +81,19 @@ it('zadaje wybrane zadania na najbliższe zajęcia', async () => {
     task_count: null,
     task_ids: [12],
     message: 'Bez kalkulatora',
-    due_at: nextLesson(LESSON, new Date()).toISOString(),
+    due_at: fieldValue(nextLesson(TUESDAY, new Date())),
   })
 })
 
 it('przyciskiem przesuwa termin o tydzień albo go usuwa', async () => {
-  const view = await open(LESSON)
-  const field = view.find<HTMLInputElement>('input[type="datetime-local"]').element
+  const view = await open(TUESDAY)
+  const field = view.find<HTMLInputElement>('input[type="date"]').element
   const buttons = view.findAll('.assign__due')
   const pressed = () => buttons.map((button) => button.attributes('aria-pressed'))
   expect(pressed()).toEqual(['true', 'false', 'false'])
 
   await buttons[1]!.trigger('click')
-  expect(field.value).toBe(fieldValue(nextLesson(LESSON, new Date(), 1)))
+  expect(field.value).toBe(fieldValue(nextLesson(TUESDAY, new Date(), 1)))
   expect(pressed()).toEqual(['false', 'true', 'false'])
 
   await buttons[2]!.trigger('click')
@@ -132,16 +132,15 @@ it('zadaje cały temat bez pytania o liczbę zadań', async () => {
   )
 })
 
-it('po zapisaniu terminu zajęć wpisuje go w termin pracy', async () => {
+it('po zapisaniu dnia zajęć wpisuje go w termin pracy', async () => {
   const view = await open(null)
-  await view.find('.assign__lesson select').setValue(LESSON.weekday)
-  await view.find('.assign__lesson input').setValue(LESSON.time)
+  await view.find('.assign__lesson select').setValue(TUESDAY)
   await view.find('.assign__lesson').trigger('submit')
   await flushPromises()
 
-  expect(tutorApi.saveLesson).toHaveBeenCalledWith(3, LESSON)
-  const field = view.find<HTMLInputElement>('input[type="datetime-local"]').element
-  expect(field.value).toBe(fieldValue(nextLesson(LESSON, new Date())))
+  expect(tutorApi.saveLesson).toHaveBeenCalledWith(3, TUESDAY)
+  const field = view.find<HTMLInputElement>('input[type="date"]').element
+  expect(field.value).toBe(fieldValue(nextLesson(TUESDAY, new Date())))
 })
 
 describe('zmiana zadanej pracy', () => {
@@ -152,7 +151,7 @@ describe('zmiana zadanej pracy', () => {
     item_key: 'logarytmy',
     whole_topic: false,
     message: 'Bez kalkulatora',
-    due_at: new Date(2027, 0, 11, 17, 30).toISOString(),
+    due_at: '2027-01-11',
     created_at: '2026-12-20T12:00:00Z',
     available: true,
     title: 'Logarytmy',
@@ -167,7 +166,7 @@ describe('zmiana zadanej pracy', () => {
 
   async function edit(changes: Partial<Homework> = {}) {
     vi.mocked(tutorApi.homework).mockResolvedValue([{ ...work, ...changes }])
-    const view = await open(LESSON)
+    const view = await open(TUESDAY)
     await view.find('.homework__actions button').trigger('click')
     await flushPromises()
     return view
@@ -175,9 +174,9 @@ describe('zmiana zadanej pracy', () => {
 
   it('wypełnia formularz i zapisuje nowy termin tej samej pracy', async () => {
     const view = await edit()
-    const field = view.find<HTMLInputElement>('input[type="datetime-local"]')
-    expect(field.element.value).toBe('2027-01-11T17:30')
-    await field.setValue('2027-01-18T17:30')
+    const field = view.find<HTMLInputElement>('input[type="date"]')
+    expect(field.element.value).toBe('2027-01-11')
+    await field.setValue('2027-01-18')
     await view.find('.assign__form').trigger('submit')
     await flushPromises()
 
@@ -189,7 +188,7 @@ describe('zmiana zadanej pracy', () => {
       task_count: null,
       task_ids: [12],
       message: 'Bez kalkulatora',
-      due_at: new Date(2027, 0, 18, 17, 30).toISOString(),
+      due_at: '2027-01-18',
     })
     expect(view.find('.assign__actions').text()).toBe('Zadaj')
   })
@@ -209,7 +208,7 @@ describe('zmiana zadanej pracy', () => {
     vi.mocked(tutorApi.homework).mockResolvedValue([
       { ...work, kind: 'temat', tasks: [], total: 5 },
     ])
-    const view = await open(LESSON)
+    const view = await open(TUESDAY)
     expect(view.text()).toContain('0 z 5 zadań')
 
     vi.mocked(tutorApi.homework).mockResolvedValue([

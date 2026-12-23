@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  dayText,
   deadlineText,
-  duration,
   fieldValue,
   homeworkLink,
   isOverdue,
@@ -33,51 +33,56 @@ const work: Homework = {
 // 22 grudnia 2026 to wtorek.
 const TUESDAY = new Date(2026, 11, 22, 16, 0)
 
-describe('termin zajęć', () => {
+describe('dzień zajęć', () => {
   it.each([
-    ['za tydzień, gdy dzisiejsze są dopiero za godzinę', 1, '17:00', new Date(2026, 11, 29, 17, 0)],
-    ['za tydzień, gdy dzisiejsze już były', 1, '15:00', new Date(2026, 11, 29, 15, 0)],
-    ['jutro', 2, '10:00', new Date(2026, 11, 23, 10, 0)],
-    ['w niedzielę', 6, '10:00', new Date(2026, 11, 27, 10, 0)],
-    ['w poniedziałek w następnym tygodniu', 0, '08:15', new Date(2026, 11, 28, 8, 15)],
-    ['w piątek tego samego tygodnia', 4, '12:00', new Date(2026, 11, 25, 12, 0)],
-  ])('%s', (_, weekday, time, expected) => {
-    expect(nextLesson({ weekday, time }, TUESDAY)).toEqual(expected)
+    ['za tydzień, gdy zajęcia są dziś', 1, new Date(2026, 11, 29)],
+    ['jutro', 2, new Date(2026, 11, 23)],
+    ['w niedzielę', 6, new Date(2026, 11, 27)],
+    ['w poniedziałek w następnym tygodniu', 0, new Date(2026, 11, 28)],
+    ['w piątek tego samego tygodnia', 4, new Date(2026, 11, 25)],
+  ])('%s', (_, weekday, expected) => {
+    expect(nextLesson(weekday, TUESDAY)).toEqual(expected)
   })
 
   it('za dwa tygodnie wypada w ten sam dzień za 14 dni', () => {
-    const later = nextLesson({ weekday: 1, time: '17:30' }, TUESDAY, 1)
-    expect(later).toEqual(new Date(2027, 0, 5, 17, 30))
+    expect(nextLesson(1, TUESDAY, 1)).toEqual(new Date(2027, 0, 5))
   })
 
-  it('wpisuje się w pole w czasie lokalnym', () => {
-    expect(fieldValue(new Date(2027, 0, 5, 8, 5))).toBe('2027-01-05T08:05')
+  it('wpisuje się w pole jako sama data', () => {
+    expect(fieldValue(new Date(2027, 0, 5))).toBe('2027-01-05')
+    expect(dayText('2027-01-05')).toBe('wtorek, 5 stycznia')
   })
 })
 
-describe('odliczanie', () => {
-  const MINUTE = 60_000
+describe('odliczanie dni', () => {
   it.each([
-    [(2 * 24 * 60 + 5 * 60 + 9) * MINUTE, '2 dni 5 godz.'],
-    [24 * 60 * MINUTE, '1 dzień'],
-    [(5 * 60 + 12) * MINUTE, '5 godz. 12 min'],
-    [7 * MINUTE, '7 min'],
-    [20_000, 'mniej niż minuta'],
-  ])('%i ms to %s', (milliseconds, text) => {
-    expect(duration(milliseconds)).toBe(text)
+    ['2026-12-22', 'Na dziś', false],
+    ['2026-12-23', 'Na jutro', false],
+    ['2026-12-25', 'Zostało: 3 dni', false],
+    ['2026-12-21', 'Po terminie: 1 dzień', true],
+    ['2026-12-20', 'Po terminie: 2 dni', true],
+  ])('praca na %s: %s', (due_at, text, overdue) => {
+    expect(deadlineText({ ...work, due_at }, TUESDAY)).toBe(text)
+    expect(isOverdue({ ...work, due_at }, TUESDAY)).toBe(overdue)
   })
 
-  it('mówi, ile zostało, a po terminie, ile minęło', () => {
-    const due = (hours: number) => ({
-      ...work,
-      due_at: new Date(TUESDAY.getTime() + hours * 60 * MINUTE).toISOString(),
-    })
-    expect(deadlineText(due(3), TUESDAY)).toBe('Zostało: 3 godz. 0 min')
-    expect(isOverdue(due(3), TUESDAY)).toBe(false)
-    expect(deadlineText(due(-48), TUESDAY)).toBe('Po terminie: 2 dni')
-    expect(isOverdue(due(-48), TUESDAY)).toBe(true)
-    expect(isOverdue({ ...due(-48), finished: true }, TUESDAY)).toBe(false)
+  it('w dniu terminu praca nie jest zaległa do północy', () => {
+    const friday = { ...work, due_at: '2026-12-25' }
+    expect(isOverdue(friday, new Date(2026, 11, 25, 23, 59))).toBe(false)
+    expect(isOverdue(friday, new Date(2026, 11, 26, 0, 0))).toBe(true)
+  })
+
+  it('zmiana czasu nie gubi dnia', () => {
+    // 28 marca 2027 doba ma w Polsce 23 godziny.
+    const now = new Date(2027, 2, 27, 12, 0)
+    expect(deadlineText({ ...work, due_at: '2027-03-29' }, now)).toBe('Zostało: 2 dni')
+  })
+
+  it('milczy bez terminu i po zrobieniu', () => {
     expect(deadlineText(work, TUESDAY)).toBe('')
+    const finished = { ...work, due_at: '2026-12-20', finished: true }
+    expect(deadlineText(finished, TUESDAY)).toBe('')
+    expect(isOverdue(finished, TUESDAY)).toBe(false)
   })
 })
 

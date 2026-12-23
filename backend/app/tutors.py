@@ -1,5 +1,5 @@
 import secrets
-from datetime import UTC, datetime, time, timedelta
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -36,7 +36,6 @@ class Nickname(BaseModel):
 
 class Lesson(BaseModel):
     weekday: int = Field(ge=0, le=6)
-    time: time
 
 
 def current_tutor(account: Account = Depends(current_account)) -> Account:
@@ -56,7 +55,6 @@ def detach(student: Account):
     student.tutor_id = None
     student.nickname = None
     student.lesson_weekday = None
-    student.lesson_time = None
 
 
 # Nowy kod zastępuje poprzedni, bo korepetytor ma najwyżej jeden wiersz w tabeli. W bazie leży
@@ -125,12 +123,7 @@ def student_details(
         "label": student.label,
         "nickname": student.nickname,
         "exams": exams,
-        "lesson": {
-            "weekday": student.lesson_weekday,
-            "time": student.lesson_time.strftime("%H:%M"),
-        }
-        if student.lesson_time
-        else None,
+        "lesson_weekday": student.lesson_weekday,
         "studied_topics": (settings.studied_topics if settings else None) or {},
         "topics": {
             exam: [
@@ -150,7 +143,6 @@ def save_lesson(
 ):
     student = tutor_student(session, tutor, student_id)
     student.lesson_weekday = body.weekday
-    student.lesson_time = body.time
     session.commit()
 
 

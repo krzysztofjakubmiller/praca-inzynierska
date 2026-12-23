@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { EXAMS } from '@/config/exams'
 import {
+  dayText,
   deadlineText,
   homeworkLink,
   homeworkTitle,
@@ -17,7 +18,7 @@ import {
 const props = defineProps<{ works: Homework[]; forTutor?: boolean }>()
 const emit = defineEmits<{ edit: [work: Homework]; remove: [work: Homework] }>()
 
-// Odliczanie do terminu idzie dalej, gdy strona jest otwarta.
+// Strona bywa otwarta przez noc, a rano „Na jutro” ma być już „Na dziś”.
 const now = ref(new Date())
 let timer = 0
 onMounted(() => (timer = window.setInterval(() => (now.value = new Date()), 30_000)))
@@ -43,16 +44,6 @@ function examName(id: string): string {
 
 function day(moment: string): string {
   return new Date(moment).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })
-}
-
-function dayAndTime(moment: string): string {
-  return new Date(moment).toLocaleString('pl-PL', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 }
 
 function percent(work: Homework): number {
@@ -90,7 +81,7 @@ function buttonText(work: Homework): string {
         <p v-if="work.message" class="homework__message">{{ work.message }}</p>
         <p class="homework__dates">
           Zadane {{ day(work.created_at) }}
-          <template v-if="work.due_at"> · termin: {{ dayAndTime(work.due_at) }}</template>
+          <template v-if="work.due_at"> · termin: {{ dayText(work.due_at) }}</template>
         </p>
 
         <ul v-if="work.tasks.length" class="homework__tasks">

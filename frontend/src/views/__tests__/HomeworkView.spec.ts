@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeAll, expect, it, vi } from 'vitest'
 import HomeworkView from '../HomeworkView.vue'
-import { loadHomework, markHomeworkSeen, type Homework } from '@/homework'
+import { fieldValue, loadHomework, markHomeworkSeen, type Homework } from '@/homework'
 import { profile, type Profile } from '@/profile'
 import router from '@/router'
 
@@ -66,8 +66,8 @@ it('gasi kropkę dopiero po wczytaniu listy', async () => {
 
 it('pokazuje najpierw zaległe, potem do zrobienia i zrobione', async () => {
   const view = await open([
-    work({ id: 1, title: 'Stara', due_at: new Date(Date.now() - 2 * DAY).toISOString() }),
-    work({ id: 2, title: 'Nowa', due_at: new Date(Date.now() + 2.5 * DAY).toISOString() }),
+    work({ id: 1, title: 'Stara', due_at: fieldValue(new Date(Date.now() - 2 * DAY)) }),
+    work({ id: 2, title: 'Nowa', due_at: fieldValue(new Date(Date.now() + 2 * DAY)) }),
     work({ id: 3, title: 'Gotowa', done: 4, finished: true }),
   ])
 

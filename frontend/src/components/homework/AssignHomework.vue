@@ -4,6 +4,7 @@ import HomeworkList from '@/components/homework/HomeworkList.vue'
 import TaskPicker from '@/components/homework/TaskPicker.vue'
 import { EXAMS } from '@/config/exams'
 import {
+  dayText,
   fieldValue,
   homeworkTitle,
   KIND_NAMES,
@@ -13,7 +14,6 @@ import {
   type Choice,
   type Homework,
   type HomeworkKind,
-  type Lesson,
 } from '@/homework'
 import { topicTasks, type TopicTasks } from '@/practice'
 import { listCheckSheets, listSheets, sheetTitle } from '@/sheets'
@@ -29,9 +29,9 @@ const saving = ref(false)
 const edited = ref<Homework | null>(null)
 const form = useTemplateRef('form')
 
-const lesson = ref<Lesson | null>(props.student.lesson)
-const weekday = ref(lesson.value?.weekday ?? 0)
-const lessonTime = ref(lesson.value?.time ?? '')
+// Zapisany dzień zajęć i dzień wybrany w polu.
+const lesson = ref(props.student.lesson_weekday)
+const weekday = ref(lesson.value ?? 0)
 
 const exam = ref(props.student.exams[0]!)
 const what = ref<HomeworkKind | 'caly-temat'>('temat')
@@ -48,21 +48,10 @@ const tasks = ref<TopicTasks | null>(null)
 
 const byTopic = computed(() => kind.value === 'temat' || kind.value === 'zadania')
 const ready = computed(() => !!item.value && (kind.value !== 'zadania' || taskIds.value.length > 0))
-const nextLessonText = computed(() =>
-  lesson.value
-    ? nextLesson(lesson.value, new Date()).toLocaleString('pl-PL', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : '',
-)
 
 // Najczęstsze terminy pod przyciskami; inny dzień wpisuje się w pole.
 const dueOptions = computed(() => {
-  if (!lesson.value) return []
+  if (lesson.value === null) return []
   const option = (label: string, weeks: number) => {
     const date = nextLesson(lesson.value!, new Date(), weeks)
     const day = date.toLocaleDateString('pl-PL', {
@@ -80,7 +69,7 @@ const dueOptions = computed(() => {
 })
 
 function lessonField(): string {
-  return lesson.value ? fieldValue(nextLesson(lesson.value, new Date())) : ''
+  return lesson.value === null ? '' : fieldValue(nextLesson(lesson.value, new Date()))
 }
 
 async function attempt(action: () => Promise<void>) {
@@ -160,9 +149,8 @@ onBeforeUnmount(() => clearInterval(timer))
 
 function saveLesson() {
   return attempt(async () => {
-    const changed = { weekday: weekday.value, time: lessonTime.value }
-    await tutorApi.saveLesson(props.student.id, changed)
-    lesson.value = changed
+    await tutorApi.saveLesson(props.student.id, weekday.value)
+    lesson.value = weekday.value
     due.value = lessonField()
   })
 }
@@ -177,7 +165,7 @@ async function assign() {
       task_count: what.value === 'temat' ? taskCount.value : null,
       task_ids: taskIds.value,
       message: message.value,
-      due_at: due.value ? new Date(due.value).toISOString() : null,
+      due_at: due.value || null,
     }
     works.value = edited.value
       ? await tutorApi.changeHomework(props.student.id, edited.value.id, work)
@@ -200,7 +188,7 @@ async function edit(work: Homework) {
   exam.value = work.exam
   what.value = work.whole_topic ? 'caly-temat' : work.kind
   message.value = work.message ?? ''
-  due.value = work.due_at ? fieldValue(new Date(work.due_at)) : ''
+  due.value = work.due_at ?? ''
   // Zmiana rodzaju czyści wybraną rzecz, a zmiana rzeczy zadania, więc wpisuje się je po kolei.
   await nextTick()
   item.value = work.item_key
@@ -230,13 +218,10 @@ function remove(work: Homework) {
           <option v-for="(name, index) in WEEKDAYS" :key="name" :value="index">{{ name }}</option>
         </select>
       </label>
-      <label class="assign__field">
-        Godzina
-        <input v-model="lessonTime" type="time" required />
-      </label>
-      <button type="submit" class="button button--quiet">Zapisz termin</button>
-      <p v-if="lesson" class="assign__hint assign__wide">
-        Następne zajęcia: {{ nextLessonText }}. Ten termin wpisuje się sam przy zadawaniu.
+      <button type="submit" class="button button--quiet">Zapisz dzień</button>
+      <p v-if="lesson !== null" class="assign__hint assign__wide">
+        Następne zajęcia: {{ dayText(nextLesson(lesson, new Date())) }}. Ten dzień wpisuje się sam
+        przy zadawaniu.
       </p>
     </form>
 
@@ -323,8 +308,8 @@ function remove(work: Homework) {
         </button>
       </div>
       <label class="assign__field">
-        {{ dueOptions.length ? 'Termin (możesz wpisać inny)' : 'Termin (nieobowiązkowy)' }}
-        <input v-model="due" type="datetime-local" />
+        {{ dueOptions.length ? 'Na dzień (możesz wybrać inny)' : 'Na dzień (nieobowiązkowo)' }}
+        <input v-model="due" type="date" />
       </label>
       <label class="assign__field assign__wide">
         Wiadomość (nieobowiązkowa)
