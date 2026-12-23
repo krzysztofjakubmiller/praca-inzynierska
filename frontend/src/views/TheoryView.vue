@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { backTo } from '@/backTo'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import MathText from '@/components/task/MathText.vue'
+import AssignNote from '@/components/theory/AssignNote.vue'
 import PrintButtons from '@/components/theory/PrintButtons.vue'
 import TheoryBlock from '@/components/theory/TheoryBlock.vue'
 import TheoryExercise from '@/components/theory/TheoryExercise.vue'
@@ -13,6 +14,7 @@ import TheoryPractice from '@/components/theory/TheoryPractice.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { Rejected } from '@/practice'
+import { profile } from '@/profile'
 import { loadNote, notesInTopic, topicName, type Note, type NoteSummary } from '@/theory'
 
 // Notatka przy stacji mapy w stylu linii metra: spis notatki to linia z przystankami (na
@@ -41,6 +43,7 @@ const current = ref<Note | null>(null)
 const problem = ref('')
 const offline = ref(false)
 const done = ref(0)
+const assignNote = useTemplateRef('assignNote')
 
 const allNotes = computed(() => `/${props.exam}/teoria`)
 
@@ -240,7 +243,23 @@ function print(grayscale: boolean, practice = false) {
             >
               Ćwicz {{ examTasks }}
             </RouterLink>
+            <button
+              v-if="profile?.is_tutor"
+              type="button"
+              class="button button--quiet"
+              @click="assignNote?.open()"
+            >
+              Zadaj jako pracę domową
+            </button>
           </div>
+          <AssignNote
+            v-if="profile?.is_tutor && note"
+            ref="assignNote"
+            :exam="exam"
+            :topic="topic"
+            :note="note"
+            :title="current.title"
+          />
           <PrintButtons what="Drukuj notatkę" @print="(grayscale) => print(grayscale)" />
         </div>
       </div>

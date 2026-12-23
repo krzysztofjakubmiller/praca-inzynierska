@@ -1,6 +1,7 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
 import TheoryView from '../TheoryView.vue'
+import { profile, type Profile } from '@/profile'
 import type { Note } from '@/theory'
 
 vi.mock('vue-router', () => ({ useRouter: () => ({}) }))
@@ -33,6 +34,7 @@ async function show() {
 }
 
 afterEach(() => {
+  profile.value = null
   vi.unstubAllGlobals()
   document.documentElement.className = ''
 })
@@ -59,4 +61,12 @@ it('drukuje notatkę w kolorze albo czarno-biało', async () => {
   await blackAndWhite!.trigger('click')
   expect(gray()).toBe(true)
   expect(print).toHaveBeenCalledTimes(2)
+})
+
+it('tylko korepetytor może zadać notatkę jako pracę domową', async () => {
+  profile.value = { is_tutor: false } as Profile
+  expect((await show()).text()).not.toContain('Zadaj jako pracę domową')
+
+  profile.value = { is_tutor: true } as Profile
+  expect((await show()).text()).toContain('Zadaj jako pracę domową')
 })
