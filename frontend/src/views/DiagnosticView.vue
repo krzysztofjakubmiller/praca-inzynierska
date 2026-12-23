@@ -259,4 +259,13 @@ onMounted(() => {
 .diagnostic__previous {
   margin-left: auto;
 }
+
+/* Na wąskim telefonie „Wstecz” spada do drugiego rzędu. Przyciski wypełniają wtedy całą
+   szerokość, żeby nie zostawał sam przy prawej krawędzi. */
+@media (max-width: 30rem) {
+  .diagnostic__actions .button {
+    flex: 1 1 auto;
+    margin-left: 0;
+  }
+}
 </style>
