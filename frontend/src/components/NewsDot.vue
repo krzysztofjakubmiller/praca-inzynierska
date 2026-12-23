@@ -12,13 +12,13 @@ defineProps<{ label: string }>()
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 999px;
-  background: var(--line-3);
+  background: #ffbe2e;
   animation: news-dot 1.4s ease-in-out infinite alternate;
 }
 
 @keyframes news-dot {
   to {
-    background: var(--line-6);
+    background: #f5861f;
   }
 }
 
