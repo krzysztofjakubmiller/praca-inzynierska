@@ -175,11 +175,13 @@ async function assign() {
   saving.value = false
 }
 
+// Kilka prac z rzędu zadaje się zwykle na ten sam dzień, więc termin zostaje. Tylko termin
+// zmienianej pracy nie przechodzi na następną.
 function clearForm() {
+  if (edited.value) due.value = lessonField()
   edited.value = null
   item.value = ''
   message.value = ''
-  due.value = lessonField()
 }
 
 async function edit(work: Homework) {

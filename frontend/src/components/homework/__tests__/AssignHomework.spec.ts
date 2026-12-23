@@ -100,6 +100,22 @@ it('przyciskiem przesuwa termin o tydzień albo go usuwa', async () => {
   expect(field.value).toBe('')
 })
 
+it('po zadaniu zostawia termin i rodzaj, a czyści tylko wybraną rzecz', async () => {
+  const view = await open(TUESDAY)
+  const form = view.find('.assign__form')
+  const [what, item] = form.findAll('select')
+  await what!.setValue('caly-temat')
+  await item!.setValue('logarytmy')
+  await view.findAll('.assign__due')[1]!.trigger('click')
+  await form.trigger('submit')
+  await flushPromises()
+
+  expect(what!.element.value).toBe('caly-temat')
+  expect(item!.element.value).toBe('')
+  const field = view.find<HTMLInputElement>('input[type="date"]').element
+  expect(field.value).toBe(fieldValue(nextLesson(TUESDAY, new Date(), 1)))
+})
+
 it('nie proponuje więcej zadań, niż jest w temacie', async () => {
   const view = await open(null)
   const form = view.find('.assign__form')
@@ -191,6 +207,7 @@ describe('zmiana zadanej pracy', () => {
       due_at: '2027-01-18',
     })
     expect(view.find('.assign__actions').text()).toBe('Zadaj')
+    expect(field.element.value).toBe(fieldValue(nextLesson(TUESDAY, new Date())))
   })
 
   it('pokazuje zadaną liczbę zadań, a anulowanie wraca do zadawania', async () => {
