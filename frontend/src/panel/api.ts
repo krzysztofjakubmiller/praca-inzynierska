@@ -316,6 +316,7 @@ export const panelApi = {
       `/sheets/${attemptId}/tasks/${taskId}/points`,
       json('PUT', { points }),
     ),
+  accounts: () => request<AccountSummary[]>('/accounts'),
   roles: () => request<AccountRoles[]>('/roles'),
   saveRoles: (roles: AccountRoles) => request<void>('/roles', json('PUT', roles)),
   students: () => request<Student[]>('/students'),
@@ -326,6 +327,40 @@ export const panelApi = {
     request<StudentBriefs>(`/briefs/${studentId}`, { method: 'POST' }),
   removeBrief: (studentId: number, id: number) =>
     request<StudentBriefs>(`/briefs/${studentId}/${id}`, { method: 'DELETE' }),
+}
+
+/** Wszystko, co wiadomo o koncie. Koszty AI w dolarach, „recent” to ostatnie 30 dni. */
+export interface AccountSummary {
+  id: number
+  label: string
+  created_at: string
+  last_active: string | null
+  google: boolean
+  is_admin: boolean
+  is_tutor: boolean
+  tutor: string | null
+  exams: string[]
+  exam_year: number | null
+  target_percent: number | null
+  ai_cost: number
+  ai_recent_cost: number
+  ai_questions: number
+  ai_shown_solutions: number
+  ai_grades: number
+  ai_ratings: number
+  ai_good_feedback: number
+  ai_bad_feedback: number
+  solutions: number
+  recent_solutions: number
+  tasks: number
+  points: number
+  max_points: number
+  sheets_started: number
+  sheets_finished: number
+  exercises: number
+  exercises_correct: number
+  review_cards: number
+  homework: number
 }
 
 export interface AccountRoles {

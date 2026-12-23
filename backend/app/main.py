@@ -13,6 +13,7 @@ from app import (
     diagnostic,
     homework,
     panel,
+    panel_accounts,
     panel_ai,
     panel_templates,
     practice,
@@ -31,6 +32,7 @@ app = FastAPI()
 app.include_router(panel.router)
 app.include_router(panel_templates.router)
 app.include_router(panel_ai.router)
+app.include_router(panel_accounts.router)
 app.include_router(briefs.router)
 app.include_router(roles.router)
 app.include_router(accounts.router)

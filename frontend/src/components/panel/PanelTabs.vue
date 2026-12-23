@@ -10,6 +10,7 @@ const TABS = [
   { label: 'Oceny AI', name: 'panel-ai-grades', pages: ['panel-ai-grades'] },
   { label: 'Oceny trudności', name: 'panel-ratings', pages: ['panel-ratings'] },
   { label: 'Arkusze', name: 'panel-sheets', pages: ['panel-sheets', 'panel-sheet', 'panel-progress', 'panel-sheet-compositions'] },
+  { label: 'Konta', name: 'panel-accounts', pages: ['panel-accounts'] },
   { label: 'Uczniowie', name: 'panel-students', pages: ['panel-students'] },
   { label: 'Role', name: 'panel-roles', pages: ['panel-roles'] },
   { label: 'Ankieta', name: 'panel-survey', pages: ['panel-survey'] },
