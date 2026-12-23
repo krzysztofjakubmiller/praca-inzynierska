@@ -29,6 +29,7 @@ const shownSteps = ref(0)
 const whiteboard = useTemplateRef<InstanceType<typeof TaskWhiteboard>>('whiteboard')
 const tutor = useTemplateRef<InstanceType<typeof AiTutor>>('tutor')
 
+const name = computed(() => `${props.exercise.example ? 'Ćwiczenie' : 'Zadanie'} ${props.number}`)
 const status = computed(() => {
   if (solved.value) return 'zrobione'
   return props.exercise.trap ? 'pułapka' : ''
@@ -72,7 +73,7 @@ async function newBoard(): Promise<Picture | null> {
     <p class="theory-exercise__head">
       <span class="theory-exercise__dot" />
       <span>
-        Zadanie {{ number }}<span v-if="status" :class="{ 'no-print': solved }"> · {{ status }}</span>
+        {{ name }}<span v-if="status" :class="{ 'no-print': solved }"> · {{ status }}</span>
       </span>
     </p>
     <p class="theory-exercise__content"><MathText :text="exercise.content" /></p>
@@ -149,7 +150,7 @@ async function newBoard(): Promise<Picture | null> {
       class="no-print"
       :task-id="exercise.key"
       :checked="!!solved"
-      :about="`${about} · zadanie ${number}`"
+      :about="`${about} · ${name.toLowerCase()}`"
       :board="newBoard"
       :grading="null"
     />

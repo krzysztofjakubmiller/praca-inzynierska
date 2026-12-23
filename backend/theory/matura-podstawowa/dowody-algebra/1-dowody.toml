@@ -1,57 +1,63 @@
 title = "Dowody algebraiczne"
-lead = 'Dowód to rachunek, który kończy się zdaniem „co należało wykazać”. Przykłady liczbowe niczego nie dowodzą: trzeba pokazać, że teza zachodzi dla każdej liczby, więc liczy się na literach.'
+lead = 'W dowodzie pokazujemy, że coś działa dla każdej liczby. Dlatego liczymy na literach, a na końcu piszemy jedno zdanie: dlaczego to już koniec.'
 
 [[sections]]
-title = "Jak zapisać liczby"
+title = "Czego od nas chcą"
+short = "Cel"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '„Dzieli się przez $3$”: wyciągamy $3$ przed nawias, bo $3\cdot(\ldots)$ zawsze dzieli się przez $3$. Np. $3n+6={3(n+2)}$.',
+  '„Daje resztę $2$ z dzielenia przez $3$”: ma wyjść $3\cdot(\ldots)+2$. Np. $3n+5=3n+3+2={3(n+1)}+2$.',
+  '„Większe lub równe”: przenosimy wszystko na lewo i robimy kwadrat, bo kwadrat nigdy nie jest ujemny. Np. ${(a-3)^2}\ge0$.',
+]
+
+[[sections]]
+title = "Jak zapisać liczbę literą"
 short = "Zapis"
 
 [[sections.blocks]]
 type = "tabela"
 head = ["liczba", "zapis"]
 rows = [
-  ["dowolna całkowita", '$n$'],
-  ["parzysta", '$2n$'],
-  ["nieparzysta", '$2n+1$'],
-  ["kolejne całkowite", '$n$, $n+1$, $n+2$'],
-  ['podzielna przez $3$', '$3k$'],
-  ['daje resztę $2$ z dzielenia przez $5$', '$5k+2$'],
+  ['kolejne liczby', '$n$, ${n+1}$, ${n+2}$'],
+  ['parzysta', '$2k$, np. ${6=2\cdot3}$'],
+  ['nieparzysta', '${2k+1}$, np. ${7=2\cdot3+1}$'],
+  ['daje resztę $2$ z dzielenia przez $5$', '${5k+2}$, np. ${17=5\cdot3+2}$'],
 ]
 
 [[sections.blocks]]
 type = "tekst"
-text = 'Wszędzie $n$ i $k$ to liczby całkowite.'
+text = 'Litery $n$, $k$ i $m$ to liczby całkowite.'
 
 [[sections]]
-title = "Dwa rodzaje dowodów"
-short = "Rodzaje"
+title = "Co przyda się do liczenia"
+short = "Wzory"
 
 [[sections.blocks]]
 type = "lista"
 items = [
-  'Podzielność: zapisuję wyrażenie, upraszczam i wyciągam dzielnik przed nawias. $3n+3=3(n+1)$, a $n+1$ jest całkowite, więc liczba dzieli się przez $3$.',
-  'Nierówność: przenoszę wszystko na jedną stronę i pokazuję, że to kwadrat albo suma kwadratów. Kwadrat nigdy nie jest ujemny: $(a-b)^2\ge0$.',
+  '${(a+b)^2}=a^2+2ab+b^2$, np. ${(2k+1)^2}=4k^2+4k+1$',
+  '${(a-b)^2}=a^2-2ab+b^2$, np. ${(n-3)^2}=n^2-6n+9$',
+  '$a^2-b^2={(a-b)}{(a+b)}$, np. $n^2-1={(n-1)}{(n+1)}$',
+  'Liczba przed nawiasem mnoży wszystko w środku: ${3(n+2)}=3n+6$. Wyciąganie przed nawias to to samo od tyłu: $3n+6={3(n+2)}$.',
+  'Minus przed nawiasem zmienia wszystkie znaki: $-{(n^2+4n-1)}=-n^2-4n+1$.',
+  'Potęga potęgi daje mnożenie: $8^{10}={(2^3)}^{10}=2^{30}$.',
+  'Większą potęgę możemy rozbić: $5^{n+2}=5^n\cdot5^2=5^n\cdot25$.',
 ]
-
-[[sections.blocks]]
-type = "przyklad"
-task = 'Wykaż, że dla każdej liczby rzeczywistej $a$ zachodzi $a^2+9\ge 6a$.'
-steps = [
-  'Przenoszę na lewo: $a^2-6a+9\ge0$.',
-  'Lewa strona to wzór: $(a-3)^2\ge0$.',
-  'Kwadrat każdej liczby jest nieujemny, więc nierówność jest prawdziwa dla każdego $a$.',
-]
-answer = '$(a-3)^2\ge0$, co należało wykazać'
 
 [[sections]]
-title = "Metoda"
+title = "Jak to zrobić"
+short = "Kroki"
 
 [[sections.blocks]]
 type = "kroki"
 steps = [
-  'Zapisuję liczby z treści na literach.',
-  'Wykonuję działanie z treści i upraszczam wyrażenie.',
-  'Szukam postaci, która od razu pokazuje tezę: dzielnik przed nawiasem albo kwadrat.',
-  'Kończę zdaniem: dlaczego to dowodzi tezy.',
+  'Zapisujemy liczby z zadania literami.',
+  'Opuszczamy nawiasy i dodajemy to, co podobne: $n^2$ do $n^2$, $n$ do $n$, liczby do liczb.',
+  'Wyciągamy przed nawias liczbę, o którą pytają.',
+  'Piszemy zdanie na koniec, np. „Liczba w nawiasie jest całkowita, więc całość dzieli się przez $3$. Co należało wykazać”.',
 ]
 
 [[sections]]
@@ -61,44 +67,409 @@ warning = true
 [[sections.blocks]]
 type = "lista"
 items = [
-  'Sprawdzenie dla $n=1, 2, 3$ to nie dowód.',
-  'Dwie różne liczby parzyste to $2n$ i $2k$, a nie $2n$ i $2n$: druga litera jest potrzebna.',
-  'W nierówności nie zaczynaj od tezy jako pewnika. Przekształcaj ją równoważnie albo zacznij od $(\ldots)^2\ge0$.',
+  'Sprawdzenie dla $n=1$, $n=2$ i $n=3$ to nie dowód, bo liczb jest nieskończenie wiele.',
+  'Dwie różne liczby nieparzyste to $2k+1$ i $2m+1$. Przy tej samej literze byłaby to ta sama liczba.',
+  '${(n+2)^2}$ to nie $n^2+4$. Dobrze: $n^2+4n+4$.',
+  'Reszta nie może być ujemna. Zamiast $6k-1$ piszemy $6k-6+5={6(k-1)}+5$, więc reszta to $5$.',
+  'Bez zdania na końcu dowód jest niedokończony.',
 ]
 
 [[exercises]]
-content = 'Dodaj trzy kolejne liczby: $n$, $n+1$ i $n+2$. Zapisz wynik jak najkrócej. (Z tego wyniku widać potem, że suma dzieli się przez $3$.)'
+title = "Suma kolejnych liczb"
+content = 'Cztery kolejne liczby całkowite to $n$, $n+1$, $n+2$ i $n+3$. Dodaj je i wpisz wynik.'
 kind = "wyrazenie"
+answer = '$4n+6$'
+steps = [
+  'Piszemy sumę: $n+{(n+1)}+{(n+2)}+{(n+3)}$.',
+  'Dodajemy litery: $n+n+n+n=4n$.',
+  'Dodajemy liczby: $1+2+3=6$.',
+  'Wynik: $4n+6$.',
+]
+
+[exercises.example]
+task = 'Zapisz literami trzy kolejne liczby całkowite i dodaj je.'
+steps = [
+  'Pierwsza liczba to $n$. Każda następna jest o $1$ większa: $n+1$ i $n+2$.',
+  'Piszemy sumę: $n+{(n+1)}+{(n+2)}$.',
+  'Dodajemy litery: $n+n+n=3n$. Dodajemy liczby: $1+2=3$.',
+]
 answer = '$3n+3$'
-steps = [
-  '$n+n+1+n+2=3n+3$',
-  '$3n+3=3(n+1)$, więc dzieli się przez $3$.',
-]
 
 [[exercises]]
-content = 'Zapisz $(2n+1)^2$ bez nawiasów. (Z tego wyniku widać potem, że kwadrat liczby nieparzystej daje resztę $1$ z dzielenia przez $4$.)'
+title = "Wyciąganie liczby przed nawias"
+content = 'Wyciągnij $4$ przed nawias: $8n^2+20n+12=4\cdot(\ldots)$. Wpisz to, co zostaje w nawiasie.'
 kind = "wyrazenie"
-answer = '$4n^2+4n+1$'
+answer = '$2n^2+5n+3$'
 steps = [
-  '$(2n+1)^2=4n^2+4n+1$',
-  '$4(n^2+n)+1$: wielokrotność $4$ plus $1$.',
+  'Każdy wyraz dzielimy przez $4$: $8n^2:4=2n^2$, $20n:4=5n$, $12:4=3$.',
+  '$8n^2+20n+12={4(2n^2+5n+3)}$',
 ]
 
-[[exercises]]
-content = 'Uprość $(n+1)^2-n^2$. (Z tego wyniku widać potem, że różnica kwadratów dwóch kolejnych liczb jest nieparzysta.)'
-kind = "wyrazenie"
-answer = '$2n+1$'
-trap = true
+[exercises.example]
+task = 'Wyciągnij $3$ przed nawias: $6n^2+9n+12$.'
 steps = [
-  '$(n+1)^2=n^2+2n+1$, a nie $n^2+1$.',
-  '$n^2+2n+1-n^2=2n+1$: liczba nieparzysta.',
+  'Każdy wyraz dzielimy przez $3$: $6n^2:3=2n^2$, $9n:3=3n$, $12:3=4$.',
+  'Wyniki wpisujemy do nawiasu: ${3(2n^2+3n+4)}$.',
+  'Sprawdzamy, mnożąc z powrotem: $3\cdot2n^2+3\cdot3n+3\cdot4=6n^2+9n+12$.',
 ]
+answer = '$3(2n^2+3n+4)$'
 
 [[exercises]]
-content = 'Zapisz $x^2-4x+4$ jako jeden nawias do kwadratu. (Tak pokazujemy, że $x^2+4\ge4x$.)'
+title = "Pierwszy cały dowód: podzielność"
+content = 'Wykaż, że suma pięciu kolejnych liczb całkowitych dzieli się przez $5$. Zapisz cały dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $5$.'
 kind = "wyrazenie"
-answer = '$(x-2)^2$'
+answer = '$n+2$'
 steps = [
-  '$x^2-4x+4$',
-  'To wzór $(a-b)^2$: $(x-2)^2\ge0$.',
+  'Pięć kolejnych liczb: $n$, $n+1$, $n+2$, $n+3$, $n+4$.',
+  'Dodajemy: $n+{(n+1)}+{(n+2)}+{(n+3)}+{(n+4)}=5n+10$.',
+  'Wyciągamy $5$ przed nawias: $5n+10={5(n+2)}$.',
+  'Liczba $n+2$ jest całkowita, więc suma dzieli się przez $5$. Co należało wykazać.',
 ]
+
+[exercises.example]
+task = 'Wykaż, że suma trzech kolejnych liczb całkowitych dzieli się przez $3$.'
+steps = [
+  'Trzy kolejne liczby: $n$, $n+1$, $n+2$.',
+  'Dodajemy: $n+{(n+1)}+{(n+2)}=3n+3$.',
+  'Wyciągamy $3$ przed nawias: $3n+3={3(n+1)}$.',
+  'Liczba $n+1$ jest całkowita, więc suma dzieli się przez $3$.',
+]
+answer = '$3(n+1)$, co należało wykazać'
+
+[[exercises]]
+title = "Reszta z dzielenia"
+content = 'Wykaż, że dla każdej liczby całkowitej $k$ liczba $25k^2+10k-2$ daje resztę $3$ z dzielenia przez $5$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $5$.'
+kind = "wyrazenie"
+answer = '$5k^2+2k-1$'
+steps = [
+  'Reszta ma wynosić $3$, więc zamiast $-2$ piszemy $-5+3$.',
+  '$25k^2+10k-2=25k^2+10k-5+3$',
+  'Wyciągamy $5$ z trzech pierwszych wyrazów: ${5(5k^2+2k-1)}+3$.',
+  'Liczba $5k^2+2k-1$ jest całkowita, więc reszta z dzielenia przez $5$ to $3$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $k$ liczba $36k^2+12k-1$ daje resztę $5$ z dzielenia przez $6$.'
+steps = [
+  'Reszta ma wynosić $5$, więc zamiast $-1$ piszemy $-6+5$. To ta sama liczba.',
+  '$36k^2+12k-1=36k^2+12k-6+5$',
+  'Wyciągamy $6$ z trzech pierwszych wyrazów: ${6(6k^2+2k-1)}+5$.',
+  'Liczba $6k^2+2k-1$ jest całkowita, więc reszta z dzielenia przez $6$ to $5$.',
+]
+answer = '$6(6k^2+2k-1)+5$, co należało wykazać'
+
+[[exercises]]
+title = "Suma kwadratów"
+content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(n+1)^2}+{(n+2)^2}+{(n+3)^2}$ daje resztę $2$ z dzielenia przez $3$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $3$.'
+kind = "wyrazenie"
+answer = '$n^2+4n+4$'
+steps = [
+  'Ze wzoru: ${(n+1)^2}=n^2+2n+1$, ${(n+2)^2}=n^2+4n+4$, ${(n+3)^2}=n^2+6n+9$.',
+  'Dodajemy: $3n^2+12n+14$.',
+  'Reszta ma wynosić $2$, więc $14$ rozbijamy na $12+2$: $3n^2+12n+12+2={3(n^2+4n+4)}+2$.',
+  'Liczba $n^2+4n+4$ jest całkowita, więc reszta z dzielenia przez $3$ to $2$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(n+2)^2}+{(n+3)^2}+{(n+4)^2}$ daje resztę $2$ z dzielenia przez $3$.'
+steps = [
+  'Każdy nawias liczymy ze wzoru ${(a+b)^2}=a^2+2ab+b^2$: ${(n+2)^2}=n^2+4n+4$, ${(n+3)^2}=n^2+6n+9$, ${(n+4)^2}=n^2+8n+16$.',
+  'Dodajemy: $n^2$ są trzy, $4n+6n+8n=18n$, $4+9+16=29$. Mamy $3n^2+18n+29$.',
+  'Reszta ma wynosić $2$, więc $29$ rozbijamy na $27+2$: $3n^2+18n+27+2={3(n^2+6n+9)}+2$.',
+  'Liczba $n^2+6n+9$ jest całkowita, więc reszta z dzielenia przez $3$ to $2$.',
+]
+answer = '$3(n^2+6n+9)+2$, co należało wykazać'
+
+[[exercises]]
+title = "Liczba nieparzysta"
+content = 'Wykaż, że dla każdej liczby nieparzystej $n$ liczba $n^2+6n+5$ dzieli się przez $4$. Zapisz dowód w zeszycie, zacznij od $n=2k+1$. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $4$.'
+kind = "wyrazenie"
+answer = '$k^2+4k+3$'
+steps = [
+  'Wstawiamy $2k+1$ w miejsce $n$: ${(2k+1)^2}+{6(2k+1)}+5$.',
+  'Opuszczamy nawiasy: $4k^2+4k+1+12k+6+5$.',
+  'Dodajemy: $4k^2+16k+12$.',
+  'Wyciągamy $4$ przed nawias: ${4(k^2+4k+3)}$.',
+  'Liczba $k^2+4k+3$ jest całkowita, więc całość dzieli się przez $4$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby nieparzystej $n$ liczba $5n^2+2n+1$ dzieli się przez $4$.'
+steps = [
+  'Liczba nieparzysta to $n=2k+1$. Wstawiamy ją w miejsce $n$: ${5(2k+1)^2}+{2(2k+1)}+1$.',
+  'Najpierw kwadrat: ${(2k+1)^2}=4k^2+4k+1$.',
+  'Opuszczamy nawiasy: ${5(4k^2+4k+1)}+{2(2k+1)}+1=20k^2+20k+5+4k+2+1$.',
+  'Dodajemy: $20k^2+24k+8$.',
+  'Wyciągamy $4$ przed nawias: ${4(5k^2+6k+2)}$.',
+  'Liczba $5k^2+6k+2$ jest całkowita, więc całość dzieli się przez $4$.',
+]
+answer = '$4(5k^2+6k+2)$, co należało wykazać'
+
+[[exercises]]
+title = "Liczba, która daje podaną resztę"
+content = 'Liczba całkowita $k$ daje resztę $3$ z dzielenia przez $5$. Wykaż, że $k^2+1$ dzieli się przez $5$. Zapisz dowód w zeszycie, zacznij od $k=5m+3$. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $5$.'
+kind = "wyrazenie"
+answer = '$5m^2+6m+2$'
+steps = [
+  'Wstawiamy $5m+3$ w miejsce $k$: ${(5m+3)^2}+1$.',
+  'Ze wzoru: $25m^2+30m+9+1=25m^2+30m+10$.',
+  'Wyciągamy $5$ przed nawias: ${5(5m^2+6m+2)}$.',
+  'Liczba $5m^2+6m+2$ jest całkowita, więc $k^2+1$ dzieli się przez $5$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Liczba całkowita $k$ daje resztę $2$ z dzielenia przez $5$. Wykaż, że $k^2+1$ dzieli się przez $5$.'
+steps = [
+  'Reszta $2$ z dzielenia przez $5$ znaczy, że $k=5m+2$.',
+  'Wstawiamy w miejsce $k$: ${(5m+2)^2}+1$.',
+  'Ze wzoru: ${(5m)^2}+2\cdot5m\cdot2+2^2+1=25m^2+20m+5$.',
+  'Wyciągamy $5$ przed nawias: ${5(5m^2+4m+1)}$.',
+  'Liczba $5m^2+4m+1$ jest całkowita, więc $k^2+1$ dzieli się przez $5$.',
+]
+answer = '$5(5m^2+4m+1)$, co należało wykazać'
+
+[[exercises]]
+title = "Dwie liczby i dwie reszty"
+content = 'Z dzielenia przez $4$ liczba całkowita $a$ daje resztę $1$, a liczba całkowita $b$ resztę $3$. Wykaż, że $a^2-b^2$ dzieli się przez $4$. Zapisz dowód w zeszycie, zacznij od $a=4k+1$ i $b=4m+3$. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $4$.'
+kind = "wyrazenie"
+answer = '$4k^2+2k-4m^2-6m-2$'
+steps = [
+  'Liczymy kwadraty: $a^2=16k^2+8k+1$, $b^2=16m^2+24m+9$.',
+  'Odejmujemy. Minus zmienia wszystkie znaki w drugim nawiasie: $16k^2+8k+1-16m^2-24m-9$.',
+  'Liczby razem: $1-9=-8$. Mamy $16k^2+8k-16m^2-24m-8$.',
+  'Wyciągamy $4$ przed nawias: $4(4k^2+2k-4m^2-6m-2)$.',
+  'Liczba w nawiasie jest całkowita, więc $a^2-b^2$ dzieli się przez $4$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Z dzielenia przez $3$ liczba całkowita $a$ daje resztę $1$, a liczba całkowita $b$ resztę $2$. Wykaż, że $a^2-b^2$ dzieli się przez $3$.'
+steps = [
+  'Zapisujemy liczby dwiema różnymi literami, bo to dwie różne liczby: $a=3k+1$, $b=3m+2$.',
+  'Liczymy kwadraty: $a^2=9k^2+6k+1$, $b^2=9m^2+12m+4$.',
+  'Odejmujemy. Minus zmienia wszystkie znaki w drugim nawiasie: $9k^2+6k+1-{(9m^2+12m+4)}=9k^2+6k+1-9m^2-12m-4$.',
+  'Liczby razem: $1-4=-3$. Mamy $9k^2+6k-9m^2-12m-3$.',
+  'Wyciągamy $3$ przed nawias: $3(3k^2+2k-3m^2-4m-1)$.',
+  'Liczba w nawiasie jest całkowita, więc $a^2-b^2$ dzieli się przez $3$.',
+]
+answer = '$3(3k^2+2k-3m^2-4m-1)$, co należało wykazać'
+
+[[exercises]]
+title = "Jedna z dwóch liczb jest parzysta"
+content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $7n^2+35n$ dzieli się przez $14$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $7n$.'
+kind = "wyrazenie"
+answer = '$n+5$'
+steps = [
+  'Wyciągamy $7n$ przed nawias: $7n^2+35n={7n(n+5)}$.',
+  'Liczby $n$ i $n+5$ różnią się o $5$, więc jedna z nich jest parzysta.',
+  'Iloczyn ${n(n+5)}$ dzieli się więc przez $2$, a razem z siódemką z przodu przez $7\cdot2=14$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $5n^2+15n$ dzieli się przez $10$.'
+steps = [
+  'Dziesiątki nie da się wyciągnąć, bo $5$ nie dzieli się przez $10$. Wyciągamy tyle, ile się da, czyli $5n$: $5n^2+15n={5n(n+3)}$.',
+  'Piątkę już mamy. Brakuje dwójki, bo $10=5\cdot2$.',
+  'Liczby $n$ i $n+3$ różnią się o $3$, czyli o liczbę nieparzystą. Dlatego jedna z nich jest parzysta, np. $4$ i $7$ albo $5$ i $8$.',
+  'Iloczyn ${n(n+3)}$ dzieli się więc przez $2$, a razem z piątką z przodu przez $5\cdot2=10$.',
+]
+answer = '$5n(n+3)$, co należało wykazać'
+
+[[exercises]]
+title = "Kwadrat i podzielność przez 8"
+content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(2n+3)^2}-9$ dzieli się przez $8$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $4n$.'
+kind = "wyrazenie"
+answer = '$n+3$'
+steps = [
+  'Ze wzoru: ${(2n+3)^2}=4n^2+12n+9$.',
+  '$4n^2+12n+9-9=4n^2+12n$',
+  'Wyciągamy $4n$ przed nawias: ${4n(n+3)}$.',
+  'Liczby $n$ i $n+3$ różnią się o $3$, więc jedna z nich jest parzysta. Iloczyn ${n(n+3)}$ dzieli się przez $2$.',
+  'Razem z czwórką z przodu całość dzieli się przez $4\cdot2=8$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(2n-1)^2}-1$ dzieli się przez $8$.'
+steps = [
+  'Ze wzoru ${(a-b)^2}=a^2-2ab+b^2$: ${(2n-1)^2}=4n^2-4n+1$.',
+  'Odejmujemy $1$: $4n^2-4n+1-1=4n^2-4n$.',
+  'Wyciągamy $4n$ przed nawias: ${4n(n-1)}$.',
+  'Liczby $n-1$ i $n$ to dwie kolejne liczby, więc jedna z nich jest parzysta. Iloczyn ${n(n-1)}$ dzieli się przez $2$.',
+  'Razem z czwórką z przodu całość dzieli się przez $4\cdot2=8$.',
+]
+answer = '$4n(n-1)$, co należało wykazać'
+
+[[exercises]]
+title = "Trzy kolejne liczby"
+content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $7n^3-7n$ dzieli się przez $42$. Zapisz dowód w zeszycie. Wyjdzie $7$ razy trzy kolejne liczby. Wpisz największą z tych trzech.'
+kind = "wyrazenie"
+answer = '$n+1$'
+steps = [
+  'Wyciągamy $7n$ przed nawias: ${7n(n^2-1)}$.',
+  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $n^2-1={(n-1)}{(n+1)}$. Mamy ${7(n-1)}{n(n+1)}$.',
+  'Wśród trzech kolejnych liczb co najmniej jedna jest parzysta i jedna dzieli się przez $3$, więc ich iloczyn dzieli się przez $6$.',
+  'Razem z siódemką z przodu całość dzieli się przez $7\cdot6=42$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $2n^3-2n$ dzieli się przez $12$.'
+steps = [
+  'Wyciągamy $2n$ przed nawias: ${2n(n^2-1)}$.',
+  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $n^2-1={(n-1)}{(n+1)}$.',
+  'Mamy ${2(n-1)}{n(n+1)}$, czyli $2$ razy trzy kolejne liczby, np. $4, 5, 6$.',
+  'Wśród trzech kolejnych liczb co najmniej jedna jest parzysta i jedna dzieli się przez $3$. Ich iloczyn dzieli się więc przez $2\cdot3=6$.',
+  'Razem z dwójką z przodu całość dzieli się przez $2\cdot6=12$.',
+]
+answer = '$2(n-1)n(n+1)$, co należało wykazać'
+
+[[exercises]]
+title = "Rozkład na nawiasy"
+content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $5n^3+35n^2+30n$ dzieli się przez $10$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $5n$.'
+kind = "wyrazenie"
+answer = '$n^2+7n+6$'
+steps = [
+  'Wyciągamy $5n$ przed nawias: ${5n(n^2+7n+6)}$.',
+  'Szukamy dwóch liczb, które pomnożone dają $6$, a dodane dają $7$. To $1$ i $6$: $n^2+7n+6={(n+1)}{(n+6)}$.',
+  'Mamy ${5n(n+1)}{(n+6)}$. Liczby $n$ i $n+1$ to dwie kolejne liczby, więc jedna z nich jest parzysta.',
+  'Całość dzieli się przez $5\cdot2=10$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $3n^3+15n^2+12n$ dzieli się przez $6$.'
+steps = [
+  'Wyciągamy $3n$ przed nawias: ${3n(n^2+5n+4)}$.',
+  'Nawias rozbijamy na dwa mniejsze. Szukamy dwóch liczb, które pomnożone dają $4$, a dodane dają $5$. To $1$ i $4$: $n^2+5n+4={(n+1)}{(n+4)}$.',
+  'Mamy ${3n(n+1)}{(n+4)}$. Liczby $n$ i $n+1$ to dwie kolejne liczby, więc jedna z nich jest parzysta.',
+  'Iloczyn dzieli się więc przez $2$, a razem z trójką z przodu przez $3\cdot2=6$.',
+]
+answer = '$3n(n+1)(n+4)$, co należało wykazać'
+
+[[exercises]]
+title = "Dwie duże potęgi"
+content = 'Wykaż, że liczba $27^{20}-3^{58}$ dzieli się przez $8$. Zapisz dowód w zeszycie. Jaki wykładnik ma potęga liczby $3$, którą wyciągasz przed nawias?'
+kind = "liczba"
+answer = '$58$'
+steps = [
+  'Zamieniamy na tę samą podstawę: $27^{20}={(3^3)}^{20}=3^{60}$.',
+  'Wyciągamy mniejszą potęgę: $3^{60}-3^{58}=3^{58}{(3^2-1)}$.',
+  '$3^2-1=9-1=8$, więc mamy $3^{58}\cdot8$.',
+  'Liczba $3^{58}$ jest całkowita, więc całość dzieli się przez $8$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że liczba $4^{30}-2^{57}$ dzieli się przez $7$.'
+steps = [
+  'Zamieniamy na tę samą podstawę. $4=2^2$, więc $4^{30}={(2^2)}^{30}=2^{60}$.',
+  'Mamy $2^{60}-2^{57}$. Wyciągamy przed nawias mniejszą potęgę, czyli $2^{57}$. W nawiasie zostaje $2^{60-57}=2^3$ i $1$: $2^{57}{(2^3-1)}$.',
+  '$2^3-1=8-1=7$, więc mamy $2^{57}\cdot7$.',
+  'Liczba $2^{57}$ jest całkowita, więc całość dzieli się przez $7$.',
+]
+answer = '$2^{57}\cdot7$, co należało wykazać'
+
+[[exercises]]
+title = "Trzy duże potęgi"
+content = 'Wykaż, że liczba $4^{50}+8^{33}+2^{97}$ dzieli się przez $13$. Zapisz dowód w zeszycie. Jaki wykładnik ma potęga liczby $2$, którą wyciągasz przed nawias?'
+kind = "liczba"
+answer = '$97$'
+steps = [
+  'Zamieniamy na tę samą podstawę: $4^{50}={(2^2)}^{50}=2^{100}$ i $8^{33}={(2^3)}^{33}=2^{99}$.',
+  'Wyciągamy najmniejszą potęgę: $2^{100}+2^{99}+2^{97}=2^{97}{(2^3+2^2+1)}$.',
+  '$8+4+1=13$, więc mamy $2^{97}\cdot13$.',
+  'Liczba $2^{97}$ jest całkowita, więc całość dzieli się przez $13$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że liczba $9^{20}+3^{38}+27^{12}$ dzieli się przez $91$.'
+steps = [
+  'Zamieniamy na tę samą podstawę: $9^{20}={(3^2)}^{20}=3^{40}$ i $27^{12}={(3^3)}^{12}=3^{36}$.',
+  'Mamy $3^{40}+3^{38}+3^{36}$. Wyciągamy najmniejszą potęgę: $3^{36}{(3^4+3^2+1)}$.',
+  '$81+9+1=91$, więc mamy $3^{36}\cdot91$.',
+  'Liczba $3^{36}$ jest całkowita, więc całość dzieli się przez $91$.',
+]
+answer = '$3^{36}\cdot91$, co należało wykazać'
+
+[[exercises]]
+title = "Potęgi z literą w wykładniku"
+content = 'Wykaż, że dla każdej liczby całkowitej $n\ge0$ liczba $4^n+4^{n+1}+4^{n+2}$ dzieli się przez $7$. Zapisz dowód w zeszycie. Jaka liczba wychodzi w nawiasie po wyciągnięciu $4^n$?'
+kind = "liczba"
+answer = '$21$'
+steps = [
+  'Rozbijamy potęgi: $4^{n+1}=4^n\cdot4$ i $4^{n+2}=4^n\cdot16$.',
+  'Wyciągamy $4^n$ przed nawias: $4^{n(1+4+16)}=4^n\cdot21$.',
+  '$21=7\cdot3$, więc mamy $7\cdot3\cdot4^n$.',
+  'Liczba $3\cdot4^n$ jest całkowita, więc całość dzieli się przez $7$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby całkowitej $n\ge0$ liczba $9^n+9^{n+1}+9^{n+2}$ dzieli się przez $13$.'
+steps = [
+  'Rozbijamy potęgi: $9^{n+1}=9^n\cdot9$ i $9^{n+2}=9^n\cdot9^2=9^n\cdot81$.',
+  'Wyciągamy $9^n$ przed nawias. Z pierwszej potęgi zostaje $1$: $9^{n(1+9+81)}=9^n\cdot91$.',
+  '$91=13\cdot7$, więc mamy $13\cdot7\cdot9^n$.',
+  'Liczba $7\cdot9^n$ jest całkowita, więc całość dzieli się przez $13$.',
+]
+answer = '$13\cdot7\cdot9^n$, co należało wykazać'
+
+[[exercises]]
+title = "Różnica kwadratów na dużych liczbach"
+content = 'Wykaż, że liczba $1001^4-999^4$ dzieli się przez $1000$. Zapisz dowód w zeszycie. Ile wynosi $1001^2-999^2$?'
+kind = "liczba"
+answer = '$4000$'
+steps = [
+  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $1001^4-999^4={(1001^2-999^2)}{(1001^2+999^2)}$.',
+  'Jeszcze raz ten sam wzór: $1001^2-999^2={(1001-999)}{(1001+999)}=2\cdot2000=4000$.',
+  'Mamy $4000\cdot(1001^2+999^2)$, a $4000=1000\cdot4$.',
+  'Liczba $4\cdot(1001^2+999^2)$ jest całkowita, więc całość dzieli się przez $1000$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że liczba $501^4-499^4$ dzieli się przez $500$.'
+steps = [
+  'Czwarta potęga to kwadrat kwadratu: $501^4={(501^2)^2}$. Możemy więc użyć wzoru $a^2-b^2={(a-b)}{(a+b)}$.',
+  '$501^4-499^4={(501^2-499^2)}{(501^2+499^2)}$',
+  'W pierwszym nawiasie jeszcze raz ten sam wzór: $501^2-499^2={(501-499)}{(501+499)}=2\cdot1000=2000$.',
+  'Mamy $2000\cdot(501^2+499^2)$, a $2000=500\cdot4$. Drugiego nawiasu nie liczymy.',
+  'Liczba $4\cdot(501^2+499^2)$ jest całkowita, więc całość dzieli się przez $500$.',
+]
+answer = '$500\cdot4\cdot(501^2+499^2)$, co należało wykazać'
+
+[[exercises]]
+title = "Nierówność z jedną literą"
+content = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+16\ge8a$. Zapisz dowód w zeszycie. Potem wpisz lewą stronę zapisaną jako nawias do kwadratu.'
+kind = "wyrazenie"
+answer = '$(a-4)^2$'
+steps = [
+  'Przenosimy $8a$ na lewo: $a^2-8a+16\ge0$.',
+  'To wzór na kwadrat różnicy: $a^2-2\cdot a\cdot4+4^2={(a-4)^2}$.',
+  'Mamy ${(a-4)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+25\ge10a$.'
+steps = [
+  'Przenosimy $10a$ na lewo, a znak się zmienia: $a^2-10a+25\ge0$.',
+  'Szukamy wzoru $a^2-2ab+b^2={(a-b)^2}$. Tu $25=5^2$, a $10a=2\cdot a\cdot5$, więc lewa strona to ${(a-5)^2}$.',
+  'Mamy ${(a-5)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$.',
+]
+answer = '$(a-5)^2\ge0$, co należało wykazać'
+
+[[exercises]]
+title = "Nierówność z dwiema literami"
+content = 'Wykaż, że dla wszystkich liczb rzeczywistych $x$ i $y$ prawdziwa jest nierówność $x^2+y^2+8\ge4x+4y$. Zapisz dowód w zeszycie. Potem wpisz lewą stronę zapisaną jako sumę dwóch kwadratów.'
+kind = "wyrazenie"
+answer = '$(x-2)^2+(y-2)^2$'
+steps = [
+  'Przenosimy wszystko na lewo: $x^2-4x+y^2-4y+8\ge0$.',
+  'Ósemkę rozbijamy na $4+4$: $x^2-4x+4+y^2-4y+4\ge0$.',
+  'Mamy dwa wzory: ${(x-2)^2}+{(y-2)^2}\ge0$.',
+  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $x$ i $y$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ prawdziwa jest nierówność $a^2+b^2+2\ge2a+2b$.'
+steps = [
+  'Przenosimy wszystko na lewo i ustawiamy $a$ obok $a$, $b$ obok $b$: $a^2-2a+b^2-2b+2\ge0$.',
+  'Dwójkę rozbijamy na $1+1$, po jednej do każdej litery: $a^2-2a+1+b^2-2b+1\ge0$.',
+  'Mamy dwa wzory: ${(a-1)^2}+{(b-1)^2}\ge0$.',
+  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $a$ i $b$.',
+]
+answer = '$(a-1)^2+(b-1)^2\ge0$, co należało wykazać'

@@ -47,6 +47,9 @@ const assignNote = useTemplateRef('assignNote')
 
 const allNotes = computed(() => `/${props.exam}/teoria`)
 
+// W notatce z przykładem nad każdym zadaniem uczeń czyta przykład i robi to samo na innych liczbach.
+const paired = computed(() => !!current.value?.exercises.some((exercise) => exercise.example))
+
 const sectionId = (index: number) => `czesc-${index + 1}`
 
 async function load() {
@@ -151,7 +154,7 @@ function print(grayscale: boolean, practice = false) {
             </li>
             <li v-if="current.exercises.length">
               <span class="theory__dot" />
-              <a href="#zadania">Zadania <small>{{ done }}/{{ current.exercises.length }}</small></a>
+              <a href="#zadania">{{ paired ? 'Ćwiczenia' : 'Zadania' }} <small>{{ done }}/{{ current.exercises.length }}</small></a>
             </li>
             <li v-if="current.practice.length">
               <span class="theory__dot" />
@@ -175,21 +178,26 @@ function print(grayscale: boolean, practice = false) {
           </section>
 
           <section v-if="current.exercises.length" id="zadania" class="theory__stop">
-            <h2><span class="theory__dot" />Zadania przykładowe</h2>
-            <TheoryExercise
-              v-for="(exercise, index) in current.exercises"
-              :key="exercise.key"
-              :exercise="exercise"
-              :number="index + 1"
-              :about="current.title"
-              @done="done++"
-            />
+            <h2><span class="theory__dot" />{{ paired ? 'Przykłady i ćwiczenia' : 'Zadania przykładowe' }}</h2>
+            <template v-for="(exercise, index) in current.exercises" :key="exercise.key">
+              <div v-if="exercise.example" class="theory__example">
+                <p class="theory__eyebrow">Przykład {{ index + 1 }}</p>
+                <h3>{{ exercise.title }}</h3>
+                <TheoryBlock :block="{ type: 'przyklad', ...exercise.example }" />
+              </div>
+              <TheoryExercise
+                :exercise="exercise"
+                :number="index + 1"
+                :about="current.title"
+                @done="done++"
+              />
+            </template>
           </section>
 
           <section v-if="current.exercises.length" class="theory__solutions">
             <h2>Rozwiązania krok po kroku</h2>
             <div v-for="(exercise, index) in current.exercises" :key="exercise.key">
-              <h3>Zadanie {{ index + 1 }}</h3>
+              <h3>{{ exercise.example ? 'Ćwiczenie' : 'Zadanie' }} {{ index + 1 }}</h3>
               <ol>
                 <li v-for="(step, stepIndex) in exercise.steps" :key="stepIndex">
                   <MathText :text="step" />
@@ -526,6 +534,25 @@ function print(grayscale: boolean, practice = false) {
 
 .theory__stop--warning {
   border-left: 6px solid var(--danger);
+}
+
+.theory__example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: var(--theory-pad);
+  border-radius: var(--radius-small);
+  background: var(--theory-line-soft);
+}
+
+/* Większy odstęp przed następnym przykładem: ćwiczenie należy do przykładu nad nim. */
+.theory-exercise + .theory__example {
+  margin-top: 1.5rem;
+}
+
+.theory__example h3 {
+  font-size: 1.15rem;
+  font-weight: 750;
 }
 
 .theory__buttons {

@@ -56,6 +56,12 @@ def test_note_pairs_examples_with_exercises(client, account):
     }
 
 
+def test_exercise_comes_with_a_solved_example(client, account):
+    note = client.get("/api/theory/matura-podstawowa/dowody-algebra/dowody", headers=COOKIE).json()
+
+    assert all(exercise["title"] and exercise["example"]["steps"] for exercise in note["exercises"])
+
+
 def test_extended_exam_shares_notes_and_progress_with_the_basic_one(client, account, session):
     session.add(TheoryAnswer(account_id=account.id, exercise_key=f"{NOTE}/1", answer="x", correct=True))
     session.flush()

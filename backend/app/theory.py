@@ -130,6 +130,9 @@ class Exercise(Strict):
     # Zadanie z typowym błędem, o którym mówi notatka.
     trap: bool = False
     figure: Figure | None = None
+    # Ten sam rodzaj zadania z innymi liczbami, rozwiązany krok po kroku nad ćwiczeniem.
+    title: str | None = None
+    example: Example | None = None
 
 
 class PracticeItem(Strict):
@@ -220,6 +223,8 @@ def note_problems(note: Note) -> list[str]:
     figures = [block.figure for section in note.sections for block in section.blocks
                if isinstance(block, (ExampleBlock, FigureBlock)) and block.figure]
     figures += [exercise.figure for exercise in note.exercises if exercise.figure]
+    figures += [exercise.example.figure for exercise in note.exercises
+                if exercise.example and exercise.example.figure]
     figures += [pair.example.figure for pair in note.practice if pair.example.figure]
     for figure in figures:
         problems += figure_problems(figure)
@@ -338,6 +343,8 @@ def get_note(
                 "trap": exercise.trap,
                 "figure": figure_json(exercise.figure),
                 "answer": exercise.answer if key in done else None,
+                "title": exercise.title,
+                "example": block_json(exercise.example) if exercise.example else None,
             }
         )
     return {

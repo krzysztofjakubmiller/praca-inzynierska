@@ -5,6 +5,7 @@ import { profile, type Profile } from '@/profile'
 import type { Note } from '@/theory'
 
 vi.mock('vue-router', () => ({ useRouter: () => ({}) }))
+vi.mock('@/mathKeyboard', () => ({ loadMathLive: () => Promise.resolve() }))
 
 const note: Note = {
   title: 'Postacie funkcji kwadratowej',
@@ -17,17 +18,17 @@ const note: Note = {
   practice: [],
 }
 
-async function show() {
+async function show(shown = note) {
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof globalThis.fetch>(async (url) => {
       const summary = { slug: 'postacie', title: note.title, open: false, exercises: 0, done: 0 }
-      return new Response(JSON.stringify(String(url).endsWith('/postacie') ? note : [summary]))
+      return new Response(JSON.stringify(String(url).endsWith('/postacie') ? shown : [summary]))
     }),
   )
   const wrapper = mount(TheoryView, {
     props: { exam: 'matura-podstawowa', topic: 'funkcja-kwadratowa', note: 'postacie' },
-    global: { stubs: { RouterLink: RouterLinkStub } },
+    global: { stubs: { RouterLink: RouterLinkStub, TaskWhiteboard: true, AnswerInput: true } },
   })
   await flushPromises()
   return wrapper
@@ -44,6 +45,28 @@ it('strzałka u góry prowadzi do listy notatek', async () => {
 
   expect(back.attributes('href')).toBe('/matura-podstawowa/teoria')
   expect(back.text()).toBe('Notatki')
+})
+
+it('stawia rozwiązany przykład nad każdym ćwiczeniem', async () => {
+  const exercise = (number: number) => ({
+    key: `matura-podstawowa/funkcja-kwadratowa/postacie/${number}`,
+    title: 'Suma kolejnych liczb',
+    example: { task: `Treść przykładu ${number}`, steps: ['Dodajemy.'], answer: '3' },
+    content: `Treść ćwiczenia ${number}`,
+    kind: 'liczba' as const,
+    steps: ['Dodajemy.'],
+    trap: false,
+    figure: null,
+    answer: null,
+  })
+  const wrapper = await show({ ...note, exercises: [exercise(1), exercise(2)] })
+  const text = wrapper.get('#zadania').text()
+  const places = ['Przykład 1', 'Ćwiczenie 1', 'Przykład 2', 'Ćwiczenie 2'].map((name) =>
+    text.indexOf(name),
+  )
+
+  expect(places).not.toContain(-1)
+  expect(places).toEqual([...places].sort((a, b) => a - b))
 })
 
 it('drukuje notatkę w kolorze albo czarno-biało', async () => {
