@@ -2,13 +2,14 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetListView from '../SheetListView.vue'
-import { addVariant, listSheets, loadProgress, removeVariant, renameVariant, saveProgress, startProgress } from '@/sheets'
+import { addVariant, listCheckSheets, listSheets, loadProgress, removeVariant, renameVariant, saveProgress, startProgress } from '@/sheets'
 
 vi.mock('@/sheets', async (original) => {
   const sheets = await original<typeof import('@/sheets')>()
   return {
     ...sheets,
     listSheets: vi.fn<typeof sheets.listSheets>(),
+    listCheckSheets: vi.fn<typeof sheets.listCheckSheets>(),
     addVariant: vi.fn<typeof sheets.addVariant>(),
     removeVariant: vi.fn<typeof sheets.removeVariant>(),
     renameVariant: vi.fn<typeof sheets.renameVariant>(),
@@ -33,7 +34,7 @@ const original = {
 }
 const variant = { ...original, key: 'wariant-7', variant_number: 1, variant_of: original.key }
 
-async function open() {
+async function open(check = false) {
   const page = { template: '<div />' }
   const router = createRouter({
     history: createMemoryHistory(),
@@ -47,7 +48,7 @@ async function open() {
       { path: '/:exam/arkusz/:sheetKey/druk', name: 'sheet-print', component: page },
     ],
   })
-  const view = mount(SheetListView, { props: { exam: EXAM }, global: { plugins: [router] } })
+  const view = mount(SheetListView, { props: { exam: EXAM, check }, global: { plugins: [router] } })
   await flushPromises()
   const click = async (name: string) => {
     await view.findAll('button').find((item) => item.text() === name)!.trigger('click')
@@ -89,6 +90,22 @@ it('zapisuje nowy wariant i od razu go otwiera', async () => {
 
   expect(addVariant).toHaveBeenCalledWith(EXAM, original.key)
   expect(router.currentRoute.value.params.sheetKey).toBe('wariant-8')
+})
+
+it('daje warianty także przy arkuszach sprawdzających', async () => {
+  const sheet = { ...original, key: 'zestaw-2-dom', title: 'Maj + grudzień 2026' }
+  vi.mocked(listCheckSheets).mockResolvedValue([
+    sheet,
+    { ...sheet, key: 'wariant-9', variant_number: 1, variant_of: sheet.key },
+  ])
+  vi.mocked(addVariant).mockResolvedValue({ key: 'wariant-10' })
+  const { view, router, click } = await open(true)
+
+  expect(view.get('h3').text()).toBe('Maj + grudzień 2026, wariant 1')
+  await click('Rozwiąż wariant')
+
+  expect(addVariant).toHaveBeenCalledWith(EXAM, sheet.key)
+  expect(router.currentRoute.value.params.sheetKey).toBe('wariant-10')
 })
 
 it('usuwa wariant razem z postępem i pobiera listę z nowymi numerami', async () => {

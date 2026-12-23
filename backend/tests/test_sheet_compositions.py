@@ -9,11 +9,13 @@ from app.models import (
     Account,
     SheetAttempt,
     SheetComposition,
+    SheetVariant,
     Solution,
     SourceKind,
     TaskTemplate,
 )
 from app.sheet_catalog import DECEMBER_2026, MAY_2026
+from app.variants import variant_of
 from tests.test_practice import COOKIE, account, client, model_reply  # noqa: F401
 from tests.test_task import make_task, row_id
 from tests.test_variants import POWERS, powers_template
@@ -119,7 +121,7 @@ def test_saved_editions_keep_rendered_tasks_and_keys_after_template_change(clien
     session.flush()
 
     shown = client.get(f"{SHEETS}/{key}", headers=COOKIE).json()
-    assert shown == lesson["sheet"]
+    assert shown == lesson["sheet"] | {"variant_number": None, "variant_name": None}
     assert all("key" not in task and "answer" not in task for task in shown["tasks"])
     answers = {item["task_id"]: item["key"] for item in lesson["answers"]}
     submitted = client.post(
@@ -184,6 +186,52 @@ def test_original_only_composition_needs_no_templates(client, session, account):
 
     tasks = client.get(f"{SHEETS}/{key}", headers=COOKIE).json()["tasks"]
     assert [task["id"] for task in tasks] == [may.id, december.id]
+
+
+# Zadanie z maja ma szablon, zadanie z grudnia zostaje w wariancie takie jak w zestawie.
+def test_variant_of_a_composition_has_its_own_numbers_and_result(client, session, account):
+    may, december = sources(session, december_ready=True)
+    body = selection(may, december) | {"lesson": False}
+    saved = client.post(COMPOSITIONS, json=body, headers=PANEL).json()
+    client.post(f'{COMPOSITIONS}/{saved["id"]}/approve', headers=PANEL)
+    base = f'zestaw-{saved["id"]}-dom'
+
+    created = client.post(f"{SHEETS}/{base}/warianty", headers=COOKIE)
+    key = created.json()["key"]
+    params = session.scalar(select(SheetVariant)).params
+    changed = variant_of(session, may, params[str(may.id)])
+    shown = client.get(f"{SHEETS}/{key}", headers=COOKIE).json()
+
+    assert list(params) == [str(may.id)]
+    assert (shown["key"], shown["title"], shown["variant_number"]) == (key, "Maj i grudzień", 1)
+    assert [task["number"] for task in shown["tasks"]] == [1, 2]
+    assert [task["content"] for task in shown["tasks"]] == [changed["content"], december.content]
+    assert shown["tasks"][0]["variant"] == params[str(may.id)]
+
+    attempt = client.post(
+        f"{SHEETS}/{key}", headers=COOKIE,
+        json={
+            "started_at": datetime.now(UTC).isoformat(),
+            "paused_seconds": 0,
+            "answers": [{"task_id": may.id, "answer": changed["answer"], "seconds": 1}],
+        },
+    ).json()["id"]
+    result = client.get(f"/api/sheets/attempts/{attempt}", headers=COOKIE).json()
+    listed = client.get(f"{SHEETS}/sprawdzajace", headers=COOKIE).json()
+    solved = client.get(f"{SHEETS}/rozwiazane", headers=COOKIE).json()
+
+    assert (result["key"], result["title"], result["variant_number"]) == (key, "Maj i grudzień", 1)
+    assert (result["points"], result["tasks"][0]["key"]) == (1, changed["answer"])
+    assert result["tasks"][0]["content"] == changed["content"]
+    assert [(row["key"], row["variant_of"], row["variant_tasks"], row["last"]) for row in listed] == [
+        (base, None, 1, None),
+        (key, base, 1, {"id": attempt, "points": 1}),
+    ]
+    assert [(row["title"], row["variant_number"]) for row in solved] == [("Maj i grudzień", 1)]
+
+    assert client.delete(f"{SHEETS}/{key}", headers=COOKIE).status_code == 204
+    after = client.get(f"/api/sheets/attempts/{attempt}", headers=COOKIE).json()
+    assert after == {**result, "variant_number": 0}
 
 
 # Zatwierdzony arkusz z oryginałów: zamknięte z maja i otwarte z grudnia.

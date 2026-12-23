@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SheetSummary } from '@/sheets'
 
-// Przyciski jednego arkusza na liście: te same przy arkuszu CKE i przy jego wariancie, a wariant
+// Przyciski jednego arkusza na liście: te same przy oryginale i przy jego wariancie, a wariant
 // da się jeszcze nazwać i usunąć.
 defineProps<{ exam: string; sheet: SheetSummary; started: boolean; busy: boolean }>()
 const emit = defineEmits<{ restart: []; rename: []; remove: [] }>()

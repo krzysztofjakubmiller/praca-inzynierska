@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app.models import SheetComposition
+from app.models import SheetComposition, SheetVariant
 from tests.test_homework import EXAM, assign, homework, linked, tasks  # noqa: F401
 from tests.test_tutors import client, link, logged_in, new_code, student, tutor  # noqa: F401
 
@@ -80,6 +80,22 @@ def test_assigned_sheet_shows_the_result(client, tutor, linked, tasks, own_sheet
     [item] = homework(client, linked)
     assert item["sheet"]["title"] == "Logarytmy na piątek"
     assert item["result"] == {"id": attempt, "points": 1, "max_points": 2}
+
+
+def test_variant_is_not_the_assigned_sheet(client, session, tutor, linked, tasks, own_sheet):
+    assign(client, tutor, linked, kind="arkusz", item_key=own_sheet["key"])
+    saved = SheetVariant(
+        account_id=linked[0].id, exam=EXAM, sheet_key=own_sheet["key"], params={}
+    )
+    session.add(saved)
+    session.flush()
+
+    assert hand_in(client, linked, f"wariant-{saved.id}", tasks[0]).status_code == 200
+    assert homework(client, linked)[0]["result"] is None
+
+    client.delete("/api/tutor/link", headers=linked[1])
+    shown = client.get(f"/api/sheets/{EXAM}/wariant-{saved.id}", headers=linked[1])
+    assert shown.status_code == 404
 
 
 def test_student_keeps_results_after_leaving_the_tutor(client, tutor, linked, tasks, own_sheet):

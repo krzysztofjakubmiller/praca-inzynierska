@@ -187,7 +187,7 @@ watch(() => [props.exam, props.check], load, { immediate: true })
             :busy="busy"
             @restart="ask('restart', sheet)"
           />
-          <div v-if="!check" class="sheets__variant">
+          <div class="sheets__variant">
             <div class="sheets__actions">
               <button
                 type="button"
@@ -211,9 +211,9 @@ watch(() => [props.exam, props.check], load, { immediate: true })
               Wariant to ten sam arkusz z innymi, losowymi liczbami. Zadania są w tej samej
               kolejności.
               <template v-if="sheet.variant_tasks">
-                Tutaj zmieniają się liczby w {{ sheet.variant_tasks }} z {{ sheet.tasks }} zadań,
-                pozostałe są takie jak w oryginale. Każdy wariant zapisuje się pod tym arkuszem,
-                w „Moich wariantach”.
+                Tutaj zmieniają się liczby w {{ sheet.variant_tasks }} z {{ sheet.tasks }} zadań{{
+                  sheet.variant_tasks < sheet.tasks ? ', pozostałe są takie jak w oryginale' : ''
+                }}. Każdy wariant zapisuje się pod tym arkuszem, w „Moich wariantach”.
               </template>
               <template v-else>
                 Zadania z tego arkusza nie mają jeszcze przygotowanych wariantów.

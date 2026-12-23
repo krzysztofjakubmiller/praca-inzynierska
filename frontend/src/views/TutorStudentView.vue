@@ -4,7 +4,7 @@ import AssignHomework from '@/components/homework/AssignHomework.vue'
 import StudentBriefs from '@/components/panel/StudentBriefs.vue'
 import { EXAMS } from '@/config/exams'
 import type { StatsIn } from '@/profile'
-import type { SolvedSheet } from '@/sheets'
+import { sheetTitle, type SolvedSheet } from '@/sheets'
 import { tutorApi, type TutorStudentDetails } from '@/tutor'
 import '@/assets/panel.css'
 
@@ -122,7 +122,7 @@ function day(moment: string): string {
         <p v-if="!exam.sheets.length" class="tutor-student__hint">Jeszcze żadnego.</p>
         <ul class="tutor-student__sheets">
           <li v-for="sheet in exam.sheets" :key="sheet.id">
-            {{ day(sheet.finished_at) }}: {{ sheet.title ?? `${sheet.source} ${sheet.year}` }}
+            {{ day(sheet.finished_at) }}: {{ sheetTitle({ ...sheet, variant_name: null }) }}
             <template v-if="sheet.variant_name">({{ sheet.variant_name }})</template>,
             <strong>{{ sheet.points }}/{{ sheet.max_points }} pkt</strong>
           </li>

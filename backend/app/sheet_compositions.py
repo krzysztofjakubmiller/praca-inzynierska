@@ -13,11 +13,12 @@ from app.access import require_admin
 from app.db import get_session
 from app.equivalence import Unreadable
 from app.models import (
-    Account, Exam, SheetAttempt, SheetComposition, Solution, SourceKind, Task, TaskTemplate, Topic,
+    Account, Exam, SheetAttempt, SheetComposition, SheetVariant, Solution, SourceKind, Task,
+    TaskTemplate, Topic,
 )
 from app.practice import answer_key, task_for_student
 from app.sheet_catalog import FULL_POINTS, SOURCE_SHEETS, ExamCode, sheet_key, sheet_minutes
-from app.variants import pick_variant, task_with_variant
+from app.variants import checked_template, is_variant, pick_variant, task_with_variant
 
 router = APIRouter(
     prefix="/api/panel/sheet-compositions", dependencies=[Depends(require_admin)]
@@ -338,8 +339,24 @@ def edition_key(entry: SheetComposition, edition: str) -> str:
     return f"zestaw-{entry.id}-{edition}"
 
 
+# Zadania zestawu z liczbami wariantu ucznia. Szablon poprawiony po zapisaniu wariantu może nie
+# znać już tych liczb; zadanie zostaje wtedy takie jak w zestawie.
+def items_with_variant(session: Session, items: list, saved: SheetVariant) -> list:
+    shown = []
+    for item in items:
+        view = item["task"]
+        params = saved.params.get(str(view["id"]))
+        task = session.get(Task, view["id"]) if params else None
+        template = checked_template(session, task) if task else None
+        if template and is_variant(template, params):
+            item = edition_item(session, task, params, None)
+            item["task"].update(number=view["number"], subnumber=view["subnumber"])
+        shown.append(item)
+    return shown
+
+
 def load_edition(
-    session: Session, exam: str, key: str
+    session: Session, exam: str, key: str, saved: SheetVariant | None = None
 ) -> tuple[SheetComposition, str, list]:
     match = re.fullmatch(r"zestaw-([1-9][0-9]{0,9})-(dom|lekcja)", key)
     if not match or int(match[1]) > 2**31 - 1:
@@ -349,7 +366,8 @@ def load_edition(
         raise HTTPException(404, detail=["Nie ma takiego arkusza."])
     if match[2] not in entry.editions:
         raise HTTPException(404, detail=["Nie ma takiego arkusza."])
-    return entry, match[2], entry.editions[match[2]]
+    items = entry.editions[match[2]]
+    return entry, match[2], items_with_variant(session, items, saved) if saved else items
 
 
 # Arkusz korepetytora otwiera tylko on i jego obecni uczniowie. Wyniki czyta się przez
@@ -359,9 +377,9 @@ def can_open(entry: SheetComposition, account: Account) -> bool:
 
 
 def open_edition(
-    session: Session, exam: str, key: str, account: Account
+    session: Session, exam: str, key: str, account: Account, saved: SheetVariant | None = None
 ) -> tuple[SheetComposition, str, list]:
-    entry, edition, items = load_edition(session, exam, key)
+    entry, edition, items = load_edition(session, exam, key, saved)
     if not can_open(entry, account):
         raise HTTPException(404, detail=["Nie ma takiego arkusza."])
     return entry, edition, items
@@ -379,10 +397,9 @@ def edition_info(entry: SheetComposition, edition: str) -> dict:
     }
 
 
-def edition_view(entry: SheetComposition, edition: str, studied: set[str]) -> dict:
+def edition_view(entry: SheetComposition, edition: str, items: list, studied: set[str]) -> dict:
     tasks = [
-        item["task"] | {"studied": item["task"]["topic"] in studied}
-        for item in entry.editions[edition]
+        item["task"] | {"studied": item["task"]["topic"] in studied} for item in items
     ]
     points = sum(task["max_points"] for task in tasks)
     return edition_info(entry, edition) | {
@@ -406,7 +423,8 @@ def task_from_solution(session: Session, solution: Solution | None) -> Task | No
     if attempt.composition_key is None:
         return None
     exam = session.get(Exam, attempt.exam_id).code
-    _, _, items = load_edition(session, exam, attempt.composition_key)
+    saved = session.get(SheetVariant, attempt.sheet_variant_id or 0)
+    _, _, items = load_edition(session, exam, attempt.composition_key, saved)
     return stored_task(next(item for item in items if item["task"]["id"] == solution.task_id))
 
 
@@ -442,6 +460,6 @@ def preview(composition_id: int, edition: Edition, session: Session = Depends(ge
     if entry.editions is None or edition not in entry.editions:
         raise HTTPException(422, detail=["Wersje arkusza czekają na uzupełnienie braków."])
     return {
-        "sheet": edition_view(entry, edition, set()),
+        "sheet": edition_view(entry, edition, entry.editions[edition], set()),
         "answers": edition_keys(entry.editions[edition]) if with_key else [],
     }

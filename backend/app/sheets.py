@@ -133,7 +133,8 @@ def save_manual_points(
         raise HTTPException(status_code=404, detail=["Tego zadania nie ma w arkuszu."])
     if attempt.composition_key:
         exam = session.get(Exam, attempt.exam_id).code
-        _, _, items = load_edition(session, exam, attempt.composition_key)
+        saved = session.get(SheetVariant, attempt.sheet_variant_id or 0)
+        _, _, items = load_edition(session, exam, attempt.composition_key, saved)
         task = stored_task(next(item for item in items if item["task"]["id"] == task_id))
     else:
         task = session.get(Task, task_id)
@@ -228,6 +229,12 @@ def variant_number(session: Session, saved: SheetVariant | None) -> int | None:
     )
 
 
+# Zestaw, z którego jest arkusz albo jego wariant; None przy arkuszu CKE.
+def composition_of(key: str, saved: SheetVariant | None) -> str | None:
+    base = saved.sheet_key if saved else key
+    return base if base.startswith("zestaw-") else None
+
+
 # Zadania arkusza i liczby wariantów po id zadania (puste przy arkuszu CKE).
 def sheet_for_student(
     session: Session, exam: str, key: str, account: Account | None = None
@@ -289,6 +296,39 @@ def set_manual_points(
     return attempt_result(session, attempt)
 
 
+# Warianty, które uczeń ma na liście, od najstarszego.
+def saved_variants(session: Session, exam: str, account: Account) -> list[SheetVariant]:
+    return session.scalars(
+        select(SheetVariant)
+        .where(
+            SheetVariant.account_id == account.id,
+            SheetVariant.exam == exam,
+            SheetVariant.deleted_at.is_(None),
+        )
+        .order_by(SheetVariant.id)
+    ).all()
+
+
+# Arkusz na liście, a za nim jego warianty. last: ostatnie podejścia pod id wariantu.
+def with_variants(sheet: dict, saved: list[SheetVariant], last: dict) -> list[dict]:
+    variants = [variant for variant in saved if variant.sheet_key == sheet["key"]]
+    return [
+        {**sheet, "variant_number": None, "variant_name": None, "variant_of": None},
+        *(
+            {
+                **sheet,
+                "key": f"{VARIANT_PREFIX}{variant.id}",
+                "variant_number": number,
+                "variant_name": variant.name,
+                "variant_of": sheet["key"],
+                "variant_tasks": len(variant.params),
+                "last": last.get(variant.id),
+            }
+            for number, variant in enumerate(variants, start=1)
+        ),
+    ]
+
+
 # Arkusze egzaminu, od najnowszego, z ostatnim wynikiem ucznia.
 @router.get("/{exam}")
 def list_sheets(
@@ -338,15 +378,7 @@ def list_sheets(
         }
         for attempt in attempts
     }
-    saved = session.scalars(
-        select(SheetVariant)
-        .where(
-            SheetVariant.account_id == account.id,
-            SheetVariant.exam == exam,
-            SheetVariant.deleted_at.is_(None),
-        )
-        .order_by(SheetVariant.id)
-    ).all()
+    saved = saved_variants(session, exam, account)
     sheets = []
     for source_id, code, name, year, month, formula, count, points, ready, changing in rows:
         if not ready or not enough_points(exam, points):
@@ -361,30 +393,14 @@ def list_sheets(
             "tasks": count,
             "points": points,
             "full_points": FULL_POINTS[exam],
-            "variant_number": None,
-            "variant_name": None,
-            "variant_of": None,
             "variant_tasks": changing,
             "last": last.get((source_id, year, month, formula)),
         }
-        sheets.append(sheet)
-        variants = [variant for variant in saved if variant.sheet_key == key]
-        for number, variant in enumerate(variants, start=1):
-            sheets.append(
-                {
-                    **sheet,
-                    "key": f"{VARIANT_PREFIX}{variant.id}",
-                    "variant_number": number,
-                    "variant_name": variant.name,
-                    "variant_of": key,
-                    "variant_tasks": len(variant.params),
-                    "last": last.get(variant.id),
-                }
-            )
+        sheets.extend(with_variants(sheet, saved, last))
     return sheets
 
 
-# Nowy wariant arkusza CKE: te same zadania w tej samej kolejności, z losowymi liczbami tam,
+# Nowy wariant arkusza: te same zadania w tej samej kolejności, z losowymi liczbami tam,
 # gdzie zadanie ma sprawdzony szablon.
 @router.post("/{exam}/{key}/warianty")
 def add_variant(
@@ -393,7 +409,12 @@ def add_variant(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    _, tasks = sheet_tasks(session, exam, key)
+    if composition_of(key, None):
+        _, _, items = open_edition(session, exam, key, account)
+        ids = [item["task"]["id"] for item in items]
+        tasks = session.scalars(select(Task).where(Task.id.in_(ids))).all()
+    else:
+        _, tasks = sheet_tasks(session, exam, key)
     # Jedno ziarno na cały arkusz, żeby zadania ze wspólnym wstępem dostały te same liczby.
     seed = random.randrange(2**31)
     picked = {str(task.id): pick_variant(session, task, seed) for task in tasks}
@@ -459,9 +480,18 @@ def list_check_sheets(
     ).all()
     totals = final_points(session, attempts)
     last = {
-        attempt.composition_key: {"id": attempt.id, "points": totals[attempt.id]}
+        attempt.sheet_variant_id or attempt.composition_key: {
+            "id": attempt.id,
+            "points": totals[attempt.id],
+        }
         for attempt in attempts
     }
+    saved = saved_variants(session, exam, account)
+    changing = set(
+        session.scalars(
+            select(TaskTemplate.task_id).where(TaskTemplate.review_status == "sprawdzone")
+        )
+    )
     sheets = []
     entries = session.scalars(
         select(SheetComposition)
@@ -472,10 +502,11 @@ def list_check_sheets(
         if not can_open(entry, account):
             continue
         for edition in entry.editions:
-            view = edition_view(entry, edition, set())
+            view = edition_view(entry, edition, entry.editions[edition], set())
+            view["variant_tasks"] = sum(task["id"] in changing for task in view["tasks"])
             view["tasks"] = len(view["tasks"])
             view["last"] = last.get(view["key"])
-            sheets.append(view)
+            sheets.extend(with_variants(view, saved, last))
     return sheets
 
 
@@ -519,11 +550,15 @@ def get_sheet(
 ):
     profile = session.get(Profile, account.id)
     studied = set(profile.studied_topics.get(exam, [])) if profile else set()
-    if key.startswith("zestaw-"):
-        entry, edition, _ = open_edition(session, exam, key, account)
-        return edition_view(entry, edition, studied)
-    source, tasks, variants = sheet_for_student(session, exam, key, account)
     saved = sheet_variant(session, exam, key, account)
+    if composition := composition_of(key, saved):
+        entry, edition, items = open_edition(session, exam, composition, account, saved)
+        return edition_view(entry, edition, items, studied) | {
+            "key": key,
+            "variant_number": variant_number(session, saved),
+            "variant_name": saved.name if saved else None,
+        }
+    source, tasks, variants = sheet_for_student(session, exam, key, account)
     points = sum(task.max_points for task in tasks)
     numbers = {task.number for task in tasks}
     return {
@@ -572,10 +607,9 @@ def sheet_to_solve(
     session: Session, exam: str, key: str, account: Account
 ) -> tuple[list[Task], dict, dict]:
     saved = sheet_variant(session, exam, key, account)
-    composition_key = None
-    if key.startswith("zestaw-"):
-        tasks, variants = composition_tasks(session, exam, key, account)
-        composition_key = key
+    composition_key = composition_of(key, saved)
+    if composition_key:
+        tasks, variants = composition_tasks(session, exam, composition_key, account, saved)
     else:
         _, tasks, variants = sheet_for_student(session, exam, key, account)
         tasks = shown_tasks(session, tasks, variants)
@@ -657,9 +691,9 @@ def new_solution(
 
 
 def composition_tasks(
-    session: Session, exam: str, key: str, account: Account
+    session: Session, exam: str, key: str, account: Account, saved: SheetVariant | None
 ) -> tuple[list[Task], dict]:
-    _, _, items = open_edition(session, exam, key, account)
+    _, _, items = open_edition(session, exam, key, account, saved)
     tasks = [stored_task(item) for item in items]
     current_ids = set(session.scalars(select(Task.id).where(Task.id.in_([t.id for t in tasks]))))
     if current_ids != {task.id for task in tasks}:
@@ -934,7 +968,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     info, positions = {}, {}
     saved = session.get(SheetVariant, attempt.sheet_variant_id or 0)
     if attempt.composition_key:
-        entry, edition, items = load_edition(session, exam, attempt.composition_key)
+        entry, edition, items = load_edition(session, exam, attempt.composition_key, saved)
         info = edition_info(entry, edition)
         solutions = {
             solution.task_id: solution for solution in session.scalars(
@@ -962,9 +996,9 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             .order_by(Task.number, Task.subnumber)
         ).all()
     # Klucz z liczb, które uczeń widział. Zadanie bez odpowiedzi nie ma rozwiązania, więc jego
-    # liczby bierze się z zapisanego wariantu.
+    # liczby bierze się z zapisanego wariantu. Zadania zestawu mają je już wstawione.
     shown, variants = {}, {}
-    for solution, task, _ in rows if saved else []:
+    for solution, task, _ in rows if saved and not positions else []:
         variant = solution.variant if solution else saved.params.get(str(task.id))
         if variant is None:
             continue
@@ -999,7 +1033,8 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
     return {
         "id": attempt.id,
         "exam": exam,
-        "key": f"{VARIANT_PREFIX}{saved.id}" if saved else sheet_key(
+        **info,
+        "key": f"{VARIANT_PREFIX}{saved.id}" if saved else attempt.composition_key or sheet_key(
             session.get(SourceKind, attempt.source_kind_id).code,
             attempt.year,
             attempt.month,
@@ -1012,7 +1047,6 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "minutes": attempt.minutes,
         "variant_number": variant_number(session, saved),
         "variant_name": saved.name if saved else None,
-        **info,
         "finished_at": attempt.finished_at.isoformat(),
         "used_seconds": used_seconds(attempt),
         "points": final_points(session, [attempt])[attempt.id],
@@ -1136,8 +1170,9 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
 
 # W wariancie klucz z jego liczb, tych samych co na ekranie.
 def sheet_keys(session: Session, exam: str, key: str, account: Account) -> list[dict]:
-    if key.startswith("zestaw-"):
-        _, _, items = open_edition(session, exam, key, account)
+    saved = sheet_variant(session, exam, key, account)
+    if composition := composition_of(key, saved):
+        _, _, items = open_edition(session, exam, composition, account, saved)
         return edition_keys(items)
     _, tasks, variants = sheet_for_student(session, exam, key, account)
     return [

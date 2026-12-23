@@ -22,13 +22,13 @@ export interface SheetSummary {
   points: number
   /** Punkty całego egzaminu; więcej niż points, gdy części zadań nie ma w bazie. */
   full_points: number
-  /** Numer wariantu arkusza CKE; brak przy oryginale. */
+  /** Numer wariantu; null przy oryginale. */
   variant_number?: number | null
   /** Nazwa nadana przez ucznia; null przy domyślnej. */
   variant_name?: string | null
-  /** Klucz arkusza CKE, z którego jest wariant; null przy oryginale. */
+  /** Klucz arkusza, z którego jest wariant; null przy oryginale. */
   variant_of?: string | null
-  /** Ile zadań arkusza CKE ma w wariancie inne liczby. */
+  /** Ile zadań arkusza ma w wariancie inne liczby. */
   variant_tasks?: number
   /** Ostatnie oddane podejście ucznia do tego arkusza. */
   last: { id: number; points: number } | null
@@ -199,10 +199,9 @@ export function sheetTitle(
     'source' | 'year' | 'month' | 'formula' | 'title' | 'variant_number' | 'variant_name'
   >,
 ): string {
-  if (sheet.title) return sheet.title
   const month = sheet.source === 'Próbny' ? ` ${MONTHS[sheet.month - 1]}` : ''
   const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
-  const title = `${sheet.source}${month} ${sheet.year}${formula}`
+  const title = sheet.title ?? `${sheet.source}${month} ${sheet.year}${formula}`
   if (sheet.variant_number === 0) return `${title}, usunięty wariant`
   if (sheet.variant_name) return sheet.variant_name
   return sheet.variant_number ? `${title}, wariant ${sheet.variant_number}` : title
@@ -564,7 +563,7 @@ async function request<T>(
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
-/** Losuje i zapisuje nowy wariant arkusza CKE. */
+/** Losuje i zapisuje nowy wariant arkusza. */
 export function addVariant(exam: string, key: string): Promise<{ key: string }> {
   return request(`/${exam}/${key}/warianty`, { method: 'POST' })
 }
@@ -590,9 +589,9 @@ export function listSolvedSheets(exam: string): Promise<SolvedSheet[]> {
   return request(`/${exam}/rozwiazane`)
 }
 
-/** Lista, do której wraca arkusz. */
-export function sheetsPage(exam: string, key: string) {
-  return { name: key.startsWith('zestaw-') ? 'check-sheets' : 'sheets', params: { exam } }
+/** Lista, do której wraca arkusz. Własny tytuł mają tylko arkusze sprawdzające. */
+export function sheetsPage(exam: string, sheet: Sheet | null) {
+  return { name: sheet?.title ? 'check-sheets' : 'sheets', params: { exam } }
 }
 
 export function loadSheet(exam: string, key: string): Promise<Sheet> {

@@ -122,7 +122,7 @@ onMounted(load)
     <div class="print-sheet__controls no-print">
       <RouterLink
         class="print-sheet__back"
-        :to="previewId ? { name: 'panel-sheet-compositions', query: { sklad: previewId } } : sheetsPage(exam, sheetKey)"
+        :to="previewId ? { name: 'panel-sheet-compositions', query: { sklad: previewId } } : sheetsPage(exam, sheet)"
       >
         <AppIcon name="chevron-left" class="print-sheet__chevron" />
         Arkusze
