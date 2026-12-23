@@ -297,7 +297,7 @@ function toggle<T>(set: Set<T>, value: T) {
             </div>
           </section>
 
-          <TaskTypes :analysis="analysis" :tasks="tasks" />
+          <TaskTypes :exam="exam" :analysis="analysis" :tasks="tasks" />
           <TopicChanges :analysis="analysis" :tasks="tasks" />
         </template>
       </template>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { taskColor, tenTasks, type Analysis, type AnalysisTask } from '@/analysis'
+import { sizesByTopic, TASK_SIZES, type Analysis, type AnalysisTask } from '@/analysis'
+import type { Exam } from '@/config/exams'
 
 const props = defineProps<{
+  exam: Exam['id']
   analysis: Analysis
   tasks: AnalysisTask[]
 }>()
@@ -30,22 +32,9 @@ const formatsMax = computed(() =>
   Math.max(...formats.value.flatMap((row) => [row.closed, row.open])),
 )
 
-const perTask = computed(() =>
-  props.analysis.topics
-    .map((topic) => {
-      const own = props.tasks.filter((task) => task.topic_id === topic.id)
-      return {
-        name: topic.name,
-        tasks: own.length,
-        average: own.length ? sum(own) / own.length : 0,
-        ten: own.length ? tenTasks(own) : [],
-      }
-    })
-    .filter((row) => row.tasks > 0)
-    .sort((a, b) => b.average - a.average || b.tasks - a.tasks),
-)
-const highestPoints = computed(() => Math.max(...props.tasks.map((task) => task.points)))
-const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.average)))
+const sizes = computed(() => sizesByTopic(props.analysis, props.tasks, props.exam))
+const limits = computed(() => TASK_SIZES[props.exam])
+const pointsRange = (from: number, to: number) => (from === to ? `${from} pkt` : `${from}–${to} pkt`)
 </script>
 
 <template>
@@ -86,42 +75,33 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
       </article>
 
       <article class="types__card">
-        <h3>Ile punktów za jedno zadanie</h3>
-        <p class="types__hint">Średnia ze wszystkich zadań z tematu.</p>
-        <ul class="types__bars">
-          <li v-for="row in perTask" :key="row.name">
-            <span class="types__name">{{ row.name }}</span>
-            <span class="types__stack">
-              <span
-                class="types__part"
-                :style="{ width: `${(row.average / perTaskMax) * 100}%` }"
-              />
-            </span>
-            <span class="types__number"
-              >{{ decimal.format(row.average) }} ({{ row.tasks }} zad.)</span
-            >
-          </li>
-        </ul>
-      </article>
-
-      <article class="types__card types__card--wide">
-        <h3>Dziesięć zadań z tematu</h3>
+        <h3>Małe, średnie, duże</h3>
         <p class="types__hint">
-          Gdyby wylosować 10 zadań z tematu, tyle punktów byłoby za każde z nich.
+          Cały pasek to wszystkie zadania z tematu:
+          <span class="sizes__key"
+            ><span class="types__swatch sizes__small" /> małe za
+            {{ pointsRange(1, limits.medium - 1) }},</span
+          >
+          <span class="sizes__key"
+            ><span class="types__swatch sizes__medium" /> średnie za
+            {{ pointsRange(limits.medium, limits.large - 1) }},</span
+          >
+          <span class="sizes__key"
+            ><span class="types__swatch sizes__large" /> duże za {{ limits.large }} pkt i
+            więcej.</span
+          >
         </p>
-        <ul class="ten">
-          <li v-for="row in perTask" :key="row.name">
-            <span class="ten__name">{{ row.name }}</span>
-            <span class="ten__average">średnio {{ decimal.format(row.average) }} pkt</span>
-            <span class="ten__tasks" role="img" :aria-label="`punkty: ${row.ten.join(', ')}`">
-              <span
-                v-for="(points, index) in row.ten"
-                :key="index"
-                class="ten__task"
-                :style="taskColor(points, highestPoints)"
-              >
-                {{ points }}
-              </span>
+        <ul class="sizes">
+          <li v-for="row in sizes" :key="row.name">
+            <span class="sizes__name">{{ row.name }}</span>
+            <span
+              class="sizes__bar"
+              role="img"
+              :aria-label="`małe: ${row.small}, średnie: ${row.medium}, duże: ${row.large}`"
+            >
+              <span v-if="row.small" class="sizes__small" :style="{ flexGrow: row.small }" />
+              <span v-if="row.medium" class="sizes__medium" :style="{ flexGrow: row.medium }" />
+              <span v-if="row.large" class="sizes__large" :style="{ flexGrow: row.large }" />
             </span>
           </li>
         </ul>
@@ -169,39 +149,6 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   font-weight: 700;
 }
 
-.types__bars {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0;
-  list-style: none;
-}
-
-.types__bars li {
-  display: grid;
-  grid-template-columns: minmax(7rem, 11rem) 1fr 6.5rem;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8125rem;
-}
-
-.types__name {
-  line-height: 1.2;
-}
-
-.types__stack {
-  display: flex;
-  height: 0.75rem;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-}
-
-.types__part {
-  display: block;
-  height: 100%;
-}
-
-.types__part,
 .types__swatch--open,
 .sides__half--open span {
   background: var(--accent);
@@ -271,53 +218,53 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   text-align: right;
 }
 
-.types__card--wide {
-  grid-column: 1 / -1;
-}
-
-.ten {
+.sizes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 0.875rem 2rem;
+  gap: 0.625rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ten li {
+.sizes li {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: end;
-  align-items: end;
-  gap: 0.3rem 0.75rem;
+  grid-template-columns: minmax(0, 10.5rem) 1fr;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.ten__name {
+.sizes__key {
+  margin-right: 0.35rem;
+  white-space: nowrap;
+}
+
+.sizes__name {
   font-size: 0.875rem;
   font-weight: 650;
   line-height: 1.2;
 }
 
-.ten__average {
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
+.sizes__bar {
+  display: flex;
+  gap: 2px;
+  height: 1.125rem;
 }
 
-.ten__tasks {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 0.25rem;
+.sizes__bar span {
+  flex-basis: 0;
+  border-radius: 0.25rem;
 }
 
-.ten__task {
-  height: 1.75rem;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.75rem;
-  text-align: center;
+.sizes__small {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+
+.sizes__medium {
+  background: color-mix(in srgb, var(--accent) 62%, var(--surface));
+}
+
+.sizes__large {
+  background: color-mix(in srgb, var(--accent) 65%, var(--ink));
 }
 
 .types__swatch {
@@ -326,11 +273,5 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
   height: 0.75rem;
   border-radius: 0.2rem;
   vertical-align: -0.1rem;
-}
-
-.types__number {
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 </style>

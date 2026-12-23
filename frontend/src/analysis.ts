@@ -35,29 +35,29 @@ export function pointsPerSheet(tasks: AnalysisTask[], topicId: number, fullPoint
     : 0
 }
 
-// Dziesięć zadań oddających zwykły rozkład punktów w temacie: z listy ułożonej od najdroższych
-// bierze się dziesięć miejsc w równych odstępach.
-export function tenTasks(tasks: AnalysisTask[]) {
-  const points = tasks.map((task) => task.points).sort((a, b) => b - a)
-  return Array.from(
-    { length: 10 },
-    (_, index) => points[Math.floor(((index + 0.5) * points.length) / 10)]!,
-  )
+// Od ilu punktów zadanie jest średnie, a od ilu duże. Na rozszerzeniu zadania są droższe.
+export const TASK_SIZES: Record<Exam['id'], { medium: number; large: number }> = {
+  e8: { medium: 2, large: 3 },
+  'matura-podstawowa': { medium: 2, large: 3 },
+  'matura-rozszerzona': { medium: 3, large: 5 },
 }
 
-// Im więcej punktów, tym mocniejszy kolor egzaminu. Środek skali jest pominięty, bo ani ciemny,
-// ani biały tekst nie byłby na nim czytelny.
-export function taskColor(points: number, highest: number) {
-  const share = highest > 1 ? (points - 1) / (highest - 1) : 0
-  return share > 0.5
-    ? {
-        background: `color-mix(in srgb, color-mix(in srgb, var(--accent) 75%, black) ${Math.round(64 + share * 36)}%, var(--surface))`,
-        color: 'white',
+// Na początku tematy, w których duże zadania trafiają się najczęściej.
+export function sizesByTopic({ topics }: Analysis, tasks: AnalysisTask[], exam: Exam['id']) {
+  const { medium, large } = TASK_SIZES[exam]
+  return topics
+    .map((topic) => {
+      const own = tasks.filter((task) => task.topic_id === topic.id)
+      return {
+        name: topic.name,
+        tasks: own.length,
+        small: own.filter((task) => task.points < medium).length,
+        medium: own.filter((task) => task.points >= medium && task.points < large).length,
+        large: own.filter((task) => task.points >= large).length,
       }
-    : {
-        background: `color-mix(in srgb, var(--accent) ${Math.round(14 + share * 48)}%, var(--surface))`,
-        color: 'var(--ink)',
-      }
+    })
+    .filter((row) => row.tasks > 0)
+    .sort((a, b) => b.large / b.tasks - a.large / a.tasks || b.medium / b.tasks - a.medium / a.tasks)
 }
 
 export interface Sheet {

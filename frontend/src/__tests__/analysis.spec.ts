@@ -4,8 +4,7 @@ import {
   pointsPerSheet,
   rankTopics,
   sheetsOf,
-  taskColor,
-  tenTasks,
+  sizesByTopic,
   type Analysis,
 } from '@/analysis'
 
@@ -164,29 +163,27 @@ describe('sheetsOf', () => {
   })
 })
 
-describe('tenTasks', () => {
-  const withPoints = (points: number[]) =>
-    points.map((value) => ({ ...sampleAnalysis().tasks[0]!, points: value }))
-  const repeat = (count: number, points: number) => Array<number>(count).fill(points)
+describe('sizesByTopic', () => {
+  const { tasks, ...rest } = sampleAnalysis()
+  const task = (topic_id: number, points: number) => ({ ...tasks[0]!, topic_id, points })
+  const chosen = [task(1, 1), task(1, 2), task(2, 1), task(2, 3), task(2, 5), task(3, 1)]
+  const sizes = (exam: 'e8' | 'matura-rozszerzona') =>
+    sizesByTopic({ ...rest, tasks }, chosen, exam).map((row) => [
+      row.name,
+      row.small,
+      row.medium,
+      row.large,
+    ])
 
-  it('zachowuje proporcje przy większej liczbie zadań', () => {
-    const tasks = withPoints([...repeat(17, 1), ...repeat(3, 2), ...repeat(11, 3)])
-    expect(tenTasks(tasks)).toEqual([3, 3, 3, 3, 2, 1, 1, 1, 1, 1])
+  it('zaczyna od tematów z największą częścią dużych zadań i pomija tematy bez zadań', () => {
+    expect(sizes('e8')).toEqual([
+      ['logarytmy', 1, 0, 2],
+      ['potegi', 1, 1, 0],
+      ['procenty', 1, 0, 0],
+    ])
   })
 
-  it('powtarza zadania, gdy jest ich mniej niż dziesięć', () => {
-    expect(tenTasks(withPoints([1, 2]))).toEqual([2, 2, 2, 2, 2, 1, 1, 1, 1, 1])
-    expect(tenTasks(withPoints([4]))).toEqual(repeat(10, 4))
-  })
-})
-
-describe('taskColor', () => {
-  it('biały tekst mają tylko zadania z górnej połowy skali', () => {
-    const colors = [1, 2, 3, 4, 5].map((points) => taskColor(points, 5).color)
-    expect(colors).toEqual(['var(--ink)', 'var(--ink)', 'var(--ink)', 'white', 'white'])
-  })
-
-  it('gdy wszystkie zadania są za punkt, kolor jest jasny', () => {
-    expect(taskColor(1, 1).color).toBe('var(--ink)')
+  it('na rozszerzeniu duże zadanie jest od 5 punktów', () => {
+    expect(sizes('matura-rozszerzona')[0]).toEqual(['logarytmy', 1, 1, 1])
   })
 })
