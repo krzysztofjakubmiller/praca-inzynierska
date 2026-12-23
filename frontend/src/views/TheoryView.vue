@@ -6,13 +6,13 @@ import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import MathText from '@/components/task/MathText.vue'
+import PrintButtons from '@/components/theory/PrintButtons.vue'
 import TheoryBlock from '@/components/theory/TheoryBlock.vue'
 import TheoryExercise from '@/components/theory/TheoryExercise.vue'
 import TheoryPractice from '@/components/theory/TheoryPractice.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
 import { Rejected } from '@/practice'
-import { profile } from '@/profile'
 import { loadNote, notesInTopic, topicName, type Note, type NoteSummary } from '@/theory'
 
 // Notatka przy stacji mapy w stylu linii metra: spis notatki to linia z przystankami (na
@@ -42,8 +42,7 @@ const problem = ref('')
 const offline = ref(false)
 const done = ref(0)
 
-// Gość nie wejdzie na mapę, więc wraca do listy notatek.
-const home = computed(() => (profile.value ? `/${props.exam}` : `/${props.exam}/teoria`))
+const allNotes = computed(() => `/${props.exam}/teoria`)
 
 const sectionId = (index: number) => `czesc-${index + 1}`
 
@@ -105,13 +104,13 @@ function print(grayscale: boolean, practice = false) {
     <header class="theory__top app-bar">
       <a
         class="theory__back"
-        :href="home"
+        :href="allNotes"
         :style="{ '--marker-fill': `var(--exam-${exam})` }"
-        @click.prevent="backTo(router, home)"
+        @click.prevent="backTo(router, allNotes)"
       >
         <AppIcon name="chevron-left" class="theory__chevron" />
         <StationMarker :shape="examInfo.solid" class="theory__marker" />
-        <span class="theory__exam">{{ examInfo.name }}</span>
+        <span class="theory__exam">Notatki</span>
       </a>
     </header>
 
@@ -198,14 +197,7 @@ function print(grayscale: boolean, practice = false) {
 
           <section v-if="current.practice.length" id="cwiczenia" class="theory__stop">
             <h2><span class="theory__dot" />Przykłady i ćwiczenia</h2>
-            <div class="theory__buttons no-print">
-              <button type="button" class="button button--quiet" @click="print(false, true)">
-                Drukuj ćwiczenia w kolorze
-              </button>
-              <button type="button" class="button button--quiet" @click="print(true, true)">
-                Drukuj ćwiczenia czarno-biało
-              </button>
-            </div>
+            <PrintButtons what="Drukuj ćwiczenia" @print="(grayscale) => print(grayscale, true)" />
             <TheoryPractice
               v-for="(pair, index) in current.practice"
               :key="index"
@@ -248,16 +240,8 @@ function print(grayscale: boolean, practice = false) {
             >
               Ćwicz {{ examTasks }}
             </RouterLink>
-            <RouterLink class="button button--quiet" :to="{ name: 'notes', params: { exam } }">
-              Wszystkie notatki
-            </RouterLink>
-            <button type="button" class="button button--quiet" @click="print(false)">
-              Drukuj w kolorze
-            </button>
-            <button type="button" class="button button--quiet" @click="print(true)">
-              Drukuj czarno-biało
-            </button>
           </div>
+          <PrintButtons what="Drukuj notatkę" @print="(grayscale) => print(grayscale)" />
         </div>
       </div>
     </template>
@@ -535,6 +519,10 @@ function print(grayscale: boolean, practice = false) {
 .theory__buttons .button {
   max-width: 100%;
   white-space: normal;
+}
+
+.theory__buttons .button--quiet:not(:hover) {
+  background: var(--surface);
 }
 
 .theory__solutions {
