@@ -163,6 +163,12 @@ function open() {
   keyboardInside(sheet.value)
 }
 
+// „Zapytaj Konduktora” to zawsze zwykła rozmowa, ze zdjęciami, także po niedokończonym oddawaniu.
+function openChat() {
+  open()
+  if (answering.value && !busy.value) stopAnswer()
+}
+
 function close() {
   sheet.value?.close()
 }
@@ -330,8 +336,7 @@ function retry() {
 // Zdjęcie wybrane przyciskiem przy zadaniu idzie od razu, bez pisania w czacie. Gdy Konduktor
 // jeszcze odpowiada, czeka w polu pytania.
 function sendPhoto(chosen: Photo) {
-  open()
-  if (answering.value && !busy.value) stopAnswer()
+  openChat()
   if (busy.value) {
     photo.value = chosen
     return
@@ -340,7 +345,7 @@ function sendPhoto(chosen: Photo) {
   send({ role: 'user', content: text, attachment: chosen })
 }
 
-defineExpose({ open, sendPhoto, startAnswer })
+defineExpose({ open: openChat, sendPhoto, startAnswer })
 </script>
 
 <template>

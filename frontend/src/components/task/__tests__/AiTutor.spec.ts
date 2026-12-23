@@ -252,6 +252,23 @@ describe('AiTutor', () => {
     ])
   })
 
+  it('opens the ordinary chat with photos after an unfinished hand-in', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
+    const gradeChat = vi.fn<(messages: ChatMessage[]) => Promise<ChatGrade>>()
+    const wrapper = mount(AiTutor, { props: { ...props, gradeChat } })
+    const tutor = wrapper.vm as unknown as { open: () => void; startAnswer: () => void }
+
+    tutor.startAnswer()
+    await flushPromises()
+    expect(wrapper.find('input[type="file"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Napisz własnymi słowami')
+
+    tutor.open()
+    await flushPromises()
+    expect(wrapper.findAll('input[type="file"]')).toHaveLength(2)
+    expect(wrapper.text()).not.toContain('Napisz własnymi słowami')
+  })
+
   it('asks for the solution once and without the greeting when nothing was said before', async () => {
     serverAnswers()
     HTMLDialogElement.prototype.showModal = vi.fn<() => void>()
