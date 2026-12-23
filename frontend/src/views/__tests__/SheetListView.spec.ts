@@ -25,7 +25,6 @@ const original = {
   tasks: 30,
   points: 46,
   full_points: 50,
-  check: null,
   variant_number: null,
   variant_name: null,
   variant_of: null,

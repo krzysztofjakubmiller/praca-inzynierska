@@ -376,7 +376,6 @@ def edition_info(entry: SheetComposition, edition: str) -> dict:
         "year": first["grading"]["year"],
         "month": first["grading"]["month"],
         "formula": first["grading"]["formula"],
-        "check": None,
     }
 
 
@@ -432,7 +431,7 @@ def preview(composition_id: int, edition: Edition, session: Session = Depends(ge
             "sheet": {
                 "key": edition_key(entry, edition), "title": entry.title + " · do domu",
                 "source": tasks[0]["source"], "year": first.year, "month": first.month,
-                "formula": first.formula, "check": None, "missing": [], "tasks": tasks,
+                "formula": first.formula, "missing": [], "tasks": tasks,
                 "points": points, "full_points": points, "minutes": sheet_minutes(entry.exam, points),
             },
             "answers": [

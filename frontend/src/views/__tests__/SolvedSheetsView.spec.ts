@@ -15,7 +15,6 @@ const solved: SolvedSheet = {
   year: 2026,
   month: 5,
   formula: 2023,
-  check: null,
   variant_number: null,
   variant_name: null,
   points: 30,

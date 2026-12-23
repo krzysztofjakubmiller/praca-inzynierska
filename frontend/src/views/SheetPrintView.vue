@@ -14,8 +14,8 @@ import { panelApi } from '@/panel/api'
 import { Rejected, splitInstructions, type PracticeTask } from '@/practice'
 import { keyText, loadSheet, sheetsPage, sheetTitle, taskNumber, type Sheet } from '@/sheets'
 
-// Arkusz do wydruku z przeglądarki (A4, także „Zapisz jako PDF”). Arkusz sprawdzający przychodzi
-// z serwera już z liczbami swojego wariantu, więc wydruk pokazuje to samo co ekran.
+// Arkusz do wydruku z przeglądarki (A4, także „Zapisz jako PDF”). Wariant arkusza przychodzi
+// z serwera już ze swoimi liczbami, więc wydruk pokazuje to samo co ekran.
 const props = defineProps<{ exam: string; sheetKey: string; previewId?: string; edition?: string }>()
 
 const router = useRouter()
@@ -122,7 +122,7 @@ onMounted(load)
     <div class="print-sheet__controls no-print">
       <RouterLink
         class="print-sheet__back"
-        :to="previewId ? { name: 'panel-sheet-compositions', query: { sklad: previewId } } : sheetsPage(exam, sheet?.check ?? null, sheetKey)"
+        :to="previewId ? { name: 'panel-sheet-compositions', query: { sklad: previewId } } : sheetsPage(exam, sheetKey)"
       >
         <AppIcon name="chevron-left" class="print-sheet__chevron" />
         Arkusze

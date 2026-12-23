@@ -68,7 +68,6 @@ const sheet: Sheet = {
   points: 50,
   full_points: 50,
   missing: [],
-  check: null,
   tasks: [task(1), open].map((item) => ({ ...item, studied: false })),
 }
 
@@ -130,7 +129,6 @@ describe('sheetTitle', () => {
       'Próbny grudzień 2024',
     )
     expect(sheetTitle({ ...sheet, formula: 2015 })).toBe('Maj 2025, formuła 2015')
-    expect(sheetTitle({ ...sheet, check: 1 })).toBe('Arkusz sprawdzający 1')
     expect(sheetTitle({ ...sheet, variant_number: 2 })).toBe('Maj 2025, wariant 2')
     expect(sheetTitle({ ...sheet, variant_number: 0 })).toBe('Maj 2025, usunięty wariant')
   })

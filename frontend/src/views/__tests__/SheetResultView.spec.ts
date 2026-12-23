@@ -45,7 +45,6 @@ const RESULT = {
   month: 5,
   formula: 2023,
   minutes: 125,
-  check: null,
   finished_at: '2026-12-22T18:00:00Z',
   used_seconds: 60,
   points: 2,

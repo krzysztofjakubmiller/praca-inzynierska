@@ -58,12 +58,6 @@ panel_router = APIRouter(
 
 # Średni czas innych uczniów dopiero od tylu osób; z jednej czy dwóch nic nie wynika.
 MIN_STUDENTS = 3
-# Arkusze sprawdzające: numer i arkusz CKE, z którego powstają. Każde zadanie dostaje liczby
-# wariantu, takie same dla wszystkich uczniów, żeby wyniki dało się porównać. Uczeń widzi tylko
-# numer, bez miesiąca i roku.
-# Arkusz 1 matury podstawowej (maj-2026-5-2023) jest na razie ukryty.
-CHECK_SHEETS: dict[str, dict[int, str]] = {"matura-podstawowa": {}}
-CHECK_PREFIX = "sprawdzajacy-"
 VARIANT_PREFIX = "wariant-"
 
 
@@ -197,11 +191,6 @@ def sheet_tasks(session: Session, exam: str, key: str) -> tuple[SourceKind, list
     return session.get(SourceKind, tasks[0].source_kind_id), tasks
 
 
-def check_number(key: str) -> int | None:
-    number = key.removeprefix(CHECK_PREFIX)
-    return int(number) if key.startswith(CHECK_PREFIX) and number.isdigit() else None
-
-
 # Wariant arkusza spod klucza „wariant-<id>”; None, gdy to klucz innego arkusza. Bez konta szuka
 # właściciel w panelu, uczeń widzi tylko swoje.
 def sheet_variant(
@@ -239,9 +228,7 @@ def variant_number(session: Session, saved: SheetVariant | None) -> int | None:
     )
 
 
-# Zadania arkusza i liczby wariantów po id zadania (puste przy arkuszu CKE). Arkusz sprawdzający
-# czeka, aż każde zadanie będzie miało sprawdzony szablon albo decyzję, że zostaje bez wariantu;
-# do tego czasu go nie ma. Zadanie bez wariantu idzie w oryginale.
+# Zadania arkusza i liczby wariantów po id zadania (puste przy arkuszu CKE).
 def sheet_for_student(
     session: Session, exam: str, key: str, account: Account | None = None
 ) -> tuple[SourceKind, list[Task], dict[int, dict]]:
@@ -249,25 +236,8 @@ def sheet_for_student(
     if saved:
         source, tasks = sheet_tasks(session, exam, saved.sheet_key)
         return source, tasks, saved_params(session, tasks, saved)
-    number = check_number(key)
-    if number is None:
-        source, tasks = sheet_tasks(session, exam, key)
-        return source, tasks, {}
-    cke_key = CHECK_SHEETS.get(exam, {}).get(number)
-    if cke_key is None:
-        raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
-    source, tasks = sheet_tasks(session, exam, cke_key)
-    # Ziarnem jest numer arkusza, więc liczby są stałe dla wszystkich i przy każdym wejściu.
-    variants = {}
-    for task in tasks:
-        variant = pick_variant(session, task, number)
-        if variant is not None:
-            variants[task.id] = variant
-            continue
-        template = session.get(TaskTemplate, task.id)
-        if template is None or template.review_status != "bez-wariantu":
-            raise HTTPException(status_code=404, detail=["Nie ma takiego arkusza."])
-    return source, tasks, variants
+    source, tasks = sheet_tasks(session, exam, key)
+    return source, tasks, {}
 
 
 # Szablon poprawiony po zapisaniu wariantu może nie znać już tych liczb; zadanie wraca wtedy
@@ -354,7 +324,6 @@ def list_sheets(
         .where(
             SheetAttempt.account_id == account.id,
             SheetAttempt.finished_at.is_not(None),
-            SheetAttempt.check_sheet.is_(None),
             SheetAttempt.composition_key.is_(None),
         )
         .order_by(SheetAttempt.finished_at)
@@ -392,7 +361,6 @@ def list_sheets(
             "tasks": count,
             "points": points,
             "full_points": FULL_POINTS[exam],
-            "check": None,
             "variant_number": None,
             "variant_name": None,
             "variant_of": None,
@@ -470,7 +438,8 @@ def remove_variant(
     session.commit()
 
 
-# Przed /{exam}/{key}, bo „sprawdzajace” pasowałoby też tam.
+# Arkusze ułożone w panelu albo przez korepetytora. Przed /{exam}/{key}, bo „sprawdzajace”
+# pasowałoby też tam.
 @router.get("/{exam}/sprawdzajace")
 def list_check_sheets(
     exam: ExamCode,
@@ -484,38 +453,16 @@ def list_check_sheets(
             SheetAttempt.account_id == account.id,
             SheetAttempt.finished_at.is_not(None),
             Exam.code == exam,
-            or_(SheetAttempt.check_sheet.is_not(None), SheetAttempt.composition_key.is_not(None)),
+            SheetAttempt.composition_key.is_not(None),
         )
         .order_by(SheetAttempt.finished_at)
     ).all()
     totals = final_points(session, attempts)
     last = {
-        attempt.composition_key or attempt.check_sheet: {
-            "id": attempt.id, "points": totals[attempt.id],
-        }
+        attempt.composition_key: {"id": attempt.id, "points": totals[attempt.id]}
         for attempt in attempts
     }
     sheets = []
-    for number in CHECK_SHEETS.get(exam, {}):
-        key = f"{CHECK_PREFIX}{number}"
-        try:
-            source, tasks, _ = sheet_for_student(session, exam, key)
-        except HTTPException:
-            continue
-        sheets.append(
-            {
-                "key": key,
-                "source": source.name,
-                "year": tasks[0].year,
-                "month": tasks[0].month,
-                "formula": tasks[0].formula,
-                "tasks": len(tasks),
-                "points": sum(task.max_points for task in tasks),
-                "full_points": FULL_POINTS[exam],
-                "check": number,
-                "last": last.get(number),
-            }
-        )
     entries = session.scalars(
         select(SheetComposition)
         .where(SheetComposition.exam == exam, SheetComposition.approved_at.is_not(None))
@@ -590,7 +537,6 @@ def get_sheet(
         "full_points": FULL_POINTS[exam],
         # Numery wyciętych zadań. Za ostatnim zadaniem w bazie braków nie widać.
         "missing": [number for number in range(1, max(numbers)) if number not in numbers],
-        "check": check_number(key),
         "variant_number": variant_number(session, saved),
         "variant_name": saved.name if saved else None,
         "tasks": [
@@ -641,7 +587,6 @@ def sheet_to_solve(
         "month": tasks[0].month,
         "formula": tasks[0].formula,
         "composition_key": composition_key,
-        "check_sheet": check_number(key),
         "sheet_variant_id": saved.id if saved else None,
     }
 
@@ -706,10 +651,9 @@ def composition_tasks(
     return tasks, {item["task"]["id"]: item["task"]["variant"] for item in items}
 
 
-# Sprawdzenie jednego zadania przed oddaniem arkusza, poza arkuszami sprawdzającymi.
-# Rozwiązanie zapisuje się od razu, więc odpowiedzi nie da się zmienić: drugie sprawdzenie
-# oddaje wynik pierwszego. Wpisany wynik zadania otwartego może potem ocenić konduktor, a zdjęcie
-# ocenia od razu.
+# Sprawdzenie jednego zadania przed oddaniem arkusza. Rozwiązanie zapisuje się od razu, więc
+# odpowiedzi nie da się zmienić: drugie sprawdzenie oddaje wynik pierwszego. Wpisany wynik zadania
+# otwartego może potem ocenić konduktor, a zdjęcie ocenia od razu.
 @router.post("/{exam}/{key}/sprawdz")
 def check_task(
     exam: ExamCode,
@@ -719,10 +663,6 @@ def check_task(
     session: Session = Depends(get_session),
 ):
     tasks, variants, sheet = sheet_to_solve(session, exam, key, account)
-    if sheet["check_sheet"]:
-        raise HTTPException(
-            status_code=409, detail=["Ten arkusz sprawdza się dopiero po oddaniu."]
-        )
     task = next((task for task in tasks if task.id == body.answer.task_id), None)
     if task is None:
         raise HTTPException(status_code=422, detail=["Zadanie spoza arkusza."])
@@ -932,15 +872,10 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             .order_by(Task.number, Task.subnumber)
         ).all()
     # Klucz z liczb, które uczeń widział. Zadanie bez odpowiedzi nie ma rozwiązania, więc jego
-    # liczby bierze się z zapisanego wariantu albo losuje jeszcze raz ziarnem arkusza.
+    # liczby bierze się z zapisanego wariantu.
     shown, variants = {}, {}
-    for solution, task, _ in rows if saved or attempt.check_sheet is not None else []:
-        if solution:
-            variant = solution.variant
-        elif saved:
-            variant = saved.params.get(str(task.id))
-        else:
-            variant = pick_variant(session, task, attempt.check_sheet)
+    for solution, task, _ in rows if saved else []:
+        variant = solution.variant if solution else saved.params.get(str(task.id))
         if variant is None:
             continue
         try:
@@ -959,8 +894,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             select(Solution.task_id, func.avg(Solution.seconds))
             .join(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
             .where(
-                # Inne liczby to inne zadanie, więc średnia osobno dla CKE i każdego sprawdzającego.
-                SheetAttempt.check_sheet.is_not_distinct_from(attempt.check_sheet),
+                # Inne liczby to inne zadanie, więc średnia osobno dla każdego arkusza i wariantu.
                 SheetAttempt.composition_key.is_not_distinct_from(attempt.composition_key),
                 SheetAttempt.sheet_variant_id.is_not_distinct_from(attempt.sheet_variant_id),
                 Solution.task_id.in_([task.id for _, task, _ in rows]),
@@ -986,7 +920,6 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
         "month": attempt.month,
         "formula": attempt.formula,
         "minutes": attempt.minutes,
-        "check": attempt.check_sheet,
         "variant_number": variant_number(session, saved),
         "variant_name": saved.name if saved else None,
         **info,
@@ -1005,7 +938,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                 "number": positions[task.id]["number"] if positions else task.number,
                 "subnumber": positions[task.id]["subnumber"] if positions else task.subnumber,
                 "answer_format": task.answer_format,
-                # Treść jak na arkuszu, w arkuszu sprawdzającym z liczbami wariantu.
+                # Treść jak na arkuszu, w wariancie z jego liczbami.
                 "content": shown.get(task.id, task).content,
                 "choices": shown.get(task.id, task).choices,
                 "connector": task.connector,
@@ -1081,7 +1014,6 @@ def sheet_info(session: Session, attempt: SheetAttempt) -> dict:
         "year": attempt.year,
         "month": attempt.month,
         "formula": attempt.formula,
-        "check": attempt.check_sheet,
         "variant_number": variant_number(
             session, session.get(SheetVariant, attempt.sheet_variant_id or 0)
         ),
@@ -1113,7 +1045,7 @@ def panel_attempt(attempt_id: int, session: Session = Depends(get_session)):
 
 
 # Klucz do wydruku arkusza tylko dla właściciela: uczeń mógłby go pobrać w trakcie arkusza.
-# W arkuszu sprawdzającym z liczb wariantu, tych samych co na ekranie.
+# W wariancie z jego liczb, tych samych co na ekranie.
 @panel_router.get("/{exam}/{key}/answers")
 def sheet_answers(exam: ExamCode, key: str, session: Session = Depends(get_session)):
     if key.startswith("zestaw-"):

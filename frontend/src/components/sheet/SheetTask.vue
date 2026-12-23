@@ -21,7 +21,7 @@ import { checkedResult, type SheetGiven } from '@/sheets'
 
 // Treść i odpowiedź zadania w arkuszu. Odpowiedź można zmieniać do sprawdzenia zadania albo do
 // oddania arkusza. checking: zadanie można sprawdzić od razu, więc zadanie otwarte przyjmuje też
-// zdjęcie rozwiązania. W arkuszu sprawdzającym ocenia się je dopiero po oddaniu.
+// zdjęcie rozwiązania. W teście diagnostycznym nie ma sprawdzania w trakcie.
 // boardKey: pod tym kluczem tablica zadania zostaje w karcie przeglądarki do końca arkusza.
 const props = defineProps<{
   task: PracticeTask

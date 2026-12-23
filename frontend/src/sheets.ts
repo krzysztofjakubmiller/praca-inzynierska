@@ -22,8 +22,6 @@ export interface SheetSummary {
   points: number
   /** Punkty całego egzaminu; więcej niż points, gdy części zadań nie ma w bazie. */
   full_points: number
-  /** Numer arkusza sprawdzającego; null przy arkuszu CKE. */
-  check: number | null
   /** Numer wariantu arkusza CKE; brak przy oryginale. */
   variant_number?: number | null
   /** Nazwa nadana przez ucznia; null przy domyślnej. */
@@ -40,7 +38,7 @@ export interface SheetSummary {
 export interface SolvedSheet
   extends Pick<
     Sheet,
-    'title' | 'source' | 'year' | 'month' | 'formula' | 'check' | 'variant_number' | 'variant_name'
+    'title' | 'source' | 'year' | 'month' | 'formula' | 'variant_number' | 'variant_name'
   > {
   id: number
   points: number
@@ -61,7 +59,6 @@ export interface Sheet {
   full_points: number
   /** Numery zadań wyciętych z arkusza. */
   missing: number[]
-  check: number | null
   variant_number?: number | null
   variant_name?: string | null
   /** studied: temat zaznaczony jako już przerabiany (tylko matury). */
@@ -101,7 +98,7 @@ export interface SheetResultTask {
   answer: string | null
   answers: string[] | null
   key: string
-  /** Liczby wariantu w arkuszu sprawdzającym; null przy oryginale. */
+  /** Liczby wariantu; null przy oryginale. */
   variant: TaskVariant | null
   seconds: number
   /** Kiedy zapisano odpowiedź; null bez odpowiedzi. */
@@ -122,7 +119,6 @@ export interface SheetResult {
   month: number
   formula: number
   minutes: number
-  check: number | null
   /** 0 przy wariancie, który uczeń już usunął. */
   variant_number?: number | null
   variant_name?: string | null
@@ -195,18 +191,14 @@ const MONTHS = [
   'grudzień',
 ]
 
-/**
- * Np. „Maj 2025” albo „Próbny grudzień 2024”: próbnych bywa kilka w roku. Arkusz sprawdzający
- * ma sam numer, bez arkusza CKE, z którego powstał.
- */
+/** Np. „Maj 2025” albo „Próbny grudzień 2024”: próbnych bywa kilka w roku. */
 export function sheetTitle(
   sheet: Pick<
     Sheet,
     'source' | 'year' | 'month' | 'formula' | 'title' | 'variant_number' | 'variant_name'
-  > & { check?: number | null },
+  >,
 ): string {
   if (sheet.title) return sheet.title
-  if (sheet.check) return `Arkusz sprawdzający ${sheet.check}`
   const month = sheet.source === 'Próbny' ? ` ${MONTHS[sheet.month - 1]}` : ''
   const formula = sheet.formula === 2015 ? ', formuła 2015' : ''
   const title = `${sheet.source}${month} ${sheet.year}${formula}`
@@ -455,12 +447,6 @@ export function handInBody(sheet: Sheet, progress: SheetProgress, now: number) {
   }
 }
 
-/** W arkuszu sprawdzającym wynik jest dopiero po oddaniu, w pozostałych każde zadanie można
-    sprawdzić od razu. */
-export function checksTasks(sheetKey: string): boolean {
-  return !sheetKey.startsWith('sprawdzajacy-')
-}
-
 /** Czy wpisaną odpowiedź da się sprawdzić. Przy kilku wynikach wystarczy jeden, ale każdy
     wpis musi być czytelny, bo próba jest jedna. Dowód nie ma pola na odpowiedź, tylko zdjęcie. */
 export function canCheck(task: PracticeTask, given: SheetGiven): boolean {
@@ -602,8 +588,8 @@ export function listSolvedSheets(exam: string): Promise<SolvedSheet[]> {
 }
 
 /** Lista, do której wraca arkusz. */
-export function sheetsPage(exam: string, check: number | null, key?: string) {
-  return { name: check || key?.startsWith('zestaw-') ? 'check-sheets' : 'sheets', params: { exam } }
+export function sheetsPage(exam: string, key: string) {
+  return { name: key.startsWith('zestaw-') ? 'check-sheets' : 'sheets', params: { exam } }
 }
 
 export function loadSheet(exam: string, key: string): Promise<Sheet> {

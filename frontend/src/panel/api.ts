@@ -371,7 +371,6 @@ interface SheetOfStudent {
   year: number
   month: number
   formula: number
-  check: number | null
   variant_number: number | null
   tasks: number
   points: number

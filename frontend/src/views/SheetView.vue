@@ -11,7 +11,6 @@ import { Rejected, type ChatMessage } from '@/practice'
 import { plural, TASK_FORMS } from '@/utils/plural'
 import {
   checkedResult,
-  checksTasks,
   checkTask,
   countPause,
   dropProgress,
@@ -129,7 +128,6 @@ function numberResult(index: number) {
   return checkedResult(item, progress.value!.given[item.id]!)
 }
 
-const checking = computed(() => checksTasks(props.sheetKey))
 const unanswered = computed(() =>
   sheet.value && progress.value
     ? sheet.value.tasks.filter((item) => !isAnswered(item, progress.value!.given[item.id]!))
@@ -149,7 +147,7 @@ async function load() {
       pauseAt(saved, sheet.value.tasks, saved.savedAt ?? saved.enteredAt)
     }
     progress.value = fits ? saved : null
-    if (!fits && checking.value) {
+    if (!fits) {
       unfinished.value = await loadUnfinished(props.exam, props.sheetKey)
     }
   } catch (error) {
@@ -311,7 +309,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="sheet" :style="{ '--exam': `var(--exam-${exam})` }">
     <header class="sheet__top app-bar">
-      <RouterLink class="sheet__back" :to="sheetsPage(exam, sheet?.check ?? null, sheetKey)">
+      <RouterLink class="sheet__back" :to="sheetsPage(exam, sheetKey)">
         <AppIcon name="chevron-left" class="sheet__chevron" />
         Arkusze
       </RouterLink>
@@ -360,12 +358,9 @@ onBeforeUnmount(() => {
             proporcji.
           </p>
           <p class="sheet__hint">
-            <template v-if="checking">
-              Każde zadanie możesz sprawdzić od razu, ale sprawdzonej odpowiedzi nie da się już
-              zmienić. W zadaniu otwartym wpisz wynik, wyślij zdjęcie całego rozwiązania albo opisz je
-              Konduktorowi na czacie.
-            </template>
-            <template v-else>Odpowiedzi sprawdzimy dopiero po oddaniu arkusza.</template>
+            Każde zadanie możesz sprawdzić od razu, ale sprawdzonej odpowiedzi nie da się już
+            zmienić. W zadaniu otwartym wpisz wynik, wyślij zdjęcie całego rozwiązania albo opisz je
+            Konduktorowi na czacie.
             Zegar możesz zatrzymać, a zablokowanie telefonu albo wyjście ze strony zatrzymuje go
             samo. Aplikacja zapisuje czas każdego zadania i porówna go z planem i z innymi uczniami.
           </p>
@@ -409,16 +404,13 @@ onBeforeUnmount(() => {
         </section>
 
         <template v-if="progress && task && (progress.pausedAt === null || away || reviewed)">
-          <dl v-if="checking" class="sheet__stats">
+          <dl class="sheet__stats">
             <div v-for="stat in stats" :key="stat.name" class="sheet__stat">
               <dt>{{ stat.name }}</dt>
               <dd class="sheet__value" :class="{ sheet__late: stat.late }">{{ stat.value }}</dd>
               <dd class="sheet__detail">{{ stat.detail }}</dd>
             </div>
           </dl>
-          <p v-else class="sheet__plan" :class="{ sheet__late: lead < -60 }">
-            {{ Math.abs(lead) < 60 ? 'Idziesz zgodnie z planem' : leadText }}
-          </p>
 
           <section class="sheet__card">
             <p class="sheet__meta">
@@ -430,7 +422,7 @@ onBeforeUnmount(() => {
               :given="progress.given[task.id]!"
               :task="task"
               :photo="photos[task.id] ?? null"
-              :checking="checking"
+              checking
               :busy="busy"
               :board-key="`tablica-${progress.startedAt}-${task.id}`"
               @write="sheetCheck?.startAnswer()"
@@ -438,7 +430,6 @@ onBeforeUnmount(() => {
               @update:given="(value) => (progress!.given[task!.id] = value)"
             />
             <SheetCheck
-              v-if="checking"
               ref="sheetCheck"
               :key="`sprawdzenie-${task.id}`"
               v-model:checked="progress.given[task.id]!.checked"
@@ -505,10 +496,10 @@ onBeforeUnmount(() => {
           <p v-if="sheet.missing.length" class="sheet__hint">
             Szare numery to zadania wycięte z arkusza.
           </p>
-          <p v-if="checking" class="sheet__hint">
+          <p class="sheet__hint">
             Zielony numer: dobrze, czerwony: źle, dwa kolory: część punktów.
           </p>
-          <p v-if="checking" class="sheet__hint">
+          <p class="sheet__hint">
             Tempo 0% to czas dokładnie według planu, plus znaczy szybciej, a minus wolniej. Do
             poprawnych liczą się tylko sprawdzone zadania.
           </p>
@@ -682,10 +673,6 @@ onBeforeUnmount(() => {
   color: var(--ink-soft);
   font-size: 0.9375rem;
   font-weight: 400;
-}
-
-.sheet__plan {
-  font-weight: 650;
 }
 
 .sheet__stats {

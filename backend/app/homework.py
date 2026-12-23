@@ -146,8 +146,6 @@ def sheet_attempts(student: Account, work: Homework, sheet: dict):
         .join(Exam, Exam.id == SheetAttempt.exam_id)
         .where(SheetAttempt.account_id == student.id, Exam.code == work.exam)
     )
-    if sheet.get("check"):
-        return query.where(SheetAttempt.check_sheet == sheet["check"])
     # Arkusz ułożony w panelu ma tytuł, a arkusz CKE rozpoznaje się po źródle i dacie.
     if "title" in sheet:
         return query.where(SheetAttempt.composition_key == work.item_key)
@@ -156,7 +154,6 @@ def sheet_attempts(student: Account, work: Homework, sheet: dict):
         SheetAttempt.year == sheet["year"],
         SheetAttempt.month == sheet["month"],
         SheetAttempt.formula == sheet["formula"],
-        SheetAttempt.check_sheet.is_(None),
         SheetAttempt.composition_key.is_(None),
         SheetAttempt.sheet_variant_id.is_(None),
     )

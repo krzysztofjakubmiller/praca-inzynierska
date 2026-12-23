@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetView from '../SheetView.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
-import { emptyGiven, loadProgress, saveProgress, startProgress, type Sheet } from '@/sheets'
+import { loadProgress, saveProgress, startProgress, type Sheet } from '@/sheets'
 
 const EXAM = 'matura-podstawowa'
 const KEY = 'zestaw-2-dom'
@@ -34,7 +34,6 @@ const sheet: Sheet = {
   points: 50,
   full_points: 50,
   missing: [],
-  check: null,
   tasks: [
     {
       ...common,
@@ -275,20 +274,6 @@ describe('zostawiony arkusz', () => {
     expect(view.find('.sheet__clock').text()).toContain('2:15:00')
     view.unmount()
   })
-})
-
-it('arkusz sprawdzający pokazuje wynik dopiero po oddaniu', async () => {
-  saveProgress(EXAM, 'sprawdzajacy-1', {
-    ...startProgress(sheet.tasks, Date.now()),
-    given: { 1: emptyGiven(sheet.tasks[0]!), 2: emptyGiven(sheet.tasks[1]!) },
-  })
-  const { view, button } = await open('sprawdzajacy-1')
-  await button('Wznów')!.trigger('click')
-
-  expect(button('Następne')).toBeDefined()
-  expect(view.find('.sheet__stats').exists()).toBe(false)
-  expect(button('Sprawdź odpowiedź')).toBeUndefined()
-  expect(view.findComponent(AiTutor).exists()).toBe(false)
 })
 
 it('pokazuje, ile zadań jest z tematów już przerabianych, a ile z nowych', async () => {
