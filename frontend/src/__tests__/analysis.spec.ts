@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { compareLatest, pointsPerSheet, rankTopics, sheetsOf, type Analysis } from '@/analysis'
+import {
+  compareLatest,
+  pointsPerSheet,
+  rankTopics,
+  sheetsOf,
+  taskColor,
+  tenTasks,
+  type Analysis,
+} from '@/analysis'
 
 // Punkty z arkuszy maj 2023, maj 2024, maj 2025 i marzec 2026.
 const POINTS: [string, number[]][] = [
@@ -151,5 +159,32 @@ describe('sheetsOf', () => {
       'maj-2025-5',
       'probny-2026-3',
     ])
+  })
+})
+
+describe('tenTasks', () => {
+  const withPoints = (points: number[]) =>
+    points.map((value) => ({ ...sampleAnalysis().tasks[0]!, points: value }))
+  const repeat = (count: number, points: number) => Array<number>(count).fill(points)
+
+  it('zachowuje proporcje przy większej liczbie zadań', () => {
+    const tasks = withPoints([...repeat(17, 1), ...repeat(3, 2), ...repeat(11, 3)])
+    expect(tenTasks(tasks)).toEqual([3, 3, 3, 3, 2, 1, 1, 1, 1, 1])
+  })
+
+  it('powtarza zadania, gdy jest ich mniej niż dziesięć', () => {
+    expect(tenTasks(withPoints([1, 2]))).toEqual([2, 2, 2, 2, 2, 1, 1, 1, 1, 1])
+    expect(tenTasks(withPoints([4]))).toEqual(repeat(10, 4))
+  })
+})
+
+describe('taskColor', () => {
+  it('biały tekst mają tylko zadania z górnej połowy skali', () => {
+    const colors = [1, 2, 3, 4, 5].map((points) => taskColor(points, 5).color)
+    expect(colors).toEqual(['var(--ink)', 'var(--ink)', 'var(--ink)', 'white', 'white'])
+  })
+
+  it('gdy wszystkie zadania są za punkt, kolor jest jasny', () => {
+    expect(taskColor(1, 1).color).toBe('var(--ink)')
   })
 })

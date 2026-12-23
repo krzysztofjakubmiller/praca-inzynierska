@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Analysis, AnalysisTask } from '@/analysis'
+import { taskColor, tenTasks, type Analysis, type AnalysisTask } from '@/analysis'
 
 const props = defineProps<{
   analysis: Analysis
@@ -38,11 +38,13 @@ const perTask = computed(() =>
         name: topic.name,
         tasks: own.length,
         average: own.length ? sum(own) / own.length : 0,
+        ten: own.length ? tenTasks(own) : [],
       }
     })
     .filter((row) => row.tasks > 0)
     .sort((a, b) => b.average - a.average || b.tasks - a.tasks),
 )
+const highestPoints = computed(() => Math.max(...props.tasks.map((task) => task.points)))
 const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.average)))
 </script>
 
@@ -98,6 +100,29 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
             <span class="types__number"
               >{{ decimal.format(row.average) }} ({{ row.tasks }} zad.)</span
             >
+          </li>
+        </ul>
+      </article>
+
+      <article class="types__card types__card--wide">
+        <h3>Dziesięć zadań z tematu</h3>
+        <p class="types__hint">
+          Gdyby wylosować 10 zadań z tematu, tyle punktów byłoby za każde z nich.
+        </p>
+        <ul class="ten">
+          <li v-for="row in perTask" :key="row.name">
+            <span class="ten__name">{{ row.name }}</span>
+            <span class="ten__average">średnio {{ decimal.format(row.average) }} pkt</span>
+            <span class="ten__tasks" role="img" :aria-label="`punkty: ${row.ten.join(', ')}`">
+              <span
+                v-for="(points, index) in row.ten"
+                :key="index"
+                class="ten__task"
+                :style="taskColor(points, highestPoints)"
+              >
+                {{ points }}
+              </span>
+            </span>
           </li>
         </ul>
       </article>
@@ -244,6 +269,55 @@ const perTaskMax = computed(() => Math.max(1, ...perTask.value.map((row) => row.
 
 .sides__number--open {
   text-align: right;
+}
+
+.types__card--wide {
+  grid-column: 1 / -1;
+}
+
+.ten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.875rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ten li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: end;
+  align-items: end;
+  gap: 0.3rem 0.75rem;
+}
+
+.ten__name {
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.ten__average {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ten__tasks {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.25rem;
+}
+
+.ten__task {
+  height: 1.75rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.75rem;
+  text-align: center;
 }
 
 .types__swatch {

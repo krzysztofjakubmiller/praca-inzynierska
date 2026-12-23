@@ -35,6 +35,31 @@ export function pointsPerSheet(tasks: AnalysisTask[], topicId: number, fullPoint
     : 0
 }
 
+// Dziesięć zadań oddających zwykły rozkład punktów w temacie: z listy ułożonej od najdroższych
+// bierze się dziesięć miejsc w równych odstępach.
+export function tenTasks(tasks: AnalysisTask[]) {
+  const points = tasks.map((task) => task.points).sort((a, b) => b - a)
+  return Array.from(
+    { length: 10 },
+    (_, index) => points[Math.floor(((index + 0.5) * points.length) / 10)]!,
+  )
+}
+
+// Im więcej punktów, tym mocniejszy kolor egzaminu. Środek skali jest pominięty, bo ani ciemny,
+// ani biały tekst nie byłby na nim czytelny.
+export function taskColor(points: number, highest: number) {
+  const share = highest > 1 ? (points - 1) / (highest - 1) : 0
+  return share > 0.5
+    ? {
+        background: `color-mix(in srgb, color-mix(in srgb, var(--accent) 75%, black) ${Math.round(64 + share * 36)}%, var(--surface))`,
+        color: 'white',
+      }
+    : {
+        background: `color-mix(in srgb, var(--accent) ${Math.round(14 + share * 48)}%, var(--surface))`,
+        color: 'var(--ink)',
+      }
+}
+
 export interface Sheet {
   key: string
   kind: string

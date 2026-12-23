@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import TaskTypes from '@/components/analysis/TaskTypes.vue'
 import TopicChanges from '@/components/analysis/TopicChanges.vue'
+import TopicMap from '@/components/analysis/TopicMap.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import {
@@ -232,6 +233,15 @@ function toggle<T>(set: Set<T>, value: T) {
                 <span class="ranking__points">{{ topic.points }} pkt</span>
               </li>
             </ol>
+          </section>
+
+          <section class="analysis__card" aria-labelledby="map-title">
+            <h2 id="map-title" class="analysis__card-title">Arkusz pokrojony na tematy</h2>
+            <p class="analysis__card-note">
+              Cały prostokąt to wszystkie punkty w arkuszu. Większe pole to więcej punktów,
+              mocniejszy kolor to droższe zadania.
+            </p>
+            <TopicMap :ranking="ranking" :full-points="analysis.params.full_points" />
           </section>
 
           <section class="analysis__card" aria-labelledby="heatmap-title">
