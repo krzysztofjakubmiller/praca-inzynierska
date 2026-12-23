@@ -32,6 +32,7 @@ export interface Homework {
   sheet: SheetSummary | null
   tasks: { id: number; number: string; done: boolean; correct: boolean }[]
   done: number
+  /** null także u ucznia przy nieoddanym arkuszu, żeby nie zdradzać wyniku. */
   correct: number | null
   total: number | null
   finished: boolean
@@ -152,7 +153,7 @@ export function progressText(work: Homework): string {
     work.done > total
       ? `${work.done} ${plural(work.done, TASK_FORMS)}`
       : `${work.done} z ${total} ${total === 1 ? 'zadania' : 'zadań'}`
-  const text = work.done ? `${tasks}, ${work.correct} dobrze` : tasks
+  const text = work.done && work.correct !== null ? `${tasks}, ${work.correct} dobrze` : tasks
   return work.kind === 'arkusz' ? `W trakcie: ${text}` : text
 }
 

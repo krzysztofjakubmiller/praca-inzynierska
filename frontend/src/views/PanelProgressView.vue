@@ -75,8 +75,8 @@ function given(task: SolvedTask): string {
     <section class="panel__card">
       <h2>Zaczęte arkusze ({{ started.length }})</h2>
       <p>
-        Widać zadania, przy których uczeń kliknął „Sprawdź odpowiedź”. Pozostałe odpowiedzi
-        pojawią się po oddaniu arkusza.
+        Odpowiedzi zapisują się, gdy uczeń sprawdzi zadanie, przejdzie do innego albo wyjdzie
+        z arkusza.
       </p>
       <ul v-if="started.length" class="progress">
         <li v-for="sheet in started" :key="sheet.id" class="progress__item">
@@ -85,8 +85,8 @@ function given(task: SolvedTask): string {
           </button>
           <span>{{ sheet.student }}</span>
           <span>
-            Sprawdzone {{ sheet.checked }} z {{ sheet.tasks }} zadań ·
-            {{ sheet.points }}/{{ sheet.checked_points }} pkt
+            Zrobione {{ sheet.done }} z {{ sheet.tasks }} zadań ·
+            {{ sheet.points }}/{{ sheet.done_points }} pkt
           </span>
           <span class="progress__when">
             Zaczęty {{ when(sheet.started_at) }}, ostatnie zadanie {{ when(sheet.last_at) }}
@@ -109,7 +109,11 @@ function given(task: SolvedTask): string {
     <section v-if="solved" ref="details" class="panel__card">
       <h2>{{ solved.title }} ({{ solved.tasks.length }})</h2>
       <ul v-if="solved.tasks.length" class="progress">
-        <li v-for="task in solved.tasks" :key="task.id" class="progress__item">
+        <li
+          v-for="task in solved.tasks"
+          :key="`${task.task_id} ${task.solved_at}`"
+          class="progress__item"
+        >
           <span class="progress__head">
             <RouterLink :to="{ name: 'panel-task', params: { id: task.task_id } }">
               {{ sheetTitle(task) }}, zad. {{ taskNumber(task) }}

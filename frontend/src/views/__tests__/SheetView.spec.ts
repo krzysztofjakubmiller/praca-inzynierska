@@ -4,7 +4,12 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetView from '../SheetView.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
 import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
-import { loadProgress, saveProgress, startProgress, type Sheet } from '@/sheets'
+import {
+  loadProgress,
+  saveProgress,
+  startProgress,
+  type Sheet,
+} from '@/sheets'
 
 const EXAM = 'matura-podstawowa'
 const KEY = 'zestaw-2-dom'
@@ -48,6 +53,7 @@ const sheet: Sheet = {
 }
 
 let sent: { url: string; body: unknown }[]
+let saved: unknown[]
 let unfinished: unknown
 
 function answer(body: unknown) {
@@ -76,6 +82,7 @@ async function open(key = KEY) {
 beforeEach(() => {
   localStorage.clear()
   sent = []
+  saved = []
   unfinished = null
   vi.stubGlobal('scrollTo', vi.fn<typeof window.scrollTo>())
   vi.stubGlobal(
@@ -86,6 +93,10 @@ beforeEach(() => {
       }
       if (!options?.body) return answer(String(url).endsWith('/rozpoczete') ? unfinished : sheet)
       const body = JSON.parse(options.body as string)
+      if (String(url).endsWith('/odpowiedzi')) {
+        saved.push(body)
+        return answer({ attempt_id: 9 })
+      }
       sent.push({ url: String(url), body })
       const open = body.answer.task_id === 2
       return answer({
@@ -226,7 +237,7 @@ it('bez zapisu w przeglądarce wczytuje rozpoczęty arkusz z serwera', async () 
     ],
   }
   const { view, button } = await open()
-  expect(view.text()).toContain('1 z 2 zadań sprawdzonych, ostatnie 19 grudnia 2026.')
+  expect(view.text()).toContain('Zrobione zadania: 1 z 2, ostatnio 19 grudnia 2026.')
 
   await button('Dokończ')!.trigger('click')
   expect(view.find('.sheet__clock').text()).toContain('2:59:00')
@@ -234,6 +245,47 @@ it('bez zapisu w przeglądarce wczytuje rozpoczęty arkusz z serwera', async () 
   await view.findAll('.sheet__number')[0]!.trigger('click')
   expect(view.text()).toContain('Źle. Poprawna odpowiedź: B')
   expect(loadProgress(EXAM, KEY)!.attemptId).toBe(9)
+})
+
+it('zaznaczona odpowiedź wraca z serwera do zmiany', async () => {
+  unfinished = {
+    attempt_id: 9,
+    started_at: '2026-12-19T10:00:00Z',
+    last_at: '2026-12-19T12:00:00Z',
+    solutions: [
+      { task_id: 1, answer: 'A', answers: null, seconds: 60, checked: null },
+      { task_id: 2, answer: null, answers: [], seconds: 30, checked: null },
+    ],
+  }
+  const { view, button } = await open()
+  expect(view.text()).toContain('Zrobione zadania: 1 z 2')
+
+  await button('Dokończ')!.trigger('click')
+  expect(view.find('.sheet__clock').text()).toContain('2:58:30')
+  await button('Poprzednie')!.trigger('click')
+  expect(view.findAll('.sheet-task__choice')[1]!.attributes('disabled')).toBeUndefined()
+  expect(button('Sprawdź odpowiedź')!.attributes('disabled')).toBeUndefined()
+})
+
+it('zaznaczone odpowiedzi zapisuje na serwerze przy zmianie zadania i przy wyjściu', async () => {
+  const { view, button } = await open()
+  await button('Zacznij arkusz')!.trigger('click')
+  await button('Następne')!.trigger('click')
+  await flushPromises()
+  expect(saved).toEqual([])
+
+  await button('Poprzednie')!.trigger('click')
+  await view.findAll('.sheet-task__choice')[0]!.trigger('click')
+  await button('Następne')!.trigger('click')
+  await flushPromises()
+  expect(saved).toHaveLength(1)
+  expect(saved[0]).toMatchObject({ answers: [{ task_id: 1, answer: 'A' }, { task_id: 2 }] })
+  expect(loadProgress(EXAM, KEY)!.attemptId).toBe(9)
+
+  view.unmount()
+  expect(saved).toHaveLength(2)
+  expect(saved[1]).toMatchObject({ attempt_id: 9 })
+  expect(sent).toEqual([])
 })
 
 describe('zostawiony arkusz', () => {
@@ -272,6 +324,8 @@ describe('zostawiony arkusz', () => {
     expect(view.find('.sheet__clock').text()).toContain('2:55:00')
     await button('Dolicz, liczę na kartce')!.trigger('click')
     expect(view.find('.sheet__clock').text()).toContain('2:15:00')
+    await button('Następne')!.trigger('click')
+    expect(loadProgress(EXAM, KEY)!.given[1]!.seconds).toBe(45 * 60)
     view.unmount()
   })
 })

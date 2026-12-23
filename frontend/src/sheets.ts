@@ -155,24 +155,25 @@ export interface SheetProgress {
   /** Od kiedy liczy się czas bieżącego zadania. */
   enteredAt: number
   given: Record<number, SheetGiven>
-  /** Podejście na serwerze, które powstaje przy pierwszym sprawdzonym zadaniu. */
+  /** Podejście na serwerze, które powstaje przy pierwszym zapisie odpowiedzi. */
   attemptId?: number
   /** Kiedy ostatnio zapisano stan, czyli ostatnia zmiana odpowiedzi albo zadania. */
   savedAt?: number
 }
 
-/** Nieoddane podejście z serwera: tylko sprawdzone zadania. */
+/** Nieoddane podejście z serwera, razem z zadaniami bez odpowiedzi, przy których uczeń był. */
 export interface UnfinishedAttempt {
   attempt_id: number
   started_at: string
-  /** Kiedy sprawdzono ostatnie zadanie. */
+  /** Kiedy ostatnio sprawdzono zadanie albo zapisano odpowiedzi. */
   last_at: string
   solutions: {
     task_id: number
     answer: string | null
     answers: string[] | null
     seconds: number
-    checked: CheckedTask
+    /** null, dopóki uczeń nie sprawdził odpowiedzi; wtedy może ją jeszcze zmienić. */
+    checked: CheckedTask | null
   }[]
 }
 
@@ -316,10 +317,8 @@ export function elapsedSeconds(progress: SheetProgress, now: number): number {
 // Czas od wejścia do zadania trafia do tego zadania. Wołane przy przejściu do innego zadania,
 // przy pauzie i przy oddaniu arkusza.
 function closeTask(progress: SheetProgress, tasks: PracticeTask[], now: number) {
-  const task = tasks[progress.current]
-  if (task && progress.pausedAt === null) {
-    progress.given[task.id]!.seconds += (now - progress.enteredAt) / 1000
-  }
+  if (progress.pausedAt !== null) return
+  progress.given[tasks[progress.current]!.id]!.seconds += (now - progress.enteredAt) / 1000
   progress.enteredAt = now
 }
 
@@ -359,8 +358,8 @@ export function countPause(progress: SheetProgress) {
 }
 
 /**
- * Postęp odtworzony z serwera, z zegarem zatrzymanym na ostatnim sprawdzonym zadaniu. Serwer nie
- * zna przerw, więc czasem arkusza jest suma czasów sprawdzonych zadań.
+ * Postęp odtworzony z serwera, z zegarem zatrzymanym w chwili ostatniego zapisu. Czasem arkusza
+ * jest suma czasów zadań, więc przerwy się nie liczą.
  */
 export function restoreProgress(
   tasks: PracticeTask[],
@@ -378,10 +377,10 @@ export function restoreProgress(
       answers,
       readable: answers.map((answer) => (answer ? true : null)),
       seconds: solution.seconds,
-      checked: solution.checked,
+      checked: solution.checked ?? undefined,
     }
   }
-  const next = tasks.findIndex((task) => !progress.given[task.id]!.checked)
+  const next = tasks.findIndex((task) => !isDone(task, progress.given[task.id]!))
   progress.current = Math.max(next, 0)
   return progress
 }
@@ -435,6 +434,10 @@ function answerBody(task: PracticeTask, given: SheetGiven) {
       ? { answers: given.answers.map((answer, i) => (given.readable[i] ? answer.trim() : '')) }
       : { answer: given.answer }),
   }
+}
+
+export function doneCount(tasks: PracticeTask[], progress: SheetProgress): number {
+  return tasks.filter((task) => isDone(task, progress.given[task.id]!)).length
 }
 
 export function handInBody(sheet: Sheet, progress: SheetProgress, now: number) {
@@ -549,10 +552,10 @@ export function dropProgress(exam: string, key: string) {
 // Bez send to zwykłe GET.
 async function request<T>(
   path: string,
-  send?: { method: 'POST' | 'PUT' | 'DELETE'; body?: object },
+  send?: { method: 'POST' | 'PUT' | 'DELETE'; body?: object; keepalive?: boolean },
 ): Promise<T> {
   const response = await fetch(`${API_URL}/api/sheets${path}`, {
-    ...(send && { method: send.method, body: JSON.stringify(send.body) }),
+    ...(send && { ...send, body: JSON.stringify(send.body) }),
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   })
@@ -598,6 +601,25 @@ export function loadSheet(exam: string, key: string): Promise<Sheet> {
 
 export function loadUnfinished(exam: string, key: string): Promise<UnfinishedAttempt | null> {
   return request(`/${exam}/${key}/rozpoczete`)
+}
+
+/** Zapisuje na serwerze odpowiedzi z arkusza w trakcie, także niesprawdzone. */
+export async function saveAnswers(
+  exam: string,
+  key: string,
+  sheet: Sheet,
+  progress: SheetProgress,
+  now: number,
+) {
+  // Przy pustym arkuszu nie ma czego zapisywać, chyba że uczeń skasował jedyną odpowiedź.
+  if (!progress.attemptId && !doneCount(sheet.tasks, progress)) return
+  const { attempt_id } = await request<{ attempt_id: number }>(`/${exam}/${key}/odpowiedzi`, {
+    method: 'PUT',
+    body: handInBody(sheet, progress, now),
+    // Zapis przy zamykaniu strony musi dojść do serwera, choć strony już nie ma.
+    keepalive: true,
+  })
+  progress.attemptId = attempt_id
 }
 
 export function handIn(

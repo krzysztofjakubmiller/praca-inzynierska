@@ -13,6 +13,7 @@ import {
   checkedResult,
   checkTask,
   countPause,
+  doneCount,
   dropProgress,
   elapsedSeconds,
   formatTime,
@@ -31,6 +32,7 @@ import {
   planLead,
   restoreProgress,
   resume,
+  saveAnswers,
   saveProgress,
   sheetNumbers,
   sheetsPage,
@@ -134,6 +136,12 @@ const unanswered = computed(() =>
     : [],
 )
 
+const startedCount = computed(() => {
+  if (!sheet.value || !unfinished.value) return 0
+  const { tasks } = sheet.value
+  return doneCount(tasks, restoreProgress(tasks, unfinished.value))
+})
+
 async function load() {
   problem.value = ''
   offline.value = false
@@ -179,6 +187,7 @@ function checkIdle() {
   if (progress.value?.pausedAt !== null || Date.now() - movedAt < IDLE_MINUTES * 60_000) return
   pauseAt(progress.value, sheet.value!.tasks, movedAt)
   idle.value = true
+  keepAnswers()
 }
 
 // Najpierw sprawdzenie: po wybudzeniu komputera pierwszy ruch myszy ukryłby długą przerwę.
@@ -203,15 +212,25 @@ function start() {
   progress.value = startProgress(sheet.value!.tasks, Date.now())
 }
 
+async function keepAnswers() {
+  try {
+    await saveAnswers(props.exam, props.sheetKey, sheet.value!, progress.value!, Date.now())
+  } catch {
+    // Odpowiedzi są też w przeglądarce, a następny zapis albo oddanie wyśle wszystkie od nowa.
+  }
+}
+
 function go(index: number) {
   if (progress.value!.pausedAt !== null) goOn()
   openTask(progress.value!, sheet.value!.tasks, index, Date.now())
+  keepAnswers()
   confirming.value = false
   window.scrollTo(0, 0)
 }
 
 function stop() {
   pause(progress.value!, sheet.value!.tasks, Date.now())
+  keepAnswers()
 }
 
 // Wyjście ze strony zatrzymuje zegar, żeby czas poza arkuszem nie liczył się do zadania.
@@ -231,8 +250,6 @@ const unsent = computed(() =>
   ),
 )
 
-// Wspólna blokada z oddaniem arkusza: pierwsze sprawdzenie zakłada podejście na serwerze, więc
-// następne zapytanie musi poczekać na jego numer.
 const sheetCheck = useTemplateRef<InstanceType<typeof SheetCheck>>('sheetCheck')
 
 async function check(messages?: ChatMessage[]) {
@@ -370,8 +387,8 @@ onBeforeUnmount(() => {
           </p>
           <template v-if="unfinished">
             <p>
-              Masz rozpoczęty ten arkusz: {{ unfinished.solutions.length }} z
-              {{ sheet.tasks.length }} zadań sprawdzonych, ostatnie
+              Masz rozpoczęty ten arkusz. Zrobione zadania: {{ startedCount }} z
+              {{ sheet.tasks.length }}, ostatnio
               {{ new Date(unfinished.last_at).toLocaleDateString('pl-PL', { dateStyle: 'long' }) }}.
             </p>
             <div class="sheet__steps">

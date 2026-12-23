@@ -385,13 +385,12 @@ export interface SheetAttempt extends SheetOfStudent {
 export interface StartedSheet extends SheetOfStudent {
   started_at: string
   last_at: string
-  checked: number
-  checked_points: number
+  done: number
+  done_points: number
 }
 
 /** Jedno rozwiązane zadanie z historii ucznia. */
 export interface SolvedTask {
-  id: number
   solved_at: string
   mode: 'arkusz' | 'cwiczenie' | 'losowe' | 'powtorka'
   exam: string
