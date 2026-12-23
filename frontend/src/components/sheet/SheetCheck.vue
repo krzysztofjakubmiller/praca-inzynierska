@@ -7,6 +7,7 @@ import PhotoReread from '@/components/task/PhotoReread.vue'
 import type { Photo } from '@/photo'
 import {
   gradeChat,
+  openResult,
   Rejected,
   type ChatGrade,
   type ChatMessage,
@@ -111,12 +112,13 @@ defineExpose({ startAnswer: () => tutor.value?.startAnswer() })
         :class="correct ? 'sheet-check__result--right' : 'sheet-check__result--wrong'"
         role="status"
       >
-        <template v-if="correct">Dobrze</template>
-        <template v-else-if="isOpen">
-          {{ checked.points }} z {{ checked.max_points }} pkt<template v-if="!isProof"
+        <template v-if="isOpen">
+          {{ openResult(checked.points, checked.max_points)
+          }}<template v-if="!correct && !isProof"
             >. Poprawny wynik: <MathText :text="key"
           /></template>
         </template>
+        <template v-else-if="correct">Dobrze</template>
         <template v-else>Źle. Poprawna odpowiedź: {{ key }}</template>
       </p>
       <p v-if="checked.explanation" class="scroll-wide">Konduktor: <MathText :text="checked.explanation" /></p>

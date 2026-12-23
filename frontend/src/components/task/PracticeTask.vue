@@ -19,6 +19,7 @@ import {
   checkSolution,
   gradeChat,
   isShortContent,
+  openResult,
   RATINGS,
   canRate,
   rateSolution,
@@ -371,12 +372,13 @@ const keyText = computed(() => {
           <template v-if="gaveUp">
             Bez odpowiedzi, 0 pkt. Zadanie wraca w powtórkach jako bardzo trudne.
           </template>
-          <template v-else-if="correct">Dobrze</template>
           <template v-else-if="isOpen">
-            {{ checked.points }} z {{ checked.max_points }} pkt<template v-if="!isProof"
+            {{ openResult(checked.points, checked.max_points)
+            }}<template v-if="!correct && !isProof"
               >. Poprawny wynik: <MathText :text="checked.answer"
             /></template>
           </template>
+          <template v-else-if="correct">Dobrze</template>
           <template v-else>Źle. Poprawna odpowiedź: {{ keyText }}</template>
         </p>
         <p v-if="graded" class="scroll-wide">Konduktor: <MathText :text="graded.explanation" /></p>

@@ -292,7 +292,7 @@ describe('PracticeTask', () => {
 
     expect(sentBody(fetch, 0)).toEqual({ kind: 'liczba', text: '4' })
     expect(sentBody(fetch, 1)).toEqual({ mode: 'cwiczenie', answers: ['4'] })
-    expect(wrapper.find('.practice-task__result').text()).toContain('0 z 2 pkt. Poprawny wynik:')
+    expect(wrapper.find('.practice-task__result').text()).toContain('Źle 0/2 pkt. Poprawny wynik:')
     expect(wrapper.text()).toContain('Pokaż Konduktorowi rozwiązanie, a dostaniesz punkty')
     expect(wrapper.find('math-field').attributes('disabled')).toBeDefined()
     expect(button(wrapper, 'Łatwe').attributes('disabled')).toBeDefined()
@@ -373,7 +373,7 @@ describe('PracticeTask', () => {
       photo_answer: true,
       ...photo.picture,
     })
-    expect(wrapper.find('.practice-task__result').text()).toContain('1 z 2 pkt')
+    expect(wrapper.find('.practice-task__result').text()).toBe('Częściowo dobrze 1/2 pkt')
     expect(wrapper.text()).toContain('Brakuje wniosku.')
     // Odpowiedzi ze zdjęcia nie da się już poprawić w rozmowie.
     expect(wrapper.text()).not.toContain('Pokaż Konduktorowi rozwiązanie, a dostaniesz punkty')
@@ -434,12 +434,12 @@ describe('PracticeTask', () => {
     await flushPromises()
 
     expect(sentBody(fetch, 1)).toEqual({ mode: 'arkusz', solution_id: 3, strong: true })
-    expect(wrapper.find('.practice-task__result').text()).toBe('Dobrze')
+    expect(wrapper.find('.practice-task__result').text()).toBe('Dobrze 2/2 pkt')
     expect(wrapper.text()).toContain('Wniosek jest dobry.')
     expect(wrapper.text()).not.toContain('Przeczytaj zdjęcie dokładniej')
   })
 
-  it('says only "Dobrze" when the open result is right', async () => {
+  it('shows the points without the key when the open result is right', async () => {
     vi.useFakeTimers()
     serverAnswers({ latex: '3' }, { id: 4, points: 2, max_points: 2, answer: '$x = 3$' })
     const task: Task = {
@@ -464,7 +464,7 @@ describe('PracticeTask', () => {
     await flushPromises()
     vi.useRealTimers()
 
-    expect(wrapper.find('.practice-task__result').text()).toBe('Dobrze')
+    expect(wrapper.find('.practice-task__result').text()).toBe('Dobrze 2/2 pkt')
     expect(wrapper.text()).not.toContain('Poprawny wynik')
   })
 

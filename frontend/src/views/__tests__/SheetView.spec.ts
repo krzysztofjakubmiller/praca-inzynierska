@@ -191,7 +191,7 @@ it('dowód oddaje się zdjęciem, a ocena konduktora jest ostateczna', async () 
   await flushPromises()
 
   expect(sent[0]!.body).toMatchObject({ attempt_id: 9, answer: { task_id: 2 }, ...photo.picture })
-  expect(view.text()).toContain('1 z 2 pkt')
+  expect(view.text()).toContain('Częściowo dobrze 1/2 pkt')
   expect(view.html()).toContain('Brakuje wniosku.')
   expect(view.getComponent(AiTutor).props('grading')).toBeNull()
   expect(view.findAll('.sheet__number')[1]!.attributes('title')).toBe('częściowo dobrze')

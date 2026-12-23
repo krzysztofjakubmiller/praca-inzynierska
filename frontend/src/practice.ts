@@ -18,6 +18,12 @@ export const RATINGS: { rating: Rating; name: string; shape: Difficulty }[] = [
   { rating: 'bardzo-trudny', name: 'Bardzo trudne', shape: 3 },
 ]
 
+/** Wynik zadania otwartego, np. „Częściowo dobrze 1/2 pkt”. */
+export function openResult(points: number, maxPoints: number): string {
+  const word = points === maxPoints ? 'Dobrze' : points ? 'Częściowo dobrze' : 'Źle'
+  return `${word} ${points}/${maxPoints} pkt`
+}
+
 /** Zadanie z połową punktów albo mniej ma szybko wrócić, więc nie może być „Średnie”. */
 export function canRate(rating: Rating, points: number, maxPoints: number) {
   if (rating === 'latwy') return points === maxPoints
