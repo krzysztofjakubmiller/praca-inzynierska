@@ -52,13 +52,8 @@ function addFormula() {
   focusRow(formula.id)
 }
 
-// Pusty wzór znika, gdy uczeń przejdzie do tekstu, a teksty nad nim i pod nim łączą się
-// w jeden wiersz. Tylko wtedy: MathLive przy pokazywaniu klawiatury sam przestawia fokus
-// w środku pola i usunięcie pola w tym momencie psuło klawiaturę.
-function leaveFormula(row: Row, event: FocusEvent) {
-  const next = event.relatedTarget
-  if (row.value.trim() || !(next instanceof HTMLTextAreaElement)) return
-  if (!root.value?.contains(next)) return
+// Teksty nad usuniętym wzorem i pod nim łączą się w jeden wiersz.
+function removeFormula(row: Row) {
   const index = rows.value.indexOf(row)
   const before = rows.value[index - 1]
   const after = rows.value[index + 1]
@@ -68,6 +63,14 @@ function leaveFormula(row: Row, event: FocusEvent) {
   } else {
     rows.value.splice(index, 1)
   }
+}
+
+// Pusty wzór sam znika, gdy uczeń przejdzie do tekstu. Tylko wtedy: MathLive przy pokazywaniu
+// klawiatury sam przestawia fokus w środku pola i usunięcie pola w tym momencie psuło klawiaturę.
+function leaveFormula(row: Row, event: FocusEvent) {
+  const next = event.relatedTarget
+  if (row.value.trim() || !(next instanceof HTMLTextAreaElement)) return
+  if (root.value?.contains(next)) removeFormula(row)
 }
 
 // Wartość pola czyści się, żeby to samo zdjęcie dało się wybrać jeszcze raz.
@@ -92,18 +95,28 @@ function pick(event: Event) {
           :placeholder="rows.length === 1 ? placeholder : ''"
           :aria-label="rows.length === 1 ? placeholder : `Wiersz ${index + 1}: tekst`"
         />
-        <math-field
-          v-else-if="ready"
-          :data-row="row.id"
-          class="chat-editor__formula"
-          math-virtual-keyboard-policy="auto"
-          :menuItems.prop="[]"
-          :aria-label="`Wiersz ${index + 1}: wzór`"
-          :value="row.value"
-          @input="row.value = ($event.target as HTMLInputElement).value"
-          @focusout="leaveFormula(row, $event)"
-          @keydown.enter.prevent="focusRow(rows[index + 1]?.id)"
-        />
+        <div v-else-if="ready" class="chat-editor__formula">
+          <math-field
+            :data-row="row.id"
+            class="chat-editor__field"
+            math-virtual-keyboard-policy="auto"
+            :menuItems.prop="[]"
+            :aria-label="`Wiersz ${index + 1}: wzór`"
+            :value="row.value"
+            @input="row.value = ($event.target as HTMLInputElement).value"
+            @focusout="leaveFormula(row, $event)"
+            @keydown.enter.prevent="focusRow(rows[index + 1]?.id)"
+          />
+          <button
+            type="button"
+            class="chat-editor__tool"
+            title="Usuń wzór"
+            :aria-label="`Usuń wzór z wiersza ${index + 1}`"
+            @click="removeFormula(row)"
+          >
+            <AppIcon name="close" />
+          </button>
+        </div>
       </template>
     </div>
     <div class="chat-editor__tools">
@@ -168,11 +181,19 @@ function pick(event: Event) {
 }
 
 .chat-editor__formula {
-  width: 100%;
-  min-width: 0;
-  padding: 0.25rem 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-block: 0.125rem;
   border-radius: 0.5rem;
   background: var(--track);
+}
+
+.chat-editor__field {
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: transparent;
   color: var(--ink);
   font-size: 1.25rem;
   outline: none;
@@ -181,8 +202,8 @@ function pick(event: Event) {
 /* Menu MathLive (macierze, kolory, tryby) nie jest potrzebne do matury, a na telefonie łatwo
    je otworzyć zamiast pisać; puste menuItems wyłącza je też przy długim przytrzymaniu.
    Ikona klawiatury też jest zbędna, bo klawiatura wzorów otwiera się po stuknięciu w pole. */
-.chat-editor__formula::part(menu-toggle),
-.chat-editor__formula::part(virtual-keyboard-toggle) {
+.chat-editor__field::part(menu-toggle),
+.chat-editor__field::part(virtual-keyboard-toggle) {
   display: none;
 }
 

@@ -139,16 +139,17 @@ export function addHideButton() {
 }
 
 // Dotknięcie strony poza polem i klawiaturą kończy wpisywanie, jak przy zwykłej klawiaturze.
-function closeOnOutsideTap(event: PointerEvent) {
+// Przy przycisku klawiatura czeka na kliknięcie: schowana od razu zmniejsza okno, przycisk
+// ucieka spod palca i kliknięcie przepada. Dlatego pole nie traci też fokusu przy mousedown.
+export function closeOnOutsideTap(event: Event) {
   if (!window.mathVirtualKeyboard.visible) return
-  const inside = event
-    .composedPath()
-    .some(
-      (node) =>
-        node instanceof Element &&
-        (node.tagName === 'MATH-FIELD' || node.classList.contains('ML__keyboard')),
-    )
-  if (!inside) closeKeyboard()
+  const path = event.composedPath().filter((node) => node instanceof Element)
+  if (path.some((node) => node.matches('math-field, .ML__keyboard'))) return
+  if (event.type !== 'click' && path.some((node) => node.matches('button, label, a'))) {
+    if (event.type === 'mousedown') event.preventDefault()
+    return
+  }
+  closeKeyboard()
 }
 
 // MathLive ładuje się dopiero przy pierwszym edytorze równań, żeby nie spowalniać reszty stron.
@@ -159,7 +160,9 @@ export async function loadMathLive(): Promise<void> {
     MathfieldElement.soundsDirectory = null
     window.mathVirtualKeyboard.addEventListener('geometrychange', makeRoom)
     window.mathVirtualKeyboard.addEventListener('virtual-keyboard-toggle', addHideButton)
-    document.addEventListener('pointerdown', closeOnOutsideTap, true)
+    for (const type of ['pointerdown', 'mousedown', 'click']) {
+      document.addEventListener(type, closeOnOutsideTap, true)
+    }
   })
   await loading
   window.mathVirtualKeyboard.layouts = examLayouts()
