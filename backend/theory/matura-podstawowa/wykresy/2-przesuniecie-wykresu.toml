@@ -64,6 +64,15 @@ steps = [
   'Przesuwam o wektor $[4; 1]$: $(0+4; 0+1)$.',
 ]
 
+[exercises.example]
+task = 'Wykres funkcji $y=x^2$ przesunięto o $3$ w lewo i o $2$ w dół. Podaj współrzędne wierzchołka nowej paraboli.'
+steps = [
+  'Wierzchołek $y=x^2$ leży w punkcie $(0; 0)$ i przesuwa się razem z całym wykresem.',
+  'Ruch w lewo zmniejsza pierwszą współrzędną: $0-3=-3$.',
+  'Ruch w dół zmniejsza drugą współrzędną: $0-2=-2$.',
+]
+answer = '$(-3; -2)$'
+
 [[exercises]]
 title = "Punkt po przesunięciu"
 content = 'Wykres funkcji $f$ przechodzi przez punkt $(2; -1)$. Przez jaki punkt przechodzi wykres $y=f(x-3)$?'
@@ -75,6 +84,17 @@ steps = [
   '$(2+3; -1)$',
 ]
 
+[exercises.example]
+task = 'Wykres funkcji $f$ przechodzi przez punkt $(1; 5)$. Przez jaki punkt przechodzi wykres $y={f(x-6)}$?'
+steps = [
+  'Punkt $(1; 5)$ znaczy, że $f(1)=5$. Funkcja daje $5$, gdy w nawiasie stoi $1$.',
+  'W nowym wzorze w nawiasie stoi $x-6$, więc musi być $x-6=1$.',
+  'Przenosimy $-6$ na prawo i zmieniamy znak: $x=1+6=7$.',
+  'Do $f$ nic nie dodano, więc wysokość się nie zmienia: $y=5$.',
+  'Wykres poszedł o $6$ w prawo. Minus w nawiasie przesuwa w prawo.',
+]
+answer = '$(7; 5)$'
+
 [[exercises]]
 title = "Wektor ze wzoru"
 content = 'Wykres $y=x^2$ przesunięto i powstał wykres $y=(x+2)^2-5$. O jaki wektor go przesunięto? Zapisz go w nawiasie okrągłym: $(p; q)$.'
@@ -85,6 +105,16 @@ steps = [
   '$q=-5$, wektor $[-2; -5]$.',
 ]
 
+[exercises.example]
+task = 'Wykres $y=x^2$ przesunięto i powstał wykres $y={(x+4)^2}-1$. O jaki wektor go przesunięto? Zapisz go w nawiasie okrągłym: $(p; q)$.'
+steps = [
+  'Wykres przesunięty o $(p; q)$ ma wzór $y={(x-p)^2}+q$.',
+  'W nawiasie wzór ma minus, a my mamy plus. Zapisujemy $x+4={x-(-4)}$, więc $p=-4$.',
+  'Za nawiasem stoi $-1$, więc $q=-1$.',
+  'Sprawdzamy: wierzchołek jest tam, gdzie nawias jest zerem, czyli dla $x=-4$. Wtedy $y=-1$, zgadza się.',
+]
+answer = '$(-4; -1)$'
+
 [[exercises]]
 title = "Miejsca zerowe po przesunięciu"
 content = 'Funkcja $f$ ma miejsca zerowe $-1$ i $3$. Podaj miejsca zerowe funkcji $g(x)=f(x+1)$.'
@@ -94,6 +124,17 @@ steps = [
   '$x+1$: wykres idzie o $1$ w lewo.',
   'Miejsca zerowe też przesuwają się o $1$ w lewo: $-2$ i $2$.',
 ]
+
+[exercises.example]
+task = 'Funkcja $f$ ma miejsca zerowe $-5$ i $2$. Podaj miejsca zerowe funkcji $g(x)={f(x+3)}$.'
+steps = [
+  'Funkcja $f$ daje zero, gdy w nawiasie stoi $-5$ albo $2$.',
+  'W funkcji $g$ w nawiasie stoi $x+3$.',
+  'Pierwszy przypadek: $x+3=-5$, więc $x=-5-3=-8$.',
+  'Drugi przypadek: $x+3=2$, więc $x=2-3=-1$.',
+  'Oba miejsca zerowe przesunęły się o $3$ w lewo. Plus w nawiasie przesuwa w lewo.',
+]
+answer = '$x=-8$, $x=-1$'
 
 [[practice]]
 title = "Przesunięcie zapisane wzorem"

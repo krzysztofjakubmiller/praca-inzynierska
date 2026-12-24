@@ -47,6 +47,18 @@ steps = [
   '$p=6$, $f(6)=36$.',
 ]
 
+[exercises.example]
+task = 'Dwie liczby mają sumę $14$. Mnożymy je przez siebie. Jaki największy wynik może wyjść?'
+steps = [
+  'Pierwszą liczbę nazywamy $x$. Razem mają $14$, więc druga to $14-x$.',
+  'Zapisujemy wynik mnożenia: $f(x)={x(14-x)}$.',
+  'Opuszczamy nawias i ustawiamy od $x^2$: $f(x)=-x^2+14x$.',
+  'Przy $x^2$ stoi $a=-1$, więc parabola jest smutna i ma najwyższy punkt w wierzchołku.',
+  '$p=\dfrac{-b}{2a}$, gdzie $a=-1$, $b=14$: $p=\dfrac{-14}{-2}=7$.',
+  'Pierwsza liczba to $7$, druga to $14-7=7$. Mnożymy: ${7\cdot7}=49$.',
+]
+answer = '$49$'
+
 [[exercises]]
 title = "Największe pole przy ścianie"
 content = 'Mamy $40$ m płotu. Grodzimy nim prostokątny wybieg przy ścianie budynku, więc płot stoi tylko z trzech stron. Ile m$^2$ może mieć największy taki wybieg?'
@@ -59,6 +71,19 @@ steps = [
   '$P(10)=10\cdot20=200$',
 ]
 
+[exercises.example]
+task = 'Mamy $60$ m płotu. Grodzimy nim prostokątny wybieg przy ścianie budynku, więc płot stoi tylko z trzech stron. Ile m$^2$ może mieć największy taki wybieg?'
+steps = [
+  'Dwa boki odchodzą od ściany. Są równe, więc każdy nazywamy $x$. Razem zużyją $2x$ metrów płotu.',
+  'Na trzeci bok, równoległy do ściany, zostaje $60-2x$.',
+  'Pole to bok razy bok: $P(x)={x(60-2x)}$.',
+  'Opuszczamy nawias i ustawiamy od $x^2$: $P(x)=-2x^2+60x$.',
+  'Przy $x^2$ stoi $a=-2$, więc parabola jest smutna i ma najwyższy punkt w wierzchołku.',
+  '$p=\dfrac{-b}{2a}$, gdzie $a=-2$, $b=60$: $p=\dfrac{-60}{-4}=15$.',
+  'Boki to $15$ i $60-{2\cdot15}=30$. Pole: ${15\cdot30}=450$.',
+]
+answer = '$450$'
+
 [[exercises]]
 title = "Najmniejszy koszt"
 content = 'Koszt produkcji opisuje funkcja $f(x)=x^2-8x+20$. Dla jakiego $x$ koszt jest najmniejszy?'
@@ -69,6 +94,17 @@ steps = [
   '$p=\dfrac{8}{2}=4$',
 ]
 
+[exercises.example]
+task = 'Koszt produkcji opisuje funkcja $f(x)=x^2-10x+40$. Dla jakiego $x$ koszt jest najmniejszy?'
+steps = [
+  'To funkcja kwadratowa: $a=1$, $b=-10$, $c=40$.',
+  '$a > 0$, więc parabola jest uśmiechnięta i ma najniższy punkt w wierzchołku.',
+  'Pytają o $x$, więc liczymy pierwszą współrzędną wierzchołka: $p=\dfrac{-b}{2a}$.',
+  '$-b={-(-10)}=10$, a ${2a}={2\cdot1}=2$. Mamy $p=\dfrac{10}{2}=5$.',
+  'Uwaga, gdyby pytali o sam koszt, trzeba by jeszcze policzyć $f(5)$.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Najmniejszy iloczyn przy stałej różnicy"
 content = 'Jedna liczba jest o $6$ większa od drugiej. Mnożymy je przez siebie. Jaki najmniejszy wynik może wyjść?'
@@ -78,3 +114,14 @@ steps = [
   'Liczby $x$ i $x-6$, iloczyn $f(x)=x^2-6x$.',
   '$a>0$, minimum w $p=3$: $f(3)=9-18=-9$.',
 ]
+
+[exercises.example]
+task = 'Jedna liczba jest o $8$ większa od drugiej. Mnożymy je przez siebie. Jaki najmniejszy wynik może wyjść?'
+steps = [
+  'Większą liczbę nazywamy $x$. Druga jest o $8$ mniejsza, czyli $x-8$.',
+  'Zapisujemy wynik mnożenia: $f(x)={x(x-8)}=x^2-8x$.',
+  'Przy $x^2$ stoi $a=1$, więc parabola jest uśmiechnięta i ma najniższy punkt w wierzchołku.',
+  '$p=\dfrac{-b}{2a}$, gdzie $a=1$, $b=-8$: $p=\dfrac{8}{2}=4$.',
+  'Większa liczba to $4$, a mniejsza $4-8=-4$. Mnożymy: ${4\cdot(-4)}=-16$.',
+]
+answer = '$-16$'

@@ -92,6 +92,17 @@ steps = [
   '$x=\dfrac{-6}{-4}=\dfrac32$',
 ]
 
+[exercises.example]
+task = 'Podaj miejsce zerowe funkcji $f(x)=-6x+15$.'
+steps = [
+  'Miejsce zerowe to $x$, dla którego wychodzi zero: $-6x+15=0$.',
+  'Przenosimy $15$ na prawo i zmieniamy znak: $-6x=-15$.',
+  'Dzielimy przez $-6$: $x=\dfrac{-15}{-6}$.',
+  'Minus przez minus daje plus: $x=\dfrac{15}{6}$.',
+  'Skracamy przez $3$: $x=\dfrac52$.',
+]
+answer = '$x=\dfrac52$'
+
 [[exercises]]
 title = "Wzór z dwóch punktów"
 content = 'Prosta przechodzi przez punkty $(0; 4)$ i $(2; 0)$. Zapisz jej wzór w postaci $y=ax+b$.'
@@ -102,6 +113,18 @@ steps = [
   'Punkt $(0; 4)$ leży na osi $y$, więc od razu $b=4$.',
 ]
 
+[exercises.example]
+task = 'Prosta przechodzi przez punkty $(0; 6)$ i $(3; 0)$. Zapisz jej wzór w postaci $y=ax+b$.'
+steps = [
+  'Najpierw $a$. Wzór to $a=\dfrac{y_2-y_1}{x_2-x_1}$, czyli różnica igreków przez różnicę iksów.',
+  'Pierwszy punkt to $x_1=0$, $y_1=6$, a drugi to $x_2=3$, $y_2=0$.',
+  'Wstawiamy: $a=\dfrac{0-6}{3-0}=\dfrac{-6}{3}=-2$.',
+  'Teraz $b$. To miejsce, w którym prosta przecina oś $y$. Punkt $(0; 6)$ leży na tej osi, więc $b=6$.',
+  'Zapisujemy wzór: $y=-2x+6$.',
+  'Sprawdzamy drugi punkt: ${-2\cdot3}+6=0$, zgadza się.',
+]
+answer = '$y=-2x+6$'
+
 [[exercises]]
 title = "Prosta równoległa"
 content = 'Prosta jest równoległa do prostej $y=3x-1$ i przechodzi przez punkt $(1; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
@@ -111,6 +134,17 @@ steps = [
   'Równoległa, więc $a=3$.',
   '$5=3\cdot1+b$, więc $b=2$.',
 ]
+
+[exercises.example]
+task = 'Prosta jest równoległa do prostej $y=2x+3$ i przechodzi przez punkt $(4; 1)$. Zapisz jej wzór w postaci $y=ax+b$.'
+steps = [
+  'Proste równoległe są tak samo nachylone, więc mają takie samo $a$. Tu $a=2$.',
+  'Mamy już $y=2x+b$. Brakuje $b$.',
+  'Punkt $(4; 1)$ leży na prostej, więc wstawiamy $x=4$ i $y=1$: $1={2\cdot4}+b$.',
+  'Mnożymy: $1=8+b$.',
+  'Przenosimy $8$ na lewo i zmieniamy znak: $b=1-8=-7$.',
+]
+answer = '$y=2x-7$'
 
 [[exercises]]
 title = "Prosta prostopadła"
@@ -123,6 +157,17 @@ steps = [
   '$1=\dfrac12\cdot4+b$, czyli $1=2+b$, więc $b=-1$.',
 ]
 
+[exercises.example]
+task = 'Prosta jest prostopadła do prostej $y=-3x+1$ i przechodzi przez punkt $(6; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
+steps = [
+  'Dla prostych prostopadłych liczby przy $x$ pomnożone przez siebie dają $-1$: ${-3\cdot a}=-1$.',
+  'Dzielimy przez $-3$: $a=\dfrac{-1}{-3}=\dfrac13$.',
+  'Mamy już $y=\dfrac13x+b$. Wstawiamy punkt, czyli $x=6$ i $y=5$: $5={\dfrac13\cdot6}+b$.',
+  'Mnożymy: ${\dfrac13\cdot6}=\dfrac63=2$. Mamy $5=2+b$.',
+  'Przenosimy $2$ na lewo i zmieniamy znak: $b=5-2=3$.',
+]
+answer = '$y=\dfrac13x+3$'
+
 [[exercises]]
 title = "Kiedy funkcja maleje"
 content = 'Dla jakich $m$ funkcja $f(x)=(m-3)x+2$ jest malejąca? Zapisz odpowiedź jako przedział.'
@@ -132,6 +177,17 @@ steps = [
   'Funkcja maleje, gdy $a<0$: $m-3<0$.',
   '$m<3$',
 ]
+
+[exercises.example]
+task = 'Dla jakich $m$ funkcja $f(x)={(m-5)x}+1$ jest malejąca? Zapisz odpowiedź jako przedział.'
+steps = [
+  'Funkcja liniowa maleje, gdy liczba przy $x$ jest ujemna.',
+  'Liczba przy $x$ to cały nawias $m-5$, więc $m-5 < 0$.',
+  'Przenosimy $5$ na prawo i zmieniamy znak: $m < 5$.',
+  'To wszystkie liczby na lewo od $5$, czyli od $-\infty$ do $5$.',
+  'Samo $5$ nie pasuje, bo jest znak $<$. Dlatego przy $5$ jest nawias okrągły.',
+]
+answer = '$m\in(-\infty; 5)$'
 
 [[practice]]
 title = 'Czy punkt należy do wykresu'

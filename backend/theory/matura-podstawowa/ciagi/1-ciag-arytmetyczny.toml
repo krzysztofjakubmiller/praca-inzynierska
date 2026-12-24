@@ -59,6 +59,17 @@ steps = [
   '$4+95=99$',
 ]
 
+[exercises.example]
+task = 'Ciąg arytmetyczny ma $a_1=3$ i $r=4$. Oblicz $a_{15}$.'
+steps = [
+  '$a_1$ to pierwszy wyraz, a $r$ mówi, ile dodajemy, żeby dostać następny.',
+  'Od pierwszego do piętnastego wyrazu jest $15-1=14$ kroków.',
+  'Dlatego wzór to $a_n=a_1+{(n-1)\cdot r}$. Wstawiamy $n=15$: $a_{15}=3+{14\cdot4}$.',
+  'Najpierw mnożymy: ${14\cdot4}=56$.',
+  'Dodajemy: $3+56=59$.',
+]
+answer = '$59$'
+
 [[exercises]]
 title = "Różnica z dwóch wyrazów"
 content = 'W ciągu arytmetycznym $a_2=11$ i $a_6=3$. Oblicz różnicę $r$.'
@@ -68,6 +79,17 @@ steps = [
   '$a_1+r=11$ i $a_1+5r=3$.',
   'Odejmuję: $4r=-8$, więc $r=-2$.',
 ]
+
+[exercises.example]
+task = 'W ciągu arytmetycznym $a_2=5$ i $a_7=30$. Oblicz różnicę $r$.'
+steps = [
+  'Od drugiego do siódmego wyrazu jest $7-2=5$ kroków. W każdym dodajemy $r$.',
+  'Razem dodaliśmy więc $5r$: $a_7=a_2+5r$.',
+  'Wstawiamy liczby z zadania: $30=5+5r$.',
+  'Przenosimy $5$ na lewo i zmieniamy znak: $30-5=5r$, czyli $25=5r$.',
+  'Dzielimy przez $5$: $r=5$.',
+]
+answer = '$5$'
 
 [[exercises]]
 title = "Suma początkowych wyrazów"
@@ -79,6 +101,18 @@ steps = [
   '$S_{10}=\dfrac{3+39}{2}\cdot10=21\cdot10=210$',
 ]
 
+[exercises.example]
+task = 'Oblicz sumę pierwszych ośmiu wyrazów ciągu arytmetycznego $2, 5, 8, \ldots$'
+steps = [
+  'Pierwszy wyraz to $a_1=2$. Różnica to $r=5-2=3$.',
+  'Do wzoru na sumę potrzebny jest ostatni dodawany wyraz, czyli $a_8$.',
+  'Od pierwszego do ósmego jest $7$ kroków: $a_8=2+{7\cdot3}=2+21=23$.',
+  'Wzór na sumę: $S_n=\dfrac{a_1+a_n}{2}\cdot n$.',
+  'Wstawiamy $n=8$: $S_8=\dfrac{2+23}{2}\cdot8=\dfrac{25}{2}\cdot8$.',
+  'Skracamy $8$ z $2$: ${25\cdot4}=100$.',
+]
+answer = '$100$'
+
 [[exercises]]
 title = "Trzy wyrazy z $x$"
 content = 'Liczby $x-1$, $6$, $2x+1$ to trzy kolejne wyrazy ciągu arytmetycznego. Oblicz $x$.'
@@ -88,6 +122,19 @@ steps = [
   'Środkowy to średnia sąsiednich: $6=\dfrac{(x-1)+(2x+1)}{2}$.',
   '$12=3x$, więc $x=4$.',
 ]
+
+[exercises.example]
+task = 'Liczby $x+2$, $9$, $3x$ to trzy kolejne wyrazy ciągu arytmetycznego. Oblicz $x$.'
+steps = [
+  'W ciągu arytmetycznym środkowy wyraz to średnia sąsiednich, bo do obu ma tak samo daleko.',
+  'Zapisujemy to: $9=\dfrac{(x+2)+3x}{2}$.',
+  'Mnożymy obie strony przez $2$: $18=x+2+3x$.',
+  'Dodajemy $x$ do $3x$: $18=4x+2$.',
+  'Przenosimy $2$ na lewo i zmieniamy znak: $16=4x$.',
+  'Dzielimy przez $4$: $x=4$.',
+  'Sprawdzamy, wstawiając $x=4$: ${4+2}=6$, $9$, ${3\cdot4}=12$. Co krok o $3$ więcej, zgadza się.',
+]
+answer = '$x=4$'
 
 [[exercises]]
 title = "Numer wyrazu"
@@ -99,3 +146,14 @@ steps = [
   '$2+(n-1)\cdot3=50$, więc $(n-1)\cdot3=48$.',
   '$n-1=16$, więc $n=17$, a nie $16$.',
 ]
+
+[exercises.example]
+task = 'Ciąg arytmetyczny ma $a_1=5$ i $r=2$. Jeden z jego wyrazów to $43$. Który to wyraz? Podaj jego numer.'
+steps = [
+  'Numer wyrazu to $n$. Wstawiamy wszystko, co znamy, do wzoru $a_n=a_1+{(n-1)\cdot r}$: $43=5+{(n-1)\cdot2}$.',
+  'Przenosimy $5$ na lewo i zmieniamy znak: $38={(n-1)\cdot2}$.',
+  'Dzielimy przez $2$: $19=n-1$. To liczba kroków, a pytają o numer.',
+  'Przenosimy $1$ na lewo i zmieniamy znak: $n=20$.',
+  'Sprawdzamy: $a_{20}=5+{19\cdot2}=5+38=43$, zgadza się.',
+]
+answer = '$20$'

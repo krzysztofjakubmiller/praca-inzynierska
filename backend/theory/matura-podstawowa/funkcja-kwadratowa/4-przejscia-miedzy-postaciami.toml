@@ -102,6 +102,19 @@ steps = [
   '$(x+5)(x-3)$',
 ]
 
+[exercises.example]
+task = 'Zapisz $x^2+x-12$ w postaci iloczynowej, czyli jako dwa nawiasy pomnożone przez siebie.'
+steps = [
+  'Do postaci iloczynowej ${a(x-x_1)}{(x-x_2)}$ potrzebne są miejsca zerowe, więc liczymy deltę.',
+  '$a=1$, $b=1$, $c=-12$. $\Delta=b^2-4ac=1^2-{4\cdot1\cdot(-12)}=1+48=49$.',
+  '$\sqrt\Delta=\sqrt{49}=7$',
+  '$x_1=\dfrac{-b-\sqrt\Delta}{2a}=\dfrac{-1-7}{2}=\dfrac{-8}{2}=-4$',
+  '$x_2=\dfrac{-b+\sqrt\Delta}{2a}=\dfrac{-1+7}{2}=\dfrac62=3$',
+  'Wstawiamy do nawiasów. ${x-(-4)}=x+4$, więc mamy ${(x+4)}$ i ${(x-3)}$.',
+  'Przed nawiasami stoi $a=1$. Jedynki nie piszemy.',
+]
+answer = '$(x+4)(x-3)$'
+
 [[exercises]]
 title = "Z iloczynowej na ogólną"
 content = 'Zapisz $3(x-1)(x+4)$ w postaci ogólnej, czyli jako $ax^2+bx+c$. Ile wynosi $b$?'
@@ -112,12 +125,33 @@ steps = [
   '$3x^2+9x-12$, więc $b=9$.',
 ]
 
+[exercises.example]
+task = 'Zapisz ${2(x-3)}{(x+5)}$ w postaci ogólnej, czyli jako $ax^2+bx+c$. Ile wynosi $b$?'
+steps = [
+  'Najpierw mnożymy nawiasy, każdy wyraz przez każdy: $x^2+5x-3x-15$.',
+  'Łączymy wyrazy z $x$: $5x-3x=2x$. Mamy $x^2+2x-15$.',
+  'Teraz dwójka mnoży wszystko: ${2\cdot(x^2+2x-15)}=2x^2+4x-30$.',
+  '$b$ to liczba przy $x$, czyli $4$.',
+]
+answer = '$4$'
+
 [[exercises]]
 title = "Wierzchołek z postaci ogólnej"
 content = 'Podaj współrzędne wierzchołka paraboli $y=x^2-10x+21$.'
 kind = "punkt"
 answer = '$(5; -4)$'
 steps = ['$p=\dfrac{10}{2}=5$', '$q=25-50+21=-4$', '$W=(5; -4)$']
+
+[exercises.example]
+task = 'Podaj współrzędne wierzchołka paraboli $y=x^2-8x+10$.'
+steps = [
+  '$a=1$, $b=-8$, $c=10$',
+  'Pierwsza współrzędna wierzchołka: $p=\dfrac{-b}{2a}$.',
+  'Wstawiamy. $-b={-(-8)}=8$, więc $p=\dfrac{8}{2\cdot1}=4$.',
+  'Druga współrzędna $q$ to $y$ w tym miejscu. Wstawiamy $x=4$: $q=4^2-{8\cdot4}+10$.',
+  'Liczymy: $16-32+10=-6$.',
+]
+answer = '$(4; -6)$'
 
 [[exercises]]
 title = "Wierzchołek z postaci iloczynowej"
@@ -130,6 +164,17 @@ steps = [
   '$W=(2; 18)$',
 ]
 
+[exercises.example]
+task = 'Podaj współrzędne wierzchołka paraboli $y={-3(x+2)}{(x-4)}$.'
+steps = [
+  'To postać iloczynowa, więc od razu mamy miejsca zerowe: $x+2=0$ daje $-2$, a $x-4=0$ daje $4$.',
+  'Parabola jest symetryczna, więc wierzchołek leży w połowie między nimi: $p=\dfrac{-2+4}{2}=\dfrac22=1$.',
+  '$q$ to $y$ w tym miejscu. Wstawiamy $x=1$: $q={-3\cdot(1+2)\cdot(1-4)}$.',
+  'Liczymy nawiasy: $1+2=3$ i $1-4=-3$. Mamy ${-3\cdot3\cdot(-3)}$.',
+  'Mnożymy po kolei: ${-3\cdot3}=-9$, a ${-9\cdot(-3)}=27$.',
+]
+answer = '$(1; 27)$'
+
 [[exercises]]
 title = "Miejsca zerowe z postaci kanonicznej"
 content = 'Podaj miejsca zerowe funkcji $f(x)=3(x+2)^2-27$.'
@@ -141,3 +186,15 @@ steps = [
   '$(x+2)^2=9$, więc $x+2=3$ lub $x+2=-3$. Pierwiastek daje dwa wyniki.',
   '$x=1$ lub $x=-5$',
 ]
+
+[exercises.example]
+task = 'Podaj miejsca zerowe funkcji $f(x)={2(x-1)^2}-32$.'
+steps = [
+  'Miejsce zerowe to $x$, dla którego wychodzi zero: ${2(x-1)^2}-32=0$.',
+  'Przenosimy $32$ na prawo i zmieniamy znak: ${2(x-1)^2}=32$.',
+  'Dzielimy przez $2$: ${(x-1)^2}=16$.',
+  'Do kwadratu $16$ dają dwie liczby, $4$ i $-4$, więc $x-1=4$ albo $x-1=-4$.',
+  'Pierwszy przypadek: $x=4+1=5$.',
+  'Drugi przypadek: $x=-4+1=-3$.',
+]
+answer = '$x=5$, $x=-3$'

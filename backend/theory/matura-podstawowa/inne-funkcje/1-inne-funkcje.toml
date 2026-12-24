@@ -63,6 +63,16 @@ steps = [
   '$a=12$',
 ]
 
+[exercises.example]
+task = 'Wykres funkcji $f(x)=\dfrac{a}{x}$ przechodzi przez punkt $(5; 2)$. Oblicz $a$.'
+steps = [
+  'Punkt leży na wykresie, więc jego współrzędne pasują do wzoru. Pierwsza to $x=5$, druga to $f(x)=2$.',
+  'Wstawiamy: $2=\dfrac{a}{5}$.',
+  'Mnożymy obie strony przez $5$: ${2\cdot5}=a$.',
+  '$a=10$',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Podstawa funkcji wykładniczej"
 content = 'Wykres funkcji $f(x)=a^x$ przechodzi przez punkt $(2; 9)$. Oblicz $a$.'
@@ -74,6 +84,16 @@ steps = [
   'Podstawa funkcji wykładniczej jest dodatnia, więc $a=3$.',
 ]
 
+[exercises.example]
+task = 'Wykres funkcji $f(x)=a^x$ przechodzi przez punkt $(2; 25)$. Oblicz $a$.'
+steps = [
+  'Wstawiamy punkt do wzoru. Pierwsza współrzędna to $x=2$, druga to $f(x)=25$: $a^2=25$.',
+  'Do kwadratu $25$ dają dwie liczby: $5$ i $-5$.',
+  'W funkcji wykładniczej liczba $a$ musi być dodatnia, więc $-5$ odpada.',
+  '$a=5$',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Ujemny wykładnik"
 content = 'Funkcja ma wzór $f(x)=2^x$. Oblicz $f(-2)$.'
@@ -83,6 +103,15 @@ steps = [
   '$2^{-2}=\dfrac{1}{2^2}$',
   '$\dfrac14$',
 ]
+
+[exercises.example]
+task = 'Funkcja ma wzór $f(x)=5^x$. Oblicz $f(-2)$.'
+steps = [
+  'Wstawiamy $x=-2$: $f(-2)=5^{-2}$.',
+  'Minus w wykładniku nie zmienia znaku liczby. Oznacza jeden przez tę samą potęgę z plusem: $5^{-2}=\dfrac{1}{5^2}$.',
+  'Liczymy dół: $5^2=25$.',
+]
+answer = '$\dfrac{1}{25}$'
 
 [[exercises]]
 title = "Więcej maszyn, mniej czasu"
@@ -94,6 +123,16 @@ steps = [
   '$t=4$',
 ]
 
+[exercises.example]
+task = 'Dwie pompy opróżnią basen w $9$ godzin. W ile godzin opróżni ten sam basen sześć takich pomp?'
+steps = [
+  'Im więcej pomp, tym krócej to trwa. To proporcjonalność odwrotna.',
+  'Liczymy całą pracę: $2$ pompy razy $9$ godzin to ${2\cdot9}=18$ godzin pracy jednej pompy.',
+  'Tę samą pracę dzielimy na $6$ pomp: $\dfrac{18}{6}=3$.',
+  'Sprawdzamy: pomp jest $3$ razy więcej, a czas jest $3$ razy krótszy, zgadza się.',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Zbiór wartości"
 content = 'Podaj zbiór wartości funkcji $f(x)=3^x$.'
@@ -103,3 +142,13 @@ steps = [
   'Potęga liczby dodatniej jest zawsze dodatnia i może być dowolnie mała albo duża.',
   '$(0; +\infty)$',
 ]
+
+[exercises.example]
+task = 'Podaj zbiór wartości funkcji $f(x)=5^x$.'
+steps = [
+  'Zbiór wartości to wszystkie $y$, które funkcja może dać. Sprawdzamy kilka: $5^2=25$, $5^1=5$, $5^0=1$, $5^{-1}=\dfrac15$, $5^{-2}=\dfrac1{25}$.',
+  'Dla dużych $x$ wartości rosną bez końca, więc drugi koniec przedziału to $+\infty$.',
+  'Dla coraz mniejszych $x$ wartości są coraz bliżej zera, ale zawsze dodatnie.',
+  'Zera funkcja nigdy nie daje, dlatego przy $0$ jest nawias okrągły.',
+]
+answer = '$(0; +\infty)$'

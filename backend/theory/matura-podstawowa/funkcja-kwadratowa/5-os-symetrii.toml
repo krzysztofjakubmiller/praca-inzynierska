@@ -67,6 +67,16 @@ kind = "liczba"
 answer = '$3$'
 steps = ['Wierzchołek leży w połowie: $\dfrac{-2+8}{2}=3$.']
 
+[exercises.example]
+task = 'Funkcja kwadratowa ma miejsca zerowe $-3$ i $7$. Ile wynosi pierwsza współrzędna wierzchołka jej wykresu?'
+steps = [
+  'Lewa i prawa połowa paraboli są takie same, więc wierzchołek leży dokładnie w połowie między miejscami zerowymi.',
+  'Połowę liczymy jak średnią: dodajemy i dzielimy przez $2$. $p=\dfrac{-3+7}{2}$',
+  'Liczymy: $p=\dfrac42=2$.',
+  'Sprawdzamy: od $-3$ do $2$ jest $5$ i od $2$ do $7$ jest $5$, zgadza się.',
+]
+answer = '$2$'
+
 [[exercises]]
 title = "Drugie miejsce zerowe"
 content = 'Wierzchołek paraboli ma pierwszą współrzędną $-1$. Jedno miejsce zerowe to $4$. Podaj drugie miejsce zerowe.'
@@ -74,12 +84,32 @@ kind = "liczba"
 answer = '$-6$'
 steps = ['Od $-1$ do $4$ jest $5$.', '$-1-5=-6$']
 
+[exercises.example]
+task = 'Wierzchołek paraboli ma pierwszą współrzędną $2$. Jedno miejsce zerowe to $6$. Podaj drugie miejsce zerowe.'
+steps = [
+  'Przez wierzchołek przechodzi oś symetrii: $x=2$. Oba miejsca zerowe leżą od niej tak samo daleko.',
+  'Od osi do znanego miejsca zerowego jest $6-2=4$. Leży ono po prawej stronie.',
+  'Drugie leży o $4$ na lewo od osi: $2-4=-2$.',
+  'Sprawdzamy: $\dfrac{-2+6}{2}=2$, zgadza się.',
+]
+answer = '$-2$'
+
 [[exercises]]
 title = "Oś z dwóch równych wartości"
 content = 'Funkcja kwadratowa ma taką samą wartość dla $x=2$ i dla $x=10$. Jej oś symetrii to prosta $x=p$. Ile wynosi $p$?'
 kind = "liczba"
 answer = '$6$'
 steps = ['Równe wartości, więc oś jest w połowie: $\dfrac{2+10}{2}=6$.']
+
+[exercises.example]
+task = 'Funkcja kwadratowa ma taką samą wartość dla $x=1$ i dla $x=9$. Jej oś symetrii to prosta $x=p$. Ile wynosi $p$?'
+steps = [
+  'Taka sama wartość znaczy, że oba punkty paraboli są na tej samej wysokości.',
+  'Leżą więc po dwóch stronach osi symetrii, tak samo daleko od niej.',
+  'Oś jest w połowie między nimi: $p=\dfrac{1+9}{2}$.',
+  'Liczymy: $p=\dfrac{10}{2}=5$.',
+]
+answer = '$5$'
 
 [[exercises]]
 title = "Druga taka sama wartość"
@@ -91,6 +121,16 @@ steps = [
   'Punkty są symetryczne, więc wartości są równe: $f(9)=f(1)=7$.',
 ]
 
+[exercises.example]
+task = 'Oś symetrii wykresu funkcji kwadratowej $f$ to prosta $x=3$. Wiadomo, że $f(1)=10$. Ile wynosi $f(5)$?'
+steps = [
+  'Sprawdzamy, jak daleko od osi leży $1$: $3-1=2$.',
+  'Sprawdzamy, jak daleko od osi leży $5$: $5-3=2$.',
+  'Odległości są równe, więc punkty są po dwóch stronach osi na tej samej wysokości.',
+  'Dlatego wartości są takie same: $f(5)=f(1)=10$.',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Miejsce zerowe z największej wartości"
 content = 'Funkcja kwadratowa ma największą wartość dla $x=-2$. Jedno jej miejsce zerowe to $3$. Podaj drugie miejsce zerowe.'
@@ -101,3 +141,14 @@ steps = [
   'Oś to $x=-2$, a nie oś $y$, więc odpowiedź to nie $-3$.',
   'Od $-2$ do $3$ jest $5$, a $-2-5=-7$.',
 ]
+
+[exercises.example]
+task = 'Funkcja kwadratowa ma największą wartość dla $x=-1$. Jedno jej miejsce zerowe to $5$. Podaj drugie miejsce zerowe.'
+steps = [
+  'Największa wartość jest w wierzchołku, więc oś symetrii to prosta $x=-1$.',
+  'Od osi do znanego miejsca zerowego jest ${5-(-1)}=5+1=6$. Leży ono po prawej stronie.',
+  'Drugie leży o $6$ na lewo od osi: $-1-6=-7$.',
+  'Uwaga, nie $-5$. Tak byłoby tylko wtedy, gdyby osią symetrii była oś $y$.',
+  'Sprawdzamy: $\dfrac{-7+5}{2}=\dfrac{-2}{2}=-1$, zgadza się.',
+]
+answer = '$-7$'

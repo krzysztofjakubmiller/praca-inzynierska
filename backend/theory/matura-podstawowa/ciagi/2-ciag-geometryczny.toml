@@ -59,6 +59,17 @@ steps = [
   '$5\cdot32=160$',
 ]
 
+[exercises.example]
+task = 'Ciąg geometryczny ma $a_1=4$ i $q=3$. Oblicz $a_4$.'
+steps = [
+  '$a_1$ to pierwszy wyraz, a $q$ mówi, przez ile mnożymy, żeby dostać następny.',
+  'Od pierwszego do czwartego wyrazu mnożymy $4-1=3$ razy.',
+  'Dlatego wzór to $a_n=a_1\cdot q^{n-1}$. Wstawiamy $n=4$: $a_4=4\cdot3^3$.',
+  'Najpierw potęga: $3^3={3\cdot3\cdot3}=27$.',
+  'Mnożymy: ${4\cdot27}=108$.',
+]
+answer = '$108$'
+
 [[exercises]]
 title = "Iloraz"
 content = 'Oblicz iloraz $q$ ciągu geometrycznego $48, 24, 12, 6, \ldots$'
@@ -67,6 +78,16 @@ answer = '$\dfrac12$'
 steps = [
   '$q=\dfrac{24}{48}=\dfrac12$',
 ]
+
+[exercises.example]
+task = 'Oblicz iloraz $q$ ciągu geometrycznego $54, 18, 6, 2, \ldots$'
+steps = [
+  'Iloraz mówi, przez ile mnożymy. Dostajemy go, dzieląc wyraz przez poprzedni.',
+  'Bierzemy drugi i pierwszy: $q=\dfrac{18}{54}$.',
+  'Skracamy górę i dół przez $18$: $q=\dfrac13$.',
+  'Sprawdzamy na następnych wyrazach: ${18\cdot\dfrac13}=6$ i ${6\cdot\dfrac13}=2$, zgadza się.',
+]
+answer = '$\dfrac13$'
 
 [[exercises]]
 title = "Środkowy wyraz z trzech"
@@ -78,6 +99,17 @@ steps = [
   'Wyrazy są dodatnie, więc $x=10$.',
 ]
 
+[exercises.example]
+task = 'Liczby $2$, $x$, $32$ to trzy kolejne wyrazy ciągu geometrycznego. Wszystkie wyrazy są dodatnie. Oblicz $x$.'
+steps = [
+  'W ciągu geometrycznym środkowy wyraz podniesiony do kwadratu to iloczyn sąsiednich.',
+  'Zapisujemy to: $x^2={2\cdot32}$, czyli $x^2=64$.',
+  'Do kwadratu $64$ dają dwie liczby: $8$ i $-8$.',
+  'Wyrazy są dodatnie, więc bierzemy $x=8$.',
+  'Sprawdzamy: $2, 8, 32$. Co krok razy $4$, zgadza się.',
+]
+answer = '$x=8$'
+
 [[exercises]]
 title = "Suma początkowych wyrazów"
 content = 'Oblicz sumę pierwszych pięciu wyrazów ciągu geometrycznego $1, 3, 9, \ldots$'
@@ -87,6 +119,19 @@ steps = [
   '$a_1=1$, $q=3$.',
   '$S_5=1\cdot\dfrac{1-3^5}{1-3}=\dfrac{-242}{-2}=121$',
 ]
+
+[exercises.example]
+task = 'Oblicz sumę pierwszych sześciu wyrazów ciągu geometrycznego $1, 2, 4, \ldots$'
+steps = [
+  'Pierwszy wyraz to $a_1=1$. Iloraz to $q=\dfrac21=2$.',
+  'Wzór na sumę: $S_n=a_1\cdot\dfrac{1-q^n}{1-q}$.',
+  'Wstawiamy $n=6$: $S_6=1\cdot\dfrac{1-2^6}{1-2}$.',
+  'Liczymy potęgę: $2^6={2\cdot2\cdot2\cdot2\cdot2\cdot2}=64$.',
+  'Góra to $1-64=-63$, a dół to $1-2=-1$.',
+  '$\dfrac{-63}{-1}=63$, bo minus przez minus daje plus.',
+  'Sprawdzamy: $1+2+4+8+16+32=63$, zgadza się.',
+]
+answer = '$63$'
 
 [[exercises]]
 title = "Iloraz z dwóch wyrazów"
@@ -98,3 +143,15 @@ steps = [
   '$a_3=a_1q^2$, więc $2q^2=18$, $q^2=9$.',
   'Dwa rozwiązania: $q=3$ albo $q=-3$.',
 ]
+
+[exercises.example]
+task = 'Ciąg geometryczny ma $a_1=3$ i $a_3=48$. Ile może wynosić $q$? Podaj wszystkie możliwości.'
+steps = [
+  'Od pierwszego do trzeciego wyrazu mnożymy przez $q$ dwa razy: $a_3=a_1\cdot q^2$.',
+  'Wstawiamy liczby: $48=3\cdot q^2$.',
+  'Dzielimy przez $3$: $q^2=16$.',
+  'Do kwadratu $16$ dają dwie liczby: $4$ i $-4$.',
+  'Sprawdzamy $q=4$: $3, 12, 48$, zgadza się.',
+  'Sprawdzamy $q=-4$: $3, -12, 48$, też się zgadza. W zadaniu nie napisano, że wyrazy są dodatnie, więc podajemy obie liczby.',
+]
+answer = '$q=-4$, $q=4$'

@@ -49,6 +49,17 @@ answer = "$16$"
 steps = ["Dodaję $9+23=32$.", "Połowa to 16."]
 trap = false
 
+[exercises.example]
+task = 'Ciąg arytmetyczny ma trzy wyrazy: $5$, $x$, $17$. Oblicz $x$.'
+steps = [
+  'W ciągu arytmetycznym środkowy wyraz to średnia sąsiednich, bo do obu ma tak samo daleko.',
+  'Średnia to suma podzielona przez $2$: $x=\dfrac{5+17}{2}$.',
+  'Dodajemy na górze: $x=\dfrac{22}{2}$.',
+  'Dzielimy: $x=11$.',
+  'Sprawdzamy: $5, 11, 17$. Co krok o $6$ więcej, zgadza się.',
+]
+answer = '$11$'
+
 [[exercises]]
 title = "Pierwszy wyraz arytmetycznego"
 content = 'Ciąg arytmetyczny ma trzy wyrazy: $a$, $4$, $10$. Oblicz $a$.'
@@ -56,6 +67,17 @@ kind = "liczba"
 answer = "$-2$"
 steps = ["$a+10=8$.", "Odejmuję 10 i mam $-2$."]
 trap = false
+
+[exercises.example]
+task = 'Ciąg arytmetyczny ma trzy wyrazy: $a$, $3$, $11$. Oblicz $a$.'
+steps = [
+  'Środkowy wyraz to średnia sąsiednich: $3=\dfrac{a+11}{2}$.',
+  'Mnożymy obie strony przez $2$: $6=a+11$.',
+  'Przenosimy $11$ na lewo i zmieniamy znak: $6-11=a$.',
+  'Liczymy: $a=-5$.',
+  'Sprawdzamy: $-5, 3, 11$. Co krok o $8$ więcej, zgadza się.',
+]
+answer = '$-5$'
 
 [[exercises]]
 title = "Środkowy wyraz geometrycznego"
@@ -65,6 +87,17 @@ answer = "$12$"
 steps = ["$b^2=144$.", "Biorę dodatni pierwiastek 12."]
 trap = false
 
+[exercises.example]
+task = 'Ciąg geometryczny ma trzy wyrazy: $3$, $x$, $27$. Liczba $x$ jest dodatnia. Oblicz $x$.'
+steps = [
+  'W ciągu geometrycznym środkowy wyraz podniesiony do kwadratu to iloczyn sąsiednich: $x^2={3\cdot27}$.',
+  'Mnożymy: $x^2=81$.',
+  'Do kwadratu $81$ dają dwie liczby: $9$ i $-9$.',
+  '$x$ jest dodatnie, więc $x=9$.',
+  'Sprawdzamy: $3, 9, 27$. Co krok razy $3$, zgadza się.',
+]
+answer = '$9$'
+
 [[exercises]]
 title = "Ostatni wyraz geometrycznego"
 content = 'Ciąg geometryczny ma trzy wyrazy: $3$, $-6$, $c$. Oblicz $c$.'
@@ -73,6 +106,15 @@ answer = "$12$"
 steps = ["Iloraz to $-2$.", "$c=(-6)(-2)=12$."]
 trap = false
 
+[exercises.example]
+task = 'Ciąg geometryczny ma trzy wyrazy: $2$, $-10$, $c$. Oblicz $c$.'
+steps = [
+  'Najpierw iloraz, czyli przez ile mnożymy. Dzielimy drugi wyraz przez pierwszy: $q=\dfrac{-10}{2}=-5$.',
+  'Trzeci wyraz to drugi razy $q$: $c={(-10)\cdot(-5)}$.',
+  'Minus razy minus daje plus: $c=50$.',
+]
+answer = '$50$'
+
 [[exercises]]
 title = "Ile liczb pasuje"
 content = 'Ciąg geometryczny ma trzy wyrazy: $5$, $b$, $20$. Ile różnych liczb można wstawić za $b$?'
@@ -80,3 +122,16 @@ kind = "liczba"
 answer = "$2$"
 steps = ["$b^2=100$ daje 10 i $-10$.", "Sprawdzam ilorazy 2 i $-2$. Oba działają, więc mam dwa wyniki."]
 trap = true
+
+[exercises.example]
+task = 'Ciąg geometryczny ma trzy wyrazy: $4$, $b$, $9$. Ile różnych liczb można wstawić za $b$?'
+steps = [
+  'Środkowy wyraz podniesiony do kwadratu to iloczyn sąsiednich: $b^2={4\cdot9}$.',
+  'Mnożymy: $b^2=36$.',
+  'Do kwadratu $36$ dają dwie liczby: $6$ i $-6$.',
+  'W zadaniu nie napisano, że wyrazy są dodatnie, więc sprawdzamy obie.',
+  'Dla $b=6$ mamy $4, 6, 9$. Co krok razy $\dfrac32$, zgadza się.',
+  'Dla $b=-6$ mamy $4, -6, 9$. Co krok razy $-\dfrac32$, też się zgadza.',
+  'Pasują obie, więc są $2$ takie liczby.',
+]
+answer = '$2$'

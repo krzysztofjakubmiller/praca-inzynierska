@@ -212,6 +212,16 @@ steps = [
   '$c=-7$, więc punkt to $(0; -7)$.',
 ]
 
+[exercises.example]
+task = 'W jakim punkcie parabola $y=3x^2+4x-5$ przecina oś $y$? Zapisz współrzędne tego punktu.'
+steps = [
+  'Każdy punkt na osi $y$ ma $x=0$, więc wstawiamy zero: $y={3\cdot0^2}+{4\cdot0}-5$.',
+  'Mnożenie przez zero daje zero: $y=0+0-5=-5$.',
+  'Została sama liczba $c$. Tak jest zawsze, więc można ją od razu odczytać ze wzoru.',
+  'Zapisujemy punkt: najpierw $x=0$, potem $y=-5$.',
+]
+answer = '$(0; -5)$'
+
 [[exercises]]
 title = "Wierzchołek z postaci kanonicznej"
 content = 'Podaj współrzędne wierzchołka paraboli $y=-2(x+1)^2+7$.'
@@ -224,6 +234,16 @@ steps = [
   '$W=(-1; 7)$',
 ]
 
+[exercises.example]
+task = 'Podaj współrzędne wierzchołka paraboli $y={3(x+4)^2}-2$.'
+steps = [
+  'To postać kanoniczna $y={a(x-p)^2}+q$. Wierzchołek to $W=(p; q)$.',
+  'We wzorze w nawiasie jest $x-p$, a my mamy $x+4$. Zapisujemy $x+4={x-(-4)}$, więc $p=-4$.',
+  'Krócej: $p$ to liczba z nawiasu ze zmienionym znakiem.',
+  '$q$ to liczba na końcu, bez zmiany znaku: $q=-2$.',
+]
+answer = '$W=(-4; -2)$'
+
 [[exercises]]
 title = "Zbiór wartości"
 content = 'Podaj zbiór wartości funkcji $f(x)=(x+2)^2-3$.'
@@ -235,6 +255,18 @@ steps = [
   'Zbiór wartości: $[-3; +\infty)$',
 ]
 
+[exercises.example]
+task = 'Podaj zbiór wartości funkcji $f(x)={(x-5)^2}+1$.'
+steps = [
+  'Zbiór wartości to wszystkie $y$, które funkcja może dać.',
+  'To postać kanoniczna. Przed nawiasem nic nie stoi, więc $a=1$. Na końcu jest $q=1$.',
+  '$a > 0$, więc parabola jest uśmiechnięta, a jej wierzchołek jest najniżej.',
+  'Wierzchołek jest na wysokości $q$, więc najmniejsza wartość to $1$.',
+  'W górę parabola idzie bez końca, więc drugi koniec przedziału to $+\infty$.',
+  'Wartość $1$ funkcja przyjmuje, dlatego przy $1$ jest nawias kwadratowy.',
+]
+answer = '$[1; +\infty)$'
+
 [[exercises]]
 title = "Miejsca zerowe z postaci iloczynowej"
 content = 'Podaj miejsca zerowe funkcji $f(x)=3(x-2)(x+5)$.'
@@ -245,6 +277,16 @@ steps = [
   '$x=2$ lub $x=-5$',
 ]
 
+[exercises.example]
+task = 'Podaj miejsca zerowe funkcji $f(x)={2(x-4)}{(x+1)}$.'
+steps = [
+  'Miejsce zerowe to $x$, dla którego wychodzi zero: ${2(x-4)}{(x+1)}=0$.',
+  'Mnożenie daje zero tylko wtedy, gdy coś, co mnożymy, jest zerem. Dwójka zerem nie jest, więc sprawdzamy nawiasy.',
+  'Pierwszy nawias: $x-4=0$, więc $x=4$.',
+  'Drugi nawias: $x+1=0$, więc $x=-1$.',
+]
+answer = '$x=4$, $x=-1$'
+
 [[exercises]]
 title = "Największa wartość funkcji"
 content = 'Jaka jest największa wartość funkcji $f(x)=-(x-1)^2+4$?'
@@ -254,6 +296,16 @@ steps = [
   'Przed nawiasem jest sam minus, więc $a=-1$ i parabola jest smutna.',
   'Największa wartość to $q$, czyli $4$.',
 ]
+
+[exercises.example]
+task = 'Jaka jest największa wartość funkcji $f(x)={-2(x+3)^2}+6$?'
+steps = [
+  'To postać kanoniczna: $a=-2$, $p=-3$, $q=6$.',
+  '$a < 0$, więc parabola jest smutna, a jej wierzchołek jest najwyżej.',
+  'Wierzchołek to $W=(-3; 6)$. Pierwsza liczba mówi gdzie, a druga jak wysoko.',
+  'Pytają o wartość, czyli o wysokość. Bierzemy $q=6$.',
+]
+answer = '$6$'
 
 [[exercises]]
 title = "Liczba miejsc zerowych"
@@ -266,6 +318,18 @@ steps = [
   '$\Delta<0$, więc miejsc zerowych jest $0$.',
 ]
 
+[exercises.example]
+task = 'Oblicz $\Delta$ i napisz, ile miejsc zerowych ma funkcja $f(x)=x^2+3x-4$.'
+steps = [
+  'Porównujemy z $ax^2+bx+c$: $a=1$, $b=3$, $c=-4$.',
+  'Wzór: $\Delta=b^2-4ac$.',
+  'Wstawiamy: $\Delta=3^2-{4\cdot1\cdot(-4)}$.',
+  '$3^2=9$, a ${4\cdot1\cdot(-4)}=-16$. Mamy ${9-(-16)}$.',
+  'Dwa minusy obok siebie dają plus: $\Delta=9+16=25$.',
+  '$\Delta > 0$, więc są dwa miejsca zerowe. Przy $\Delta=0$ byłoby jedno, a przy $\Delta < 0$ żadnego.',
+]
+answer = '$2$'
+
 [[exercises]]
 title = "Wzór z miejsc zerowych"
 content = 'Funkcja kwadratowa ma miejsca zerowe $-1$ i $5$, a przed nawiasami stoi $a=2$. Zapisz jej wzór w postaci iloczynowej.'
@@ -276,6 +340,17 @@ steps = [
   'Z przodu piszemy $a=2$.',
   '$2(x+1)(x-5)$',
 ]
+
+[exercises.example]
+task = 'Funkcja kwadratowa ma miejsca zerowe $-4$ i $3$, a przed nawiasami stoi $a=5$. Zapisz jej wzór w postaci iloczynowej.'
+steps = [
+  'Postać iloczynowa to $y={a(x-x_1)}{(x-x_2)}$, gdzie $x_1$ i $x_2$ to miejsca zerowe.',
+  'Wstawiamy $x_1=-4$: ${x-(-4)}=x+4$. Pierwszy nawias to ${(x+4)}$.',
+  'Wstawiamy $x_2=3$: drugi nawias to ${(x-3)}$.',
+  'Z przodu piszemy $a=5$.',
+  'Sprawdzamy: dla $x=-4$ zerem jest pierwszy nawias, dla $x=3$ drugi.',
+]
+answer = '$5(x+4)(x-3)$'
 
 [[practice]]
 title = "Która to postać?"
