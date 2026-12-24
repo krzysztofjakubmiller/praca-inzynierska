@@ -62,6 +62,9 @@ it('wybiera klawiaturę według rodzaju odpowiedzi i tematu', () => {
   expect(keysFor('liczba', basic, 'stereometria')).toBe('liczba-z-pi')
   expect(keysFor('liczba', basic, 'optymalizacja')).toBe('liczba')
   expect(keysFor('liczba', extended, 'optymalizacja')).toBe('liczba-z-pi')
+  expect(keysFor('liczba', basic, 'rachunek-prawdopodobienstwa')).toBe('ulamek')
+  expect(keysFor('liczba', extended, 'rachunek-prawdopodobienstwa')).toBe('liczba-z-potega')
+  expect(keysFor('liczba', basic, 'kombinatoryka')).toBe('cyfry')
   expect(keysFor('liczba', extended, 'granice')).toBe('granica')
   expect(keysFor('liczba', extended, 'nowy-temat')).toBeUndefined()
   expect(keysFor('wartosci', extended, 'wzory-vieta')).toBe('kilka-liczb')
@@ -72,6 +75,7 @@ it('wybiera klawiaturę według rodzaju odpowiedzi i tematu', () => {
 
 it.each([
   'cyfry',
+  'ulamek',
   'liczba',
   'liczba-z-potega',
   'liczba-z-pierwiastkiem',

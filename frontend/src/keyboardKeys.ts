@@ -113,6 +113,7 @@ export const EXAM_KEYS: Record<Exam['id'], Layout[]> = {
 // zadanie, żeby brak klawisza nie zdradzał, jaki jest wynik. Jednostek i nazwy przed znakiem
 // równości serwer nie wymaga, więc nie ma do nich klawiszy.
 const GAP: Key = { class: 'separator', width: 0.5 }
+const EMPTY: Key = { class: 'separator', width: 1 }
 const SQUARE = '#@^{2}'
 const POWER_OF = '#@^{#?}'
 const SQUARE_ROOT = '\\sqrt{#0}'
@@ -140,12 +141,13 @@ function card(left: Key[][]): Layout {
 
 const ANSWER_KEYS = {
   cyfry: [{ label: '123', rows: DIGITS }],
+  ulamek: [card([[FRACTION], [EMPTY], ['[left]'], ['[right]']])],
   liczba: [card([['-'], [FRACTION], ['[left]'], ['[right]']])],
   'liczba-z-potega': [
     card([
-      ['(', ')'],
-      ['-', '\\cdot'],
-      [FRACTION, POWER_OF],
+      [{ latex: '\\cdot', width: 2 }],
+      [{ ...FRACTION, width: 2 }],
+      [{ latex: POWER_OF, width: 2 }],
       ['[left]', '[right]'],
     ]),
   ],
@@ -242,11 +244,13 @@ const KIND_KEYS: Record<Exclude<ResultKind, 'liczba'>, AnswerKeys> = {
 
 // Przy jednej liczbie o klawiszach decyduje temat: cena nie wyjdzie ujemna ani z pierwiastkiem,
 // a w stereometrii bywa i pierwiastek, i π. Pierwiastek jest też tam, gdzie łatwo go dostać przez
-// pomyłkę w rachunkach. Temat spoza listy dostaje klawiaturę egzaminu.
+// pomyłkę w rachunkach. Ten sam temat na podstawie bywa prostszy niż na rozszerzeniu i wtedy ma
+// osobny wpis z nazwą egzaminu. Temat spoza listy dostaje klawiaturę egzaminu.
 const NUMBER_TOPICS: Partial<Record<AnswerKeys, string[]>> = {
   cyfry: [
     'czas-predkosc-skala',
     'katy-i-symetria',
+    'matura-podstawowa/kombinatoryka',
     'podzielnosc',
     'procenty',
     'procenty-i-ceny',
@@ -255,13 +259,14 @@ const NUMBER_TOPICS: Partial<Record<AnswerKeys, string[]>> = {
     'srednia',
     'uklad-rownan',
   ],
+  ulamek: ['matura-podstawowa/rachunek-prawdopodobienstwa', 'prawdopodobienstwo'],
   liczba: [
     'dowody-algebra',
     'fundamenty',
     'funkcja-liniowa',
     'inne-funkcje',
+    'matura-podstawowa/optymalizacja',
     'os-liczbowa',
-    'prawdopodobienstwo',
     'uklad-wspolrzednych',
     'ulamki',
     'wyrazenia',
@@ -293,8 +298,7 @@ const NUMBER_TOPICS: Partial<Record<AnswerKeys, string[]>> = {
 export function keysFor(kind: ResultKind, exam: string, topic: string): AnswerKeys | undefined {
   if (kind === 'wartosci' && topic === 'trygonometria') return 'rownanie-trygonometryczne'
   if (kind !== 'liczba') return KIND_KEYS[kind]
-  // Pierwiastki i π wychodzą w optymalizacji dopiero na rozszerzeniu.
-  if (topic === 'optymalizacja' && exam === 'matura-podstawowa') return 'liczba'
   const names = Object.keys(NUMBER_TOPICS) as AnswerKeys[]
-  return names.find((name) => NUMBER_TOPICS[name]!.includes(topic))
+  const having = (entry: string) => names.find((name) => NUMBER_TOPICS[name]!.includes(entry))
+  return having(`${exam}/${topic}`) ?? having(topic)
 }

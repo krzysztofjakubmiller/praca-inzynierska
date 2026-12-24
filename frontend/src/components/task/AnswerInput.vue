@@ -44,10 +44,11 @@ const PLACEHOLDERS: Record<ResultKind, string> = {
 }
 
 const keys = computed(() => keysFor(props.kind, props.exam, props.topic))
+const WITHOUT_ROOT = ['ulamek', 'liczba', 'liczba-z-potega']
 // W przykładzie są tylko znaki, które ma klawiatura.
 const placeholder = computed(() => {
   if (keys.value === 'cyfry') return '\\text{liczba bez jednostki}'
-  if (keys.value === 'liczba' || keys.value === 'liczba-z-potega') return '\\text{np. }\\frac{a}{b}'
+  if (keys.value && WITHOUT_ROOT.includes(keys.value)) return '\\text{np. }\\frac{a}{b}'
   return PLACEHOLDERS[props.kind]
 })
 
