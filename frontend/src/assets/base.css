@@ -399,6 +399,10 @@ canvas {
   --keycap-height: 48px;
 }
 
+:root .ML__keyboard .MLK__rows > .MLK__row .w25 {
+  width: calc(2.5 * var(--_keycap-width) - var(--_keycap-gap));
+}
+
 :root .ML__keyboard .MLK__keycap.fraction > .ML__latex {
   font-size: 80%;
 }

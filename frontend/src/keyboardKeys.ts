@@ -11,6 +11,11 @@ export type Layout = { label: string; rows: Key[][] }
 const BACKSPACE: Key = { label: '[backspace]', width: 1 }
 // W symbolach ostatni rząd ma mniej klawiszy, więc są szersze i rząd jest równy z resztą.
 const wide = (label: string): Key => ({ label, width: 2 })
+// Dwie strzałki na pięć kolumn. Szerokość w25 jest w base.css, bo MathLive ma tylko 2 i 5.
+const WIDE_ARROWS = ['[left]', '[right]'].map((label) => ({
+  label,
+  class: 'action hide-shift w25',
+}))
 const WIDE_ACTIONS = ['[left]', '[right]', '[backspace]'].map(wide)
 const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
 // Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
@@ -203,7 +208,7 @@ const ANSWER_KEYS = {
       ['(', ')', '[', ']', SET],
       ['\\cup', '\\setminus', ';', '\\infty', '\\mathbb{R}'],
       ['-', '+', FRACTION, SQUARE_ROOT, '\\emptyset'],
-      [EMPTY, wide('[left]'), wide('[right]')],
+      WIDE_ARROWS,
     ]),
   ],
   rownanie: [

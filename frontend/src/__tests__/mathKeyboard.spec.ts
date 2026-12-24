@@ -91,7 +91,10 @@ it.each([
 ])('klawiatura „%s” ma równe rzędy i wszystkie cyfry', (name) => {
   const rows = answerKeys(name)![0]!.rows
   const widths = rows.map((row) =>
-    row.reduce((sum, key) => sum + ((typeof key === 'object' && key.width) || 1), 0),
+    row.reduce((sum, key) => {
+      if (typeof key === 'string') return sum + 1
+      return sum + (key.class?.includes('w25') ? 2.5 : (key.width ?? 1))
+    }, 0),
   )
 
   const signs = rows.flat().map((key) => (typeof key === 'object' ? key.latex : key))
