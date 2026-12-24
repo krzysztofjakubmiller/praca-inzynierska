@@ -50,6 +50,14 @@ answer = "$12$"
 steps = ["W roku są cztery.", "$4\\cdot3=12$."]
 trap = false
 
+[exercises.example]
+task = 'Odsetki są doliczane co pół roku, czyli co 6 miesięcy. Ile razy zostaną doliczone przez 4 lata?'
+steps = [
+  'Rok ma $12$ miesięcy. Dzielimy przez $6$: $12:6=2$. Odsetki są doliczane $2$ razy w roku.',
+  'Lata są cztery, więc mnożymy: ${4\cdot2}=8$.',
+]
+answer = '$8$'
+
 [[exercises]]
 title = "Procent za jeden miesiąc"
 content = 'Lokata ma 18% w skali roku, a odsetki są doliczane co miesiąc. Ile procent jest doliczane co miesiąc? Wpisz samą liczbę, bez znaku %.'
@@ -57,6 +65,15 @@ kind = "liczba"
 answer = '$1{,}5$'
 steps = ["Dzielę przez 12.", "$18:12=1{,}5$."]
 trap = false
+
+[exercises.example]
+task = 'Lokata ma 6% w skali roku, a odsetki są doliczane co miesiąc. Ile procent jest doliczane co miesiąc? Wpisz samą liczbę, bez znaku %.'
+steps = [
+  '$6\%$ to odsetki za cały rok, a rok ma $12$ miesięcy.',
+  'Na jeden miesiąc przypada $12$ razy mniej: $6:12$.',
+  '$6:12=\dfrac{6}{12}=\dfrac12=0{,}5$.',
+]
+answer = '$0{,}5$'
 
 [[exercises]]
 title = "Lokata kwartalna"
@@ -66,6 +83,17 @@ answer = '$220{,}50$'
 steps = ["Mam dwa razy po 5%. Po kwartale mam 210 zł.", "Dodaję $10{,}50$ zł i mam $220{,}50$ zł."]
 trap = false
 
+[exercises.example]
+task = 'Wpłacam 400 zł na pół roku. Lokata ma 40% w skali roku, a odsetki są doliczane co kwartał. Ile złotych będzie na lokacie po pół roku?'
+steps = [
+  'Rok ma $4$ kwartały, więc za jeden kwartał jest $40\%:4=10\%$.',
+  'Pół roku to $2$ kwartały, więc odsetki zostaną doliczone $2$ razy.',
+  'Po pierwszym kwartale: $10\%$ z $400$ to $40$, więc jest $400+40=440$ zł.',
+  'W drugim kwartale odsetki liczą się już od $440$ zł: $10\%$ z $440$ to $44$.',
+  'Dodajemy: $440+44=484$ zł.',
+]
+answer = '$484$'
+
 [[exercises]]
 title = "Wpłata na początku"
 content = 'Lokata ma 12% w skali roku, a odsetki są doliczane co kwartał. Po pierwszym kwartale jest na niej 515 zł. Ile złotych wpłacono na początku?'
@@ -74,6 +102,17 @@ answer = "$500$"
 steps = ["Mnożnik to $1{,}03$.", "$515:1{,}03=500$."]
 trap = false
 
+[exercises.example]
+task = 'Lokata ma 8% w skali roku, a odsetki są doliczane co kwartał. Po pierwszym kwartale jest na niej 306 zł. Ile złotych wpłacono na początku?'
+steps = [
+  'Rok ma $4$ kwartały, więc za jeden kwartał jest $8\%:4=2\%$.',
+  'Wpłaconą kwotę nazywamy $x$. Po kwartale jest $100\%+2\%=102\%$ tej kwoty, czyli $1{,}02x$.',
+  'Zapisujemy: $1{,}02x=306$.',
+  'Dzielimy przez $1{,}02$: $x=306:1{,}02=30600:102=300$.',
+  'Sprawdzamy: $2\%$ z $300$ to $6$, a $300+6=306$, zgadza się.',
+]
+answer = '$300$'
+
 [[exercises]]
 title = "Same odsetki"
 content = 'Wpłacam 100 zł na rok. Lokata ma 10% w skali roku, a odsetki są doliczane co pół roku. Ile złotych wyniosą same odsetki po roku?'
@@ -81,3 +120,13 @@ kind = "liczba"
 answer = '$10{,}25$'
 steps = ["Mam $100\\cdot1{,}05^2=110{,}25$ zł.", "Odejmuję 100 zł i dostaję $10{,}25$ zł."]
 trap = true
+
+[exercises.example]
+task = 'Wpłacam 1000 zł na rok. Lokata ma 20% w skali roku, a odsetki są doliczane co pół roku. Ile złotych wyniosą same odsetki po roku?'
+steps = [
+  'Rok ma $2$ połowy, więc za pół roku jest $20\%:2=10\%$.',
+  'Po pierwszym półroczu: $10\%$ z $1000$ to $100$, więc jest $1100$ zł.',
+  'Po drugim półroczu: $10\%$ z $1100$ to $110$, więc jest $1100+110=1210$ zł.',
+  'Pytają o same odsetki, więc odejmujemy to, co wpłaciliśmy: $1210-1000=210$ zł.',
+]
+answer = '$210$'

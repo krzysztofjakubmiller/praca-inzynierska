@@ -97,6 +97,17 @@ steps = [
   '$x-1$',
 ]
 
+[exercises.example]
+task = 'Uprość wyrażenie ${4(x-3)}-{(3x-7)}$.'
+steps = [
+  'Czwórka mnoży wszystko w pierwszym nawiasie: ${4\cdot x}-{4\cdot3}=4x-12$.',
+  'Przed drugim nawiasem stoi minus, więc zmieniamy w nim każdy znak: z $3x$ robi się $-3x$, a z $-7$ robi się $+7$.',
+  'Zapisujemy razem: $4x-12-3x+7$.',
+  'Łączymy wyrazy z $x$: $4x-3x=x$.',
+  'Łączymy liczby: $-12+7=-5$.',
+]
+answer = '$x-5$'
+
 [[exercises]]
 title = "Mnożenie nawiasów"
 content = 'Zapisz bez nawiasów: $(x+4)(x-2)$.'
@@ -106,6 +117,17 @@ steps = [
   'Każdy z każdym: $x^2-2x+4x-8$.',
   '$x^2+2x-8$',
 ]
+
+[exercises.example]
+task = 'Zapisz bez nawiasów: ${(x+5)}{(x-3)}$.'
+steps = [
+  'Każdy wyraz z pierwszego nawiasu mnożymy przez każdy z drugiego. Wyjdą cztery mnożenia.',
+  'Najpierw $x$ z pierwszego nawiasu: ${x\cdot x}=x^2$ i ${x\cdot(-3)}=-3x$.',
+  'Potem $5$: ${5\cdot x}=5x$ i ${5\cdot(-3)}=-15$.',
+  'Zapisujemy razem: $x^2-3x+5x-15$.',
+  'Łączymy wyrazy z $x$: $-3x+5x=2x$.',
+]
+answer = '$x^2+2x-15$'
 
 [[exercises]]
 title = "Upraszczanie ze wzorami"
@@ -119,6 +141,18 @@ steps = [
   '$-4x+5$',
 ]
 
+[exercises.example]
+task = 'Uprość wyrażenie ${(x-3)^2}-{(x+2)}{(x-2)}$.'
+steps = [
+  'Pierwsza część to kwadrat różnicy: ${(x-3)^2}=x^2-{2\cdot x\cdot3}+3^2=x^2-6x+9$.',
+  'Druga część to różnica kwadratów: ${(x+2)}{(x-2)}=x^2-2^2=x^2-4$.',
+  'Wstawiamy. Druga część zostaje w nawiasie, bo stoi przed nią minus: $x^2-6x+9-{(x^2-4)}$.',
+  'Minus zmienia oba znaki w nawiasie: $x^2-6x+9-x^2+4$.',
+  '$x^2-x^2=0$, więc znika.',
+  'Łączymy liczby: $9+4=13$. Zostaje $-6x+13$.',
+]
+answer = '$-6x+13$'
+
 [[exercises]]
 title = "Skracanie wyrażenia"
 content = 'Skróć wyrażenie $\dfrac{x^2-4x}{x^2-16}$ dla $x\ne-4$ i $x\ne4$.'
@@ -129,6 +163,18 @@ steps = [
   'Skracam $(x-4)$: $\dfrac{x}{x+4}$.',
 ]
 
+[exercises.example]
+task = 'Skróć wyrażenie $\dfrac{x^2-5x}{x^2-25}$ dla $x\ne-5$ i $x\ne5$.'
+steps = [
+  'Skracać możemy tylko to, co jest pomnożone. Dlatego górę i dół zamieniamy najpierw na mnożenie.',
+  'Na górze w obu wyrazach jest $x$, więc wyciągamy go przed nawias: $x^2-5x={x(x-5)}$.',
+  'Na dole $25=5^2$, więc to różnica kwadratów: $x^2-5^2={(x-5)}{(x+5)}$.',
+  'Mamy $\dfrac{x(x-5)}{(x-5)(x+5)}$.',
+  'Na górze i na dole jest ten sam nawias ${(x-5)}$, więc go skracamy. Nie jest zerem, bo $x\ne5$.',
+  'Zostaje $\dfrac{x}{x+5}$. Tu już nic nie skracamy, bo na dole $x$ jest dodany, a nie pomnożony.',
+]
+answer = '$\dfrac{x}{x+5}$'
+
 [[exercises]]
 title = "Liczba, której nie wolno wstawić"
 content = 'Jakiej liczby nie wolno wstawić za $x$ do wyrażenia $\dfrac{x+1}{3x-6}$?'
@@ -138,6 +184,17 @@ steps = [
   'Mianownik nie może być zerem: $3x-6=0$.',
   '$x=2$',
 ]
+
+[exercises.example]
+task = 'Jakiej liczby nie wolno wstawić za $x$ do wyrażenia $\dfrac{x-2}{2x-10}$?'
+steps = [
+  'Kreska ułamkowa to dzielenie, a przez zero nie wolno dzielić. Patrzymy więc tylko na dół ułamka.',
+  'Sprawdzamy, kiedy dół jest zerem: $2x-10=0$.',
+  'Przenosimy $10$ na prawo i zmieniamy znak: $2x=10$.',
+  'Dzielimy przez $2$: $x=5$.',
+  'Sprawdzamy: ${2\cdot5-10}=0$. Dla $x=5$ dół jest zerem, więc tej liczby nie wolno wstawić.',
+]
+answer = '$x=5$'
 
 [[practice]]
 title = 'Mnożenie liter'

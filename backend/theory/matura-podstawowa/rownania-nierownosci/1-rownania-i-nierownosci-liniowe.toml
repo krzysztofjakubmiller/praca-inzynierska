@@ -75,6 +75,17 @@ steps = [
   '$x=5$',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie ${4(x-3)}=x+6$.'
+steps = [
+  'Czwórka mnoży wszystko w nawiasie: $4x-12=x+6$.',
+  'Wyrazy z $x$ zbieramy po lewej, a liczby po prawej. Przy przenoszeniu zmieniamy znak: $4x-x=6+12$.',
+  'Liczymy: $3x=18$.',
+  'Dzielimy przez $3$: $x=6$.',
+  'Sprawdzamy: ${4\cdot(6-3)}=12$ i $6+6=12$, zgadza się.',
+]
+answer = '$x=6$'
+
 [[exercises]]
 title = "Równanie z ułamkami"
 content = 'Rozwiąż równanie $\dfrac{x}{2}+\dfrac{x}{3}=5$.'
@@ -85,6 +96,17 @@ steps = [
   '$5x=30$, więc $x=6$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $\dfrac{x}{2}+\dfrac{x}{5}=7$.'
+steps = [
+  'Pozbywamy się ułamków. Szukamy liczby, która dzieli się przez $2$ i przez $5$. To $10$.',
+  'Mnożymy przez $10$ każdy wyraz, także siódemkę: ${10\cdot\dfrac x2}+{10\cdot\dfrac x5}={10\cdot7}$.',
+  'Skracamy: $10:2=5$ i $10:5=2$. Mamy $5x+2x=70$.',
+  'Dodajemy: $7x=70$.',
+  'Dzielimy przez $7$: $x=10$.',
+]
+answer = '$x=10$'
+
 [[exercises]]
 title = "Prosta nierówność"
 content = 'Rozwiąż nierówność $2x-7<3$.'
@@ -94,6 +116,17 @@ steps = [
   '$2x<10$',
   '$x<5$, kropka pusta.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż nierówność $3x-5 < 7$.'
+steps = [
+  'Nierówność rozwiązujemy jak równanie. Przenosimy $-5$ na prawo i zmieniamy znak: $3x < 7+5$.',
+  'Liczymy: $3x < 12$.',
+  'Dzielimy przez $3$: $x < 4$. Trójka jest dodatnia, więc znak nierówności zostaje bez zmian.',
+  'Pasują liczby mniejsze od $4$, czyli od $-\infty$ do $4$.',
+  'Samo $4$ nie pasuje, więc kropka jest pusta, a nawias okrągły.',
+]
+answer = '$x\in(-\infty; 4)$'
 
 [[exercises]]
 title = "Nierówność z minusem przy $x$"
@@ -106,6 +139,18 @@ steps = [
   'Dzielę przez $-3$, więc odwracam znak: $x\ge 1$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż nierówność $7-2x\le1$.'
+steps = [
+  'Przenosimy $7$ na prawo i zmieniamy znak: $-2x\le1-7$.',
+  'Liczymy: $-2x\le-6$.',
+  'Dzielimy przez $-2$. To liczba ujemna, więc odwracamy znak nierówności: $x\ge3$.',
+  'Pasuje $3$ i wszystkie liczby większe, czyli od $3$ do $+\infty$.',
+  'Samo $3$ pasuje, więc kropka jest zamalowana, a nawias kwadratowy.',
+  'Sprawdzamy na liczbie $5$: ${7-2\cdot5}=-3$, a $-3\le1$, zgadza się.',
+]
+answer = '$x\in[3; +\infty)$'
+
 [[exercises]]
 title = "Nierówność z ułamkami"
 content = 'Rozwiąż nierówność $\dfrac{x+1}{2}-\dfrac{x-1}{4}>1$.'
@@ -116,3 +161,16 @@ steps = [
   'Minus przed nawiasem zmienia oba znaki: $2x+2-x+1>4$.',
   '$x+3>4$, więc $x>1$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż nierówność $\dfrac{x+3}{2}-\dfrac{x-1}{6} > 2$.'
+steps = [
+  'Pozbywamy się ułamków. $6$ dzieli się przez $2$ i przez $6$, więc mnożymy każdy wyraz przez $6$, także dwójkę.',
+  '$6:2=3$ i $6:6=1$, więc mamy ${3(x+3)}-{(x-1)} > 12$. Górę ułamka bierzemy w nawias.',
+  'Pierwszy nawias mnożymy przez $3$: $3x+9$.',
+  'Minus przed drugim nawiasem zmienia oba znaki: $-x+1$.',
+  'Razem: $3x+9-x+1 > 12$, czyli $2x+10 > 12$.',
+  'Przenosimy $10$ na prawo: $2x > 2$.',
+  'Dzielimy przez $2$: $x > 1$.',
+]
+answer = '$x\in(1; +\infty)$'

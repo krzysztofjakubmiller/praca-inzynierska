@@ -62,6 +62,17 @@ steps = [
   '$4-6=-2$ i $4+6=10$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $|x-3|=5$.'
+steps = [
+  '$|x-3|$ to odległość liczby $x$ od $3$ na osi. Szukamy liczb, które leżą w odległości $5$ od $3$.',
+  'Są dwie takie liczby, po jednej z każdej strony.',
+  'Idziemy o $5$ w lewo: $3-5=-2$.',
+  'Idziemy o $5$ w prawo: $3+5=8$.',
+  'Sprawdzamy: $|-2-3|=|-5|=5$ i $|8-3|=|5|=5$, zgadza się.',
+]
+answer = '$x=-2$, $x=8$'
+
 [[exercises]]
 title = "Nierówność ze znakiem mniejszości"
 content = 'Rozwiąż nierówność $|x-2|<5$.'
@@ -71,6 +82,16 @@ steps = [
   'Bliżej niż $5$ od $2$.',
   'Od $-3$ do $7$, bez końców.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż nierówność $|x-4| < 3$.'
+steps = [
+  '$|x-4|$ to odległość liczby $x$ od $4$. Szukamy liczb, które leżą bliżej niż $3$ od czwórki.',
+  'Zaznaczamy końce: o $3$ w lewo jest $4-3=1$, a o $3$ w prawo jest $4+3=7$.',
+  '„Bliżej” znaczy między nimi, więc bierzemy środek: od $1$ do $7$.',
+  'Same końce leżą dokładnie w odległości $3$, a ma być mniej. Dlatego nawiasy są okrągłe.',
+]
+answer = '$x\in(1; 7)$'
 
 [[exercises]]
 title = "Nierówność ze znakiem większości"
@@ -83,6 +104,17 @@ steps = [
   'Co najmniej $2$: na lewo od $-5$ i na prawo od $-1$, z końcami.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż nierówność $|x+2|\ge4$.'
+steps = [
+  'W wartości bezwzględnej ma stać minus, więc zapisujemy $x+2={x-(-2)}$. To odległość od $-2$.',
+  'Szukamy liczb, które leżą co najmniej $4$ od $-2$.',
+  'Zaznaczamy końce: $-2-4=-6$ i $-2+4=2$.',
+  '„Co najmniej” znaczy tyle samo albo dalej, więc bierzemy to, co na zewnątrz: na lewo od $-6$ i na prawo od $2$.',
+  'Same końce leżą dokładnie w odległości $4$, więc pasują. Dlatego przy nich są nawiasy kwadratowe.',
+]
+answer = '$x\in(-\infty; -6]\cup[2; +\infty)$'
+
 [[exercises]]
 title = "Wartość bezwzględna i pierwiastek"
 content = 'Oblicz $|3-\sqrt{10}|$.'
@@ -93,6 +125,17 @@ steps = [
   'Liczba ujemna: zmieniam znak, $\sqrt{10}-3$.',
 ]
 
+[exercises.example]
+task = 'Oblicz $|2-\sqrt5|$.'
+steps = [
+  'Najpierw sprawdzamy, czy w środku jest liczba dodatnia, czy ujemna.',
+  'Zapisujemy $2$ jako pierwiastek: $2=\sqrt4$. $\sqrt5$ jest większe od $\sqrt4$, więc $\sqrt5 > 2$.',
+  'Od mniejszej liczby odejmujemy większą, więc $2-\sqrt5$ jest ujemne.',
+  'Wartość bezwzględna z liczby ujemnej zmienia jej znak: $-{(2-\sqrt5)}$.',
+  'Minus zmienia oba znaki w nawiasie: $-2+\sqrt5$, czyli $\sqrt5-2$.',
+]
+answer = '$\sqrt5-2$'
+
 [[exercises]]
 title = "Równanie z zerem"
 content = 'Rozwiąż równanie $|2x-6|=0$.'
@@ -102,3 +145,13 @@ steps = [
   'Wartość bezwzględna jest zerem tylko dla zera: $2x-6=0$.',
   '$x=3$',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie $|3x-12|=0$.'
+steps = [
+  'Wartość bezwzględna to odległość od zera. Jest zerem tylko wtedy, gdy w środku stoi zero.',
+  'Dlatego jest tylko jeden przypadek: $3x-12=0$.',
+  'Przenosimy $12$ na prawo i zmieniamy znak: $3x=12$.',
+  'Dzielimy przez $3$: $x=4$.',
+]
+answer = '$x=4$'

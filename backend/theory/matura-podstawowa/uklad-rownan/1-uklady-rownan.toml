@@ -90,6 +90,19 @@ steps = [
   '$x=2+3=5$',
 ]
 
+[exercises.example]
+task = 'Rozwiąż układ równań $\begin{cases} x=y+2 \\ 3x+y=14 \end{cases}$ Wynik zapisz jako $(x; y)$.'
+steps = [
+  'W pierwszym równaniu mamy już samo $x$. Wiemy, że $x$ to tyle samo co $y+2$.',
+  'W drugim równaniu zamiast $x$ wpisujemy $y+2$, w nawiasie: ${3(y+2)}+y=14$.',
+  'Trójka mnoży cały nawias: $3y+6+y=14$.',
+  'Dodajemy $y$ i przenosimy $6$: $4y=14-6=8$.',
+  'Dzielimy przez $4$: $y=2$.',
+  'Wracamy do pierwszego równania: $x=2+2=4$.',
+  'Sprawdzamy w drugim: ${3\cdot4}+2=14$, zgadza się.',
+]
+answer = '$(4; 2)$'
+
 [[exercises]]
 title = "Dodawanie stronami"
 content = 'Rozwiąż układ równań $\begin{cases} x+y=7 \\ x-y=1 \end{cases}$ Wynik zapisz jako $(x; y)$.'
@@ -100,6 +113,18 @@ steps = [
   '$4+y=7$, więc $y=3$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż układ równań $\begin{cases} x+y=9 \\ x-y=3 \end{cases}$ Wynik zapisz jako $(x; y)$.'
+steps = [
+  'W pierwszym równaniu jest $+y$, a w drugim $-y$. Po dodaniu równań $y$ zniknie.',
+  'Dodajemy lewe strony: $x+y+x-y=2x$.',
+  'Dodajemy prawe strony: $9+3=12$.',
+  'Mamy $2x=12$. Dzielimy przez $2$: $x=6$.',
+  'Wstawiamy $x=6$ do pierwszego równania: $6+y=9$, więc $y=9-6=3$.',
+  'Sprawdzamy w drugim: $6-3=3$, zgadza się.',
+]
+answer = '$(6; 3)$'
+
 [[exercises]]
 title = "Dodawanie z liczbami przy literach"
 content = 'Rozwiąż układ równań $\begin{cases} 3x+2y=16 \\ x-2y=0 \end{cases}$ Wynik zapisz jako $(x; y)$.'
@@ -109,6 +134,19 @@ steps = [
   'Dodaję równania: $4x=16$, więc $x=4$.',
   '$4-2y=0$, więc $y=2$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż układ równań $\begin{cases} 2x+3y=18 \\ x-3y=0 \end{cases}$ Wynik zapisz jako $(x; y)$.'
+steps = [
+  'W pierwszym równaniu jest $+3y$, a w drugim $-3y$. Po dodaniu równań $y$ zniknie.',
+  'Dodajemy lewe strony: $2x+3y+x-3y=3x$.',
+  'Dodajemy prawe strony: $18+0=18$.',
+  'Mamy $3x=18$. Dzielimy przez $3$: $x=6$.',
+  'Wstawiamy $x=6$ do drugiego równania: $6-3y=0$.',
+  'Przenosimy $6$ na prawo: $-3y=-6$. Dzielimy przez $-3$: $y=2$.',
+  'Sprawdzamy w pierwszym: ${2\cdot6}+{3\cdot2}=12+6=18$, zgadza się.',
+]
+answer = '$(6; 2)$'
 
 [[exercises]]
 title = "Podstawianie z minusem"
@@ -122,6 +160,19 @@ steps = [
   '$y=3\cdot2+1=7$',
 ]
 
+[exercises.example]
+task = 'Rozwiąż układ równań $\begin{cases} y=2x+3 \\ 4x-y=5 \end{cases}$ Wynik zapisz jako $(x; y)$.'
+steps = [
+  'W pierwszym równaniu mamy już samo $y$, więc w drugim zamiast $y$ wpisujemy $2x+3$.',
+  'Musi być nawias, bo przed $y$ stoi minus: $4x-{(2x+3)}=5$.',
+  'Minus przed nawiasem zmienia oba znaki: $4x-2x-3=5$.',
+  'Liczymy i przenosimy $-3$: $2x=5+3=8$.',
+  'Dzielimy przez $2$: $x=4$.',
+  'Wracamy do pierwszego równania: $y={2\cdot4}+3=11$.',
+  'Sprawdzamy w drugim: ${4\cdot4}-11=16-11=5$, zgadza się.',
+]
+answer = '$(4; 11)$'
+
 [[exercises]]
 title = "Układ z treści zadania"
 content = 'Dwa bilety ulgowe i jeden normalny kosztują razem $40$ zł. Jeden ulgowy i trzy normalne kosztują razem $70$ zł. Ile złotych kosztuje jeden bilet normalny?'
@@ -132,6 +183,21 @@ steps = [
   'Z pierwszego $y=40-2x$. Wstawiam: $x+3(40-2x)=70$, czyli $x+120-6x=70$.',
   '$-5x=-50$, $x=10$, więc $y=40-20=20$.',
 ]
+
+[exercises.example]
+task = 'Dwa zeszyty i jeden długopis kosztują razem $16$ zł. Jeden zeszyt i dwa długopisy kosztują razem $14$ zł. Ile złotych kosztuje jeden długopis?'
+steps = [
+  'Cenę zeszytu nazywamy $x$, a cenę długopisu $y$.',
+  'Pierwsze zdanie to $2x+y=16$, a drugie to $x+2y=14$.',
+  'Z pierwszego równania łatwo wyznaczyć $y$. Przenosimy $2x$: $y=16-2x$.',
+  'W drugim zamiast $y$ wpisujemy ten nawias: $x+{2(16-2x)}=14$.',
+  'Dwójka mnoży cały nawias: $x+32-4x=14$.',
+  'Liczymy i przenosimy $32$: $-3x=14-32=-18$.',
+  'Dzielimy przez $-3$: $x=6$. To cena zeszytu, a pytają o długopis.',
+  '$y=16-{2\cdot6}=16-12=4$',
+  'Sprawdzamy w drugim zdaniu: $6+{2\cdot4}=14$, zgadza się.',
+]
+answer = '$4$'
 
 [[practice]]
 title = 'Gdy wychodzi kwadrat'

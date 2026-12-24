@@ -51,6 +51,16 @@ answer = "$24$"
 steps = ["Mam $2^3$ oraz $2^2\\cdot3$.", "Biorę $8\\cdot3=24$."]
 trap = false
 
+[exercises.example]
+task = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 6 i 8.'
+steps = [
+  'Szukamy najmniejszej liczby, która dzieli się i przez $6$, i przez $8$.',
+  'Wypisujemy wielokrotności większej liczby, czyli $8$: $8$, $16$, $24$, $32$.',
+  'Sprawdzamy po kolei, która dzieli się też przez $6$. $8$ nie, $16$ nie, a $24$ tak, bo $24:6=4$.',
+  'Pierwsza pasująca jest najmniejsza, więc to $24$.',
+]
+answer = '$24$'
+
 [[exercises]]
 title = "NWW trzech liczb"
 content = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 3, 5 i 15.'
@@ -58,6 +68,16 @@ kind = "liczba"
 answer = "$15$"
 steps = ["15 już dzieli się przez 3 i 5.", "Mniejsza dodatnia liczba nie podzieli się przez 15."]
 trap = false
+
+[exercises.example]
+task = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 2, 6 i 9.'
+steps = [
+  'Szukamy najmniejszej liczby, która dzieli się przez każdą z tych trzech.',
+  'Wypisujemy wielokrotności największej, czyli $9$: $9$, $18$, $27$.',
+  '$9$ nie dzieli się przez $2$, więc odpada.',
+  '$18:2=9$ i $18:6=3$, więc $18$ pasuje do wszystkich.',
+]
+answer = '$18$'
 
 [[exercises]]
 title = "Suma ułamków z $x$"
@@ -67,6 +87,18 @@ answer = "$12$"
 steps = ["Mnożę przez 6 i mam $3x+2x=60$.", "$x=12$."]
 trap = false
 
+[exercises.example]
+task = 'Rozwiąż równanie $\frac{x}{3}+\frac{x}{4}=14$. Ile wynosi $x$?'
+steps = [
+  'Pozbywamy się ułamków. Najmniejsza liczba, która dzieli się przez $3$ i przez $4$, to $12$.',
+  'Mnożymy każdy wyraz przez $12$: ${12\cdot\dfrac x3}+{12\cdot\dfrac x4}={12\cdot14}$.',
+  'Skracamy: $12:3=4$ i $12:4=3$. Mamy $4x+3x=168$.',
+  'Dodajemy: $7x=168$.',
+  'Dzielimy przez $7$: $x=24$.',
+  'Sprawdzamy: $24:3+24:4=8+6=14$, zgadza się.',
+]
+answer = '$24$'
+
 [[exercises]]
 title = "Najmniejsza liczba w nierówności"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $\frac{x}{3}>2$.'
@@ -75,6 +107,15 @@ answer = "$7$"
 steps = ["Mnożę przez dodatnie 3. Mam $x>6$.", "Pierwsza liczba całkowita to 7."]
 trap = false
 
+[exercises.example]
+task = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $\frac{x}{4}>3$.'
+steps = [
+  'Mnożymy obie strony przez $4$: $x > 12$. Czwórka jest dodatnia, więc znak nierówności się nie zmienia.',
+  'Pasują liczby większe od $12$. Samo $12$ nie pasuje, bo $\dfrac{12}{4}=3$, a $3$ nie jest większe od $3$.',
+  'Pierwsza liczba całkowita po $12$ to $13$.',
+]
+answer = '$13$'
+
 [[exercises]]
 title = "Ułamek i liczba obok"
 content = 'Rozwiąż równanie $\frac{x+2}{4}+3=8$. Ile wynosi $x$?'
@@ -82,3 +123,15 @@ kind = "liczba"
 answer = "$18$"
 steps = ["Mnożę także trójkę. $x+2+12=32$.", "Odejmuję 14 i mam 18."]
 trap = true
+
+[exercises.example]
+task = 'Rozwiąż równanie $\frac{x-1}{3}+2=6$. Ile wynosi $x$?'
+steps = [
+  'Pozbywamy się ułamka. Mnożymy przez $3$ każdy wyraz, także $2$ i $6$.',
+  '$\dfrac{x-1}{3}$ razy $3$ to $x-1$. ${2\cdot3}=6$ i ${6\cdot3}=18$.',
+  'Mamy $x-1+6=18$.',
+  'Liczymy po lewej: $x+5=18$.',
+  'Przenosimy $5$ na prawo i zmieniamy znak: $x=18-5=13$.',
+  'Sprawdzamy: $\dfrac{13-1}{3}+2=4+2=6$, zgadza się.',
+]
+answer = '$13$'

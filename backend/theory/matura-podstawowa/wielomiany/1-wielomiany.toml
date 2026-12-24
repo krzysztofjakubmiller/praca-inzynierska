@@ -58,6 +58,18 @@ steps = [
   '$x(x-3)(x+3)=0$, więc $x=0$, $x=3$ albo $x=-3$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $x^3-25x=0$.'
+steps = [
+  'W obu wyrazach jest $x$, więc wyciągamy go przed nawias: ${x(x^2-25)}=0$.',
+  '$25=5^2$, więc w nawiasie jest różnica kwadratów. Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: ${x(x-5)}{(x+5)}=0$.',
+  'Mnożenie daje zero tylko wtedy, gdy coś, co mnożymy, jest zerem. Sprawdzamy trzy przypadki.',
+  'Pierwszy: $x=0$.',
+  'Drugi: $x-5=0$, więc $x=5$.',
+  'Trzeci: $x+5=0$, więc $x=-5$.',
+]
+answer = '$x=0$, $x=5$, $x=-5$'
+
 [[exercises]]
 title = "Trzy nawiasy"
 content = 'Rozwiąż równanie $(x-1)(x+4)(2x-6)=0$.'
@@ -67,6 +79,17 @@ steps = [
   'Każdy nawias osobno: $x-1=0$, $x+4=0$, $2x-6=0$.',
   '$x=1$, $x=-4$, $x=3$',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie ${(x-2)}{(x+5)}{(3x-12)}=0$.'
+steps = [
+  'Po lewej jest samo mnożenie, a po prawej zero. Nawiasów nie wymnażamy.',
+  'Mnożenie daje zero tylko wtedy, gdy jeden z nawiasów jest zerem.',
+  'Pierwszy nawias: $x-2=0$, więc $x=2$.',
+  'Drugi nawias: $x+5=0$, więc $x=-5$.',
+  'Trzeci nawias: $3x-12=0$, więc $3x=12$ i $x=4$.',
+]
+answer = '$x=2$, $x=-5$, $x=4$'
 
 [[exercises]]
 title = "Przenoszenie na jedną stronę"
@@ -79,6 +102,17 @@ steps = [
   '$x^2(x-4)=0$, więc $x=0$ albo $x=4$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $x^3=7x^2$.'
+steps = [
+  'Nie dzielimy przez $x^2$, bo $x$ może być zerem i zgubilibyśmy to rozwiązanie.',
+  'Przenosimy wszystko na lewo, żeby po prawej było zero: $x^3-7x^2=0$.',
+  'W obu wyrazach jest $x^2$, więc wyciągamy je przed nawias: ${x^2(x-7)}=0$.',
+  'Pierwszy przypadek: $x^2=0$, więc $x=0$.',
+  'Drugi przypadek: $x-7=0$, więc $x=7$.',
+]
+answer = '$x=0$, $x=7$'
+
 [[exercises]]
 title = "Grupowanie wyrazów"
 content = 'Rozwiąż równanie $x^3-x^2-4x+4=0$.'
@@ -89,6 +123,18 @@ steps = [
   '$(x-1)(x^2-4)=0$, czyli $(x-1)(x-2)(x+2)=0$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $x^3-2x^2-9x+18=0$.'
+steps = [
+  'Są cztery wyrazy, więc łączymy je w pary: ${(x^3-2x^2)}+{(-9x+18)}=0$.',
+  'Z pierwszej pary wyciągamy $x^2$: ${x^2(x-2)}$.',
+  'Z drugiej pary wyciągamy $-9$: ${-9(x-2)}$. Sprawdzamy: ${-9\cdot x}=-9x$ i ${-9\cdot(-2)}=18$.',
+  'Mamy ${x^2(x-2)}-{9(x-2)}=0$. W obu częściach jest ten sam nawias, więc wyciągamy go: ${(x-2)}{(x^2-9)}=0$.',
+  '$x^2-9$ to różnica kwadratów, bo $9=3^2$: ${(x-2)}{(x-3)}{(x+3)}=0$.',
+  'Każdy nawias przyrównujemy do zera: $x=2$, $x=3$, $x=-3$.',
+]
+answer = '$x=2$, $x=3$, $x=-3$'
+
 [[exercises]]
 title = "Nawias z sumą kwadratów"
 content = 'Rozwiąż równanie $x(x^2+1)=0$.'
@@ -98,3 +144,14 @@ steps = [
   '$x=0$ albo $x^2+1=0$.',
   '$x^2=-1$ nie ma rozwiązań, więc zostaje tylko $x=0$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie ${(x-3)}{(x^2+4)}=0$.'
+steps = [
+  'Mnożenie daje zero tylko wtedy, gdy jeden z nawiasów jest zerem.',
+  'Pierwszy nawias: $x-3=0$, więc $x=3$.',
+  'Drugi nawias: $x^2+4=0$, więc $x^2=-4$.',
+  'Kwadrat liczby nigdy nie jest ujemny, więc żaden $x$ tu nie pasuje.',
+  'Zostaje jedno rozwiązanie.',
+]
+answer = '$x=3$'

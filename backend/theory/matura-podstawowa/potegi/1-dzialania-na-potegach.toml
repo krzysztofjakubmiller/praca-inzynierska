@@ -80,6 +80,18 @@ steps = [
   '$3^3=27$',
 ]
 
+[exercises.example]
+task = 'Oblicz $\dfrac{2^8\cdot4}{8^3}$.'
+steps = [
+  'Żeby skracać potęgi, trzeba mieć wszędzie tę samą podstawę. Zamieniamy na dwójki, bo $4=2^2$ i $8=2^3$.',
+  'Na dole mamy potęgę potęgi, więc mnożymy wykładniki: $8^3={(2^3)^3}=2^{3\cdot3}=2^9$.',
+  'Wstawiamy: $\dfrac{2^8\cdot2^2}{2^9}$.',
+  'Przy mnożeniu potęg dodajemy wykładniki: $2^{8+2}=2^{10}$.',
+  'Przy dzieleniu potęg odejmujemy wykładniki: $\dfrac{2^{10}}{2^9}=2^{10-9}=2^1$.',
+  '$2^1=2$',
+]
+answer = '$2$'
+
 [[exercises]]
 title = "Ujemny wykładnik"
 content = 'Oblicz $\left(\dfrac25\right)^{-2}$.'
@@ -90,6 +102,15 @@ steps = [
   '$\dfrac{25}{4}$',
 ]
 
+[exercises.example]
+task = 'Oblicz ${\left(\dfrac37\right)^{-2}}$.'
+steps = [
+  'Minus w wykładniku odwraca ułamek, a wykładnik robi się dodatni: ${\left(\dfrac73\right)^{2}}$.',
+  'Do kwadratu podnosimy osobno górę i dół: $\dfrac{7^2}{3^2}$.',
+  'Liczymy: $\dfrac{49}{9}$.',
+]
+answer = '$\dfrac{49}{9}$'
+
 [[exercises]]
 title = "Wykładnik ułamkowy"
 content = 'Oblicz $16^{\frac34}$.'
@@ -99,6 +120,15 @@ steps = [
   'Mianownik $4$ to pierwiastek czwartego stopnia: $\sqrt[4]{16}=2$.',
   'Licznik $3$ to potęga: $2^3=8$.',
 ]
+
+[exercises.example]
+task = 'Oblicz $27^{\frac23}$.'
+steps = [
+  'W wykładniku jest ułamek. Dół ułamka to stopień pierwiastka, a góra to potęga: $27^{\frac23}={(\sqrt[3]{27})^2}$.',
+  'Najpierw pierwiastek. Szukamy liczby, która pomnożona przez siebie trzy razy daje $27$: ${3\cdot3\cdot3}=27$, więc $\sqrt[3]{27}=3$.',
+  'Teraz potęga: $3^2=9$.',
+]
+answer = '$9$'
 
 [[exercises]]
 title = "Dodawanie takich samych potęg"
@@ -111,6 +141,16 @@ steps = [
   '$2^1\cdot2^{30}=2^{31}$',
 ]
 
+[exercises.example]
+task = 'Zapisz $3^{20}+3^{20}+3^{20}$ jako jedną potęgę liczby $3$.'
+steps = [
+  'Przy dodawaniu nie wolno dodać wykładników. Tak robimy tylko przy mnożeniu.',
+  'Dodajemy trzy razy to samo, więc to $3$ razy ta liczba: ${3\cdot3^{20}}$.',
+  'Samo $3$ to $3^1$: ${3^1\cdot3^{20}}$.',
+  'Teraz jest mnożenie, więc dodajemy wykładniki: $3^{1+20}=3^{21}$.',
+]
+answer = '$3^{21}$'
+
 [[exercises]]
 title = "Minus w nawiasie i bez nawiasu"
 content = 'Oblicz $(-3)^2-3^2$.'
@@ -120,3 +160,12 @@ steps = [
   '$(-3)^2=9$, bo minus jest w nawiasie.',
   '$3^2=9$, więc $9-9=0$.',
 ]
+
+[exercises.example]
+task = 'Oblicz ${(-5)^2}-5^2$.'
+steps = [
+  'W pierwszej potędze minus jest w nawiasie, więc też idzie do kwadratu: ${(-5)\cdot(-5)}=25$.',
+  'W drugiej potędze do kwadratu idzie samo $5$: ${5\cdot5}=25$. Minus przed nią to zwykłe odejmowanie.',
+  'Odejmujemy: $25-25=0$.',
+]
+answer = '$0$'

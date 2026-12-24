@@ -73,6 +73,18 @@ steps = [
   '$x^2-8x+16$',
 ]
 
+[exercises.example]
+task = 'Zapisz bez nawiasów: ${(x-6)^2}$.'
+steps = [
+  'W nawiasie jest minus, więc bierzemy wzór ${(a-b)^2}=a^2-2ab+b^2$.',
+  'Porównujemy nawias ze wzorem: $a=x$, $b=6$.',
+  'Wstawiamy: $x^2-{2\cdot x\cdot6}+6^2$.',
+  'Liczymy środek: ${2\cdot x\cdot6}=12x$.',
+  'Liczymy koniec: $6^2={6\cdot6}=36$.',
+  'Składamy razem: $x^2-12x+36$.',
+]
+answer = '$x^2-12x+36$'
+
 [[exercises]]
 title = "Kwadrat sumy z pierwiastkiem"
 content = 'Oblicz $(2\sqrt2+1)^2$.'
@@ -83,6 +95,19 @@ steps = [
   '$8+4\sqrt2+1=9+4\sqrt2$',
 ]
 
+[exercises.example]
+task = 'Oblicz ${(3\sqrt2+2)^2}$.'
+steps = [
+  'W nawiasie jest plus, więc bierzemy wzór ${(a+b)^2}=a^2+2ab+b^2$. Tu $a=3\sqrt2$, $b=2$.',
+  'Liczymy $a^2$. Do kwadratu idzie i trójka, i pierwiastek: ${(3\sqrt2)^2}={3^2\cdot(\sqrt2)^2}$.',
+  '${(\sqrt2)^2}=2$, bo kwadrat i pierwiastek się znoszą. Mamy ${9\cdot2}=18$.',
+  'Liczymy $2ab$: ${2\cdot3\sqrt2\cdot2}$. Mnożymy liczby przed pierwiastkiem: ${2\cdot3\cdot2}=12$. Wychodzi $12\sqrt2$.',
+  'Liczymy $b^2$: $2^2=4$.',
+  'Składamy razem: $18+12\sqrt2+4$.',
+  'Dodajemy liczby bez pierwiastka: $18+4=22$. Do $12\sqrt2$ ich nie dodajemy, bo tam jest pierwiastek.',
+]
+answer = '$22+12\sqrt2$'
+
 [[exercises]]
 title = "Różnica kwadratów w równaniu"
 content = 'Rozwiąż równanie $x^2-49=0$. Użyj wzoru na różnicę kwadratów.'
@@ -92,6 +117,18 @@ steps = [
   'Różnica kwadratów: $x^2-7^2=(x-7)(x+7)$.',
   '$(x-7)(x+7)=0$, więc $x=7$ albo $x=-7$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie $x^2-64=0$. Użyj wzoru na różnicę kwadratów.'
+steps = [
+  'Wzór to $a^2-b^2={(a-b)}{(a+b)}$, więc $64$ też zapisujemy jako kwadrat: $64=8^2$.',
+  'Mamy $x^2-8^2=0$, czyli $a=x$, $b=8$.',
+  'Wstawiamy do wzoru: ${(x-8)}{(x+8)}=0$.',
+  'Mnożenie daje zero tylko wtedy, gdy jeden z nawiasów jest zerem.',
+  'Pierwszy nawias: $x-8=0$, więc $x=8$.',
+  'Drugi nawias: $x+8=0$, więc $x=-8$.',
+]
+answer = '$x=-8$, $x=8$'
 
 [[exercises]]
 title = "Dwa kwadraty w jednym wyrażeniu"
@@ -105,6 +142,18 @@ steps = [
   '$x^2+10x+25-x^2+10x-25=20x$',
 ]
 
+[exercises.example]
+task = 'Zapisz bez nawiasów: ${(x+3)^2}-{(x-3)^2}$.'
+steps = [
+  'Pierwszy nawias ze wzoru na kwadrat sumy: ${(x+3)^2}=x^2+{2\cdot x\cdot3}+3^2=x^2+6x+9$.',
+  'Drugi nawias ze wzoru na kwadrat różnicy: ${(x-3)^2}=x^2-{2\cdot x\cdot3}+3^2=x^2-6x+9$.',
+  'Wstawiamy oba. Drugi zostaje w nawiasie, bo stoi przed nim minus: $x^2+6x+9-{(x^2-6x+9)}$.',
+  'Minus przed nawiasem zmienia każdy znak w środku: $x^2+6x+9-x^2+6x-9$.',
+  '$x^2-x^2=0$ i $9-9=0$, więc znikają.',
+  'Zostaje $6x+6x=12x$.',
+]
+answer = '$12x$'
+
 [[exercises]]
 title = "Różnica kwadratów z pierwiastkami"
 content = 'Oblicz $(\sqrt5-\sqrt3)(\sqrt5+\sqrt3)$.'
@@ -114,6 +163,16 @@ steps = [
   'To $(a-b)(a+b)=a^2-b^2$.',
   '$5-3=2$',
 ]
+
+[exercises.example]
+task = 'Oblicz ${(\sqrt7-\sqrt2)}{(\sqrt7+\sqrt2)}$.'
+steps = [
+  'Nawiasy różnią się tylko znakiem w środku, więc bierzemy wzór ${(a-b)}{(a+b)}=a^2-b^2$.',
+  'Tu $a=\sqrt7$, $b=\sqrt2$. Wstawiamy: ${(\sqrt7)^2}-{(\sqrt2)^2}$.',
+  'Kwadrat i pierwiastek się znoszą: ${(\sqrt7)^2}=7$ i ${(\sqrt2)^2}=2$.',
+  'Odejmujemy: $7-2=5$.',
+]
+answer = '$5$'
 
 [[practice]]
 title = "Czy nawias jest do kwadratu?"

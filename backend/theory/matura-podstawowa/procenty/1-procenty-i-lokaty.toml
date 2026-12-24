@@ -96,6 +96,16 @@ steps = [
   '$240\cdot0{,}85=204$',
 ]
 
+[exercises.example]
+task = 'Buty kosztowały $180$ zł. Cenę obniżono o $20\%$. Ile złotych kosztują teraz?'
+steps = [
+  'Cała stara cena to $100\%$. Po obniżce zostaje $100\%-20\%=80\%$.',
+  'Zamieniamy procent na ułamek, czyli dzielimy przez $100$: $80\%=0{,}8$.',
+  'Liczymy $80\%$ starej ceny: ${180\cdot0{,}8}=144$.',
+  'Sprawdzamy: $20\%$ ze $180$ to $36$, a $180-36=144$, zgadza się.',
+]
+answer = '$144$'
+
 [[exercises]]
 title = "Cena przed podwyżką"
 content = 'Bilet podrożał o $25\%$ i teraz kosztuje $30$ zł. Ile złotych kosztował przed podwyżką?'
@@ -107,6 +117,18 @@ steps = [
   '$x=24$. Odjęcie $25\%$ od $30$ dałoby błędne $22{,}5$.',
 ]
 
+[exercises.example]
+task = 'Gra podrożała o $20\%$ i teraz kosztuje $72$ zł. Ile złotych kosztowała przed podwyżką?'
+steps = [
+  'Starą cenę nazywamy $x$. To ona jest całością, czyli $100\%$.',
+  'Po podwyżce jest $100\%+20\%=120\%$ starej ceny, czyli $1{,}2x$.',
+  'Nowa cena to $72$ zł: $1{,}2x=72$.',
+  'Dzielimy przez $1{,}2$: $x=72:1{,}2=720:12=60$.',
+  'Sprawdzamy: $20\%$ z $60$ to $12$, a $60+12=72$, zgadza się.',
+  'Uwaga, nie wolno odjąć $20\%$ od $72$, bo podwyżkę liczono od starej ceny.',
+]
+answer = '$60$'
+
 [[exercises]]
 title = "Podwyżka, a potem obniżka"
 content = 'Cenę podniesiono o $10\%$, a potem nową cenę obniżono o $10\%$. O ile procent cena na końcu jest niższa niż na początku?'
@@ -116,6 +138,17 @@ steps = [
   '$1{,}1\cdot0{,}9=0{,}99$',
   'Nowa cena to $99\%$ starej, czyli o $1\%$ niższa.',
 ]
+
+[exercises.example]
+task = 'Cenę podniesiono o $20\%$, a potem nową cenę obniżono o $20\%$. O ile procent cena na końcu jest niższa niż na początku?'
+steps = [
+  'Nie znamy ceny, więc bierzemy najłatwiejszą liczbę: $100$ zł.',
+  'Podwyżka o $20\%$: $20\%$ ze $100$ to $20$, więc jest $120$ zł.',
+  'Obniżkę liczymy już od $120$ zł: ${120\cdot0{,}2}=24$.',
+  'Odejmujemy: $120-24=96$ zł.',
+  'Było $100$ zł, jest $96$ zł. Ubyły $4$ zł ze $100$, czyli $4\%$.',
+]
+answer = '$4$'
 
 [[exercises]]
 title = "Lokata na 2 lata"
@@ -127,6 +160,16 @@ steps = [
   '$5408$',
 ]
 
+[exercises.example]
+task = 'Wpłacamy $3000$ zł na lokatę $10\%$ w skali roku. Odsetki są doliczane raz w roku. Ile złotych będzie na lokacie po $2$ latach?'
+steps = [
+  'Po każdym roku mamy $100\%+10\%=110\%$ tego, co było, czyli mnożymy przez $1{,}1$.',
+  'Po pierwszym roku: ${3000\cdot1{,}1}=3300$ zł.',
+  'W drugim roku odsetki liczą się już od $3300$ zł: ${3300\cdot1{,}1}=3630$ zł.',
+  'To samo jednym wzorem: ${3000\cdot1{,}1^2}={3000\cdot1{,}21}=3630$.',
+]
+answer = '$3630$'
+
 [[exercises]]
 title = "Procent liczby"
 content = 'Oblicz $40\%$ liczby $70$.'
@@ -136,6 +179,16 @@ steps = [
   '$40\%$ to $0{,}4$.',
   '$0{,}4\cdot70=28$',
 ]
+
+[exercises.example]
+task = 'Oblicz $30\%$ liczby $90$.'
+steps = [
+  'Procent to jedna setna, więc $30\%=\dfrac{30}{100}=0{,}3$.',
+  '„Procent liczby” oznacza mnożenie: ${0{,}3\cdot90}$.',
+  '${3\cdot9}=27$, więc ${0{,}3\cdot90}=27$.',
+  'Sprawdzamy inaczej: $10\%$ z $90$ to $9$, a $30\%$ to trzy razy więcej, czyli $27$.',
+]
+answer = '$27$'
 
 [[practice]]
 title = 'Lokata: szukam oprocentowania'

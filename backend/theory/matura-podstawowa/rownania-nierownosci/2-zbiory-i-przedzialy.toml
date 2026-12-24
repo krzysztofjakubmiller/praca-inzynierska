@@ -69,6 +69,17 @@ steps = [
   'Od $-4$ (pusta kropka) do $6$ (pusta kropka).',
 ]
 
+[exercises.example]
+task = 'Dane są przedziały $A=(-6; 2]$ i $B=[-1; 5)$. Podaj ich sumę $A\cup B$.'
+steps = [
+  'Suma to wszystkie liczby, które są w $A$ albo w $B$.',
+  'Rysujemy oba na jednej osi. $A$ idzie od $-6$ do $2$, a $B$ od $-1$ do $5$.',
+  'Od $-1$ do $2$ kreski nachodzą na siebie, więc razem to jeden kawałek bez przerwy: od $-6$ do $5$.',
+  'Przy $-6$ kropka jest pusta (w $A$ jest nawias okrągły), więc zostaje nawias okrągły.',
+  'Przy $5$ kropka też jest pusta (w $B$ jest nawias okrągły), więc też okrągły.',
+]
+answer = '$(-6; 5)$'
+
 [[exercises]]
 title = "Część wspólna"
 content = 'Dane są przedziały $A=[-3; 4]$ i $B=(2; +\infty)$. Podaj ich część wspólną $A\cap B$.'
@@ -78,6 +89,16 @@ steps = [
   'Obie kreski są nad kawałkiem od $2$ do $4$.',
   'W $2$ kropka pusta (z $B$), w $4$ pełna (z $A$).',
 ]
+
+[exercises.example]
+task = 'Dane są przedziały $A=[-5; 3]$ i $B=(-1; +\infty)$. Podaj ich część wspólną $A\cap B$.'
+steps = [
+  'Część wspólna to liczby, które są jednocześnie w $A$ i w $B$.',
+  'Rysujemy oba na jednej osi i szukamy miejsca, gdzie są obie kreski. To kawałek od $-1$ do $3$.',
+  '$-1$ nie należy do $B$ (nawias okrągły), więc nie jest wspólne. Tu nawias okrągły.',
+  '$3$ należy do $A$ (nawias kwadratowy) i do $B$, więc jest wspólne. Tu nawias kwadratowy.',
+]
+answer = '$(-1; 3]$'
 
 [[exercises]]
 title = "Różnica przedziałów"
@@ -90,6 +111,16 @@ steps = [
   '$3$ należy do $B$, więc wypada: kropka w $3$ pusta.',
 ]
 
+[exercises.example]
+task = 'Dane są przedziały $A=[1; 7]$ i $B=[4; 9]$. Podaj ich różnicę $A\setminus B$.'
+steps = [
+  'Różnica to liczby, które są w $A$, ale nie ma ich w $B$. Bierzemy $A$ i wycinamy z niego $B$.',
+  '$B$ zaczyna się w $4$, więc z $A$ wycinamy wszystko od $4$ w górę. Zostaje kawałek od $1$ do $4$.',
+  '$1$ należy do $A$ i nie ma go w $B$, więc zostaje. Tu nawias kwadratowy.',
+  '$4$ należy do $B$ (nawias kwadratowy), więc je wycięliśmy. Tu nawias okrągły.',
+]
+answer = '$[1; 4)$'
+
 [[exercises]]
 title = "Od słów do przedziału"
 content = 'Liczba $x$ ma być większa od $-1$ i jednocześnie nie większa niż $3$. Zapisz wszystkie takie liczby jako przedział.'
@@ -99,6 +130,16 @@ steps = [
   '„Jednocześnie” to część wspólna.',
   'Od $-1$ (pusta) do $3$ (pełna).',
 ]
+
+[exercises.example]
+task = 'Liczba $x$ ma być nie mniejsza niż $-4$ i jednocześnie mniejsza od $2$. Zapisz wszystkie takie liczby jako przedział.'
+steps = [
+  '„Nie mniejsza niż $-4$” znaczy: równa $-4$ albo większa. Zapisujemy $x\ge-4$.',
+  '„Mniejsza od $2$” znaczy $x < 2$.',
+  '„Jednocześnie” znaczy, że oba warunki muszą być spełnione, więc bierzemy liczby od $-4$ do $2$.',
+  '$-4$ pasuje, więc przy nim jest nawias kwadratowy. $2$ nie pasuje, więc przy nim jest okrągły.',
+]
+answer = '$[-4; 2)$'
 
 [[practice]]
 title = 'Klamra czy przedział'

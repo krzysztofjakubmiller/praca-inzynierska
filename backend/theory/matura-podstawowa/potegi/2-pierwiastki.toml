@@ -95,6 +95,17 @@ steps = [
   '$5\sqrt2+2\sqrt2=7\sqrt2$',
 ]
 
+[exercises.example]
+task = 'Oblicz $\sqrt{75}+\sqrt{12}$.'
+steps = [
+  'Pierwiastki z różnych liczb nie dodają się od razu. Najpierw wyciągamy z nich to, co się da.',
+  'W $75$ szukamy kwadratu, np. $4$, $9$, $16$, $25$. Pasuje $25$: $75={25\cdot3}$.',
+  'Rozbijamy: $\sqrt{75}={\sqrt{25}\cdot\sqrt3}=5\sqrt3$.',
+  'W $12$ pasuje $4$: $\sqrt{12}={\sqrt4\cdot\sqrt3}=2\sqrt3$.',
+  'Teraz oba mają $\sqrt3$, więc dodajemy liczby z przodu: $5\sqrt3+2\sqrt3=7\sqrt3$.',
+]
+answer = '$7\sqrt3$'
+
 [[exercises]]
 title = "Pierwiastek w mianowniku"
 content = 'Zapisz $\dfrac{10}{\sqrt5}$ bez pierwiastka w mianowniku.'
@@ -104,6 +115,16 @@ steps = [
   'Mnożę licznik i mianownik przez $\sqrt5$: $\dfrac{10\sqrt5}{5}$.',
   'Skracam: $2\sqrt5$.',
 ]
+
+[exercises.example]
+task = 'Zapisz $\dfrac{6}{\sqrt3}$ bez pierwiastka w mianowniku.'
+steps = [
+  'Mnożymy górę i dół przez ten sam pierwiastek: $\dfrac{6\cdot\sqrt3}{\sqrt3\cdot\sqrt3}$. Wartość się nie zmienia, bo to mnożenie przez $1$.',
+  'Na dole pierwiastek razy ten sam pierwiastek daje liczbę ze środka: ${\sqrt3\cdot\sqrt3}=3$.',
+  'Mamy $\dfrac{6\sqrt3}{3}$.',
+  'Skracamy $6$ z $3$: $2\sqrt3$.',
+]
+answer = '$2\sqrt3$'
 
 [[exercises]]
 title = "Kwadrat z pierwiastkiem"
@@ -116,6 +137,16 @@ steps = [
   '$18$',
 ]
 
+[exercises.example]
+task = 'Oblicz ${(2\sqrt5)^2}$.'
+steps = [
+  'W nawiasie jest mnożenie ${2\cdot\sqrt5}$, więc do kwadratu idzie i dwójka, i pierwiastek: ${2^2\cdot(\sqrt5)^2}$.',
+  '$2^2=4$',
+  'Kwadrat i pierwiastek się znoszą: ${(\sqrt5)^2}=5$.',
+  'Mnożymy: ${4\cdot5}=20$.',
+]
+answer = '$20$'
+
 [[exercises]]
 title = "Mnożenie pierwiastków"
 content = 'Oblicz $\sqrt{12}\cdot\sqrt3$.'
@@ -125,6 +156,15 @@ steps = [
   '$\sqrt{12\cdot3}=\sqrt{36}$.',
   '$6$',
 ]
+
+[exercises.example]
+task = 'Oblicz ${\sqrt{20}\cdot\sqrt5}$.'
+steps = [
+  'Przy mnożeniu pierwiastków liczby możemy wpisać pod jeden pierwiastek: $\sqrt{20\cdot5}$.',
+  'Mnożymy w środku: $\sqrt{100}$.',
+  '${10\cdot10}=100$, więc $\sqrt{100}=10$.',
+]
+answer = '$10$'
 
 [[exercises]]
 title = "Suma w mianowniku"
@@ -136,6 +176,17 @@ steps = [
   'Mianownik: $(\sqrt3)^2-1^2=2$. Licznik: $2(\sqrt3-1)$.',
   '$\dfrac{2(\sqrt3-1)}{2}=\sqrt3-1$',
 ]
+
+[exercises.example]
+task = 'Zapisz $\dfrac{3}{\sqrt7+2}$ bez pierwiastka w mianowniku.'
+steps = [
+  'Na dole jest suma, więc samo $\sqrt7$ nie wystarczy. Mnożymy górę i dół przez to samo wyrażenie z przeciwnym znakiem w środku: $\sqrt7-2$.',
+  'Mamy $\dfrac{3(\sqrt7-2)}{(\sqrt7+2)(\sqrt7-2)}$.',
+  'Dół liczymy ze wzoru ${(a+b)}{(a-b)}=a^2-b^2$: ${(\sqrt7)^2}-2^2=7-4=3$. Pierwiastek zniknął.',
+  'Mamy $\dfrac{3(\sqrt7-2)}{3}$.',
+  'Trójka mnoży na górze cały nawias, więc skracamy ją z trójką na dole: $\sqrt7-2$.',
+]
+answer = '$\sqrt7-2$'
 
 [[practice]]
 title = 'Nawias razy nawias'
