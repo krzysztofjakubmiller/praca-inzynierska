@@ -52,6 +52,17 @@ kind = "liczba"
 answer = '$10$'
 steps = ['Dzielenie i mnożenie od lewej: $12:3=4$, $4\cdot2=8$.', '$18-8=10$']
 
+[exercises.example]
+task = 'Oblicz $25-18:6\cdot4$.'
+steps = [
+  'Jest odejmowanie, dzielenie i mnożenie. Najpierw dzielenie i mnożenie, a odejmowanie na końcu.',
+  'Dzielenie i mnożenie są tak samo ważne, więc robimy je od lewej do prawej.',
+  'Pierwsze od lewej jest dzielenie: $18:6=3$.',
+  'Potem mnożenie: $3\cdot4=12$.',
+  'Zostaje odejmowanie: $25-12=13$.',
+]
+answer = '$13$'
+
 [[exercises]]
 title = "Potęga i nawias"
 content = 'Oblicz $5\cdot2^3-(9-5)^2$.'
@@ -59,12 +70,34 @@ kind = "liczba"
 answer = '$24$'
 steps = ['Nawias: $9-5=4$.', 'Potęgi: $2^3=8$, $4^2=16$.', '$5\cdot8-16=40-16=24$']
 
+[exercises.example]
+task = 'Oblicz $3\cdot2^4-(8-3)^2$.'
+steps = [
+  'Najpierw nawias: $8-3=5$. Zostaje $3\cdot2^4-5^2$.',
+  'Potem potęgi: $2^4=2\cdot2\cdot2\cdot2=16$ i $5^2=5\cdot5=25$. Zostaje $3\cdot16-25$.',
+  'Potem mnożenie: $3\cdot16=48$.',
+  'Na końcu odejmowanie: $48-25=23$.',
+]
+answer = '$23$'
+
 [[exercises]]
 title = "Działania w ułamku"
 content = 'Oblicz $\dfrac{3\cdot7-1}{2+2\cdot4}$.'
 kind = "liczba"
 answer = '$2$'
 steps = ['Góra: $21-1=20$.', 'Dół: $2+8=10$.', '$20:10=2$']
+
+[exercises.example]
+task = 'Oblicz $\dfrac{5\cdot6-2}{1+3\cdot2}$.'
+steps = [
+  'Kreska ułamkowa to dzielenie całej góry przez cały dół. Dlatego liczymy osobno górę i osobno dół.',
+  'Góra, najpierw mnożenie: $5\cdot6=30$.',
+  'Góra, potem odejmowanie: $30-2=28$.',
+  'Dół, najpierw mnożenie: $3\cdot2=6$.',
+  'Dół, potem dodawanie: $1+6=7$.',
+  'Dzielimy górę przez dół: $28:7=4$.',
+]
+answer = '$4$'
 
 [[exercises]]
 title = "Nawias w nawiasie"
@@ -77,6 +110,16 @@ steps = [
   'Mnożenie: $9\cdot2=18$. Wynik: $30-18=12$.',
 ]
 
+[exercises.example]
+task = 'Oblicz $40-[15-(9-2)]\cdot3$.'
+steps = [
+  'Są dwa nawiasy, jeden w drugim. Zaczynamy od tego w środku: $9-2=7$.',
+  'Zostaje $40-[15-7]\cdot3$. Teraz drugi nawias: $15-7=8$.',
+  'Zostaje $40-8\cdot3$. Najpierw mnożenie: $8\cdot3=24$.',
+  'Na końcu odejmowanie: $40-24=16$.',
+]
+answer = '$16$'
+
 [[exercises]]
 title = "Od lewej do prawej"
 content = 'Oblicz $24:4\cdot3-2^2$.'
@@ -88,3 +131,13 @@ steps = [
   'Od lewej: $24:4=6$, dopiero potem $6\cdot3=18$. Nie liczę najpierw $4\cdot3$.',
   '$18-4=14$',
 ]
+
+[exercises.example]
+task = 'Oblicz $36:6\cdot2-3^2$.'
+steps = [
+  'Najpierw potęga: $3^2=9$. Zostaje $36:6\cdot2-9$.',
+  'Dzielenie i mnożenie robimy od lewej do prawej, więc pierwsze jest dzielenie: $36:6=6$.',
+  'Potem mnożenie: $6\cdot2=12$.',
+  'Na końcu odejmowanie: $12-9=3$.',
+]
+answer = '$3$'

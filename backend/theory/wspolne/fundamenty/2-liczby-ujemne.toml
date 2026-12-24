@@ -74,12 +74,30 @@ kind = "liczba"
 answer = '$-5$'
 steps = ['Staję na $-8$ i idę o $3$ w prawo.', 'Jestem w $-5$.']
 
+[exercises.example]
+task = 'Oblicz $-9+4$.'
+steps = [
+  'Stajemy na osi w pierwszej liczbie, czyli w $-9$.',
+  'Przed czwórką jest plus, więc idziemy o $4$ w prawo.',
+  'Mijamy po kolei: $-8$, $-7$, $-6$, $-5$. Stoimy w $-5$.',
+]
+answer = '$-5$'
+
 [[exercises]]
 title = "Odejmowanie liczby ujemnej"
 content = 'Oblicz $-7-(-12)$.'
 kind = "liczba"
 answer = '$5$'
 steps = ['Dwa minusy obok siebie: $-7+12$.', 'Z $-7$ o $12$ w prawo: $5$.']
+
+[exercises.example]
+task = 'Oblicz $-4-(-10)$.'
+steps = [
+  'Dwa minusy stoją obok siebie, więc zamieniamy je na plus: $-4-(-10)=-4+10$.',
+  'Stajemy w $-4$ i idziemy o $10$ w prawo.',
+  'Po $4$ krokach jesteśmy w $0$. Zostało $10-4=6$ kroków, więc kończymy w $6$.',
+]
+answer = '$6$'
 
 [[exercises]]
 title = "Mnożenie liczb ujemnych"
@@ -92,6 +110,17 @@ steps = [
   '$-12-12=-24$',
 ]
 
+[exercises.example]
+task = 'Oblicz $(-5)\cdot2-(-3)\cdot(-4)$.'
+steps = [
+  'Najpierw robimy oba mnożenia, a odejmowanie na końcu.',
+  'Pierwsze: minus razy plus, znaki są różne, więc wynik jest ujemny: $(-5)\cdot2=-10$.',
+  'Drugie: minus razy minus, znaki są takie same, więc wynik jest dodatni: $(-3)\cdot(-4)=12$.',
+  'Wstawiamy wyniki. Minus między mnożeniami zostaje: $-10-12$.',
+  'Stajemy w $-10$ i idziemy o $12$ w lewo: $-22$.',
+]
+answer = '$-22$'
+
 [[exercises]]
 title = "Liczba ujemna za $x$"
 content = 'Oblicz $x^2-5x$, jeśli $x=-3$.'
@@ -102,6 +131,17 @@ steps = [
   '$9-(-15)=9+15$',
   '$24$',
 ]
+
+[exercises.example]
+task = 'Oblicz $x^2-3x$, jeśli $x=-2$.'
+steps = [
+  'W miejsce każdego $x$ wstawiamy $-2$. Liczba jest ujemna, więc bierzemy ją w nawias: $(-2)^2-3\cdot(-2)$.',
+  'Potęga: $(-2)^2=(-2)\cdot(-2)=4$.',
+  'Mnożenie: $3\cdot(-2)=-6$.',
+  'Wstawiamy wyniki: $4-(-6)$.',
+  'Dwa minusy obok siebie to plus: $4+6=10$.',
+]
+answer = '$10$'
 
 [[exercises]]
 title = "Minus przed potęgą"
@@ -114,6 +154,16 @@ steps = [
   '$(-4)^2=16$',
   '$-16+16-6=-6$',
 ]
+
+[exercises.example]
+task = 'Oblicz $-5^2+(-5)^2-8$.'
+steps = [
+  'W $-5^2$ nie ma nawiasu, więc do kwadratu podnosimy samo $5$, a minus zostaje z przodu: $-5^2=-25$.',
+  'W $(-5)^2$ jest nawias, więc podnosimy całe $-5$: $(-5)\cdot(-5)=25$.',
+  'Wstawiamy wyniki: $-25+25-8$.',
+  '$-25+25=0$, więc zostaje $0-8=-8$.',
+]
+answer = '$-8$'
 
 [[practice]]
 title = 'Policz minusy'

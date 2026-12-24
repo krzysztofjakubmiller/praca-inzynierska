@@ -63,12 +63,34 @@ kind = "wyrazenie"
 answer = '$x+5$'
 steps = ['Minus zmienia oba znaki: $8-3+x$.', '$x+5$']
 
+[exercises.example]
+task = 'Uprość wyrażenie $10-(6-x)$.'
+steps = [
+  'Przed nawiasem stoi minus, więc zmieniamy znak każdego wyrazu w środku.',
+  'W środku jest $6$ z plusem. Zmienia się w $-6$.',
+  'W środku jest $-x$. Zmienia się w $+x$.',
+  'Zapisujemy bez nawiasu: $10-6+x$.',
+  'Liczymy same liczby: $10-6=4$. Zostaje $x+4$.',
+]
+answer = '$x+4$'
+
 [[exercises]]
 title = "Liczba przed nawiasem"
 content = 'Uprość wyrażenie $2(x+5)-4(x-1)$.'
 kind = "wyrazenie"
 answer = '$-2x+14$'
 steps = ['$2x+10-4x+4$', '$-2x+14$']
+
+[exercises.example]
+task = 'Uprość wyrażenie $3(x+2)-5(x-3)$.'
+steps = [
+  'Pierwszy nawias mnożymy przez $3$, każdy wyraz osobno: $3\cdot x+3\cdot2=3x+6$.',
+  'Drugi nawias mnożymy przez $-5$, czyli razem z minusem. Pierwszy wyraz: $-5\cdot x=-5x$.',
+  'Drugi wyraz: $-5\cdot(-3)=+15$, bo minus razy minus to plus.',
+  'Zapisujemy wszystko: $3x+6-5x+15$.',
+  'Dodajemy osobno $x$: $3x-5x=-2x$, i osobno liczby: $6+15=21$.',
+]
+answer = '$-2x+21$'
 
 [[exercises]]
 title = "Równanie z minusem przed nawiasem"
@@ -77,12 +99,34 @@ kind = "wartosci"
 answer = '$x=4$'
 steps = ['$3x-x+6=14$', '$2x=8$', '$x=4$']
 
+[exercises.example]
+task = 'Rozwiąż równanie $5x-(2x-9)=21$.'
+steps = [
+  'Przed nawiasem stoi minus, więc zmieniamy oba znaki: $5x-2x+9=21$.',
+  'Dodajemy wyrazy z $x$: $5x-2x=3x$. Zostaje $3x+9=21$.',
+  'Przenosimy $9$ na prawo i zmieniamy znak: $3x=21-9$, czyli $3x=12$.',
+  'Dzielimy obie strony przez $3$: $x=4$.',
+]
+answer = '$x=4$'
+
 [[exercises]]
 title = "Minus i liczba przed nawiasem"
 content = 'Rozwiąż równanie $5-2(3-x)=7$.'
 kind = "wartosci"
 answer = '$x=4$'
 steps = ['$5-6+2x=7$', '$2x-1=7$, więc $2x=8$', '$x=4$']
+
+[exercises.example]
+task = 'Rozwiąż równanie $9-4(2-x)=13$.'
+steps = [
+  'Przed nawiasem stoi $-4$. Mnożymy przez to każdy wyraz w nawiasie.',
+  '$-4\cdot2=-8$, a $-4\cdot(-x)=+4x$, bo minus razy minus to plus.',
+  'Zapisujemy bez nawiasu: $9-8+4x=13$.',
+  'Liczymy liczby po lewej: $9-8=1$. Zostaje $1+4x=13$.',
+  'Przenosimy $1$ na prawo i zmieniamy znak: $4x=13-1$, czyli $4x=12$.',
+  'Dzielimy obie strony przez $4$: $x=3$.',
+]
+answer = '$x=3$'
 
 [[exercises]]
 title = "Minus przed ułamkiem"
@@ -95,3 +139,16 @@ steps = [
   'Minus zmienia oba znaki: $10-x+3=2x$.',
   '$13=3x$, więc $x=\dfrac{13}{3}$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie $4-\dfrac{x-1}{3}=x$.'
+steps = [
+  'Chcemy pozbyć się ułamka, więc mnożymy każdy wyraz po obu stronach przez $3$.',
+  '$3\cdot4=12$, z ułamka zostaje sam licznik, a po prawej jest $3x$.',
+  'Licznik bierzemy w nawias, bo minus stoi przed całym ułamkiem: $12-(x-1)=3x$.',
+  'Minus zmienia oba znaki w nawiasie: $12-x+1=3x$.',
+  'Dodajemy liczby: $13-x=3x$.',
+  'Przenosimy $-x$ na prawo i zmieniamy znak: $13=3x+x$, czyli $13=4x$.',
+  'Dzielimy obie strony przez $4$: $x=\dfrac{13}{4}$.',
+]
+answer = '$x=\dfrac{13}{4}$'
