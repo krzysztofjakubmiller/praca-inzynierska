@@ -66,6 +66,15 @@ steps = [
   '$\dfrac{40}{5}=8$',
 ]
 
+[exercises.example]
+task = 'Oblicz średnią arytmetyczną liczb $2, 5, 6, 9, 13$.'
+steps = [
+  'Średnia to suma wszystkich liczb podzielona przez to, ile ich jest.',
+  'Dodajemy: $2+5+6+9+13=35$.',
+  'Liczb jest $5$, więc dzielimy: $\dfrac{35}{5}=7$.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Mediana"
 content = 'Oblicz medianę liczb $9, 2, 7, 4, 5, 11$.'
@@ -77,6 +86,15 @@ steps = [
   'Środkowe $5$ i $7$, mediana $6$.',
 ]
 
+[exercises.example]
+task = 'Oblicz medianę liczb $12, 3, 8, 6, 1, 10$.'
+steps = [
+  'Mediana to liczba środkowa, ale dopiero po ustawieniu od najmniejszej: $1, 3, 6, 8, 10, 12$.',
+  'Liczb jest $6$, czyli parzyście, więc w środku stoją dwie: $6$ i $8$. Po obu stronach zostają po dwie liczby.',
+  'Mediana to średnia tych dwóch: $\dfrac{6+8}{2}=\dfrac{14}{2}=7$.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Dominanta"
 content = 'Podaj dominantę danych $3, 5, 5, 2, 8, 5, 3$, czyli liczbę, która powtarza się najczęściej.'
@@ -85,6 +103,15 @@ answer = '$5$'
 steps = [
   '$5$ występuje trzy razy, częściej niż inne.',
 ]
+
+[exercises.example]
+task = 'Podaj dominantę danych $4, 7, 1, 7, 9, 4, 7$, czyli liczbę, która powtarza się najczęściej.'
+steps = [
+  'Liczymy, ile razy jest każda liczba.',
+  '$4$ jest dwa razy, $7$ trzy razy, $1$ raz, a $9$ raz.',
+  'Najczęściej jest $7$. Odpowiedzią jest ta liczba, a nie to, ile razy się powtarza.',
+]
+answer = '$7$'
 
 [[exercises]]
 title = "Brakująca liczba"
@@ -96,6 +123,16 @@ steps = [
   '$24-3-5-8=8$',
 ]
 
+[exercises.example]
+task = 'Średnia czterech liczb wynosi $7$. Trzy z nich to $4$, $6$ i $8$. Oblicz czwartą liczbę.'
+steps = [
+  'Średnia to suma podzielona przez $4$, więc suma to średnia razy $4$: ${7\cdot4}=28$.',
+  'Dodajemy trzy znane liczby: $4+6+8=18$.',
+  'Reszta to czwarta liczba: $28-18=10$.',
+  'Sprawdzamy: $\dfrac{4+6+8+10}{4}=\dfrac{28}{4}=7$, zgadza się.',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Średnia ocen"
 content = 'W klasie $4$ osoby dostały ocenę $5$, a $6$ osób dostało ocenę $2$. Oblicz średnią wszystkich ocen.'
@@ -105,3 +142,15 @@ steps = [
   '$\dfrac{4\cdot5+6\cdot2}{10}=\dfrac{32}{10}$',
   '$3{,}2$',
 ]
+
+[exercises.example]
+task = 'W klasie $2$ osoby dostały ocenę $5$, a $8$ osób dostało ocenę $3$. Oblicz średnią wszystkich ocen.'
+steps = [
+  'Każda osoba ma jedną ocenę, więc ocen jest $2+8=10$.',
+  'Dwie piątki to razem ${2\cdot5}=10$.',
+  'Osiem trójek to razem ${8\cdot3}=24$.',
+  'Suma wszystkich ocen: $10+24=34$.',
+  'Dzielimy przez liczbę ocen: $\dfrac{34}{10}=3{,}4$.',
+  'Uwaga, średnia z $5$ i $3$ to $4$, ale to zły wynik, bo trójek jest dużo więcej.',
+]
+answer = '$3{,}4$'

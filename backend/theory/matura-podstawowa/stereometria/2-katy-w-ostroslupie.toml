@@ -150,6 +150,17 @@ steps = [
   '$h=\sqrt{9+16}=5$',
 ]
 
+[exercises.example]
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $12$ i wysokość $8$. Oblicz wysokość ściany bocznej.'
+steps = [
+  'Szukamy trójkąta prostokątnego w środku bryły. Tworzą go wysokość ostrosłupa $H$, wysokość ściany bocznej $h$ i odcinek na podstawie.',
+  'Ten odcinek idzie od środka kwadratu do środka jego boku, więc ma połowę krawędzi: $12:2=6$.',
+  '$H$ stoi prosto na podstawie, więc tam jest kąt prosty, a $h$ to przeciwprostokątna.',
+  'Twierdzenie Pitagorasa: $h^2=8^2+6^2=64+36=100$.',
+  '$h=\sqrt{100}=10$',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Wysokość ostrosłupa"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $10$, a wysokość ściany bocznej to $13$. Oblicz wysokość ostrosłupa.'
@@ -159,6 +170,17 @@ steps = [
   '$\dfrac{a}{2}=5$, przeciwprostokątna to $h=13$.',
   '$H=\sqrt{169-25}=\sqrt{144}=12$',
 ]
+
+[exercises.example]
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $16$, a wysokość ściany bocznej to $17$. Oblicz wysokość ostrosłupa.'
+steps = [
+  'Bierzemy ten sam trójkąt: wysokość ostrosłupa $H$, połowa krawędzi podstawy i wysokość ściany bocznej $h$.',
+  'Połowa krawędzi podstawy: $16:2=8$.',
+  'Przeciwprostokątna to $h=17$, więc $H^2+8^2=17^2$.',
+  'Liczymy: $H^2+64=289$, więc $H^2=289-64=225$.',
+  '$H=\sqrt{225}=15$',
+]
+answer = '$15$'
 
 [[exercises]]
 title = "Krawędź boczna"
@@ -172,6 +194,17 @@ steps = [
   '$k=\sqrt{18+16}=\sqrt{34}$',
 ]
 
+[exercises.example]
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $4$ i wysokość $1$. Oblicz długość krawędzi bocznej.'
+steps = [
+  'Krawędź boczna idzie od czubka do wierzchołka kwadratu. Dlatego odcinek na podstawie idzie od środka kwadratu do jego wierzchołka.',
+  'To połowa przekątnej kwadratu, a nie połowa boku. Przekątna ma $a\sqrt2=4\sqrt2$, więc połowa to $2\sqrt2$.',
+  'Krawędź boczna $k$ to przeciwprostokątna: $k^2=H^2+{(2\sqrt2)^2}$.',
+  '${(2\sqrt2)^2}={4\cdot2}=8$, więc $k^2=1+8=9$.',
+  '$k=\sqrt9=3$',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Krawędź pod kątem 45°"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$. Krawędź boczna jest nachylona do podstawy pod kątem $45^\circ$. Oblicz wysokość ostrosłupa.'
@@ -183,6 +216,17 @@ steps = [
   '$H=3\sqrt2$',
 ]
 
+[exercises.example]
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $10$. Krawędź boczna jest nachylona do podstawy pod kątem $45^\circ$. Oblicz wysokość ostrosłupa.'
+steps = [
+  'Krawędź boczna, wysokość ostrosłupa i połowa przekątnej podstawy tworzą trójkąt prostokątny.',
+  'Przekątna kwadratu to $a\sqrt2=10\sqrt2$, a jej połowa to $5\sqrt2$.',
+  'Kąt między krawędzią boczną a podstawą ma $45^\circ$. Drugi kąt ostry to $180^\circ-90^\circ-45^\circ=45^\circ$.',
+  'Dwa kąty są równe, więc obie przyprostokątne też są równe.',
+  'Wysokość jest więc taka sama jak połowa przekątnej: $H=5\sqrt2$.',
+]
+answer = '$5\sqrt2$'
+
 [[exercises]]
 title = "Kąt ściany z podstawą"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $4$ i wysokość $2$. Ile stopni ma kąt między ścianą boczną a podstawą?'
@@ -193,3 +237,13 @@ steps = [
   '$\operatorname{tg}\alpha=\dfrac{2}{2}=1$',
   '$\alpha=45^\circ$',
 ]
+
+[exercises.example]
+task = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $2$ i wysokość $\sqrt3$. Ile stopni ma kąt między ścianą boczną a podstawą?'
+steps = [
+  'Ten kąt widać w trójkącie prostokątnym, który tworzą wysokość ostrosłupa, połowa krawędzi podstawy i wysokość ściany bocznej. Leży przy podstawie, w połowie jej krawędzi.',
+  'Połowa krawędzi podstawy: $2:2=1$.',
+  'Naprzeciw kąta leży $H=\sqrt3$, a przy nim leży $1$. Te dwa boki łączy tangens: $\operatorname{tg}\alpha=\dfrac{\sqrt3}{1}=\sqrt3$.',
+  'W tabeli szukamy kąta, który ma tangens $\sqrt3$. To $60^\circ$.',
+]
+answer = '$60^\circ$'

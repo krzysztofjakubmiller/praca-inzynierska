@@ -76,6 +76,17 @@ steps = [
   '$\dfrac26=\dfrac13$',
 ]
 
+[exercises.example]
+task = 'Rzucamy raz kostką. Oblicz prawdopodobieństwo, że wypadnie więcej niż $2$ oczka.'
+steps = [
+  'Prawdopodobieństwo to liczba wyników, które nam pasują, podzielona przez liczbę wszystkich wyników.',
+  'Wszystkie wyniki to $1$, $2$, $3$, $4$, $5$, $6$, więc $|\Omega|=6$.',
+  'Pasują liczby większe od $2$: $3$, $4$, $5$, $6$, więc $|A|=4$.',
+  'Dzielimy: $P(A)=\dfrac{|A|}{|\Omega|}=\dfrac46$.',
+  'Skracamy przez $2$: $\dfrac23$.',
+]
+answer = '$\dfrac23$'
+
 [[exercises]]
 title = "Suma oczek"
 content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek wynosi $10$.'
@@ -87,6 +98,17 @@ steps = [
   '$\dfrac3{36}=\dfrac1{12}$',
 ]
 
+[exercises.example]
+task = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że suma oczek wynosi $5$.'
+steps = [
+  'W pierwszym rzucie jest $6$ możliwości i w drugim $6$, więc wszystkich wyników jest ${6\cdot6}=36$.',
+  'Szukamy par, które dają razem $5$. Idziemy po kolei od $1$ w pierwszym rzucie: $(1,4)$, $(2,3)$, $(3,2)$, $(4,1)$.',
+  'Przy $5$ w pierwszym rzucie drugi musiałby dać $0$, więc dalej już nic nie ma.',
+  'Pasują $4$ wyniki. $(1,4)$ i $(4,1)$ to dwa różne wyniki, bo ważne jest, który rzut był pierwszy.',
+  '$P(A)=\dfrac{4}{36}$. Skracamy przez $4$: $\dfrac19$.',
+]
+answer = '$\dfrac19$'
+
 [[exercises]]
 title = "Dwa takie same wyniki"
 content = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że za każdym razem wypadnie tyle samo oczek.'
@@ -96,6 +118,16 @@ steps = [
   'Pasują kratki na przekątnej tabeli: $(1,1)$, $(2,2)$, …, $(6,6)$, czyli $6$.',
   '$\dfrac6{36}=\dfrac16$',
 ]
+
+[exercises.example]
+task = 'Rzucamy dwa razy kostką. Oblicz prawdopodobieństwo, że w drugim rzucie wypadnie o $1$ oczko więcej niż w pierwszym.'
+steps = [
+  'W pierwszym rzucie jest $6$ możliwości i w drugim $6$, więc wszystkich wyników jest ${6\cdot6}=36$.',
+  'Wypisujemy pary, w których druga liczba jest o $1$ większa: $(1,2)$, $(2,3)$, $(3,4)$, $(4,5)$, $(5,6)$.',
+  'Przy $6$ w pierwszym rzucie drugi musiałby dać $7$, a tyle na kostce nie ma.',
+  'Pasuje $5$ wyników, więc $P(A)=\dfrac{5}{36}$. Tego ułamka nie da się skrócić.',
+]
+answer = '$\dfrac{5}{36}$'
 
 [[exercises]]
 title = "Co najmniej raz"
@@ -108,6 +140,16 @@ steps = [
   '$1-\dfrac14=\dfrac34$',
 ]
 
+[exercises.example]
+task = 'Rzucamy trzy razy monetą. Oblicz prawdopodobieństwo, że co najmniej raz wypadnie orzeł.'
+steps = [
+  'W każdym rzucie są $2$ możliwości, więc wszystkich wyników jest ${2\cdot2\cdot2}=8$.',
+  '„Co najmniej raz” to raz, dwa razy albo trzy razy. Łatwiej policzyć zdarzenie przeciwne: orzeł nie wypadł ani razu.',
+  'Wtedy są same reszki: RRR. To $1$ wynik z $8$, czyli $\dfrac18$.',
+  'Wszystkie możliwości razem dają $1$, więc odejmujemy: $1-\dfrac18=\dfrac88-\dfrac18=\dfrac78$.',
+]
+answer = '$\dfrac78$'
+
 [[exercises]]
 title = "Losowanie bez zwracania"
 content = 'W pudełku są cztery kule z numerami $1$, $2$, $3$, $4$. Losujemy jedną kulę, nie wkładamy jej z powrotem i losujemy drugą. Oblicz prawdopodobieństwo, że suma numerów wynosi $5$.'
@@ -119,3 +161,13 @@ steps = [
   'Suma $5$: $(1,4)$, $(4,1)$, $(2,3)$, $(3,2)$, czyli $4$ wyniki.',
   '$\dfrac4{12}=\dfrac13$',
 ]
+
+[exercises.example]
+task = 'W pudełku jest pięć kul z numerami $1$, $2$, $3$, $4$, $5$. Losujemy jedną kulę, nie wkładamy jej z powrotem i losujemy drugą. Oblicz prawdopodobieństwo, że suma numerów wynosi $5$.'
+steps = [
+  'Pierwszą kulę wybieramy z $5$. Nie wraca do pudełka, więc drugą wybieramy już z $4$.',
+  'Wszystkich wyników jest ${5\cdot4}=20$.',
+  'Wypisujemy pary, które dają razem $5$: $(1,4)$, $(2,3)$, $(3,2)$, $(4,1)$. To $4$ wyniki.',
+  '$P(A)=\dfrac{4}{20}$. Skracamy przez $4$: $\dfrac15$.',
+]
+answer = '$\dfrac15$'

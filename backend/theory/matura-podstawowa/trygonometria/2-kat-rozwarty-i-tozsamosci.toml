@@ -94,6 +94,15 @@ steps = [
   'Kąt rozwarty, więc $-\dfrac12$.',
 ]
 
+[exercises.example]
+task = 'Oblicz $\cos150^\circ$.'
+steps = [
+  'W tabeli są tylko kąty ostre, więc zamieniamy kąt rozwarty na ostry. Odejmujemy go od $180^\circ$: $180^\circ-150^\circ=30^\circ$.',
+  'Z tabeli $\cos30^\circ=\dfrac{\sqrt3}{2}$.',
+  'Cosinus kąta rozwartego jest ujemny, więc dopisujemy minus: $\cos150^\circ=-\dfrac{\sqrt3}{2}$.',
+]
+answer = '$-\dfrac{\sqrt3}{2}$'
+
 [[exercises]]
 title = "Sinus kąta rozwartego"
 content = 'Oblicz $\sin135^\circ$.'
@@ -105,6 +114,15 @@ steps = [
   'Sinus nie zmienia znaku: $\dfrac{\sqrt2}{2}$.',
 ]
 
+[exercises.example]
+task = 'Oblicz $\sin120^\circ$.'
+steps = [
+  'Zamieniamy kąt rozwarty na ostry: $180^\circ-120^\circ=60^\circ$.',
+  'Z tabeli $\sin60^\circ=\dfrac{\sqrt3}{2}$.',
+  'Sinus kąta rozwartego jest dodatni, tak samo jak ostrego. Znak się nie zmienia.',
+]
+answer = '$\dfrac{\sqrt3}{2}$'
+
 [[exercises]]
 title = "Sinus z cosinusa"
 content = 'Kąt $\alpha$ jest rozwarty i $\cos\alpha=-\dfrac{12}{13}$. Oblicz $\sin\alpha$.'
@@ -114,6 +132,17 @@ steps = [
   '$\sin^2\alpha=1-\dfrac{144}{169}=\dfrac{25}{169}$.',
   'Sinus kąta rozwartego jest dodatni: $\dfrac5{13}$.',
 ]
+
+[exercises.example]
+task = 'Kąt $\alpha$ jest rozwarty i $\cos\alpha=-\dfrac{8}{17}$. Oblicz $\sin\alpha$.'
+steps = [
+  'Sinus i cosinus tego samego kąta łączy wzór: $\sin^2\alpha+\cos^2\alpha=1$.',
+  'Podnosimy cosinus do kwadratu. Minus razy minus daje plus: ${\left(-\dfrac{8}{17}\right)^2}=\dfrac{64}{289}$.',
+  'Odejmujemy od jedynki: $\sin^2\alpha=1-\dfrac{64}{289}=\dfrac{289-64}{289}=\dfrac{225}{289}$.',
+  'Pierwiastek z góry i z dołu to $15$ i $17$.',
+  'Sinus kąta rozwartego jest dodatni, więc $\sin\alpha=\dfrac{15}{17}$, bez minusa.',
+]
+answer = '$\dfrac{15}{17}$'
 
 [[exercises]]
 title = "Kąt nachylenia prostej"
@@ -125,6 +154,16 @@ steps = [
   'Z tabeli: $\alpha=60^\circ$.',
 ]
 
+[exercises.example]
+task = 'Prosta $y=x+4$ tworzy z osią $x$ kąt ostry. Ile stopni ma ten kąt?'
+steps = [
+  'We wzorze $y=ax+b$ liczba $a$ jest równa tangensowi kąta między prostą a osią $x$.',
+  'Przed $x$ nic nie stoi, więc $a=1$. Czyli $\operatorname{tg}\alpha=1$.',
+  'W tabeli szukamy kąta, który ma tangens $1$. To $45^\circ$.',
+  'Liczba $4$ tylko podnosi prostą, kąta nie zmienia.',
+]
+answer = '$45$'
+
 [[exercises]]
 title = "Tangens jako ułamek"
 content = 'Kąt $\alpha$ jest ostry i $\operatorname{tg}\alpha=2$. Oblicz $\dfrac{\sin\alpha}{\cos\alpha}+1$.'
@@ -134,6 +173,15 @@ steps = [
   '$\dfrac{\sin\alpha}{\cos\alpha}=\operatorname{tg}\alpha=2$.',
   '$2+1=3$',
 ]
+
+[exercises.example]
+task = 'Kąt $\alpha$ jest ostry i $\operatorname{tg}\alpha=4$. Oblicz $\dfrac{\sin\alpha}{\cos\alpha}+3$.'
+steps = [
+  'Sinusa ani cosinusa nie trzeba liczyć osobno, bo jest wzór $\operatorname{tg}\alpha=\dfrac{\sin\alpha}{\cos\alpha}$.',
+  'Cały ułamek zastępujemy tangensem: $\operatorname{tg}\alpha+3$.',
+  'Wstawiamy $\operatorname{tg}\alpha=4$: $4+3=7$.',
+]
+answer = '$7$'
 
 [[practice]]
 title = 'Punkt na ramieniu kąta'

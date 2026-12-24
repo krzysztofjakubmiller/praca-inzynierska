@@ -109,6 +109,29 @@ angles = [
   { vertex = "A", from = "B", to = "C", label = '$45^\circ$' },
 ]
 
+[exercises.example]
+task = 'Oblicz długość boku $x$.'
+steps = [
+  'Są kąty $90^\circ$ i $45^\circ$, więc trzeci to $180^\circ-90^\circ-45^\circ=45^\circ$. To trójkąt $45^\circ, 45^\circ, 90^\circ$.',
+  'W takim trójkącie obie przyprostokątne mają $a$, a przeciwprostokątna ma $a\sqrt2$.',
+  'Bok $7$ leży przy kącie prostym, więc to przyprostokątna: $a=7$.',
+  'Bok $x$ leży naprzeciw kąta prostego, więc to przeciwprostokątna: $x=a\sqrt2=7\sqrt2$.',
+]
+answer = '$7\sqrt2$'
+
+[exercises.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [4, 4] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$7$' },
+  { from = "A", to = "C", label = '$x$' },
+]
+angles = [
+  { vertex = "B", from = "A", to = "C", right = true },
+  { vertex = "A", from = "B", to = "C", label = '$45^\circ$' },
+]
+
 [[exercises]]
 title = "Bok $x$, rysunek 2"
 content = 'Oblicz długość boku $x$.'
@@ -133,6 +156,30 @@ angles = [
   { vertex = "B", from = "A", to = "C", label = '$45^\circ$' },
 ]
 
+[exercises.example]
+task = 'Oblicz długość boku $x$.'
+steps = [
+  'To trójkąt $45^\circ, 45^\circ, 90^\circ$. Przyprostokątne mają $a$, a przeciwprostokątna $a\sqrt2$.',
+  'Bok $10$ leży naprzeciw kąta prostego, więc to przeciwprostokątna: $a\sqrt2=10$.',
+  'Dzielimy przez $\sqrt2$: $a=\dfrac{10}{\sqrt2}$.',
+  'Usuwamy pierwiastek z dołu, mnożąc górę i dół przez $\sqrt2$: $a=\dfrac{10\sqrt2}{2}$.',
+  'Skracamy: $a=5\sqrt2$. Bok $x$ to przyprostokątna, więc $x=5\sqrt2$.',
+]
+answer = '$5\sqrt2$'
+
+[exercises.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [2, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$10$' },
+  { from = "A", to = "C", label = '$x$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$45^\circ$' },
+]
+
 [[exercises]]
 title = "Bok $x$, rysunek 3"
 content = 'Oblicz długość boku $x$.'
@@ -149,6 +196,29 @@ points = { A = [0, 0], B = [3.46, 0], C = [0, 2] }
 polygons = [{ points = ["A", "B", "C"] }]
 segments = [
   { from = "B", to = "C", label = '$8$' },
+  { from = "A", to = "B", label = '$x$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$30^\circ$' },
+]
+
+[exercises.example]
+task = 'Oblicz długość boku $x$.'
+steps = [
+  'Są kąty $90^\circ$ i $30^\circ$, więc trzeci to $180^\circ-90^\circ-30^\circ=60^\circ$. To trójkąt $30^\circ, 60^\circ, 90^\circ$.',
+  'W takim trójkącie naprzeciw $30^\circ$ leży $a$, naprzeciw $60^\circ$ leży $a\sqrt3$, a naprzeciw $90^\circ$ leży $2a$.',
+  'Bok $12$ leży naprzeciw kąta prostego: $2a=12$, więc $a=6$.',
+  'Bok $x$ nie leży naprzeciw $30^\circ$, tylko przy tym kącie. Leży więc naprzeciw $60^\circ$: $x=a\sqrt3=6\sqrt3$.',
+]
+answer = '$6\sqrt3$'
+
+[exercises.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [3.46, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "B", to = "C", label = '$12$' },
   { from = "A", to = "B", label = '$x$' },
 ]
 angles = [
@@ -180,6 +250,31 @@ angles = [
   { vertex = "C", from = "A", to = "B", label = '$60^\circ$' },
 ]
 
+[exercises.example]
+task = 'Oblicz długość boku $x$.'
+steps = [
+  'Są kąty $90^\circ$ i $60^\circ$, więc trzeci to $30^\circ$. To trójkąt $30^\circ, 60^\circ, 90^\circ$.',
+  'Naprzeciw $30^\circ$ leży $a$, naprzeciw $60^\circ$ leży $a\sqrt3$, a naprzeciw $90^\circ$ leży $2a$.',
+  'Bok $9$ leży naprzeciw $60^\circ$: $a\sqrt3=9$.',
+  'Dzielimy przez $\sqrt3$: $a=\dfrac{9}{\sqrt3}$.',
+  'Usuwamy pierwiastek z dołu, mnożąc górę i dół przez $\sqrt3$: $a=\dfrac{9\sqrt3}{3}=3\sqrt3$.',
+  'Bok $x$ leży naprzeciw $30^\circ$, więc $x=a=3\sqrt3$.',
+]
+answer = '$3\sqrt3$'
+
+[exercises.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [0, 3.46], C = [2, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$9$' },
+  { from = "A", to = "C", label = '$x$' },
+]
+angles = [
+  { vertex = "A", from = "C", to = "B", right = true },
+  { vertex = "C", from = "A", to = "B", label = '$60^\circ$' },
+]
+
 [[exercises]]
 title = "Obwód trójkąta z rysunku"
 content = 'Oblicz obwód trójkąta.'
@@ -203,6 +298,29 @@ angles = [
   { vertex = "A", from = "B", to = "C", label = '$30^\circ$' },
 ]
 
+[exercises.example]
+task = 'Oblicz obwód trójkąta.'
+steps = [
+  'Są kąty $90^\circ$ i $30^\circ$, więc to trójkąt $30^\circ, 60^\circ, 90^\circ$ o bokach $a$, $a\sqrt3$ i $2a$.',
+  'Bok $6$ leży naprzeciw $30^\circ$, więc $a=6$.',
+  'Naprzeciw $60^\circ$ leży $a\sqrt3=6\sqrt3$.',
+  'Naprzeciw $90^\circ$ leży $2a={2\cdot6}=12$.',
+  'Obwód to suma boków: $6+6\sqrt3+12=18+6\sqrt3$.',
+]
+answer = '$18+6\sqrt3$'
+
+[exercises.example.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [3, 1.73] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "B", to = "C", label = '$6$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+  { vertex = "A", from = "B", to = "C", label = '$30^\circ$' },
+]
+
 [[exercises]]
 title = "Obwód trójkąta z kątem 45°"
 content = 'W trójkącie prostokątnym jeden z kątów ma $45^\circ$, a przeciwprostokątna ma długość $2$. Oblicz obwód tego trójkąta.'
@@ -212,3 +330,14 @@ steps = [
   '$a\sqrt2=2$, więc $a=\dfrac{2}{\sqrt2}=\sqrt2$.',
   'Obwód: $\sqrt2+\sqrt2+2=2+2\sqrt2$.',
 ]
+
+[exercises.example]
+task = 'W trójkącie prostokątnym jeden z kątów ma $45^\circ$, a przeciwprostokątna ma długość $6$. Oblicz obwód tego trójkąta.'
+steps = [
+  'Kąty to $90^\circ$, $45^\circ$ i $45^\circ$, więc boki mają $a$, $a$ i $a\sqrt2$.',
+  'Przeciwprostokątna to $a\sqrt2=6$, więc $a=\dfrac{6}{\sqrt2}$.',
+  'Mnożymy górę i dół przez $\sqrt2$: $a=\dfrac{6\sqrt2}{2}=3\sqrt2$.',
+  'Obwód: $3\sqrt2+3\sqrt2+6$.',
+  'Dodajemy pierwiastki: $6\sqrt2+6$.',
+]
+answer = '$6+6\sqrt2$'

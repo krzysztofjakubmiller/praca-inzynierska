@@ -72,6 +72,15 @@ steps = [
   '$180-48-67=65$',
 ]
 
+[exercises.example]
+task = 'Dwa kąty trójkąta mają $35^\circ$ i $82^\circ$. Ile stopni ma trzeci kąt?'
+steps = [
+  'W każdym trójkącie trzy kąty mają razem $180^\circ$.',
+  'Dodajemy dwa znane: $35+82=117$.',
+  'Reszta to trzeci kąt: $180-117=63$.',
+]
+answer = '$63$'
+
 [[exercises]]
 title = "Druga przyprostokątna"
 content = 'W trójkącie prostokątnym przeciwprostokątna ma długość $13$, a jedna przyprostokątna $5$. Oblicz długość drugiej przyprostokątnej.'
@@ -83,6 +92,17 @@ steps = [
   '$b=12$',
 ]
 
+[exercises.example]
+task = 'W trójkącie prostokątnym przeciwprostokątna ma długość $17$, a jedna przyprostokątna $8$. Oblicz długość drugiej przyprostokątnej.'
+steps = [
+  'Twierdzenie Pitagorasa: $a^2+b^2=c^2$. Bok $c$ to przeciwprostokątna, czyli najdłuższy bok, naprzeciw kąta prostego.',
+  'Wstawiamy $a=8$ i $c=17$: $8^2+b^2=17^2$.',
+  'Liczymy kwadraty: $64+b^2=289$.',
+  'Przenosimy $64$ na prawo i zmieniamy znak: $b^2=289-64=225$.',
+  '${15\cdot15}=225$, więc $b=15$. Długość jest dodatnia, dlatego nie bierzemy $-15$.',
+]
+answer = '$15$'
+
 [[exercises]]
 title = "Pole trójkąta równobocznego"
 content = 'Oblicz pole trójkąta równobocznego o boku $6$.'
@@ -92,6 +112,16 @@ steps = [
   '$P=\dfrac{36\sqrt3}{4}$',
   '$9\sqrt3$',
 ]
+
+[exercises.example]
+task = 'Oblicz pole trójkąta równobocznego o boku $4$.'
+steps = [
+  'Wzór na pole trójkąta równobocznego: $P=\dfrac{a^2\sqrt3}{4}$, gdzie $a$ to bok.',
+  'Wstawiamy $a=4$: $P=\dfrac{4^2\sqrt3}{4}$.',
+  'Liczymy kwadrat: $P=\dfrac{16\sqrt3}{4}$.',
+  'Dzielimy $16$ przez $4$: $P=4\sqrt3$.',
+]
+answer = '$4\sqrt3$'
 
 [[exercises]]
 title = "Kąt środkowy i wpisany"
@@ -103,6 +133,15 @@ steps = [
   '$\dfrac{110}{2}=55$',
 ]
 
+[exercises.example]
+task = 'Kąt środkowy i kąt wpisany są oparte na tym samym łuku. Kąt środkowy ma $84^\circ$. Ile stopni ma kąt wpisany?'
+steps = [
+  'Kąt środkowy ma wierzchołek w środku okręgu, a kąt wpisany na okręgu.',
+  'Gdy oba są oparte na tym samym łuku, wpisany jest dwa razy mniejszy od środkowego.',
+  'Dzielimy: $84:2=42$.',
+]
+answer = '$42$'
+
 [[exercises]]
 title = "Bok rombu z przekątnych"
 content = 'Romb ma przekątne $6$ i $8$. Oblicz długość jego boku.'
@@ -112,3 +151,14 @@ steps = [
   'Przekątne rombu przecinają się pod kątem prostym i dzielą na połowy: $3$ i $4$.',
   'Bok to przeciwprostokątna: $\sqrt{9+16}=5$.',
 ]
+
+[exercises.example]
+task = 'Romb ma przekątne $10$ i $24$. Oblicz długość jego boku.'
+steps = [
+  'Przekątne rombu przecinają się w połowie i pod kątem prostym. Dzielą romb na cztery takie same trójkąty prostokątne.',
+  'Przyprostokątne takiego trójkąta to połowy przekątnych: $10:2=5$ i $24:2=12$.',
+  'Bok rombu to przeciwprostokątna. Z twierdzenia Pitagorasa: $5^2+12^2=a^2$.',
+  'Liczymy: $25+144=169$, więc $a^2=169$.',
+  '${13\cdot13}=169$, więc $a=13$.',
+]
+answer = '$13$'

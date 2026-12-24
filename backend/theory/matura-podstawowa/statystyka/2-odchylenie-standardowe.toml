@@ -59,6 +59,16 @@ steps = [
   '$\dfrac{20}{4}=5$',
 ]
 
+[exercises.example]
+task = 'Oblicz wariancję danych $0, 4, 6, 10$.'
+steps = [
+  'Wariancja pokazuje, jak daleko dane leżą od średniej. Najpierw liczymy więc średnią: $\dfrac{0+4+6+10}{4}=\dfrac{20}{4}=5$.',
+  'Od każdej liczby odejmujemy średnią: $0-5=-5$, $4-5=-1$, $6-5=1$, $10-5=5$.',
+  'Każdy wynik podnosimy do kwadratu: $25$, $1$, $1$, $25$. Minusy znikają.',
+  'Liczymy średnią tych kwadratów: $\dfrac{25+1+1+25}{4}=\dfrac{52}{4}=13$.',
+]
+answer = '$13$'
+
 [[exercises]]
 title = "Same równe liczby"
 content = 'Oblicz odchylenie standardowe danych $3, 3, 3, 3$.'
@@ -68,6 +78,17 @@ steps = [
   'Wszystkie dane równe średniej: różnice są zerami.',
   '$\sigma=0$',
 ]
+
+[exercises.example]
+task = 'Oblicz odchylenie standardowe danych $8, 8, 8$.'
+steps = [
+  'Średnia: $\dfrac{8+8+8}{3}=\dfrac{24}{3}=8$.',
+  'Od każdej liczby odejmujemy średnią: $8-8=0$. Za każdym razem wychodzi zero.',
+  'Średnia kwadratów to też zero, więc wariancja to $0$.',
+  'Odchylenie to pierwiastek z wariancji: $\sigma=\sqrt0=0$.',
+  'To ma sens, bo wszystkie liczby są takie same, czyli nic nie odchyla się od średniej.',
+]
+answer = '$0$'
 
 [[exercises]]
 title = "Odchylenie standardowe"
@@ -81,6 +102,17 @@ steps = [
   '$\sigma=\sqrt{\dfrac83}=\dfrac{2\sqrt2}{\sqrt3}=\dfrac{2\sqrt6}{3}$',
 ]
 
+[exercises.example]
+task = 'Oblicz odchylenie standardowe danych $2, 5, 8$.'
+steps = [
+  'Średnia: $\dfrac{2+5+8}{3}=\dfrac{15}{3}=5$.',
+  'Od każdej liczby odejmujemy średnią: $2-5=-3$, $5-5=0$, $8-5=3$.',
+  'Podnosimy do kwadratu: $9$, $0$, $9$.',
+  'Wariancja to średnia tych kwadratów: $\dfrac{9+0+9}{3}=\dfrac{18}{3}=6$.',
+  'Pytają o odchylenie, a to pierwiastek z wariancji: $\sigma=\sqrt6$.',
+]
+answer = '$\sqrt6$'
+
 [[exercises]]
 title = "Dodanie tej samej liczby"
 content = 'Odchylenie standardowe pewnych danych wynosi $2$. Do każdej liczby dodano $10$. Ile wynosi teraz odchylenie standardowe?'
@@ -90,3 +122,13 @@ steps = [
   'Dodanie tej samej liczby przesuwa dane, ale nie zmienia rozrzutu.',
   'Odchylenie zostaje $2$.',
 ]
+
+[exercises.example]
+task = 'Odchylenie standardowe pewnych danych wynosi $5$. Od każdej liczby odjęto $3$. Ile wynosi teraz odchylenie standardowe?'
+steps = [
+  'Odchylenie mówi, jak daleko liczby leżą od swojej średniej.',
+  'Gdy od każdej liczby odejmiemy $3$, średnia też zmaleje o $3$. Wszystko przesuwa się razem.',
+  'Odległości od średniej się nie zmieniają. Np. $10$ i $14$ mają średnią $12$ i leżą od niej o $2$. Po odjęciu mamy $7$ i $11$ ze średnią $9$ i dalej leżą od niej o $2$.',
+  'Dlatego odchylenie zostaje takie samo.',
+]
+answer = '$5$'

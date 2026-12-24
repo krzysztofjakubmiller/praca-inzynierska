@@ -64,6 +64,16 @@ steps = [
   'Promień to połowa przekątnej: $3\sqrt2$.',
 ]
 
+[exercises.example]
+task = 'Kwadrat ma bok $10$. Oblicz promień okręgu opisanego na tym kwadracie.'
+steps = [
+  'Okrąg opisany przechodzi przez wszystkie wierzchołki kwadratu. Jego średnica to przekątna kwadratu.',
+  'Przekątna kwadratu o boku $a$ to $a\sqrt2$, więc tu ma $10\sqrt2$.',
+  'Promień to połowa średnicy: $R=\dfrac{10\sqrt2}{2}$.',
+  'Dzielimy $10$ przez $2$: $R=5\sqrt2$.',
+]
+answer = '$5\sqrt2$'
+
 [[exercises]]
 title = "Okrąg wpisany w trójkąt równoboczny"
 content = 'Trójkąt równoboczny ma bok $6$. Oblicz promień okręgu wpisanego w ten trójkąt.'
@@ -74,6 +84,17 @@ steps = [
   '$r=\dfrac13h=\sqrt3$',
 ]
 
+[exercises.example]
+task = 'Trójkąt równoboczny ma bok $12$. Oblicz promień okręgu wpisanego w ten trójkąt.'
+steps = [
+  'Najpierw wysokość trójkąta równobocznego: $h=\dfrac{a\sqrt3}{2}$.',
+  'Wstawiamy $a=12$: $h=\dfrac{12\sqrt3}{2}=6\sqrt3$.',
+  'Środek okręgu dzieli wysokość na dwie części: $\dfrac23h$ do wierzchołka i $\dfrac13h$ do boku.',
+  'Okrąg wpisany dotyka boków, więc jego promień to ta krótsza część: $r=\dfrac13h$.',
+  'Liczymy: $r={\dfrac13\cdot6\sqrt3}=2\sqrt3$.',
+]
+answer = '$2\sqrt3$'
+
 [[exercises]]
 title = "Okrąg opisany na trójkącie prostokątnym"
 content = 'Trójkąt prostokątny ma przyprostokątne $6$ i $8$. Oblicz promień okręgu opisanego na tym trójkącie.'
@@ -83,6 +104,16 @@ steps = [
   'Przeciwprostokątna: $\sqrt{36+64}=10$.',
   '$R=\dfrac{10}{2}=5$',
 ]
+
+[exercises.example]
+task = 'Trójkąt prostokątny ma przyprostokątne $5$ i $12$. Oblicz promień okręgu opisanego na tym trójkącie.'
+steps = [
+  'W trójkącie prostokątnym przeciwprostokątna jest średnicą okręgu opisanego.',
+  'Liczymy ją z twierdzenia Pitagorasa: $5^2+12^2=c^2$.',
+  '$25+144=169$, więc $c=\sqrt{169}=13$.',
+  'Promień to połowa średnicy: $R=\dfrac{13}{2}=6{,}5$.',
+]
+answer = '$6{,}5$'
 
 [[exercises]]
 title = "Pola figur podobnych"
@@ -95,6 +126,16 @@ steps = [
   '$7\cdot4=28$, a nie $14$.',
 ]
 
+[exercises.example]
+task = 'Dwa trójkąty są podobne w skali $k=3$. Mniejszy ma pole $5$. Oblicz pole większego.'
+steps = [
+  'Skala $k=3$ znaczy, że każdy bok jest $3$ razy dłuższy.',
+  'W polu mnożymy dwie długości, np. podstawę i wysokość. Obie urosły $3$ razy, więc pole urosło ${3\cdot3}=9$ razy.',
+  'Dlatego pola zmieniają się $k^2$ razy, a nie $k$ razy: $k^2=3^2=9$.',
+  'Mnożymy: ${5\cdot9}=45$.',
+]
+answer = '$45$'
+
 [[exercises]]
 title = "Boki trójkątów podobnych"
 content = 'Trójkąt ma boki $4$, $6$ i $8$. Drugi trójkąt jest do niego podobny, a jego najkrótszy bok ma $6$. Ile ma najdłuższy bok drugiego trójkąta?'
@@ -104,3 +145,13 @@ steps = [
   'Skala: $k=\dfrac64=\dfrac32$.',
   '$8\cdot\dfrac32=12$',
 ]
+
+[exercises.example]
+task = 'Trójkąt ma boki $6$, $9$ i $12$. Drugi trójkąt jest do niego podobny, a jego najkrótszy bok ma $8$. Ile ma najdłuższy bok drugiego trójkąta?'
+steps = [
+  'W trójkątach podobnych najkrótszy bok odpowiada najkrótszemu, a najdłuższy najdłuższemu.',
+  'Skala mówi, ile razy urosły boki. Dzielimy nowy najkrótszy bok przez stary: $k=\dfrac86$.',
+  'Skracamy przez $2$: $k=\dfrac43$.',
+  'Mnożymy przez skalę najdłuższy bok: ${12\cdot\dfrac43}=\dfrac{48}{3}=16$.',
+]
+answer = '$16$'

@@ -56,6 +56,16 @@ steps = [
   '$\dfrac{-2+6}{2}=2$, $\dfrac{3+(-1)}{2}=1$.',
 ]
 
+[exercises.example]
+task = 'Podaj współrzędne środka odcinka o końcach $A=(-4; 5)$ i $B=(8; -1)$.'
+steps = [
+  'Środek leży w połowie, więc liczymy średnie: osobno z pierwszych współrzędnych i osobno z drugich.',
+  'Pierwsze współrzędne to $-4$ i $8$: $\dfrac{-4+8}{2}=\dfrac42=2$.',
+  'Drugie współrzędne to $5$ i $-1$: $\dfrac{5+(-1)}{2}=\dfrac42=2$.',
+  'Zapisujemy punkt, najpierw pierwsza, potem druga.',
+]
+answer = '$(2; 2)$'
+
 [[exercises]]
 title = "Długość odcinka"
 content = 'Oblicz długość odcinka o końcach $A=(1; -2)$ i $B=(7; 6)$.'
@@ -66,6 +76,17 @@ steps = [
   '$10$',
 ]
 
+[exercises.example]
+task = 'Oblicz długość odcinka o końcach $A=(2; -1)$ i $B=(5; 3)$.'
+steps = [
+  'Wzór: $|AB|=\sqrt{{(x_2-x_1)^2}+{(y_2-y_1)^2}}$. To twierdzenie Pitagorasa: liczymy, ile jest w bok i ile w górę.',
+  'W bok: $5-2=3$.',
+  'W górę: ${3-(-1)}=3+1=4$.',
+  'Wstawiamy: $\sqrt{3^2+4^2}=\sqrt{9+16}$.',
+  'Dodajemy pod pierwiastkiem: $\sqrt{25}=5$.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Prosta przez dwa punkty"
 content = 'Prosta przechodzi przez punkty $(-1; 1)$ i $(1; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
@@ -75,6 +96,18 @@ steps = [
   '$a=\dfrac{5-1}{1-(-1)}=2$.',
   '$5=2\cdot1+b$, więc $b=3$.',
 ]
+
+[exercises.example]
+task = 'Prosta przechodzi przez punkty $(-2; 1)$ i $(1; 7)$. Zapisz jej wzór w postaci $y=ax+b$.'
+steps = [
+  'Najpierw $a$, czyli różnica igreków przez różnicę iksów: $a=\dfrac{y_2-y_1}{x_2-x_1}$.',
+  'Wstawiamy: $a=\dfrac{7-1}{1-(-2)}$.',
+  'Liczymy górę i dół: $a=\dfrac{6}{1+2}=\dfrac63=2$.',
+  'Mamy już $y=2x+b$. Wstawiamy dowolny z punktów, np. $x=1$ i $y=7$: $7={2\cdot1}+b$.',
+  '$7=2+b$, więc $b=7-2=5$.',
+  'Sprawdzamy drugi punkt: ${2\cdot(-2)}+5=-4+5=1$, zgadza się.',
+]
+answer = '$y=2x+5$'
 
 [[exercises]]
 title = "Promień okręgu z równania"
@@ -87,6 +120,16 @@ steps = [
   '$r=7$',
 ]
 
+[exercises.example]
+task = 'Okrąg ma równanie ${(x-3)^2}+{(y+1)^2}=36$. Ile wynosi jego promień?'
+steps = [
+  'Równanie okręgu to ${(x-a)^2}+{(y-b)^2}=r^2$, gdzie $r$ to promień.',
+  'Po prawej stronie stoi więc promień podniesiony do kwadratu: $r^2=36$.',
+  'Szukamy liczby, która podniesiona do kwadratu daje $36$: $r=\sqrt{36}=6$.',
+  'Promień to długość, więc nie bierzemy $-6$.',
+]
+answer = '$6$'
+
 [[exercises]]
 title = "Środek okręgu z równania"
 content = 'Okrąg ma równanie $(x+4)^2+(y-3)^2=10$. Podaj współrzędne jego środka.'
@@ -95,3 +138,13 @@ answer = '$(-4; 3)$'
 steps = [
   '$x+4=x-(-4)$, więc $a=-4$; $b=3$.',
 ]
+
+[exercises.example]
+task = 'Okrąg ma równanie ${(x+2)^2}+{(y-7)^2}=5$. Podaj współrzędne jego środka.'
+steps = [
+  'Równanie okręgu to ${(x-a)^2}+{(y-b)^2}=r^2$, a środek to $S=(a; b)$.',
+  'W pierwszym nawiasie wzór ma minus, a my mamy plus. Zapisujemy $x+2={x-(-2)}$, więc $a=-2$.',
+  'W drugim nawiasie jest $y-7$, tak jak we wzorze, więc $b=7$.',
+  'Krócej: liczby z nawiasów bierzemy ze zmienionym znakiem.',
+]
+answer = '$(-2; 7)$'

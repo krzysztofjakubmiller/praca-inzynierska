@@ -96,6 +96,16 @@ steps = [
   '$\sin\alpha=\dfrac{6}{10}=\dfrac35$',
 ]
 
+[exercises.example]
+task = 'Trójkąt prostokątny ma przyprostokątne $5$ i $12$. Oblicz sinus kąta, który leży naprzeciw boku $5$.'
+steps = [
+  'Sinus to bok naprzeciw kąta podzielony przez przeciwprostokątną.',
+  'Przeciwprostokątnej nie znamy, więc liczymy ją z twierdzenia Pitagorasa: $5^2+12^2=c^2$.',
+  '$25+144=169$, więc $c=\sqrt{169}=13$.',
+  'Naprzeciw kąta leży $5$: $\sin\alpha=\dfrac{5}{13}$.',
+]
+answer = '$\dfrac{5}{13}$'
+
 [[exercises]]
 title = "Sinus z cosinusa"
 content = 'Kąt $\alpha$ jest ostry i $\cos\alpha=\dfrac{5}{13}$. Oblicz $\sin\alpha$.'
@@ -105,6 +115,18 @@ steps = [
   '$\sin^2\alpha=1-\dfrac{25}{169}=\dfrac{144}{169}$.',
   'Kąt ostry: $\sin\alpha=\dfrac{12}{13}$.',
 ]
+
+[exercises.example]
+task = 'Kąt $\alpha$ jest ostry i $\cos\alpha=\dfrac{8}{17}$. Oblicz $\sin\alpha$.'
+steps = [
+  'Sinus i cosinus tego samego kąta łączy wzór: $\sin^2\alpha+\cos^2\alpha=1$.',
+  'Wstawiamy cosinus: $\sin^2\alpha+{\left(\dfrac{8}{17}\right)^2}=1$.',
+  'Do kwadratu idzie góra i dół: $\sin^2\alpha+\dfrac{64}{289}=1$.',
+  'Przenosimy ułamek na prawo: $\sin^2\alpha=1-\dfrac{64}{289}$.',
+  'Jedynkę zapisujemy jako $\dfrac{289}{289}$: $\sin^2\alpha=\dfrac{289-64}{289}=\dfrac{225}{289}$.',
+  'Pierwiastek z góry i z dołu: $\sin\alpha=\dfrac{15}{17}$. Kąt jest ostry, więc sinus jest dodatni.',
+]
+answer = '$\dfrac{15}{17}$'
 
 [[exercises]]
 title = "Bok naprzeciw kąta 30°"
@@ -116,6 +138,16 @@ steps = [
   '$2a=10$, więc $a=5$.',
 ]
 
+[exercises.example]
+task = 'W trójkącie prostokątnym przeciwprostokątna ma długość $14$, a jeden z kątów ostrych ma $30^\circ$. Oblicz długość boku naprzeciw tego kąta.'
+steps = [
+  'Bok naprzeciw kąta i przeciwprostokątną łączy sinus: $\sin30^\circ=\dfrac{a}{14}$.',
+  'Z tabeli $\sin30^\circ=\dfrac12$, więc $\dfrac{a}{14}=\dfrac12$.',
+  'Mnożymy obie strony przez $14$: $a=\dfrac{14}{2}=7$.',
+  'Warto zapamiętać: naprzeciw $30^\circ$ leży zawsze połowa przeciwprostokątnej.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Trójkąt z równymi przyprostokątnymi"
 content = 'Trójkąt prostokątny ma dwie przyprostokątne o długości $4$. Oblicz długość przeciwprostokątnej.'
@@ -125,6 +157,16 @@ steps = [
   'Trójkąt $45^\circ, 45^\circ, 90^\circ$: boki $a$, $a$, $a\sqrt2$.',
   '$4\sqrt2$',
 ]
+
+[exercises.example]
+task = 'Trójkąt prostokątny ma dwie przyprostokątne o długości $7$. Oblicz długość przeciwprostokątnej.'
+steps = [
+  'Twierdzenie Pitagorasa: $c^2=7^2+7^2$.',
+  'Liczymy: $c^2=49+49={2\cdot49}$.',
+  'Wyciągamy pierwiastek: $c=\sqrt{49\cdot2}={\sqrt{49}\cdot\sqrt2}=7\sqrt2$.',
+  'Warto zapamiętać: gdy przyprostokątne są równe i mają $a$, przeciwprostokątna ma $a\sqrt2$.',
+]
+answer = '$7\sqrt2$'
 
 [[exercises]]
 title = "Tangens z boków"
@@ -136,3 +178,13 @@ steps = [
   'Tangens: naprzeciw przez przy kącie.',
   'Naprzeciw jest $4$, przy kącie $3$: $\dfrac43$, a nie $\dfrac34$.',
 ]
+
+[exercises.example]
+task = 'Trójkąt prostokątny ma przyprostokątne $2$ i $5$. Oblicz tangens kąta, który leży naprzeciw boku $5$.'
+steps = [
+  'Tangens to bok naprzeciw kąta podzielony przez przyprostokątną, która leży przy tym kącie.',
+  'Naprzeciw kąta leży $5$.',
+  'Przy kącie leży druga przyprostokątna, czyli $2$.',
+  'Dzielimy: $\operatorname{tg}\alpha=\dfrac52$. Przeciwprostokątna nie jest potrzebna.',
+]
+answer = '$\dfrac52$'

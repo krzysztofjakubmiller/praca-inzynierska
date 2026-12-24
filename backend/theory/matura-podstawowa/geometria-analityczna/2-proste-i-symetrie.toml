@@ -72,6 +72,17 @@ steps = [
   '$4=-2+b$, więc $b=6$.',
 ]
 
+[exercises.example]
+task = 'Prosta jest równoległa do prostej $y=-3x+1$ i przechodzi przez punkt $(2; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
+steps = [
+  'Proste równoległe są tak samo nachylone, więc mają takie samo $a$. Tu $a=-3$.',
+  'Mamy już $y=-3x+b$. Brakuje $b$.',
+  'Punkt $(2; 5)$ leży na prostej, więc wstawiamy $x=2$ i $y=5$: $5={-3\cdot2}+b$.',
+  'Mnożymy: $5=-6+b$.',
+  'Przenosimy $-6$ na lewo i zmieniamy znak: $b=5+6=11$.',
+]
+answer = '$y=-3x+11$'
+
 [[exercises]]
 title = "Prosta prostopadła"
 content = 'Prosta jest prostopadła do prostej $y=\dfrac12x$ i przechodzi przez punkt $(2; 3)$. Zapisz jej wzór w postaci $y=ax+b$.'
@@ -83,6 +94,16 @@ steps = [
   '$3=-4+b$, więc $b=7$.',
 ]
 
+[exercises.example]
+task = 'Prosta jest prostopadła do prostej $y=\dfrac15x$ i przechodzi przez punkt $(1; 4)$. Zapisz jej wzór w postaci $y=ax+b$.'
+steps = [
+  'Dla prostych prostopadłych liczby przy $x$ pomnożone przez siebie dają $-1$: ${\dfrac15\cdot a}=-1$.',
+  'Mnożymy obie strony przez $5$: $a=-5$.',
+  'Mamy już $y=-5x+b$. Wstawiamy punkt, czyli $x=1$ i $y=4$: $4={-5\cdot1}+b$.',
+  '$4=-5+b$, więc $b=4+5=9$.',
+]
+answer = '$y=-5x+9$'
+
 [[exercises]]
 title = "Odbicie względem osi"
 content = 'Punkt $(-3; 4)$ odbijamy symetrycznie względem osi $x$. Podaj współrzędne nowego punktu.'
@@ -91,6 +112,15 @@ answer = '$(-3; -4)$'
 steps = [
   'Względem osi $x$ zmieniam znak $y$.',
 ]
+
+[exercises.example]
+task = 'Punkt $(-5; 2)$ odbijamy symetrycznie względem osi $x$. Podaj współrzędne nowego punktu.'
+steps = [
+  'Oś $x$ leży poziomo i działa jak lustro. Punkt jest $2$ kratki nad nią.',
+  'Po odbiciu jest $2$ kratki pod nią, więc druga współrzędna zmienia się z $2$ na $-2$.',
+  'W bok punkt się nie rusza, więc pierwsza współrzędna zostaje: $-5$.',
+]
+answer = '$(-5; -2)$'
 
 [[exercises]]
 title = "Punkt przecięcia prostych"
@@ -102,6 +132,17 @@ steps = [
   '$y=3+5=8$',
 ]
 
+[exercises.example]
+task = 'W jakim punkcie przecinają się proste $y=4x-3$ i $y=x+6$?'
+steps = [
+  'W punkcie przecięcia obie proste mają to samo $x$ i to samo $y$. Dlatego przyrównujemy prawe strony: $4x-3=x+6$.',
+  'Przenosimy $x$ na lewo i $-3$ na prawo, zmieniamy znaki: $4x-x=6+3$.',
+  'Liczymy: $3x=9$, więc $x=3$.',
+  'Wstawiamy $x=3$ do prostszego wzoru: $y=3+6=9$.',
+  'Sprawdzamy w drugim: ${4\cdot3}-3=12-3=9$, zgadza się.',
+]
+answer = '$(3; 9)$'
+
 [[exercises]]
 title = "Parametr i proste równoległe"
 content = 'Proste $y=(m+1)x+2$ i $y=4x-3$ są równoległe. Oblicz $m$.'
@@ -111,3 +152,13 @@ steps = [
   'Równe współczynniki: $m+1=4$.',
   '$m=3$',
 ]
+
+[exercises.example]
+task = 'Proste $y={(m-2)x}+1$ i $y=3x-5$ są równoległe. Oblicz $m$.'
+steps = [
+  'Proste równoległe mają taką samą liczbę przy $x$.',
+  'W pierwszej to cały nawias $m-2$, a w drugiej $3$.',
+  'Zapisujemy: $m-2=3$.',
+  'Przenosimy $-2$ na prawo i zmieniamy znak: $m=3+2=5$.',
+]
+answer = '$m=5$'

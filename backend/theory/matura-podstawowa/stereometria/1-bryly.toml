@@ -196,6 +196,16 @@ steps = [
   '$V=9\cdot10=90$',
 ]
 
+[exercises.example]
+task = 'Graniastosłup prawidłowy czworokątny ma krawędź podstawy $4$ i wysokość $7$. Oblicz jego objętość.'
+steps = [
+  'Prawidłowy czworokątny znaczy, że w podstawie jest kwadrat.',
+  'Pole podstawy to pole kwadratu o boku $4$: $P_p={4\cdot4}=16$.',
+  'Objętość graniastosłupa to pole podstawy razy wysokość: $V=P_p\cdot H$.',
+  'Wstawiamy: $V={16\cdot7}=112$.',
+]
+answer = '$112$'
+
 [[exercises]]
 title = "Objętość ostrosłupa"
 content = 'Podstawa ostrosłupa to kwadrat o boku $6$. Wysokość ostrosłupa to $5$. Oblicz jego objętość.'
@@ -207,6 +217,16 @@ steps = [
   'Ostrosłup ma $\dfrac13$: $V=\dfrac13\cdot36\cdot5=60$.',
 ]
 
+[exercises.example]
+task = 'Podstawa ostrosłupa to kwadrat o boku $3$. Wysokość ostrosłupa to $8$. Oblicz jego objętość.'
+steps = [
+  'Pole podstawy: $P_p={3\cdot3}=9$.',
+  'Ostrosłup ma czubek, więc mieści się w nim tylko jedna trzecia graniastosłupa: $V=\dfrac13\cdot P_p\cdot H$.',
+  'Wstawiamy: $V={\dfrac13\cdot9\cdot8}$.',
+  'Najpierw jedna trzecia z $9$ to $3$, potem ${3\cdot8}=24$.',
+]
+answer = '$24$'
+
 [[exercises]]
 title = "Objętość walca"
 content = 'Walec ma średnicę podstawy $8$ i wysokość $5$. Oblicz jego objętość.'
@@ -216,6 +236,15 @@ steps = [
   'Średnica $8$, więc $r=4$.',
   '$V=\pi\cdot16\cdot5=80\pi$',
 ]
+
+[exercises.example]
+task = 'Walec ma średnicę podstawy $6$ i wysokość $10$. Oblicz jego objętość.'
+steps = [
+  'We wzorze jest promień, a mamy średnicę. Promień to jej połowa: $r=6:2=3$.',
+  'W podstawie jest koło, więc $P_p=\pi r^2={\pi\cdot3^2}=9\pi$.',
+  'Objętość to pole podstawy razy wysokość: $V={9\pi\cdot10}=90\pi$.',
+]
+answer = '$90\pi$'
 
 [[exercises]]
 title = "Tworząca stożka"
@@ -227,6 +256,17 @@ steps = [
   '$l=\sqrt{9+16}=5$',
 ]
 
+[exercises.example]
+task = 'Stożek ma promień podstawy $5$ i wysokość $12$. Oblicz długość tworzącej.'
+steps = [
+  'Tworząca to odcinek od czubka stożka do brzegu podstawy.',
+  'Wysokość stoi prosto na podstawie, więc razem z promieniem i tworzącą daje trójkąt prostokątny. Tworząca to przeciwprostokątna.',
+  'Twierdzenie Pitagorasa: $l^2=r^2+H^2=5^2+12^2$.',
+  'Liczymy: $l^2=25+144=169$.',
+  '$l=\sqrt{169}=13$',
+]
+answer = '$13$'
+
 [[exercises]]
 title = "Pole kuli"
 content = 'Kula ma promień $3$. Oblicz jej pole powierzchni.'
@@ -236,6 +276,16 @@ steps = [
   '$P=4\pi r^2=4\pi\cdot9$',
   '$36\pi$',
 ]
+
+[exercises.example]
+task = 'Kula ma promień $5$. Oblicz jej pole powierzchni.'
+steps = [
+  'Wzór na pole powierzchni kuli: $P=4\pi r^2$.',
+  'Wstawiamy $r=5$: $P={4\pi\cdot5^2}$.',
+  'Najpierw potęga: $5^2=25$.',
+  'Mnożymy: ${4\cdot25}=100$, więc $P=100\pi$.',
+]
+answer = '$100\pi$'
 
 [[exercises]]
 title = "Suma krawędzi"
@@ -248,6 +298,15 @@ steps = [
   '$4\cdot(3+4+5)=4\cdot12=48$',
 ]
 
+[exercises.example]
+task = 'Prostopadłościan ma krawędzie $2$, $6$ i $7$. Oblicz sumę długości wszystkich jego krawędzi.'
+steps = [
+  'Prostopadłościan ma $12$ krawędzi. Każda z trzech długości powtarza się $4$ razy.',
+  'Dodajemy trzy różne krawędzie: $2+6+7=15$.',
+  'Mnożymy przez $4$: ${4\cdot15}=60$.',
+]
+answer = '$60$'
+
 [[exercises]]
 title = "Przekątna sześciokąta"
 content = 'Sześciokąt foremny ma bok $5$. Oblicz długość jego dłuższej przekątnej.'
@@ -258,6 +317,15 @@ steps = [
   '$D=2a=10$',
 ]
 
+[exercises.example]
+task = 'Sześciokąt foremny ma bok $7$. Oblicz długość jego dłuższej przekątnej.'
+steps = [
+  'Sześciokąt foremny składa się z sześciu trójkątów równobocznych, które stykają się w środku. Ich boki mają tyle samo co bok sześciokąta, czyli $7$.',
+  'Dłuższa przekątna przechodzi przez środek, więc składa się z dwóch takich boków.',
+  'Dodajemy: $7+7=14$.',
+]
+answer = '$14$'
+
 [[exercises]]
 title = "Objętości brył podobnych"
 content = 'Dwie bryły są podobne w skali $k=3$. Mniejsza ma objętość $5$. Oblicz objętość większej.'
@@ -267,6 +335,16 @@ steps = [
   'Objętość to 3D: $k^3=27$.',
   '$V=5\cdot27=135$',
 ]
+
+[exercises.example]
+task = 'Dwie bryły są podobne w skali $k=2$. Mniejsza ma objętość $7$. Oblicz objętość większej.'
+steps = [
+  'Skala $k=2$ znaczy, że każda długość jest $2$ razy większa.',
+  'W objętości mnożymy trzy długości: długość, szerokość i wysokość. Każda urosła $2$ razy.',
+  'Objętość rośnie więc $k^3$ razy: $2^3={2\cdot2\cdot2}=8$.',
+  'Mnożymy: ${7\cdot8}=56$.',
+]
+answer = '$56$'
 
 [[exercises]]
 title = "Od pola do objętości"
@@ -279,3 +357,15 @@ steps = [
   'Objętość to 3D: $k^3=27$.',
   '$V=1\cdot27=27$',
 ]
+
+[exercises.example]
+task = 'Mniejszy sześcian ma pole powierzchni $24$ i objętość $8$. Większy sześcian ma pole powierzchni $96$. Oblicz objętość większego sześcianu.'
+steps = [
+  'Dwa sześciany zawsze są podobne. Szukamy skali $k$.',
+  'Pola znamy oba, a pola zmieniają się $k^2$ razy: $k^2=\dfrac{96}{24}=4$.',
+  'Do kwadratu $4$ daje $2$, więc $k=2$. Skala to $2$, a nie $4$.',
+  'Objętości zmieniają się $k^3$ razy: $2^3=8$.',
+  'Mnożymy objętość mniejszego: ${8\cdot8}=64$.',
+  'Sprawdzamy: sześcian o krawędzi $4$ ma pole ${6\cdot16}=96$ i objętość ${4\cdot4\cdot4}=64$, zgadza się.',
+]
+answer = '$64$'
