@@ -10,7 +10,6 @@ type = "lista"
 items = [
   '„Dzieli się przez $3$”: wyciągamy $3$ przed nawias, bo $3\cdot(\ldots)$ zawsze dzieli się przez $3$. Np. $3n+6={3(n+2)}$.',
   '„Daje resztę $2$ z dzielenia przez $3$”: ma wyjść $3\cdot(\ldots)+2$. Np. $3n+5=3n+5-2+2=3n+3+2={3(n+1)}+2$.',
-  '„Większe lub równe”: przenosimy wszystko na lewo i robimy kwadrat, bo kwadrat nigdy nie jest ujemny. Np. ${(a-3)^2}\ge0$.',
 ]
 
 [[sections]]
@@ -43,9 +42,57 @@ items = [
   '$a^2-b^2={(a-b)}{(a+b)}$, np. $n^2-1={(n-1)}{(n+1)}$',
   'Liczba przed nawiasem mnoży wszystko w środku: ${3(n+2)}=3n+6$. Wyciąganie przed nawias to to samo od tyłu: $3n+6={3(n+2)}$.',
   'Minus przed nawiasem zmienia wszystkie znaki: $-{(n^2+4n-1)}=-n^2-4n+1$.',
-  'Potęga potęgi daje mnożenie: $8^{10}={(2^3)}^{10}=2^{30}$.',
-  'Większą potęgę możemy rozbić: $5^{n+2}=5^n\cdot5^2=5^n\cdot25$.',
 ]
+
+[[sections]]
+title = "Kolejne liczby"
+short = "Kolejne"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Twierdzenie: iloczyn $n$ kolejnych liczb całkowitych dzieli się przez $n!$. Znak $!$ czytamy „silnia”. Mnożymy wtedy wszystkie liczby od $1$ do tej liczby, np. $3!=1\cdot2\cdot3=6$.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ["iloczyn", "dzieli się przez", "dlaczego"]
+rows = [
+  ['dwóch kolejnych, np. ${7\cdot8}$', '${2!=2}$', 'jedna z nich jest parzysta'],
+  ['trzech kolejnych, np. ${4\cdot5\cdot6}$', '${3!=6}$', 'co najmniej jedna jest parzysta i dokładnie jedna dzieli się przez $3$'],
+  ['czterech kolejnych, np. ${5\cdot6\cdot7\cdot8}$', '${4!=24}$', 'dwie są parzyste, w tym jedna dzieli się przez $4$, i co najmniej jedna dzieli się przez $3$'],
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'W dowodzie po twierdzeniu zawsze piszemy „bo” i powód z trzeciej kolumny. Tak samo uzasadnia to CKE w swoich rozwiązaniach.'
+
+[[sections]]
+title = "Potęgi: co wyciągnąć przed nawias"
+short = "Potęgi"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Potęga potęgi: wykładniki mnożymy. $8^{10}={(2^3)}^{10}=2^{3\cdot10}=2^{30}$.',
+  'Dzielenie potęg: wykładniki odejmujemy. ${2^7:2^4}=2^{7-4}=2^3$.',
+  'Liczba podzielona przez samą siebie daje $1$: ${2^4:2^4}=2^{4-4}=2^0=1$. Dlatego każda taka potęga z wykładnikiem $0$ to $1$, np. $9^0=1$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Wyciąganie przed nawias to dzielenie. Wyciągamy potęgę z najmniejszym wykładnikiem i dzielimy przez nią wszystko, czyli od każdego wykładnika odejmujemy ten najmniejszy.'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Mamy $2^7+2^4$. Mniejszy wykładnik to $4$, więc wyciągamy $2^4$.',
+  'Od każdego wykładnika odejmujemy $4$: $2^4{(2^{7-4}+2^{4-4})}$.',
+  'Liczymy wykładniki: $2^4{(2^3+2^0)}$.',
+  'Liczymy nawias: $2^4{(8+1)}=2^4\cdot9$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Z literą robimy tak samo. W $5^{n+2}+5^n$ mniejszy wykładnik to $n$, więc odejmujemy $n$: $5^n{(5^{n+2-n}+5^{n-n})}=5^n{(5^2+5^0)}=5^n{(25+1)}=5^n\cdot26$.'
 
 [[sections]]
 title = "Jak to zrobić"
@@ -289,9 +336,9 @@ content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(2n+3)^2}-9$ 
 kind = "wyrazenie"
 answer = '$n+3$'
 steps = [
-  'Ze wzoru: ${(2n+3)^2}=4n^2+12n+9$.',
-  '$4n^2+12n+9-9=4n^2+12n$',
-  'Wyciągamy $4n$ przed nawias: ${4n(n+3)}$.',
+  'Ze wzoru ${(a+b)^2}=a^2+2ab+b^2$, gdzie $a=2n$, $b=3$: ${(2n+3)^2}=4n^2+12n+9$.',
+  'Odejmujemy $9$: $4n^2+12n+9-9=4n^2+12n$.',
+  'Wyciągamy $4n$ przed nawias. ${4n^2:4n}=n$ i ${12n:4n}=3$, więc mamy ${4n(n+3)}$.',
   'Liczba $n$ jest parzysta albo nieparzysta. Sprawdzamy oba przypadki.',
   'Gdy $n$ jest parzysta, to iloczyn ${n(n+3)}$ dzieli się przez $2$, bo $n$ dzieli się przez $2$.',
   'Gdy $n$ jest nieparzysta, to $n+3$ jest parzysta, bo nieparzysta $+$ nieparzysta $=$ parzysta, np. ${5+3=8}$.',
@@ -301,11 +348,12 @@ steps = [
 [exercises.example]
 task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(2n-1)^2}-1$ dzieli się przez $8$.'
 steps = [
-  'Ze wzoru ${(a-b)^2}=a^2-2ab+b^2$: ${(2n-1)^2}=4n^2-4n+1$.',
-  'Odejmujemy $1$: $4n^2-4n+1-1=4n^2-4n$.',
-  'Wyciągamy $4n$ przed nawias: ${4n(n-1)}$.',
-  'Liczby $n-1$ i $n$ to dwie kolejne liczby, więc jedna z nich jest parzysta. Iloczyn ${n(n-1)}$ dzieli się przez $2$.',
-  'Razem z czwórką z przodu całość dzieli się przez $4\cdot2=8$.',
+  'Nawias liczymy ze wzoru ${(a-b)^2}=a^2-2ab+b^2$. Tu $a=2n$, $b=1$.',
+  '$a^2={(2n)^2}=4n^2$, $2ab=2\cdot2n\cdot1=4n$, $b^2=1$. Razem ${(2n-1)^2}=4n^2-4n+1$.',
+  'Odejmujemy $1$ z treści zadania: $4n^2-4n+1-1=4n^2-4n$.',
+  'Wyciągamy $4n$ przed nawias. ${4n^2:4n}=n$ i ${4n:4n}=1$, więc mamy ${4n(n-1)}$.',
+  'Liczby $n-1$ i $n$ to dwie kolejne liczby. Jedna z nich jest parzysta, więc ich iloczyn dzieli się przez $2$.',
+  'Razem z czwórką z przodu całość dzieli się przez $4\cdot2=8$. Co należało wykazać.',
 ]
 answer = '$4n(n-1)$, co należało wykazać'
 
@@ -315,20 +363,22 @@ content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $7n^3-7n$ dziel
 kind = "wyrazenie"
 answer = '$n+1$'
 steps = [
-  'Wyciągamy $7n$ przed nawias: ${7n(n^2-1)}$.',
-  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $n^2-1={(n-1)}{(n+1)}$. Mamy ${7(n-1)}{n(n+1)}$.',
-  'Wśród trzech kolejnych liczb co najmniej jedna jest parzysta i jedna dzieli się przez $3$, więc ich iloczyn dzieli się przez $6$.',
+  'Wyciągamy $7n$ przed nawias. ${7n^3:7n}=n^2$ i ${7n:7n}=1$, więc mamy ${7n(n^2-1)}$.',
+  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $n^2-1={(n-1)}{(n+1)}$.',
+  'Ustawiamy liczby od najmniejszej: $7\cdot{(n-1)}\cdot n\cdot{(n+1)}$. To $7$ razy trzy kolejne liczby, a największa z nich to $n+1$.',
+  'Iloczyn trzech kolejnych liczb dzieli się przez $3!=1\cdot2\cdot3=6$, bo co najmniej jedna z nich jest parzysta i dokładnie jedna dzieli się przez $3$.',
   'Razem z siódemką z przodu całość dzieli się przez $7\cdot6=42$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $2n^3-2n$ dzieli się przez $12$.'
 steps = [
-  'Wyciągamy $2n$ przed nawias: ${2n(n^2-1)}$.',
-  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $n^2-1={(n-1)}{(n+1)}$.',
-  'Mamy ${2(n-1)}{n(n+1)}$, czyli $2$ razy trzy kolejne liczby, np. $4, 5, 6$.',
-  'Wśród trzech kolejnych liczb co najmniej jedna jest parzysta i jedna dzieli się przez $3$. Ich iloczyn dzieli się więc przez $2\cdot3=6$.',
-  'Razem z dwójką z przodu całość dzieli się przez $2\cdot6=12$.',
+  'Wyciągamy $2n$ przed nawias. ${2n^3:2n}=n^2$ i ${2n:2n}=1$, więc mamy ${2n(n^2-1)}$.',
+  '$1=1^2$, więc w nawiasie jest różnica kwadratów. Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $n^2-1={(n-1)}{(n+1)}$.',
+  'Wstawiamy to i ustawiamy liczby od najmniejszej: $2\cdot{(n-1)}\cdot n\cdot{(n+1)}$.',
+  '$n-1$, $n$ i $n+1$ to trzy kolejne liczby, np. $4$, $5$ i $6$.',
+  'Iloczyn trzech kolejnych liczb dzieli się przez $3!=1\cdot2\cdot3=6$, bo co najmniej jedna z nich jest parzysta i dokładnie jedna dzieli się przez $3$.',
+  'Razem z dwójką z przodu całość dzieli się przez $2\cdot6=12$. Co należało wykazać.',
 ]
 answer = '$2(n-1)n(n+1)$, co należało wykazać'
 
@@ -338,19 +388,22 @@ content = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $5n^3+35n^2+30n
 kind = "wyrazenie"
 answer = '$n^2+7n+6$'
 steps = [
-  'Wyciągamy $5n$ przed nawias: ${5n(n^2+7n+6)}$.',
+  'Wyciągamy $5n$ przed nawias. ${5n^3:5n}=n^2$, ${35n^2:5n}=7n$ i ${30n:5n}=6$, więc mamy ${5n(n^2+7n+6)}$.',
   'Szukamy dwóch liczb, które pomnożone dają $6$, a dodane dają $7$. To $1$ i $6$: $n^2+7n+6={(n+1)}{(n+6)}$.',
-  'Mamy ${5n(n+1)}{(n+6)}$. Liczby $n$ i $n+1$ to dwie kolejne liczby, więc jedna z nich jest parzysta.',
-  'Całość dzieli się przez $5\cdot2=10$. Co należało wykazać.',
+  'Całość to $5\cdot n\cdot{(n+1)}\cdot{(n+6)}$. Liczby $n$ i $n+1$ to dwie kolejne liczby.',
+  'Iloczyn dwóch kolejnych liczb dzieli się przez $2!=1\cdot2=2$, bo jedna z nich jest parzysta.',
+  'Razem z piątką z przodu całość dzieli się przez $5\cdot2=10$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $3n^3+15n^2+12n$ dzieli się przez $6$.'
 steps = [
-  'Wyciągamy $3n$ przed nawias: ${3n(n^2+5n+4)}$.',
-  'Nawias rozbijamy na dwa mniejsze. Szukamy dwóch liczb, które pomnożone dają $4$, a dodane dają $5$. To $1$ i $4$: $n^2+5n+4={(n+1)}{(n+4)}$.',
-  'Mamy ${3n(n+1)}{(n+4)}$. Liczby $n$ i $n+1$ to dwie kolejne liczby, więc jedna z nich jest parzysta.',
-  'Iloczyn dzieli się więc przez $2$, a razem z trójką z przodu przez $3\cdot2=6$.',
+  'Wyciągamy $3n$ przed nawias. ${3n^3:3n}=n^2$, ${15n^2:3n}=5n$ i ${12n:3n}=4$, więc mamy ${3n(n^2+5n+4)}$.',
+  'Nawias rozbijamy na dwa mniejsze. Szukamy dwóch liczb, które pomnożone dają $4$, a dodane dają $5$. To $1$ i $4$.',
+  'Mamy $n^2+5n+4={(n+1)}{(n+4)}$. Sprawdzamy, wymnażając: $n^2+4n+n+4=n^2+5n+4$, zgadza się.',
+  'Całość to $3\cdot n\cdot{(n+1)}\cdot{(n+4)}$. Liczby $n$ i $n+1$ to dwie kolejne liczby.',
+  'Iloczyn dwóch kolejnych liczb dzieli się przez $2!=1\cdot2=2$, bo jedna z nich jest parzysta.',
+  'Razem z trójką z przodu całość dzieli się przez $3\cdot2=6$. Co należało wykazać.',
 ]
 answer = '$3n(n+1)(n+4)$, co należało wykazać'
 
@@ -360,19 +413,23 @@ content = 'Wykaż, że liczba $27^{20}-3^{58}$ dzieli się przez $8$. Zapisz dow
 kind = "liczba"
 answer = '$58$'
 steps = [
-  'Zamieniamy na tę samą podstawę: $27^{20}={(3^3)}^{20}=3^{60}$.',
-  'Wyciągamy mniejszą potęgę: $3^{60}-3^{58}=3^{58}{(3^2-1)}$.',
-  '$3^2-1=9-1=8$, więc mamy $3^{58}\cdot8$.',
+  'Zamieniamy na tę samą podstawę. $27=3^3$, więc $27^{20}={(3^3)}^{20}=3^{3\cdot20}=3^{60}$.',
+  'Mamy $3^{60}-3^{58}$. Mniejszy wykładnik to $58$, więc wyciągamy $3^{58}$.',
+  'Od każdego wykładnika odejmujemy $58$: $3^{58}{(3^{60-58}-3^{58-58})}=3^{58}{(3^2-3^0)}$.',
+  '$3^2=9$, a $3^0=1$. Mamy $3^{58}{(9-1)}=3^{58}\cdot8$.',
   'Liczba $3^{58}$ jest całkowita, więc całość dzieli się przez $8$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że liczba $4^{30}-2^{57}$ dzieli się przez $7$.'
 steps = [
-  'Zamieniamy na tę samą podstawę. $4=2^2$, więc $4^{30}={(2^2)}^{30}=2^{60}$.',
-  'Mamy $2^{60}-2^{57}$. Wyciągamy przed nawias mniejszą potęgę, czyli $2^{57}$. W nawiasie zostaje $2^{60-57}=2^3$ i $1$: $2^{57}{(2^3-1)}$.',
-  '$2^3-1=8-1=7$, więc mamy $2^{57}\cdot7$.',
-  'Liczba $2^{57}$ jest całkowita, więc całość dzieli się przez $7$.',
+  'Podstawy są różne: $4$ i $2$. Zamieniamy czwórkę na dwójkę, bo $4=2^2$.',
+  '$4^{30}={(2^2)}^{30}=2^{2\cdot30}=2^{60}$. Przy potędze potęgi wykładniki mnożymy.',
+  'Mamy $2^{60}-2^{57}$. Mniejszy wykładnik to $57$, więc wyciągamy przed nawias $2^{57}$.',
+  'Wyciąganie to dzielenie, więc od każdego wykładnika odejmujemy $57$: $2^{57}{(2^{60-57}-2^{57-57})}$.',
+  'Liczymy wykładniki: $2^{57}{(2^3-2^0)}$.',
+  '$2^3=8$, a $2^0=1$. Mamy $2^{57}{(8-1)}=2^{57}\cdot7$.',
+  'Liczba $2^{57}$ jest całkowita, więc całość dzieli się przez $7$. Co należało wykazać.',
 ]
 answer = '$2^{57}\cdot7$, co należało wykazać'
 
@@ -382,19 +439,24 @@ content = 'Wykaż, że liczba $4^{50}+8^{33}+2^{97}$ dzieli się przez $13$. Zap
 kind = "liczba"
 answer = '$97$'
 steps = [
-  'Zamieniamy na tę samą podstawę: $4^{50}={(2^2)}^{50}=2^{100}$ i $8^{33}={(2^3)}^{33}=2^{99}$.',
-  'Wyciągamy najmniejszą potęgę: $2^{100}+2^{99}+2^{97}=2^{97}{(2^3+2^2+1)}$.',
-  '$8+4+1=13$, więc mamy $2^{97}\cdot13$.',
+  'Zamieniamy na podstawę $2$: $4^{50}={(2^2)}^{50}=2^{2\cdot50}=2^{100}$ i $8^{33}={(2^3)}^{33}=2^{3\cdot33}=2^{99}$.',
+  'Mamy $2^{100}+2^{99}+2^{97}$. Najmniejszy wykładnik to $97$, więc wyciągamy $2^{97}$.',
+  'Od każdego wykładnika odejmujemy $97$: $2^{97}{(2^{100-97}+2^{99-97}+2^{97-97})}=2^{97}{(2^3+2^2+2^0)}$.',
+  '$2^3=8$, $2^2=4$, $2^0=1$. Mamy $2^{97}{(8+4+1)}=2^{97}\cdot13$.',
   'Liczba $2^{97}$ jest całkowita, więc całość dzieli się przez $13$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że liczba $9^{20}+3^{38}+27^{12}$ dzieli się przez $91$.'
 steps = [
-  'Zamieniamy na tę samą podstawę: $9^{20}={(3^2)}^{20}=3^{40}$ i $27^{12}={(3^3)}^{12}=3^{36}$.',
-  'Mamy $3^{40}+3^{38}+3^{36}$. Wyciągamy najmniejszą potęgę: $3^{36}{(3^4+3^2+1)}$.',
-  '$81+9+1=91$, więc mamy $3^{36}\cdot91$.',
-  'Liczba $3^{36}$ jest całkowita, więc całość dzieli się przez $91$.',
+  'Zamieniamy wszystko na podstawę $3$, bo $9=3^2$ i $27=3^3$.',
+  '$9^{20}={(3^2)}^{20}=3^{2\cdot20}=3^{40}$',
+  '$27^{12}={(3^3)}^{12}=3^{3\cdot12}=3^{36}$',
+  'Mamy $3^{40}+3^{38}+3^{36}$. Najmniejszy wykładnik to $36$, więc wyciągamy $3^{36}$.',
+  'Od każdego wykładnika odejmujemy $36$: $3^{36}{(3^{40-36}+3^{38-36}+3^{36-36})}$.',
+  'Liczymy wykładniki: $3^{36}{(3^4+3^2+3^0)}$.',
+  '$3^4=81$, $3^2=9$, $3^0=1$. Mamy $3^{36}{(81+9+1)}=3^{36}\cdot91$.',
+  'Liczba $3^{36}$ jest całkowita, więc całość dzieli się przez $91$. Co należało wykazać.',
 ]
 answer = '$3^{36}\cdot91$, co należało wykazać'
 
@@ -404,19 +466,22 @@ content = 'Wykaż, że dla każdej liczby całkowitej $n\ge0$ liczba $4^n+4^{n+1
 kind = "liczba"
 answer = '$21$'
 steps = [
-  'Rozbijamy potęgi: $4^{n+1}=4^n\cdot4$ i $4^{n+2}=4^n\cdot16$.',
-  'Wyciągamy $4^n$ przed nawias: $4^n{(1+4+16)}=4^n\cdot21$.',
-  '$21=7\cdot3$, więc mamy $7\cdot3\cdot4^n$.',
+  'Najmniejszy wykładnik to $n$, więc wyciągamy $4^n$.',
+  'Od każdego wykładnika odejmujemy $n$: $4^n{(4^{n-n}+4^{n+1-n}+4^{n+2-n})}=4^n{(4^0+4^1+4^2)}$.',
+  '$4^0=1$, $4^1=4$, $4^2=16$. Mamy $4^n{(1+4+16)}=4^n\cdot21$.',
+  '$21=7\cdot3$, więc całość to $7\cdot3\cdot4^n$.',
   'Liczba $3\cdot4^n$ jest całkowita, więc całość dzieli się przez $7$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że dla każdej liczby całkowitej $n\ge0$ liczba $9^n+9^{n+1}+9^{n+2}$ dzieli się przez $13$.'
 steps = [
-  'Rozbijamy potęgi: $9^{n+1}=9^n\cdot9$ i $9^{n+2}=9^n\cdot9^2=9^n\cdot81$.',
-  'Wyciągamy $9^n$ przed nawias. Z pierwszej potęgi zostaje $1$: $9^n{(1+9+81)}=9^n\cdot91$.',
-  '$91=13\cdot7$, więc mamy $13\cdot7\cdot9^n$.',
-  'Liczba $7\cdot9^n$ jest całkowita, więc całość dzieli się przez $13$.',
+  'Wszystkie potęgi mają już tę samą podstawę $9$. Najmniejszy wykładnik to $n$, bo $n+1$ i $n+2$ są od niego większe.',
+  'Wyciągamy $9^n$, więc od każdego wykładnika odejmujemy $n$: $9^n{(9^{n-n}+9^{n+1-n}+9^{n+2-n})}$.',
+  '$n-n=0$, więc w wykładnikach zostają same liczby: $9^n{(9^0+9^1+9^2)}$.',
+  '$9^0=1$, $9^1=9$, $9^2=81$. Mamy $9^n{(1+9+81)}=9^n\cdot91$.',
+  '$91=13\cdot7$, więc całość to $13\cdot7\cdot9^n$.',
+  'Liczba $7\cdot9^n$ jest całkowita, więc całość dzieli się przez $13$. Co należało wykazać.',
 ]
 answer = '$13\cdot7\cdot9^n$, co należało wykazać'
 
@@ -426,61 +491,23 @@ content = 'Wykaż, że liczba $1001^4-999^4$ dzieli się przez $1000$. Zapisz do
 kind = "liczba"
 answer = '$4000$'
 steps = [
-  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$: $1001^4-999^4={(1001^2-999^2)}{(1001^2+999^2)}$.',
+  'Czwórkę w wykładniku rozpisujemy jako $2\cdot2$: $1001^4={(1001^2)^2}$ i $999^4={(999^2)^2}$.',
+  'Ze wzoru $a^2-b^2={(a-b)}{(a+b)}$, gdzie $a=1001^2$, $b=999^2$: ${(1001^2-999^2)}{(1001^2+999^2)}$.',
   'Jeszcze raz ten sam wzór: $1001^2-999^2={(1001-999)}{(1001+999)}=2\cdot2000=4000$.',
-  'Mamy $4000\cdot(1001^2+999^2)$, a $4000=1000\cdot4$.',
-  'Liczba $4\cdot(1001^2+999^2)$ jest całkowita, więc całość dzieli się przez $1000$. Co należało wykazać.',
+  'Całość to $4000\cdot{(1001^2+999^2)}$, a $4000=1000\cdot4$.',
+  'Liczba $4\cdot{(1001^2+999^2)}$ jest całkowita, więc całość dzieli się przez $1000$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że liczba $501^4-499^4$ dzieli się przez $500$.'
 steps = [
-  'Czwarta potęga to kwadrat kwadratu: $501^4={(501^2)^2}$. Możemy więc użyć wzoru $a^2-b^2={(a-b)}{(a+b)}$.',
-  '$501^4-499^4={(501^2-499^2)}{(501^2+499^2)}$',
-  'W pierwszym nawiasie jeszcze raz ten sam wzór: $501^2-499^2={(501-499)}{(501+499)}=2\cdot1000=2000$.',
-  'Mamy $2000\cdot(501^2+499^2)$, a $2000=500\cdot4$. Drugiego nawiasu nie liczymy.',
-  'Liczba $4\cdot(501^2+499^2)$ jest całkowita, więc całość dzieli się przez $500$.',
+  'Chcemy użyć wzoru $a^2-b^2={(a-b)}{(a+b)}$, więc potrzebujemy kwadratów, a mamy czwarte potęgi.',
+  'Czwórkę w wykładniku rozpisujemy jako $2\cdot2$: $501^4=501^{2\cdot2}={(501^2)^2}$. Tak samo $499^4=499^{2\cdot2}={(499^2)^2}$.',
+  'Mamy ${(501^2)^2}-{(499^2)^2}$. We wzorze $a=501^2$, a $b=499^2$.',
+  'Wstawiamy do wzoru: ${(501^2-499^2)}{(501^2+499^2)}$.',
+  'W pierwszym nawiasie znowu jest różnica kwadratów. Teraz $a=501$, $b=499$: $501^2-499^2={(501-499)}{(501+499)}$.',
+  '$501-499=2$ i $501+499=1000$, więc pierwszy nawias to $2\cdot1000=2000$.',
+  'Całość to $2000\cdot{(501^2+499^2)}$. Drugiego nawiasu nie liczymy, wystarczy, że jest liczbą całkowitą.',
+  '$2000=500\cdot4$, więc mamy $500\cdot4\cdot{(501^2+499^2)}$. Całość dzieli się przez $500$. Co należało wykazać.',
 ]
 answer = '$500\cdot4\cdot(501^2+499^2)$, co należało wykazać'
-
-[[exercises]]
-title = "Nierówność z jedną literą"
-content = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+16\ge8a$. Zapisz dowód w zeszycie. Potem wpisz lewą stronę zapisaną jako nawias do kwadratu.'
-kind = "wyrazenie"
-answer = '$(a-4)^2$'
-steps = [
-  'Przenosimy $8a$ na lewo: $a^2-8a+16\ge0$.',
-  'To wzór na kwadrat różnicy: $a^2-2\cdot a\cdot4+4^2={(a-4)^2}$.',
-  'Mamy ${(a-4)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$. Co należało wykazać.',
-]
-
-[exercises.example]
-task = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+25\ge10a$.'
-steps = [
-  'Przenosimy $10a$ na lewo, a znak się zmienia: $a^2-10a+25\ge0$.',
-  'Szukamy wzoru $a^2-2ab+b^2={(a-b)^2}$. Tu $25=5^2$, a $10a=2\cdot a\cdot5$, więc lewa strona to ${(a-5)^2}$.',
-  'Mamy ${(a-5)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$.',
-]
-answer = '$(a-5)^2\ge0$, co należało wykazać'
-
-[[exercises]]
-title = "Nierówność z dwiema literami"
-content = 'Wykaż, że dla wszystkich liczb rzeczywistych $x$ i $y$ prawdziwa jest nierówność $x^2+y^2+8\ge4x+4y$. Zapisz dowód w zeszycie. Potem wpisz lewą stronę zapisaną jako sumę dwóch kwadratów.'
-kind = "wyrazenie"
-answer = '$(x-2)^2+(y-2)^2$'
-steps = [
-  'Przenosimy wszystko na lewo: $x^2-4x+y^2-4y+8\ge0$.',
-  'Ósemkę rozbijamy na $4+4$: $x^2-4x+4+y^2-4y+4\ge0$.',
-  'Mamy dwa wzory: ${(x-2)^2}+{(y-2)^2}\ge0$.',
-  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $x$ i $y$. Co należało wykazać.',
-]
-
-[exercises.example]
-task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ prawdziwa jest nierówność $a^2+b^2+2\ge2a+2b$.'
-steps = [
-  'Przenosimy wszystko na lewo i ustawiamy $a$ obok $a$, $b$ obok $b$: $a^2-2a+b^2-2b+2\ge0$.',
-  'Dwójkę rozbijamy na $1+1$, po jednej do każdej litery: $a^2-2a+1+b^2-2b+1\ge0$.',
-  'Mamy dwa wzory: ${(a-1)^2}+{(b-1)^2}\ge0$.',
-  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $a$ i $b$.',
-]
-answer = '$(a-1)^2+(b-1)^2\ge0$, co należało wykazać'

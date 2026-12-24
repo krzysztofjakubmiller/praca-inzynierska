@@ -1,5 +1,5 @@
 title = "Dowód przez sumę kwadratów"
-lead = 'Kwadrat liczby nigdy nie jest ujemny: $(\ldots)^2\ge0$. Dlatego wiele nierówności da się udowodnić, gdy zapiszemy je z kwadratem.'
+lead = 'Kwadrat liczby nigdy nie jest ujemny: $(\ldots)^2\ge0$. Dlatego wiele nierówności da się udowodnić, gdy zapiszemy je z kwadratem. Jeśli chcesz, przerób najpierw notatkę z podstawy „Dowody algebraiczne”. Jest trochę inna, ale może pomóc.'
 
 [[sections]]
 title = 'Jak to zrobić'
@@ -81,3 +81,45 @@ kind = "liczba"
 answer = "$2$"
 steps = ["Kwadraty nie zerują się razem.", "Zwijam do $2(x-1)^2+2$. Minimum wynosi 2."]
 trap = true
+
+[[exercises]]
+title = "Nierówność z jedną literą"
+content = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+16\ge8a$. Zapisz dowód w zeszycie. Potem wpisz lewą stronę zapisaną jako nawias do kwadratu.'
+kind = "wyrazenie"
+answer = '$(a-4)^2$'
+steps = [
+  'Przenosimy $8a$ na lewo: $a^2-8a+16\ge0$.',
+  'To wzór na kwadrat różnicy: $a^2-2\cdot a\cdot4+4^2={(a-4)^2}$.',
+  'Mamy ${(a-4)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+25\ge10a$.'
+steps = [
+  'Przenosimy $10a$ na lewo, a znak się zmienia: $a^2-10a+25\ge0$.',
+  'Szukamy wzoru $a^2-2ab+b^2={(a-b)^2}$. Tu $25=5^2$, a $10a=2\cdot a\cdot5$, więc lewa strona to ${(a-5)^2}$.',
+  'Mamy ${(a-5)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$.',
+]
+answer = '$(a-5)^2\ge0$, co należało wykazać'
+
+[[exercises]]
+title = "Nierówność z dwiema literami"
+content = 'Wykaż, że dla wszystkich liczb rzeczywistych $x$ i $y$ prawdziwa jest nierówność $x^2+y^2+8\ge4x+4y$. Zapisz dowód w zeszycie. Potem wpisz lewą stronę zapisaną jako sumę dwóch kwadratów.'
+kind = "wyrazenie"
+answer = '$(x-2)^2+(y-2)^2$'
+steps = [
+  'Przenosimy wszystko na lewo: $x^2-4x+y^2-4y+8\ge0$.',
+  'Ósemkę rozbijamy na $4+4$: $x^2-4x+4+y^2-4y+4\ge0$.',
+  'Mamy dwa wzory: ${(x-2)^2}+{(y-2)^2}\ge0$.',
+  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $x$ i $y$. Co należało wykazać.',
+]
+
+[exercises.example]
+task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ prawdziwa jest nierówność $a^2+b^2+2\ge2a+2b$.'
+steps = [
+  'Przenosimy wszystko na lewo i ustawiamy $a$ obok $a$, $b$ obok $b$: $a^2-2a+b^2-2b+2\ge0$.',
+  'Dwójkę rozbijamy na $1+1$, po jednej do każdej litery: $a^2-2a+1+b^2-2b+1\ge0$.',
+  'Mamy dwa wzory: ${(a-1)^2}+{(b-1)^2}\ge0$.',
+  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $a$ i $b$.',
+]
+answer = '$(a-1)^2+(b-1)^2\ge0$, co należało wykazać'
