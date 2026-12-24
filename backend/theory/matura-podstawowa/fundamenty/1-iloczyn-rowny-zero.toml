@@ -65,12 +65,30 @@ kind = "wartosci"
 answer = '$x=5$, $x=-8$'
 steps = ['$x-5=0$, więc $x=5$.', '$x+8=0$, więc $x=-8$.']
 
+[exercises.example]
+task = 'Rozwiąż równanie ${(x-3)}{(x+6)}=0$.'
+steps = [
+  'Po prawej jest $0$, więc każdy nawias przyrównujemy do zera osobno.',
+  '$x-3=0$, więc $x=3$.',
+  '$x+6=0$, więc $x=-6$.',
+]
+answer = '$x=3$, $x=-6$'
+
 [[exercises]]
 title = "$x$ przed nawiasem"
 content = 'Rozwiąż równanie $3x(2x-7)=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=\dfrac72$'
 steps = ['$3x=0$, więc $x=0$.', '$2x=7$, więc $x=\dfrac72$.']
+
+[exercises.example]
+task = 'Rozwiąż równanie ${2x(3x-5)}=0$.'
+steps = [
+  'Mnożymy dwie rzeczy: $2x$ i nawias. Każdą przyrównujemy do zera.',
+  '$2x=0$, więc $x=0$.',
+  '$3x-5=0$, więc $3x=5$ i $x=\dfrac53$.',
+]
+answer = '$x=0$, $x=\dfrac53$'
 
 [[exercises]]
 title = "Nawias z sumą kwadratów"
@@ -83,6 +101,15 @@ steps = [
   '$x^2=-49$ nie ma rozwiązań.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie ${7x(x-2)}{(x^2+9)}=0$.'
+steps = [
+  '$7x=0$, więc $x=0$.',
+  '$x-2=0$, więc $x=2$.',
+  '$x^2+9=0$, więc $x^2=-9$. Kwadrat nie może być ujemny, więc ten nawias nic nie daje.',
+]
+answer = '$x=0$, $x=2$'
+
 [[exercises]]
 title = "Nawias z różnicą kwadratów"
 content = 'Rozwiąż równanie $(x+4)(x^2-16)=0$.'
@@ -93,6 +120,15 @@ steps = [
   '$x^2=16$, więc $x=4$ lub $x=-4$.',
   '$-4$ powtarza się, zapisuję raz.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie ${(x-5)}{(x^2-25)}=0$.'
+steps = [
+  '$x-5=0$, więc $x=5$.',
+  '$x^2-25=0$, więc $x^2=25$, czyli $x=5$ lub $x=-5$.',
+  '$5$ wyszło dwa razy. Zapisujemy je raz.',
+]
+answer = '$x=5$, $x=-5$'
 
 [[exercises]]
 title = "Po prawej nie ma zera"
@@ -105,3 +141,14 @@ steps = [
   'Wymnażam i przenoszę: $x^2-x-2-4=0$, czyli $x^2-x-6=0$.',
   '$\Delta=1+24=25$, $x=\dfrac{1+5}{2}=3$ lub $x=\dfrac{1-5}{2}=-2$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie ${(x-1)}{(x+2)}=4$.'
+steps = [
+  'Po prawej jest $4$, a nie $0$. Nie wolno przyrównać nawiasów do zera ani do $4$.',
+  'Wymnażamy nawiasy: $x^2+2x-x-2=4$, czyli $x^2+x-2=4$.',
+  'Przenosimy $4$ na lewo: $x^2+x-6=0$.',
+  '${\Delta}={1+24}=25$, $\sqrt{\Delta}=5$.',
+  '$x=\dfrac{-1+5}{2}=2$ albo $x=\dfrac{-1-5}{2}=-3$.',
+]
+answer = '$x=2$, $x=-3$'

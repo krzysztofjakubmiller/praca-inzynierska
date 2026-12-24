@@ -90,6 +90,24 @@ steps = [
   '$x \in (3; 7)$',
 ]
 
+[exercises.example]
+task = 'Rozwiąż nierówność $x^2-6x+8 < 0$.'
+steps = [
+  'Po prawej jest już zero, więc od razu liczymy deltę. $a=1$, $b=-6$, $c=8$: $\Delta=b^2-4ac={(-6)^2}-4\cdot1\cdot8=36-32=4$, $\sqrt{\Delta}=2$.',
+  '$x_1=\dfrac{-b-\sqrt{\Delta}}{2a}=\dfrac{6-2}{2}=2$',
+  '$x_2=\dfrac{-b+\sqrt{\Delta}}{2a}=\dfrac{6+2}{2}=4$',
+  '$a=1 > 0$, więc parabola jest uśmiechnięta.',
+  'Szukamy $< 0$, czyli części pod osią. Leży między $2$ i $4$, kropki są puste.',
+]
+answer = '$x \in (2; 4)$'
+
+[exercises.example.sketch]
+a = 1
+b = -6
+c = 8
+sign = "<"
+labels = ['2', '4']
+
 [[exercises]]
 title = "Nierówność bez samego $x$"
 content = 'Rozwiąż nierówność $x^2-16 \le 0$.'
@@ -100,6 +118,22 @@ steps = [
   '$a = 1 > 0$, szukam $\le 0$: między miejscami zerowymi, kropki zamalowane.',
   '$x \in [-4; 4]$',
 ]
+
+[exercises.example]
+task = 'Rozwiąż nierówność $x^2-9 \le 0$.'
+steps = [
+  'Miejsca zerowe bez delty: $x^2=9$, więc $x_1=-3$, $x_2=3$.',
+  '$a=1 > 0$, więc parabola jest uśmiechnięta.',
+  'Szukamy $\le 0$, czyli części pod osią, między miejscami zerowymi. Znak ma kreskę, więc kropki są zamalowane.',
+]
+answer = '$x \in [-3; 3]$'
+
+[exercises.example.sketch]
+a = 1
+b = 0
+c = -9
+sign = "<="
+labels = ['-3', '3']
 
 [[exercises]]
 title = "Nierówność bez liczby na końcu"
@@ -113,6 +147,22 @@ steps = [
   '$x \in [0; 5]$',
 ]
 
+[exercises.example]
+task = 'Rozwiąż nierówność $x^2-4x \le 0$.'
+steps = [
+  'Nie ma liczby $c$, więc wyciągamy $x$ przed nawias: ${x(x-4)} \le 0$.',
+  'Miejsca zerowe: $x_1=0$, $x_2=4$.',
+  '$a=1 > 0$, parabola jest uśmiechnięta. Szukamy części pod osią, kropki są zamalowane.',
+]
+answer = '$x \in [0; 4]$'
+
+[exercises.example.sketch]
+a = 1
+b = -4
+c = 0
+sign = "<="
+labels = ['0', '4']
+
 [[exercises]]
 title = "Parabola z ramionami w dół"
 content = 'Rozwiąż nierówność $-x^2-2x+15 \le 0$.'
@@ -124,6 +174,24 @@ steps = [
   '$a = -1 < 0$, parabola smutna. Szukam $\le 0$: ramiona pod osią, na zewnątrz miejsc zerowych, kropki zamalowane.',
   '$x \in (-\infty; -5] \cup [3; +\infty)$',
 ]
+
+[exercises.example]
+task = 'Rozwiąż nierówność $-x^2+2x+8 \le 0$.'
+steps = [
+  '$a=-1$, $b=2$, $c=8$. $\Delta=b^2-4ac=2^2-4\cdot{(-1)}\cdot8=4+32=36$, $\sqrt{\Delta}=6$.',
+  'Na dole jest $2a=-2$. $x_1=\dfrac{-2+6}{-2}=\dfrac{4}{-2}=-2$',
+  '$x_2=\dfrac{-2-6}{-2}=\dfrac{-8}{-2}=4$',
+  '$a=-1 < 0$, więc parabola jest smutna, ramiona idą w dół.',
+  'Szukamy $\le 0$, czyli części pod osią. To oba ramiona, na zewnątrz miejsc zerowych. Kropki są zamalowane.',
+]
+answer = '$x \in (-\infty; -2] \cup [4; +\infty)$'
+
+[exercises.example.sketch]
+a = -1
+b = 2
+c = 8
+sign = "<="
+labels = ['-2', '4']
 
 [[exercises]]
 title = "Nierówność z ułamkiem"
@@ -137,6 +205,23 @@ steps = [
   '$x \in (-\infty; -6] \cup [2; +\infty)$',
 ]
 
+[exercises.example]
+task = 'Rozwiąż nierówność $\frac12x^2+x-4 \ge 0$.'
+steps = [
+  'Mnożymy obie strony przez $2$, żeby pozbyć się ułamka: $x^2+2x-8 \ge 0$. Liczba jest dodatnia, więc znak zostaje.',
+  '$a=1$, $b=2$, $c=-8$. $\Delta=2^2-4\cdot1\cdot{(-8)}=4+32=36$, $\sqrt{\Delta}=6$.',
+  '$x_1=\dfrac{-2-6}{2}=\dfrac{-8}{2}=-4$, $x_2=\dfrac{-2+6}{2}=\dfrac42=2$',
+  '$a=1 > 0$, parabola jest uśmiechnięta. Szukamy $\ge 0$, czyli obu ramion nad osią, kropki są zamalowane.',
+]
+answer = '$x \in (-\infty; -4] \cup [2; +\infty)$'
+
+[exercises.example.sketch]
+a = 1
+b = 2
+c = -8
+sign = ">="
+labels = ['-4', '2']
+
 [[exercises]]
 title = "Parabola, która dotyka osi"
 content = 'Rozwiąż nierówność $x^2-4x+4 > 0$.'
@@ -148,3 +233,19 @@ steps = [
   'Parabola uśmiechnięta dotyka osi tylko w $x = 2$, wszędzie indziej jest nad osią.',
   'Szukam $> 0$, czyli wszystkie liczby oprócz $2$: $x \in (-\infty; 2) \cup (2; +\infty)$',
 ]
+
+[exercises.example]
+task = 'Rozwiąż nierówność $x^2-6x+9 > 0$.'
+steps = [
+  '$a=1$, $b=-6$, $c=9$. $\Delta={(-6)^2}-4\cdot1\cdot9=36-36=0$, więc jest jedno miejsce zerowe: $x=\dfrac{6}{2}=3$.',
+  'Parabola jest uśmiechnięta i dotyka osi tylko w punkcie $3$. Wszędzie indziej leży nad osią.',
+  'Szukamy $> 0$, czyli części nad osią. Samo $3$ nie pasuje, bo tam wychodzi zero.',
+]
+answer = '$x \in (-\infty; 3) \cup (3; +\infty)$'
+
+[exercises.example.sketch]
+a = 1
+b = -6
+c = 9
+sign = ">"
+labels = ['3']

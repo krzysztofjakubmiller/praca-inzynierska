@@ -76,6 +76,16 @@ steps = [
   '$x_1=\dfrac{5-1}{2}=2$, $x_2=\dfrac{5+1}{2}=3$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $x^2-7x+10=0$.'
+steps = [
+  'Wypisujemy liczby: $a=1$, $b=-7$, $c=10$.',
+  'Liczymy deltę: ${\Delta=b^2-4ac}={49-40}=9$, $\sqrt{\Delta}=3$.',
+  '$x_1=\dfrac{-b-\sqrt{\Delta}}{2a}=\dfrac{7-3}{2}=2$',
+  '$x_2=\dfrac{-b+\sqrt{\Delta}}{2a}=\dfrac{7+3}{2}=5$',
+]
+answer = '$x=2$, $x=5$'
+
 [[exercises]]
 title = "Równanie bez liczby na końcu"
 content = 'Rozwiąż równanie $3x^2-12x=0$.'
@@ -85,6 +95,15 @@ steps = [
   'Nie ma $c$: $3x(x-4)=0$.',
   '$x=0$ albo $x-4=0$, czyli $x=4$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie $2x^2-10x=0$.'
+steps = [
+  'Nie ma liczby $c$, więc delta jest niepotrzebna. Wyciągamy $2x$ przed nawias: ${2x(x-5)}=0$.',
+  'Iloczyn jest równy zero, gdy jedna z części jest zerem: $2x=0$ albo $x-5=0$.',
+  '$x=0$ albo $x=5$.',
+]
+answer = '$x=0$, $x=5$'
 
 [[exercises]]
 title = "Równanie bez samego $x$"
@@ -96,6 +115,15 @@ steps = [
   '$x=3$ albo $x=-3$.',
 ]
 
+[exercises.example]
+task = 'Rozwiąż równanie $3x^2-75=0$.'
+steps = [
+  'Nie ma samego $x$, więc delta jest niepotrzebna. Przenosimy liczbę na prawo: $3x^2=75$.',
+  'Dzielimy przez $3$: $x^2=25$.',
+  'Do kwadratu $25$ dają dwie liczby: $5$ i $-5$.',
+]
+answer = '$x=-5$, $x=5$'
+
 [[exercises]]
 title = "Równanie z deltą równą zero"
 content = 'Rozwiąż równanie $x^2+6x+9=0$.'
@@ -105,6 +133,15 @@ steps = [
   '$\Delta=36-36=0$, więc jedno rozwiązanie.',
   '$x=\dfrac{-6}{2}=-3$. Można też zauważyć wzór $(x+3)^2=0$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie $x^2-8x+16=0$.'
+steps = [
+  'Wypisujemy liczby: $a=1$, $b=-8$, $c=16$.',
+  '${\Delta=b^2-4ac}={64-64}=0$. Delta równa zero to jedno rozwiązanie.',
+  '$x=\dfrac{-b}{2a}=\dfrac{8}{2}=4$',
+]
+answer = '$x=4$'
 
 [[exercises]]
 title = "Równanie z $x$ po obu stronach"
@@ -116,3 +153,13 @@ steps = [
   'Nie dzielę przez $x$. Przenoszę na lewo: $x^2-5x=0$.',
   '$x(x-5)=0$, więc $x=0$ albo $x=5$.',
 ]
+
+[exercises.example]
+task = 'Rozwiąż równanie $x^2=8x$.'
+steps = [
+  'Nie dzielimy przez $x$, bo zgubimy rozwiązanie $x=0$.',
+  'Przenosimy wszystko na lewo: $x^2-8x=0$.',
+  'Wyciągamy $x$ przed nawias: ${x(x-8)}=0$.',
+  '$x=0$ albo $x-8=0$, czyli $x=8$.',
+]
+answer = '$x=0$, $x=8$'
