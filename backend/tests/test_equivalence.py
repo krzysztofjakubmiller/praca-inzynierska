@@ -58,6 +58,10 @@ SERIES = "$\\frac{\\pi}{6}+2k\\pi$, $\\frac{5\\pi}{6}+2k\\pi$, gdzie $k\\in\\mat
         ("<2; 5>", "$\\langle 2, 5 \\rangle$", "przedzial"),
         ("[2; 5]", "$\\left\\langle 2, 5 \\right\\rangle$", "przedzial"),
         ("R", "$\\mathbb{R}$", "przedzial"),
+        ("\\mathbb{R}\\setminus\\{5\\}", "$(-\\infty, 5) \\cup (5, +\\infty)$", "przedzial"),
+        ("x\\in(0;4)\\setminus\\{1;2\\}", "$(0, 1) \\cup (1, 2) \\cup (2, 4)$", "przedzial"),
+        ("(0;3)\\cup(5;9)\\setminus\\{2\\}", "$(0, 2) \\cup (2, 3) \\cup (5, 9)$", "przedzial"),
+        ("(-\\infty;5)\\cup(5;\\infty)", "$\\mathbb{R}\\setminus\\{5\\}$", "przedzial"),
         ("∅", "$\\emptyset$", "przedzial"),
         ("(2; -1)", "$(2, -1)$", "punkt"),
         ("(2,-1)", "$P=(2, -1)$", "punkt"),
@@ -126,6 +130,7 @@ def test_equivalent_answers(student, expected, kind):
         ("-3; 1; 2", "$x=-3$, $x=1$", "wartosci"),
         ("[-3, 1]", "$(-3, 1)$", "przedzial"),
         ("x < 2", "$(2, +\\infty)$", "przedzial"),
+        ("\\mathbb{R}\\setminus\\{4\\}", "$(-\\infty, 5) \\cup (5, +\\infty)$", "przedzial"),
         ("(-1; 2)", "$(2, -1)$", "punkt"),
         ("(4; 3)", "$(4, 3)$, $(-4, -5)$", "punkty"),
         ("(3; 4); (-4; -5)", "$(4, 3)$, $(-4, -5)$", "punkty"),
@@ -187,8 +192,8 @@ def test_unreadable_expected_is_a_data_error():
 
 def test_expected_problem_names_the_result():
     assert expected_problem("$x=-3$, $x=1$", "wartosci") is None
-    assert expected_problem("$x \\in \\mathbb{R} \\setminus \\{2\\}$", "przedzial") == (
-        "nie da się odczytać wyniku $x \\in \\mathbb{R} \\setminus \\{2\\}$ jako przedzial"
+    assert expected_problem("$x \\neq 2$", "przedzial") == (
+        "nie da się odczytać wyniku $x \\neq 2$ jako przedzial"
     )
 
 
@@ -297,7 +302,9 @@ def test_reversed_interval_gets_a_hint():
         ("1;2)", "przedzial", "nawiasu otwierającego"),
         ("(1,5,3)", "przedzial", "oddzielone średnikiem"),
         ("(a;b)", "przedzial", "bez liter"),
-        ("\\mathbb{R}\\setminus\\{2\\}", "przedzial", "sumę przedziałów"),
+        ("x\\ne2", "przedzial", "jako zbiór"),
+        ("[0;5]\\setminus[3;8]", "przedzial", "Po znaku różnicy"),
+        ("\\mathbb{R}\\setminus", "przedzial", "Na końcu czegoś brakuje"),
         ("\\frac{\\placeholder{}}{2}", "liczba", "puste okienko"),
         ("\\sqrt{}", "liczba", "puste okienko"),
         ("3\\cdot", "liczba", "Na końcu czegoś brakuje"),

@@ -402,6 +402,8 @@ SET_REPLACEMENTS = [
     ("\\varnothing", "∅"),
     ("\\cup", " U "),
     ("∪", " U "),
+    ("\\setminus", "∖"),
+    ("\\backslash", "∖"),
     ("\\langle", "["),
     ("⟨", "["),
     ("\\rangle", "]"),
@@ -477,8 +479,18 @@ def read_set(text: str):
     text = set_text(text)
     # "x \in (-3, 1)", "x ∈ (-3, 1)" i dziedzina "D=(0, 11)" to sam przedział.
     text = re.sub(r"^\s*[A-Za-z]\s*(?:\\in(?!fty)|∈|=(?![<>]))\s*", "", text)
-    pieces = re.split(r"\s*U\s*|\s+lub\s+", text.strip())
-    return Union(*(read_set_piece(piece) for piece in pieces))
+    first, *rest = re.split(r"\s*([U∖])\s*", re.sub(r"\s+lub\s+", " U ", text.strip()))
+    result = read_set_piece(first)
+    for sign, piece in zip(rest[::2], rest[1::2]):
+        if sign == "U":
+            result = Union(result, read_set_piece(piece))
+        # Odjąć można tylko pojedyncze liczby. Inaczej w poleceniu "podaj różnicę A i B"
+        # wystarczyłoby przepisać oba przedziały.
+        elif piece.startswith("{"):
+            result = result - read_set_piece(piece)
+        else:
+            raise Unreadable
+    return result
 
 
 # Dopisek o parametrze na końcu, np. ", gdzie k \in \mathbb{Z}" albo "k ∈ C" ze starych arkuszy.
@@ -773,7 +785,7 @@ def read_latex(student: str, kind: str) -> str | None:
 
 
 EMPTY_PLACE = re.compile(r"\\placeholder\{\}|\{\s*\}")
-UNFINISHED = re.compile(r"(?:[-+*/:=<>,;^]| U|\\(?:cdot|times|div|pm|in))\s*$")
+UNFINISHED = re.compile(r"(?:[-+*/:=<>,;^∖]| U|\\(?:cdot|times|div|pm|in))\s*$")
 NEXT_TO_EACH_OTHER = re.compile(r"[\])]\s*[,;]?\s*[\[(]")
 LETTER = re.compile(r"(?<![\\A-Za-z])[A-Za-z]")
 
@@ -817,13 +829,17 @@ def writing_problem(text: str, kind: str) -> str | None:
 
 
 def interval_problem(text: str) -> str | None:
-    if re.search(r"\\(?:setminus|backslash|neq?)(?![a-z])|≠", text):
-        return "Zapisz to jako sumę przedziałów, np. $(-\\infty;\\ a)\\cup(a;\\ \\infty)$."
+    if re.search(r"\\neq?(?![a-z])|≠", text):
+        return "Zapisz to jako zbiór, np. $\\mathbb{R}\\setminus\\{a\\}$."
+    if re.search(r"∖(?!\s*\{)", text):
+        return "Po znaku różnicy wpisz liczby w klamrze, np. $\\mathbb{R}\\setminus\\{a\\}$."
     if NEXT_TO_EACH_OTHER.search(text):
         return "Między przedziałami wstaw znak sumy $\\cup$."
     if INEQUALITY.search(text):
         return None
-    for piece in text.split(" U "):
+    for piece in re.sub(r"\s*∖\s*\{.*?\}", "", text).split(" U "):
+        if piece.strip() == "R":
+            continue
         match = INTERVAL.fullmatch(piece.strip())
         if not match:
             return "Przedział wpisz w nawiasach, np. $(2;\\ 5)$ albo $[2;\\ 5)$."
