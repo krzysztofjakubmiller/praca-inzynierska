@@ -69,14 +69,60 @@ items = [
 title = "4 przypadki"
 
 [[sections.blocks]]
-type = "tabela"
-head = ["parabola", "szukam", "odpowiedź leży"]
-rows = [
-  ['$a > 0$', '$> 0$, $\ge 0$', "na zewnątrz miejsc zerowych"],
-  ['$a > 0$', '$< 0$, $\le 0$', "między miejscami zerowymi"],
-  ['$a < 0$', '$> 0$, $\ge 0$', "między miejscami zerowymi"],
-  ['$a < 0$', '$< 0$, $\le 0$', "na zewnątrz miejsc zerowych"],
-]
+type = "tekst"
+text = 'Nie trzeba uczyć się ich na pamięć. Rysujemy parabolę i patrzymy, gdzie jest nad osią, a gdzie pod osią. We wszystkich czterech miejsca zerowe to $1$ i $3$.'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Uśmiechnięta, szukamy ${x^2-4x+3 > 0}$. Nad osią są oba ramiona, więc bierzemy to, co na zewnątrz: ${(-\infty; 1)}\cup{(3; +\infty)}$.'
+
+[[sections.blocks]]
+type = "szkic"
+a = 1
+b = -4
+c = 3
+sign = ">"
+labels = ['1', '3']
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Uśmiechnięta, szukamy ${x^2-4x+3 < 0}$. Pod osią jest tylko dolny kawałek, więc bierzemy środek: ${(1; 3)}$.'
+
+[[sections.blocks]]
+type = "szkic"
+a = 1
+b = -4
+c = 3
+sign = "<"
+labels = ['1', '3']
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Smutna, szukamy ${-x^2+4x-3 > 0}$. Nad osią jest tylko górny kawałek, więc bierzemy środek: ${(1; 3)}$.'
+
+[[sections.blocks]]
+type = "szkic"
+a = -1
+b = 4
+c = -3
+sign = ">"
+labels = ['1', '3']
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Smutna, szukamy ${-x^2+4x-3 < 0}$. Pod osią są oba ramiona, więc bierzemy to, co na zewnątrz: ${(-\infty; 1)}\cup{(3; +\infty)}$.'
+
+[[sections.blocks]]
+type = "szkic"
+a = -1
+b = 4
+c = -3
+sign = "<"
+labels = ['1', '3']
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Przy znakach $\ge$ i $\le$ jest tak samo, tylko kropki są zamalowane, a nawiasy przy $1$ i $3$ kwadratowe.'
 
 [[exercises]]
 title = "Część pod osią"

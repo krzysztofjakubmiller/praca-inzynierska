@@ -6,14 +6,54 @@ title = "Dwie funkcje"
 short = "Funkcje"
 
 [[sections.blocks]]
-type = "tabela"
-head = ["", '$y=\dfrac{a}{x}$', '$y=a^x$']
-rows = [
-  ["dziedzina", '$x\ne0$', "wszystkie liczby"],
-  ["zbiór wartości", '$y\ne0$', '$(0; +\infty)$'],
-  ["wykres", "hiperbola, dwie gałęzie", 'przechodzi przez $(0; 1)$'],
-  ["kiedy maleje", '$a>0$: na każdym z przedziałów $(-\infty; 0)$ i $(0; +\infty)$', '$0<a<1$'],
-  ["kiedy rośnie", '$a<0$: na każdym z tych przedziałów', '$a>1$'],
+type = "tekst"
+text = 'Pierwsza to proporcjonalność odwrotna: $y=\dfrac{a}{x}$. Na rysunku jest $y=\dfrac{4}{x}$.'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Wykres to hiperbola. Składa się z dwóch osobnych części.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-5, 5]
+y = [-5, 5]
+graphs = [
+  { kind = "wzor", formula = '\frac{4}{x}', from = -4.8, to = -0.85 },
+  { kind = "wzor", formula = '\frac{4}{x}', from = 0.85, to = 4.8 },
+]
+points = [[1, 4], [2, 2], [4, 1]]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Za $x$ nie wolno wstawić $0$, bo nie dzielimy przez zero. Dziedzina to wszystkie liczby oprócz $0$.',
+  'Wynik też nigdy nie jest zerem, bo $4$ podzielone przez cokolwiek nie da $0$. Zbiór wartości to wszystkie liczby oprócz $0$.',
+  'Gdy $a>0$, każda z dwóch części opada, gdy idziemy w prawo. Funkcja maleje osobno dla $x<0$ i osobno dla $x>0$.',
+  'Gdy $a<0$, np. $y=\dfrac{-4}{x}$, jest odwrotnie: każda część idzie w górę.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Druga to funkcja wykładnicza: $y=a^x$. Liczba $a$ jest dodatnia i różna od $1$. Na rysunku jest $y=2^x$.'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Dla $x=0$ wychodzi $2^0=1$, więc wykres przechodzi przez punkt $(0; 1)$.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-5, 4]
+y = [-1, 6]
+graphs = [{ kind = "wzor", formula = '2^x', from = -4.8, to = 2.5 }]
+points = [[0, 1], [1, 2], [2, 4]]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Za $x$ można wstawić każdą liczbę, więc dziedzina to wszystkie liczby.',
+  'Wynik jest zawsze dodatni. Nawet $2^{-3}=\dfrac18$ jest większe od zera. Zbiór wartości to $(0; +\infty)$.',
+  'Gdy $a>1$, funkcja rośnie: $2^1=2$, $2^2=4$, $2^3=8$.',
+  'Gdy $a$ jest między $0$ a $1$, funkcja maleje: ${\left(\dfrac12\right)^1}=\dfrac12$, ${\left(\dfrac12\right)^2}=\dfrac14$, ${\left(\dfrac12\right)^3}=\dfrac18$.',
 ]
 
 [[sections]]

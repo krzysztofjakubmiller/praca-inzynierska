@@ -78,12 +78,39 @@ type = "tekst"
 text = 'Delta mówi, ile miejsc zerowych ma funkcja, czyli ile razy parabola dotyka osi $x$:'
 
 [[sections.blocks]]
-type = "tabela"
-head = ["delta", "miejsca zerowe", "parabola"]
-rows = [
-  ['${\Delta>0}$', 'dwa', 'przecina oś $x$ dwa razy'],
-  ['${\Delta=0}$', 'jedno', 'dotyka osi $x$ wierzchołkiem'],
-  ['${\Delta<0}$', 'nie ma', 'nie dotyka osi $x$'],
+type = "rysunek"
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Δ > 0", "Δ = 0", "Δ < 0"]
+
+[[sections.blocks.figure.figures]]
+type = "uklad-wspolrzednych"
+x = [-1, 5]
+y = [-2, 4]
+grid = false
+graphs = [{ kind = "wzor", formula = '(x-2)^2-1', from = 0.3, to = 3.7 }]
+
+[[sections.blocks.figure.figures]]
+type = "uklad-wspolrzednych"
+x = [-1, 5]
+y = [-2, 4]
+grid = false
+graphs = [{ kind = "wzor", formula = '(x-2)^2', from = 0.3, to = 3.7 }]
+
+[[sections.blocks.figure.figures]]
+type = "uklad-wspolrzednych"
+x = [-1, 5]
+y = [-2, 4]
+grid = false
+graphs = [{ kind = "wzor", formula = '(x-2)^2+1', from = 0.3, to = 3.7 }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$\Delta>0$: parabola przecina oś $x$ w dwóch miejscach, więc są dwa miejsca zerowe.',
+  '$\Delta=0$: parabola tylko dotyka osi $x$ wierzchołkiem, więc jest jedno miejsce zerowe.',
+  '$\Delta<0$: parabola nie dotyka osi $x$, więc miejsc zerowych nie ma.',
 ]
 
 [[sections.blocks]]
@@ -111,18 +138,63 @@ items = [
   'Od razu widać wierzchołek: $W=(p; q)$.',
   'Przy $p$ zmieniamy znak, a $q$ przepisujemy: z $(x+2)^2+4$ mamy $W=(-2; 4)$.',
   'Prosta $x=p$ to oś symetrii. Dzieli parabolę na dwie takie same połowy.',
-  'Tylko w wierzchołku parabola zawraca. Dlatego $q$ to najmniejsza albo największa wartość funkcji.',
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["", '$a>0$, uśmiechnięta', '$a<0$, smutna']
-rows = [
-  ['$q$ to wartość', 'najmniejsza', 'największa'],
-  ['zbiór wartości', '$[q; +\infty)$', '$(-\infty; q]$'],
-  ['do $x=p$ funkcja', 'maleje', 'rośnie'],
-  ['od $x=p$ funkcja', 'rośnie', 'maleje'],
+type = "tekst"
+text = 'Resztę odczytujemy z rysunku. Najpierw parabola uśmiechnięta: ${f(x)=(x-2)^2+1}$.'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = '$a=1$, więc ramiona idą w górę. Wierzchołek to $W=(2; 1)$.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-2, 6]
+y = [-1, 6]
+graphs = [{ kind = "wzor", formula = '(x-2)^2+1', from = -0.2, to = 4.2 }]
+points = [[2, 1]]
+texts = [{ at = [2.6, 0.5], text = "W" }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Wierzchołek jest najniżej, na wysokości $1$. Dlatego najmniejsza wartość to $1$, czyli $q$.',
+  'Największej wartości nie ma, bo ramiona idą w górę bez końca.',
+  'Zbiór wartości to wszystkie wysokości, na których jest wykres. Tu od $1$ w górę: $[1; +\infty)$.',
+  'Idziemy palcem po wykresie od lewej do prawej. Do wierzchołka schodzimy w dół, więc funkcja maleje dla $x$ od $-\infty$ do $2$.',
+  'Za wierzchołkiem idziemy w górę, więc funkcja rośnie dla $x$ od $2$ do $+\infty$.',
 ]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Teraz parabola smutna: ${f(x)=-(x+1)^2+4}$.'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = '$a=-1$, więc ramiona idą w dół. Wierzchołek to $W=(-1; 4)$.'
+
+[sections.blocks.figure]
+type = "uklad-wspolrzednych"
+x = [-5, 3]
+y = [-2, 5]
+graphs = [{ kind = "wzor", formula = '-(x+1)^2+4', from = -3.4, to = 1.4 }]
+points = [[-1, 4]]
+texts = [{ at = [-0.4, 4.5], text = "W" }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Wierzchołek jest najwyżej, na wysokości $4$. Dlatego największa wartość to $4$, czyli $q$.',
+  'Najmniejszej wartości nie ma, bo ramiona idą w dół bez końca.',
+  'Zbiór wartości to wysokości od $4$ w dół: $(-\infty; 4]$.',
+  'Do wierzchołka idziemy w górę, więc funkcja rośnie dla $x$ od $-\infty$ do $-1$.',
+  'Za wierzchołkiem schodzimy w dół, więc funkcja maleje dla $x$ od $-1$ do $+\infty$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Nie trzeba uczyć się tego na pamięć. Wystarczy narysować uśmiechniętą albo smutną parabolę, zaznaczyć wierzchołek i odczytać.'
 
 [[sections.blocks]]
 type = "przyklad"
@@ -130,10 +202,12 @@ task = 'Co można odczytać z $f(x)=-3(x+2)^2+4$?'
 steps = [
   'W nawiasie jest $+2$, więc $p=-2$. Na końcu jest $+4$, więc $q=4$.',
   'Wierzchołek $W=(-2; 4)$, oś symetrii $x=-2$.',
-  '$a=-3$, więc parabola jest smutna i $4$ to największa wartość.',
-  'Zbiór wartości: $(-\infty; 4]$.',
+  '$a=-3$ jest ujemne, więc parabola jest smutna.',
+  'W smutnej paraboli wierzchołek jest najwyżej, więc największa wartość to $4$.',
+  'Ramiona idą w dół bez końca, więc zbiór wartości to $(-\infty; 4]$.',
+  'Idziemy od lewej: do $-2$ wykres idzie w górę, a potem w dół. Funkcja rośnie dla $x$ od $-\infty$ do $-2$, a maleje dla $x$ od $-2$ do $+\infty$.',
 ]
-answer = '$W=(-2; 4)$, największa wartość $4$'
+answer = '$W=(-2; 4)$, największa wartość $4$, zbiór wartości $(-\infty; 4]$'
 
 [[sections]]
 title = "Postać iloczynowa"
