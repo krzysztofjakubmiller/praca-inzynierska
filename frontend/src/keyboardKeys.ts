@@ -200,10 +200,10 @@ const ANSWER_KEYS = {
   ],
   przedzial: [
     card([
-      ['(', ')', '[', ']'],
-      [';', '\\cup', '\\infty', SET],
-      [FRACTION, SQUARE_ROOT, '\\emptyset', '\\mathbb{R}'],
-      ['[left]', '[right]', '-', '+'],
+      ['(', ')', '[', ']', SET],
+      ['\\cup', '\\setminus', ';', '\\infty', '\\mathbb{R}'],
+      ['-', '+', FRACTION, SQUARE_ROOT, '\\emptyset'],
+      [EMPTY, wide('[left]'), wide('[right]')],
     ]),
   ],
   rownanie: [
