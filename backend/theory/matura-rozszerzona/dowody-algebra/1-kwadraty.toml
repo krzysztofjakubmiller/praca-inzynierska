@@ -1,35 +1,82 @@
-title = "Dowód przez sumę kwadratów"
-lead = 'Kwadrat liczby nigdy nie jest ujemny: $(\ldots)^2\ge0$. Dlatego wiele nierówności da się udowodnić, gdy zapiszemy je z kwadratem. Jeśli chcesz, przerób najpierw notatkę z podstawy „Dowody algebraiczne”. Jest trochę inna, ale może pomóc.'
+title = "Dowody algebraiczne: nierówności"
+lead = 'Kwadrat liczby nigdy nie jest ujemny: ${(\ldots)^2}\ge0$. Dlatego w dowodzie nierówności szukamy kwadratu. Jeśli chcesz, przerób najpierw notatkę z podstawy „Dowody algebraiczne”. Jest trochę inna, ale może pomóc.'
 
 [[sections]]
-title = 'Jak to zrobić'
+title = "Dlaczego kwadrat"
+short = "Kwadrat"
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Plus razy plus to plus: $5^2=25$.',
+  'Minus razy minus to też plus: ${(-5)^2}=25$.',
+  'Zero do kwadratu to zero: $0^2=0$.',
+  'Innych liczb nie ma, więc kwadrat jest zawsze większy lub równy $0$. Najmniejszy jest wtedy, gdy w nawiasie wychodzi $0$.',
+]
+
+[[sections]]
+title = "Jak zrobić kwadrat"
+short = "Jak zrobić"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Korzystamy ze wzorów ${(a-b)^2}=a^2-2ab+b^2$ i ${(a+b)^2}=a^2+2ab+b^2$, tylko czytamy je od tyłu. Zróbmy kwadrat z $x^2-6x+10$.'
 
 [[sections.blocks]]
 type = "kroki"
 steps = [
-  'Przenosimy wszystko na lewą stronę, żeby po prawej zostało $0$.',
-  'Lewą stronę zapisujemy jako kwadrat albo sumę kwadratów. Przy $x^2-6x$ bierzemy połowę z $6$, czyli $3$: $x^2-6x+9=(x-3)^2$.',
-  'Kwadrat jest zawsze $\ge0$, więc nierówność jest prawdziwa.',
-  'Najmniejszą wartość dostajemy wtedy, gdy nawias jest zerem. Np. $(x-3)^2+1$ ma najmniejszą wartość $1$, dla $x=3$.',
+  'Patrzymy na liczbę przy $x$. To $6$, a jej połowa to $3$. W nawiasie będzie $x-3$, bo przed $6x$ stoi minus.',
+  'Rozpisujemy ten nawias: ${(x-3)^2}=x^2-6x+9$. Do wzoru potrzebna jest więc liczba $9$.',
+  'Mamy $10$, więc rozbijamy: $10=9+1$. Wychodzi $x^2-6x+9+1$.',
+  'Trzy pierwsze składniki zamieniamy na nawias: ${(x-3)^2}+1$.',
 ]
 
 [[sections.blocks]]
+type = "tekst"
+text = 'Gdy brakuje liczby do wzoru, dodajemy ją i od razu odejmujemy: $x^2-6x=x^2-6x+9-9={(x-3)^2}-9$.'
+
+[[sections]]
+title = "Jak napisać dowód"
+short = "Dowód"
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Przenosimy wszystko na lewą stronę, żeby po prawej zostało $0$. Przy przenoszeniu zmieniamy znak.',
+  'Lewą stronę zapisujemy jako kwadrat albo sumę kwadratów.',
+  'Piszemy zdanie na koniec, np. „Kwadrat liczby rzeczywistej jest zawsze większy lub równy $0$, więc nierówność jest prawdziwa dla każdego $a$. Co należało wykazać”.',
+]
+
+[[sections]]
+title = "Najmniejsza wartość"
+short = "Minimum"
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Kwadrat jest najmniejszy, gdy równa się $0$. Zostaje wtedy tylko to, co stoi za nim.'
+
+[[sections.blocks]]
 type = "tabela"
-head = ["Wyrażenie", "Inny zapis", "Minimum na prostej"]
-rows = [["$x^2-6x+10$", "$(x-3)^2+1$", "1"], ["$x^2+4x+4$", "$(x+2)^2$", "0"], ["$2x^2-4x+5$", "$2(x-1)^2+3$", "3"]]
+head = ["wyrażenie", "z kwadratem", "najmniejsza wartość"]
+rows = [
+  ['$x^2-6x+10$', '${(x-3)^2}+1$', '$1$, dla $x=3$'],
+  ['$x^2+4x+4$', '${(x+2)^2}$', '$0$, dla $x=-2$'],
+  ['$2x^2-4x+5$', '${2(x-1)^2}+3$', '$3$, dla $x=1$'],
+]
 
 [[sections]]
 title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ zachodzi $a^2+b^2\ge 2ab$. Jaką najmniejszą wartość ma różnica $a^2+b^2-2ab$?'
+task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ prawdziwa jest nierówność $a^2+b^2\ge2ab$.'
 steps = [
-  'Przenosimy $2ab$ na lewo: $a^2+b^2-2ab\ge0$.',
-  'To wzór na kwadrat różnicy: $(a-b)^2\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa.',
-  'Dla $a=b$ nawias jest zerem, więc najmniejsza wartość to $0$.',
+  'Przenosimy $2ab$ na lewo, znak się zmienia: $a^2+b^2-2ab\ge0$.',
+  'Ustawiamy jak we wzorze: $a^2-2ab+b^2\ge0$.',
+  'To wzór na kwadrat różnicy: ${(a-b)^2}\ge0$.',
+  'Kwadrat liczby rzeczywistej jest zawsze większy lub równy $0$, więc nierówność jest prawdziwa dla wszystkich $a$ i $b$.',
 ]
-answer = "$0$"
+answer = '$(a-b)^2\ge0$, co należało wykazać'
 
 [[sections]]
 title = "Pułapki"
@@ -40,47 +87,133 @@ type = "lista"
 items = [
   'Sprawdzenie kilku liczb to nie dowód. Dowód ma działać dla wszystkich liczb.',
   'Suma dwóch kwadratów jest zerem tylko wtedy, gdy oba nawiasy są zerem naraz.',
+  'Bez zdania na końcu dowód jest niedokończony.',
 ]
 
 [[exercises]]
 title = "Najmniejsza wartość wyrażenia"
 content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2-8x+19$?'
 kind = "liczba"
-answer = "$3$"
-steps = ["Dopisuję 16 do pierwszych dwóch składników.", "Mam $(x-4)^2+3$, więc minimum to 3."]
-trap = false
+answer = '$3$'
+steps = [
+  'Połowa z $8$ to $4$, więc pasuje nawias ${(x-4)^2}=x^2-8x+16$.',
+  'Rozbijamy $19=16+3$. Wychodzi $x^2-8x+16+3={(x-4)^2}+3$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=4$.',
+  'Zostaje $0+3=3$.',
+]
+
+[exercises.example]
+task = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2-6x+14$?'
+steps = [
+  'Przy $x$ stoi $6$, a połowa z $6$ to $3$. Pasuje nawias ${(x-3)^2}$.',
+  'Rozpisujemy go: ${(x-3)^2}=x^2-6x+9$. Potrzebna jest liczba $9$.',
+  'Mamy $14$, więc rozbijamy $14=9+5$. Wychodzi $x^2-6x+9+5$.',
+  'Trzy pierwsze składniki to nasz nawias: ${(x-3)^2}+5$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=3$, bo $3-3=0$.',
+  'Zostaje $0+5=5$.',
+]
+answer = '$5$'
 
 [[exercises]]
 title = "Pełny kwadrat w równaniu"
 content = 'Rozwiąż równanie $x^2+10x+25=0$. Ile wynosi $x$?'
 kind = "liczba"
-answer = "$-5$"
-steps = ["Mam $(x+5)^2=0$.", "$x+5=0$, więc $x=-5$."]
-trap = false
+answer = '$-5$'
+steps = [
+  'Połowa z $10$ to $5$, więc pasuje nawias ${(x+5)^2}=x^2+10x+25$.',
+  'Równanie to ${(x+5)^2}=0$.',
+  'W nawiasie musi być zero: $x+5=0$, więc $x=-5$.',
+]
+
+[exercises.example]
+task = 'Rozwiąż równanie $x^2+6x+9=0$. Ile wynosi $x$?'
+steps = [
+  'Połowa z $6$ to $3$, a przed $6x$ stoi plus. Pasuje nawias ${(x+3)^2}$.',
+  'Sprawdzamy: ${(x+3)^2}=x^2+6x+9$. To dokładnie lewa strona.',
+  'Równanie to ${(x+3)^2}=0$.',
+  'Kwadrat jest zerem tylko wtedy, gdy w nawiasie jest zero: $x+3=0$.',
+  'Przenosimy $3$ na prawo: $x=-3$.',
+]
+answer = '$x=-3$'
 
 [[exercises]]
 title = "Nierówność dla każdej liczby"
 content = 'Nierówność $x^2+2x\ge c$ ma być prawdziwa dla każdej liczby $x$. Jaka jest największa taka liczba $c$?'
 kind = "liczba"
-answer = "$-1$"
-steps = ["Piszę $(x+1)^2-1$.", "Przy $x=-1$ osiągam $-1$."]
-trap = false
+answer = '$-1$'
+steps = [
+  'Szukamy najmniejszej wartości lewej strony. Połowa z $2$ to $1$, więc pasuje nawias ${(x+1)^2}=x^2+2x+1$.',
+  'Dodajemy $1$ i od razu odejmujemy $1$: $x^2+2x+1-1={(x+1)^2}-1$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=-1$.',
+  'Najmniejsza wartość to $0-1=-1$, więc największe $c$ to $-1$.',
+]
+
+[exercises.example]
+task = 'Nierówność $x^2+4x\ge c$ ma być prawdziwa dla każdej liczby $x$. Jaka jest największa taka liczba $c$?'
+steps = [
+  'Szukamy najmniejszej wartości lewej strony. Liczba $c$ nie może być od niej większa.',
+  'Połowa z $4$ to $2$, więc pasuje nawias ${(x+2)^2}=x^2+4x+4$.',
+  'Brakuje nam czwórki. Dodajemy $4$ i od razu odejmujemy $4$: $x^2+4x+4-4$.',
+  'Trzy pierwsze składniki to nasz nawias: ${(x+2)^2}-4$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=-2$, bo $-2+2=0$.',
+  'Najmniejsza wartość to $0-4=-4$, więc największe $c$ to $-4$.',
+]
+answer = '$c=-4$'
 
 [[exercises]]
 title = "Suma kwadratów przy stałej sumie"
 content = 'Dwie liczby $x$ i $y$ mają sumę $6$. Jaką najmniejszą wartość może mieć $x^2+y^2$?'
 kind = "liczba"
-answer = "$18$"
-steps = ["$2(x^2+y^2)=(x+y)^2+(x-y)^2\\ge36$.", "Dla $x=y=3$ mam 18."]
-trap = false
+answer = '$18$'
+steps = [
+  'Z $x+y=6$ mamy $y=6-x$. Liczymy $x^2+{(6-x)^2}=x^2+36-12x+x^2=2x^2-12x+36$.',
+  'Wyciągamy $2$ z dwóch pierwszych składników: ${2(x^2-6x)}+36$.',
+  'Połowa z $6$ to $3$, więc $x^2-6x={(x-3)^2}-9$.',
+  'Wstawiamy: $2\cdot{((x-3)^2-9)}+36={2(x-3)^2}-18+36={2(x-3)^2}+18$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=3$ i $y=3$. Zostaje $18$.',
+]
+
+[exercises.example]
+task = 'Dwie liczby $x$ i $y$ mają sumę $10$. Jaką najmniejszą wartość może mieć $x^2+y^2$?'
+steps = [
+  'Z $x+y=10$ mamy $y=10-x$. Zostaje jedna litera: $x^2+{(10-x)^2}$.',
+  'Rozpisujemy nawias: ${(10-x)^2}=100-20x+x^2$.',
+  'Dodajemy: $x^2+100-20x+x^2=2x^2-20x+100$.',
+  'Wyciągamy $2$ z dwóch pierwszych składników: ${2(x^2-10x)}+100$.',
+  'Połowa z $10$ to $5$, więc pasuje ${(x-5)^2}=x^2-10x+25$. Czyli $x^2-10x={(x-5)^2}-25$.',
+  'Wstawiamy: $2\cdot{((x-5)^2-25)}+100={2(x-5)^2}-50+100={2(x-5)^2}+50$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=5$. Wtedy $y=10-5=5$ i zostaje $50$.',
+  'Sprawdzamy: $5^2+5^2=25+25=50$.',
+]
+answer = '$50$'
 
 [[exercises]]
 title = "Dwa kwadraty z jedną literą"
 content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2+(x-2)^2$?'
 kind = "liczba"
-answer = "$2$"
-steps = ["Kwadraty nie zerują się razem.", "Zwijam do $2(x-1)^2+2$. Minimum wynosi 2."]
+answer = '$2$'
+steps = [
+  'Oba kwadraty nie będą zerem naraz, więc robimy z nich jeden.',
+  'Rozpisujemy i dodajemy: $x^2+x^2-4x+4=2x^2-4x+4$.',
+  'Wyciągamy $2$ z dwóch pierwszych składników: ${2(x^2-2x)}+4$.',
+  'Połowa z $2$ to $1$, więc $x^2-2x={(x-1)^2}-1$.',
+  'Wstawiamy: $2\cdot{((x-1)^2-1)}+4={2(x-1)^2}-2+4={2(x-1)^2}+2$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=1$. Zostaje $2$.',
+]
 trap = true
+
+[exercises.example]
+task = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2+{(x-4)^2}$?'
+steps = [
+  'Oba kwadraty nie będą zerem naraz: pierwszy jest zerem dla $x=0$, a drugi dla $x=4$. Dlatego robimy z nich jeden kwadrat.',
+  'Rozpisujemy nawias: ${(x-4)^2}=x^2-8x+16$.',
+  'Dodajemy: $x^2+x^2-8x+16=2x^2-8x+16$.',
+  'Wyciągamy $2$ z dwóch pierwszych składników: ${2(x^2-4x)}+16$.',
+  'Połowa z $4$ to $2$, więc pasuje ${(x-2)^2}=x^2-4x+4$. Czyli $x^2-4x={(x-2)^2}-4$.',
+  'Wstawiamy: $2\cdot{((x-2)^2-4)}+16={2(x-2)^2}-8+16={2(x-2)^2}+8$.',
+  'Kwadrat jest najmniejszy, gdy równa się $0$. Tak jest dla $x=2$. Zostaje $8$.',
+]
+answer = '$8$'
 
 [[exercises]]
 title = "Nierówność z jedną literą"
@@ -88,17 +221,19 @@ content = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nieró
 kind = "wyrazenie"
 answer = '$(a-4)^2$'
 steps = [
-  'Przenosimy $8a$ na lewo: $a^2-8a+16\ge0$.',
-  'To wzór na kwadrat różnicy: $a^2-2\cdot a\cdot4+4^2={(a-4)^2}$.',
-  'Mamy ${(a-4)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$. Co należało wykazać.',
+  'Przenosimy $8a$ na lewo, znak się zmienia: $a^2-8a+16\ge0$.',
+  'Połowa z $8$ to $4$, więc pasuje nawias ${(a-4)^2}=a^2-8a+16$. To dokładnie lewa strona.',
+  'Mamy ${(a-4)^2}\ge0$. Kwadrat liczby rzeczywistej jest zawsze większy lub równy $0$, więc nierówność jest prawdziwa dla każdego $a$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że dla każdej liczby rzeczywistej $a$ prawdziwa jest nierówność $a^2+25\ge10a$.'
 steps = [
-  'Przenosimy $10a$ na lewo, a znak się zmienia: $a^2-10a+25\ge0$.',
-  'Szukamy wzoru $a^2-2ab+b^2={(a-b)^2}$. Tu $25=5^2$, a $10a=2\cdot a\cdot5$, więc lewa strona to ${(a-5)^2}$.',
-  'Mamy ${(a-5)^2}\ge0$. Kwadrat nigdy nie jest ujemny, więc nierówność jest prawdziwa dla każdego $a$.',
+  'Przenosimy $10a$ na lewo, znak się zmienia: $a^2+25-10a\ge0$.',
+  'Ustawiamy jak we wzorze: $a^2-10a+25\ge0$.',
+  'Połowa z $10$ to $5$, więc pasuje nawias ${(a-5)^2}$.',
+  'Sprawdzamy: ${(a-5)^2}=a^2-10a+25$. To dokładnie lewa strona.',
+  'Mamy ${(a-5)^2}\ge0$. Kwadrat liczby rzeczywistej jest zawsze większy lub równy $0$, więc nierówność jest prawdziwa dla każdego $a$.',
 ]
 answer = '$(a-5)^2\ge0$, co należało wykazać'
 
@@ -108,18 +243,21 @@ content = 'Wykaż, że dla wszystkich liczb rzeczywistych $x$ i $y$ prawdziwa je
 kind = "wyrazenie"
 answer = '$(x-2)^2+(y-2)^2$'
 steps = [
-  'Przenosimy wszystko na lewo: $x^2-4x+y^2-4y+8\ge0$.',
-  'Ósemkę rozbijamy na $4+4$: $x^2-4x+4+y^2-4y+4\ge0$.',
-  'Mamy dwa wzory: ${(x-2)^2}+{(y-2)^2}\ge0$.',
-  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $x$ i $y$. Co należało wykazać.',
+  'Przenosimy wszystko na lewo i ustawiamy literami: $x^2-4x+y^2-4y+8\ge0$.',
+  'Połowa z $4$ to $2$, więc pasują nawiasy ${(x-2)^2}=x^2-4x+4$ i ${(y-2)^2}=y^2-4y+4$.',
+  'Każdy nawias potrzebuje czwórki, a my mamy $8=4+4$: $x^2-4x+4+y^2-4y+4\ge0$.',
+  'Zamieniamy na nawiasy: ${(x-2)^2}+{(y-2)^2}\ge0$.',
+  'Każdy z kwadratów jest zawsze większy lub równy $0$, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $x$ i $y$. Co należało wykazać.',
 ]
 
 [exercises.example]
 task = 'Wykaż, że dla wszystkich liczb rzeczywistych $a$ i $b$ prawdziwa jest nierówność $a^2+b^2+2\ge2a+2b$.'
 steps = [
-  'Przenosimy wszystko na lewo i ustawiamy $a$ obok $a$, $b$ obok $b$: $a^2-2a+b^2-2b+2\ge0$.',
-  'Dwójkę rozbijamy na $1+1$, po jednej do każdej litery: $a^2-2a+1+b^2-2b+1\ge0$.',
-  'Mamy dwa wzory: ${(a-1)^2}+{(b-1)^2}\ge0$.',
-  'Oba kwadraty są nieujemne, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $a$ i $b$.',
+  'Przenosimy wszystko na lewo, znaki się zmieniają: $a^2+b^2+2-2a-2b\ge0$.',
+  'Ustawiamy $a$ obok $a$ i $b$ obok $b$: $a^2-2a+b^2-2b+2\ge0$.',
+  'Połowa z $2$ to $1$, więc pasują nawiasy ${(a-1)^2}=a^2-2a+1$ i ${(b-1)^2}=b^2-2b+1$.',
+  'Każdy nawias potrzebuje jedynki, a my mamy $2=1+1$: $a^2-2a+1+b^2-2b+1\ge0$.',
+  'Zamieniamy na nawiasy: ${(a-1)^2}+{(b-1)^2}\ge0$.',
+  'Każdy z kwadratów jest zawsze większy lub równy $0$, więc ich suma też. Nierówność jest prawdziwa dla wszystkich $a$ i $b$.',
 ]
 answer = '$(a-1)^2+(b-1)^2\ge0$, co należało wykazać'
