@@ -74,9 +74,9 @@ it('stawia rozwiązany przykład nad każdym ćwiczeniem', async () => {
 it('zwija przykłady i ćwiczenia do tytułów i oznacza zrobione', async () => {
   vi.stubGlobal('scrollBy', vi.fn<() => void>())
   const wrapper = await show({ ...note, exercises: [exercise(1), exercise(2)] })
-  const [first, second] = wrapper.findAll('.theory__pair')
+  const [first, second] = wrapper.findAll('.theory-pair')
   const hidden = (pair: typeof first) =>
-    (pair!.get('.theory__pair-body').element as HTMLElement).style.display === 'none'
+    (pair!.get('.theory-pair__body').element as HTMLElement).style.display === 'none'
 
   expect([hidden(first), hidden(second)]).toEqual([true, true])
   await second!.get('button').trigger('click')
@@ -84,15 +84,15 @@ it('zwija przykłady i ćwiczenia do tytułów i oznacza zrobione', async () => 
 
   second!.getComponent(TheoryExercise).vm.$emit('done')
   await flushPromises()
-  expect(first!.find('.theory__dot--done').exists()).toBe(false)
-  expect(second!.find('.theory__dot--done').exists()).toBe(true)
+  expect(first!.find('.theory-pair__dot--done').exists()).toBe(false)
+  expect(second!.find('.theory-pair__dot--done').exists()).toBe(true)
   expect(wrapper.get('.theory__rail').text()).toContain('1/2')
 })
 
 it('trzecia otwarta para zamyka tę otwartą najdawniej', async () => {
   vi.stubGlobal('scrollBy', vi.fn<() => void>())
   const wrapper = await show({ ...note, exercises: [1, 2, 3, 4].map(exercise) })
-  const pairs = wrapper.findAll('.theory__pair h3 button')
+  const pairs = wrapper.findAll('.theory-pair h3 button')
   const open = () =>
     pairs.flatMap((pair, index) => (pair.attributes('aria-expanded') === 'true' ? index + 1 : []))
 

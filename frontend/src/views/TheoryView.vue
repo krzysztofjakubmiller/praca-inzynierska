@@ -10,6 +10,7 @@ import AssignNote from '@/components/theory/AssignNote.vue'
 import PrintButtons from '@/components/theory/PrintButtons.vue'
 import TheoryBlock from '@/components/theory/TheoryBlock.vue'
 import TheoryExercise from '@/components/theory/TheoryExercise.vue'
+import TheoryPair from '@/components/theory/TheoryPair.vue'
 import TheoryPractice from '@/components/theory/TheoryPractice.vue'
 import { EXAMS } from '@/config/exams'
 import { TOPIC_MAPS } from '@/maps'
@@ -18,7 +19,7 @@ import { profile } from '@/profile'
 import { loadNote, notesInTopic, topicName, type Note, type NoteSummary } from '@/theory'
 
 // Notatka przy stacji mapy w stylu linii metra: spis notatki to linia z przystankami (na
-// telefonie poziomy pasek u góry), metoda to odcinek linii, zadania przykładowe to ostatni
+// telefonie poziomy pasek u góry), metoda to odcinek linii, zadania to ostatni
 // przystanek. Bez notatki w adresie strona otwiera pierwszą notatkę tematu.
 const props = defineProps<{ exam: string; topic: string; note?: string }>()
 
@@ -44,10 +45,10 @@ const problem = ref('')
 const offline = ref(false)
 // Klucze zrobionych zadań.
 const done = ref<string[]>([])
-// Pary przykład i ćwiczenie są zwinięte do tytułów, żeby było widać, że sama notatka jest krótka.
+// Zadania są zwinięte do tytułów, żeby było widać, że sama notatka jest krótka.
 // Otwarte mogą być dwie naraz: ta, którą uczeń robi, i ta, do której zagląda.
 const MAX_OPEN = 2
-const openPairs = ref<number[]>([])
+const openPairs = ref<string[]>([])
 const assignNote = useTemplateRef('assignNote')
 
 const allNotes = computed(() => `/${props.exam}/teoria`)
@@ -55,13 +56,12 @@ const allNotes = computed(() => `/${props.exam}/teoria`)
 // W notatce z przykładem nad każdym zadaniem uczeń czyta przykład i robi to samo na innych liczbach.
 const paired = computed(() => !!current.value?.exercises.some((exercise) => exercise.example))
 
-async function togglePair(index: number, event: MouseEvent) {
-  const title = event.currentTarget as HTMLElement
+async function togglePair(key: string, title: HTMLElement) {
   const top = title.getBoundingClientRect().top
-  openPairs.value = openPairs.value.includes(index)
-    ? openPairs.value.filter((item) => item !== index)
-    : [...openPairs.value, index].slice(-MAX_OPEN)
-  // Para zamknięta wyżej skraca stronę, a dotknięty tytuł ma zostać w tym samym miejscu ekranu.
+  openPairs.value = openPairs.value.includes(key)
+    ? openPairs.value.filter((item) => item !== key)
+    : [...openPairs.value, key].slice(-MAX_OPEN)
+  // Zadanie zamknięte wyżej skraca stronę, a dotknięty tytuł ma zostać w tym samym miejscu ekranu.
   await nextTick()
   window.scrollBy({ top: title.getBoundingClientRect().top - top, behavior: 'instant' })
 }
@@ -176,7 +176,7 @@ function print(grayscale: boolean, practice = false) {
             </li>
             <li v-if="current.practice.length">
               <span class="theory__dot" />
-              <a href="#cwiczenia">Ćwiczenia</a>
+              <a href="#cwiczenia">Do zeszytu</a>
             </li>
           </ol>
         </nav>
@@ -195,53 +195,38 @@ function print(grayscale: boolean, practice = false) {
             <TheoryBlock v-for="(block, blockIndex) in section.blocks" :key="blockIndex" :block="block" />
           </section>
 
-          <section v-if="paired" id="zadania" class="theory__pairs">
+          <section v-if="current.exercises.length" id="zadania" class="theory__pairs">
             <header class="theory__pairs-head">
-              <h2>Przykłady i ćwiczenia</h2>
+              <h2>{{ paired ? 'Przykłady i ćwiczenia' : 'Zadania' }}</h2>
               <p>
-                Notatka się skończyła, teraz ćwiczymy. Wybierz zadanie, przeczytaj przykład i zrób
-                to samo na innych liczbach.
+                Notatka się skończyła, teraz ćwiczymy.
+                {{
+                  paired
+                    ? 'Wybierz zadanie, przeczytaj przykład i zrób to samo na innych liczbach.'
+                    : 'Wybierz zadanie i wpisz wynik.'
+                }}
                 <span class="no-print">Naraz mogą być otwarte dwa zadania.</span>
               </p>
             </header>
-            <article v-for="(exercise, index) in current.exercises" :key="exercise.key" class="theory__pair">
-              <h3>
-                <button
-                  type="button"
-                  :aria-expanded="openPairs.includes(index)"
-                  :aria-controls="`para-${index + 1}`"
-                  @click="togglePair(index, $event)"
-                >
-                  <span class="theory__dot" :class="{ 'theory__dot--done': done.includes(exercise.key) }" />
-                  <span>{{ index + 1 }}. {{ exercise.title }}</span>
-                  <AppIcon name="chevron-right" class="theory__pair-chevron" />
-                </button>
-              </h3>
-              <div v-show="openPairs.includes(index)" :id="`para-${index + 1}`" class="theory__pair-body">
-                <div v-if="exercise.example" class="theory__example">
-                  <p class="theory__eyebrow">Przykład {{ index + 1 }}</p>
-                  <TheoryBlock :block="{ type: 'przyklad', ...exercise.example }" />
-                </div>
-                <TheoryExercise
-                  :exercise="exercise"
-                  :number="index + 1"
-                  :about="current.title"
-                  @done="done.push(exercise.key)"
-                />
-              </div>
-            </article>
-          </section>
-
-          <section v-else-if="current.exercises.length" id="zadania" class="theory__stop">
-            <h2><span class="theory__dot" />Zadania przykładowe</h2>
-            <TheoryExercise
+            <TheoryPair
               v-for="(exercise, index) in current.exercises"
               :key="exercise.key"
-              :exercise="exercise"
-              :number="index + 1"
-              :about="current.title"
-              @done="done.push(exercise.key)"
-            />
+              :title="`${index + 1}. ${exercise.title}`"
+              :open="openPairs.includes(exercise.key)"
+              :done="done.includes(exercise.key)"
+              @toggle="(title) => togglePair(exercise.key, title)"
+            >
+              <div v-if="exercise.example" class="theory__example">
+                <p class="theory__eyebrow">Przykład {{ index + 1 }}</p>
+                <TheoryBlock :block="{ type: 'przyklad', ...exercise.example }" />
+              </div>
+              <TheoryExercise
+                :exercise="exercise"
+                :number="index + 1"
+                :about="current.title"
+                @done="done.push(exercise.key)"
+              />
+            </TheoryPair>
           </section>
 
           <section v-if="current.exercises.length" class="theory__solutions">
@@ -256,15 +241,21 @@ function print(grayscale: boolean, practice = false) {
             </div>
           </section>
 
-          <section v-if="current.practice.length" id="cwiczenia" class="theory__stop">
-            <h2><span class="theory__dot" />Przykłady i ćwiczenia</h2>
-            <PrintButtons what="Drukuj ćwiczenia" @print="(grayscale) => print(grayscale, true)" />
-            <TheoryPractice
+          <section v-if="current.practice.length" id="cwiczenia" class="theory__pairs">
+            <header class="theory__pairs-head">
+              <h2>Ćwiczenia do zeszytu</h2>
+              <p>Przeczytaj przykład, policz podpunkty w zeszycie i porównaj z rozwiązaniem.</p>
+              <PrintButtons what="Drukuj ćwiczenia" @print="(grayscale) => print(grayscale, true)" />
+            </header>
+            <TheoryPair
               v-for="(pair, index) in current.practice"
               :key="index"
-              :practice="pair"
-              :number="index + 1"
-            />
+              :title="`${index + 1}. ${pair.title}`"
+              :open="openPairs.includes(`zeszyt-${index}`)"
+              @toggle="(title) => togglePair(`zeszyt-${index}`, title)"
+            >
+              <TheoryPractice :practice="pair" :number="index + 1" />
+            </TheoryPair>
           </section>
 
           <section v-if="current.practice.length" class="theory__solutions theory__solutions--practice">
@@ -623,59 +614,6 @@ function print(grayscale: boolean, practice = false) {
   text-transform: uppercase;
 }
 
-.theory__pair {
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-}
-
-.theory__pair h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.theory__pair button {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 3.25rem;
-  padding: 0.6rem var(--theory-pad);
-  border: 0;
-  border-radius: inherit;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.theory__pair .theory__dot {
-  border-color: var(--theory-line);
-}
-
-.theory__pair .theory__dot--done {
-  background: var(--theory-line);
-}
-
-.theory__pair-chevron {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-left: auto;
-}
-
-[aria-expanded='true'] > .theory__pair-chevron {
-  transform: rotate(90deg);
-}
-
-.theory__pair-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-  padding: 0.25rem var(--theory-pad) var(--theory-pad);
-}
-
 .theory__buttons {
   display: flex;
   flex-wrap: wrap;
@@ -739,29 +677,6 @@ function print(grayscale: boolean, practice = false) {
     background: none;
   }
 
-  /* Na kartce wszystkie pary są rozwinięte. */
-  .theory__pair-body {
-    display: grid !important;
-    padding: 0;
-  }
-
-  .theory__pair {
-    box-shadow: none;
-  }
-
-  .theory__pair button {
-    min-height: 0;
-    padding: 0.4rem 0;
-  }
-
-  .theory__pair h3 {
-    break-after: avoid;
-  }
-
-  .theory__pair-chevron {
-    display: none;
-  }
-
   .theory__example {
     break-inside: avoid;
   }
@@ -769,11 +684,6 @@ function print(grayscale: boolean, practice = false) {
   /* Na nową kartkę przechodzi cała tabela albo cały przykład, a nagłówek nie zostaje sam. */
   .theory__stop > * {
     break-inside: avoid;
-  }
-
-  /* Ćwiczenie może przejść na następną kartkę bez swojego przykładu. */
-  .theory__stop > .theory-practice {
-    break-inside: auto;
   }
 
   .theory__stop h2 {

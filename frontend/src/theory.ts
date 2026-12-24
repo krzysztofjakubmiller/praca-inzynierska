@@ -64,8 +64,8 @@ export interface Exercise {
   steps: string[]
   trap: boolean
   figure: Figure | null
+  title: string
   /** Nad ćwiczeniem stoi ten sam rodzaj zadania z innymi liczbami, rozwiązany. */
-  title?: string | null
   example?: Example | null
   /** Wynik przychodzi dopiero po dobrym sprawdzeniu. */
   answer: string | null

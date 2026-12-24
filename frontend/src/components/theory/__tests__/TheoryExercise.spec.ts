@@ -6,6 +6,7 @@ import type { Exercise } from '@/theory'
 
 const EXERCISE: Exercise = {
   key: 'matura-podstawowa/funkcja-kwadratowa/nierownosci-kwadratowe/1',
+  title: 'Część pod osią',
   content: 'Rozwiąż nierówność $x^2-10x+21 < 0$.',
   kind: 'przedzial',
   steps: ['Krok pierwszy.', 'Krok drugi.'],

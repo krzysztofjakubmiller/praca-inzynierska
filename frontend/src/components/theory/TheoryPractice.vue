@@ -9,7 +9,6 @@ defineProps<{ practice: Practice; number: number }>()
 
 <template>
   <div class="theory-practice">
-    <h3>{{ number }}. {{ practice.title }}</h3>
     <div class="theory-practice__example">
       <h4>Przykład {{ number }}</h4>
       <TheoryBlock :block="{ type: 'przyklad', ...practice.example }" />
@@ -35,13 +34,6 @@ defineProps<{ practice: Practice; number: number }>()
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.theory-practice h3 {
-  font-size: 1.15rem;
-  font-weight: 750;
 }
 
 .theory-practice h4 {
@@ -92,11 +84,6 @@ defineProps<{ practice: Practice; number: number }>()
 @media print {
   .theory-practice {
     gap: 0.6rem;
-    padding-top: 0.8rem;
-  }
-
-  .theory-practice h3 {
-    break-after: avoid;
   }
 
   .theory-practice__example,
