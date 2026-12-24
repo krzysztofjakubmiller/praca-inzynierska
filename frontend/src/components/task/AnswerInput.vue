@@ -44,12 +44,12 @@ const PLACEHOLDERS: Record<ResultKind, string> = {
 }
 
 const keys = computed(() => keysFor(props.kind, props.exam, props.topic))
-// Przykład z pierwiastkiem tylko tam, gdzie pierwiastek jest na klawiaturze.
-const placeholder = computed(() =>
-  keys.value === 'liczba' || keys.value === 'liczba-z-potega'
-    ? '\\text{np. }\\frac{a}{b}'
-    : PLACEHOLDERS[props.kind],
-)
+// W przykładzie są tylko znaki, które ma klawiatura.
+const placeholder = computed(() => {
+  if (keys.value === 'cyfry') return '\\text{liczba bez jednostki}'
+  if (keys.value === 'liczba' || keys.value === 'liczba-z-potega') return '\\text{np. }\\frac{a}{b}'
+  return PLACEHOLDERS[props.kind]
+})
 
 // Po tej przerwie w pisaniu pole pyta serwer o odczyt, a nie przy każdym znaku.
 const PAUSE = 400

@@ -57,11 +57,13 @@ it('daje polu jego klawiaturę, a bez nazwy klawiaturę egzaminu', () => {
 it('wybiera klawiaturę według rodzaju odpowiedzi i tematu', () => {
   const basic = 'matura-podstawowa'
   const extended = 'matura-rozszerzona'
-  expect(keysFor('liczba', 'e8', 'procenty-i-ceny')).toBe('liczba')
+  expect(keysFor('liczba', 'e8', 'procenty-i-ceny')).toBe('cyfry')
+  expect(keysFor('liczba', 'e8', 'os-liczbowa')).toBe('liczba')
   expect(keysFor('liczba', basic, 'stereometria')).toBe('liczba-z-pi')
   expect(keysFor('liczba', basic, 'optymalizacja')).toBe('liczba')
   expect(keysFor('liczba', extended, 'optymalizacja')).toBe('liczba-z-pi')
-  expect(keysFor('liczba', extended, 'granice')).toBeUndefined()
+  expect(keysFor('liczba', extended, 'granice')).toBe('granica')
+  expect(keysFor('liczba', extended, 'nowy-temat')).toBeUndefined()
   expect(keysFor('wartosci', extended, 'wzory-vieta')).toBe('kilka-liczb')
   expect(keysFor('wartosci', extended, 'trygonometria')).toBe('rownanie-trygonometryczne')
   expect(keysFor('punkty', extended, 'geometria-analityczna')).toBe('punkt')
@@ -69,12 +71,14 @@ it('wybiera klawiaturę według rodzaju odpowiedzi i tematu', () => {
 })
 
 it.each([
+  'cyfry',
   'liczba',
   'liczba-z-potega',
   'liczba-z-pierwiastkiem',
   'liczba-z-pi',
   'potegi',
   'kilka-liczb',
+  'granica',
   'rownanie-trygonometryczne',
   'punkt',
   'przedzial',
@@ -89,5 +93,5 @@ it.each([
   const signs = rows.flat().map((key) => (typeof key === 'object' ? key.latex : key))
 
   expect(new Set(widths).size).toBe(1)
-  expect(signs).toEqual(expect.arrayContaining([...'0123456789', ',', '-']))
+  expect(signs).toEqual(expect.arrayContaining([...'0123456789', ',']))
 })

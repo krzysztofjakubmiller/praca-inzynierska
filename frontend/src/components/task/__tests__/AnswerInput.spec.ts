@@ -43,9 +43,9 @@ describe('AnswerInput', () => {
     }
 
     const price = await field('liczba', 'procenty-i-ceny')
-    expect(price['data-keys']).toBe('liczba')
-    expect(price.placeholder).not.toContain('sqrt')
+    expect(price['data-keys']).toBe('cyfry')
+    expect(price.placeholder).not.toContain('frac')
+    expect((await field('liczba', 'ulamki')).placeholder).not.toContain('sqrt')
     expect((await field('liczba', 'stereometria')).placeholder).toContain('sqrt')
-    expect((await field('liczba', 'granice'))['data-keys']).toBeUndefined()
   })
 })

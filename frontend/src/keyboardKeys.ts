@@ -139,6 +139,7 @@ function card(left: Key[][]): Layout {
 }
 
 const ANSWER_KEYS = {
+  cyfry: [{ label: '123', rows: DIGITS }],
   liczba: [card([['-'], [FRACTION], ['[left]'], ['[right]']])],
   'liczba-z-potega': [
     card([
@@ -167,6 +168,14 @@ const ANSWER_KEYS = {
   ],
   'kilka-liczb': [
     card([[{ latex: ';', width: 2 }], ['-', '+'], [FRACTION, SQUARE_ROOT], ['[left]', '[right]']]),
+  ],
+  granica: [
+    card([
+      [{ latex: '\\infty', width: 2 }],
+      ['-', '+'],
+      [FRACTION, SQUARE_ROOT],
+      ['[left]', '[right]'],
+    ]),
   ],
   'rownanie-trygonometryczne': [
     card([
@@ -231,30 +240,33 @@ const KIND_KEYS: Record<Exclude<ResultKind, 'liczba'>, AnswerKeys> = {
   wyrazenie: 'wzor',
 }
 
-// Przy jednej liczbie o klawiszach decyduje temat: w zadaniu o cenach nie wyjdzie pierwiastek,
+// Przy jednej liczbie o klawiszach decyduje temat: cena nie wyjdzie ujemna ani z pierwiastkiem,
 // a w stereometrii bywa i pierwiastek, i π. Pierwiastek jest też tam, gdzie łatwo go dostać przez
 // pomyłkę w rachunkach. Temat spoza listy dostaje klawiaturę egzaminu.
 const NUMBER_TOPICS: Partial<Record<AnswerKeys, string[]>> = {
-  liczba: [
+  cyfry: [
     'czas-predkosc-skala',
-    'dowody-algebra',
-    'fundamenty',
-    'funkcja-liniowa',
-    'inne-funkcje',
     'katy-i-symetria',
-    'os-liczbowa',
     'podzielnosc',
-    'prawdopodobienstwo',
     'procenty',
     'procenty-i-ceny',
     'proporcje',
     'rownania-i-zadania-tekstowe',
     'srednia',
     'uklad-rownan',
+  ],
+  liczba: [
+    'dowody-algebra',
+    'fundamenty',
+    'funkcja-liniowa',
+    'inne-funkcje',
+    'os-liczbowa',
+    'prawdopodobienstwo',
     'uklad-wspolrzednych',
     'ulamki',
     'wyrazenia',
   ],
+  granica: ['granice'],
   'liczba-z-potega': ['kombinatoryka', 'rachunek-prawdopodobienstwa'],
   'liczba-z-pierwiastkiem': [
     'algebra',
