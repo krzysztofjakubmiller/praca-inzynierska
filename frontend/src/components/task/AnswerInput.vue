@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 import 'mathlive/fonts.css'
 import MathText from '@/components/task/MathText.vue'
+import { keysFor } from '@/keyboardKeys'
 import { loadMathLive } from '@/mathKeyboard'
 import { readAnswer, type ResultKind } from '@/practice'
 
@@ -14,6 +15,9 @@ import { readAnswer, type ResultKind } from '@/practice'
 const props = withDefaults(
   defineProps<{
     kind: ResultKind
+    /** Kody egzaminu i tematu; razem z rodzajem odpowiedzi decydują o klawiszach. */
+    exam: string
+    topic: string
     label: string
     disabled?: boolean
     correct?: boolean | null
@@ -38,6 +42,14 @@ const PLACEHOLDERS: Record<ResultKind, string> = {
   rownanie: '\\text{np. }y=ax+b',
   wyrazenie: '\\text{np. }a(x+b)',
 }
+
+const keys = computed(() => keysFor(props.kind, props.exam, props.topic))
+// Przykład z pierwiastkiem tylko tam, gdzie pierwiastek jest na klawiaturze.
+const placeholder = computed(() =>
+  keys.value === 'liczba' || keys.value === 'liczba-z-potega'
+    ? '\\text{np. }\\frac{a}{b}'
+    : PLACEHOLDERS[props.kind],
+)
 
 // Po tej przerwie w pisaniu pole pyta serwer o odczyt, a nie przy każdym znaku.
 const PAUSE = 400
@@ -99,7 +111,7 @@ watch(
     <math-field
       v-if="ready"
       :id="id"
-      :data-kind="kind"
+      :data-keys="keys"
       class="answer-input__field"
       :class="{
         'answer-input__field--correct': correct === true,
@@ -107,7 +119,7 @@ watch(
       }"
       math-virtual-keyboard-policy="auto"
       :menuItems.prop="[]"
-      :placeholder="PLACEHOLDERS[kind]"
+      :placeholder="placeholder"
       :aria-label="label"
       :value.prop="initial"
       :disabled="disabled"
@@ -118,7 +130,7 @@ watch(
       <MathText v-else-if="hint" :text="hint" />
       <MathText
         v-else-if="readable === false"
-        :text="`Nie rozumiem tego zapisu. Wpisz go inaczej, $${PLACEHOLDERS[kind]}$.`"
+        :text="`Nie rozumiem tego zapisu. Wpisz go inaczej, $${placeholder}$.`"
       />
       <template v-else-if="failed">Nie udało się sprawdzić zapisu. Spróbuj jeszcze raz.</template>
     </p>

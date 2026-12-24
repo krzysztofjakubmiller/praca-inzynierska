@@ -1,0 +1,288 @@
+import type { VirtualKeyboardKeycap } from 'mathlive'
+import type { Exam } from '@/config/exams'
+import type { ResultKind } from '@/practice'
+
+type Key = string | Partial<VirtualKeyboardKeycap>
+export type Layout = { label: string; rows: Key[][] }
+
+// Klawiatura do równań, osobna dla każdego egzaminu: są na niej tylko znaki, które występują
+// w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem [.
+// Na 123 są liczby, potęgi i nawiasy przedziałów, a znaki zbiorów (∪, ∩, ∈) razem w symbolach.
+const BACKSPACE: Key = { label: '[backspace]', width: 1 }
+// W symbolach ostatni rząd ma mniej klawiszy, więc są szersze i rząd jest równy z resztą.
+const wide = (label: string): Key => ({ label, width: 2 })
+const WIDE_ACTIONS = ['[left]', '[right]', '[backspace]'].map(wide)
+const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
+// Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
+// Ułamek zawsze zaczyna się pusty: liczba wpisana przed nim zostaje całościami, jak w zeszycie
+// (5, potem ułamek, daje 5 i 3/4). Sam ułamek wpisuje się od przycisku.
+const FRACTION: Key = { latex: '\\frac{#?}{#?}', class: 'fraction' }
+// Logarytm i pierwiastek z pustymi polami nie mieszczą się na klawiszu: logarytm ma sam napis,
+// a pierwiastek mniejszą czcionkę.
+const LOGARITHM: Key = { insert: '\\log_{#?}{#0}', label: 'log' }
+const ROOT: Key = { latex: '\\sqrt[#?]{#0}', class: 'small' }
+// Na egzaminie ósmoklasisty są tylko pierwiastki drugiego i trzeciego stopnia.
+const CUBE_ROOT: Key = { latex: '\\sqrt[3]{#0}', class: 'small' }
+// \notin rysuje się znakiem z innej czcionki niż \in, a \not\in tą samą, więc wyglądają jak para.
+const NOT_IN: Key = { latex: '\\not\\in', insert: '\\not\\in' }
+const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
+// Granica ciągu. Wynik po znaku równości aplikacja czyta jak zwykłą liczbę.
+const LIMIT: Key = { latex: '\\lim_{n\\to\\infty}', class: 'small' }
+
+function numbers(left: Key[][], first: string): Layout {
+  const right = [
+    ['7', '8', '9', first],
+    ['4', '5', '6', '\\cdot'],
+    ['1', '2', '3', '-'],
+    ['0', ',', '+', BACKSPACE],
+  ]
+  return { label: '123', rows: left.map((row, index) => [...row, '[separator]', ...right[index]!]) }
+}
+
+function letters(symbols: string[]): Layout {
+  const row = (text: string) =>
+    [...text].map((letter) => ({
+      label: letter,
+      class: 'hide-shift',
+      shift: { label: letter.toUpperCase() },
+    }))
+  return {
+    label: 'abc',
+    rows: [
+      symbols,
+      row('qwertyuiop'),
+      row('asdfghjkl'),
+      ['[shift]', ...row('zxcvbnm'), '[backspace]'],
+    ],
+  }
+}
+
+const MATURA_NUMBERS = numbers(
+  [
+    POWER,
+    [FRACTION, '|#0|', '\\pi', '\\infty'],
+    ['(', ')', '[', ']'],
+    [';', '\\%', '[left]', '[right]'],
+  ],
+  '=',
+)
+const MATURA_LETTERS = letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '\\Delta', '\\Omega'])
+
+export const EXAM_KEYS: Record<Exam['id'], Layout[]> = {
+  e8: [
+    numbers(
+      [
+        POWER,
+        [FRACTION, CUBE_ROOT, '|#0|', '\\pi'],
+        ['(', ')', '\\%', '^{\\circ}'],
+        [';', '=', '[left]', '[right]'],
+      ],
+      '\\div',
+    ),
+    letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '<', '>', '\\le', '\\ge']),
+  ],
+  'matura-podstawowa': [
+    MATURA_NUMBERS,
+    {
+      label: 'symbole',
+      rows: [
+        [...FUNCTIONS, 'f(x)'],
+        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
+        ['\\in', NOT_IN, '\\cup', '\\emptyset', '\\mathbb{R}', '^{\\circ}'],
+        WIDE_ACTIONS,
+      ],
+    },
+    MATURA_LETTERS,
+  ],
+  'matura-rozszerzona': [
+    MATURA_NUMBERS,
+    {
+      label: 'symbole',
+      rows: [
+        [...FUNCTIONS, 'f(x)', LIMIT],
+        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}', '^{\\circ}'],
+        ['\\in', NOT_IN, '\\cup', '\\cap', '\\setminus', '\\emptyset', '\\mathbb{R}'],
+        ['\\mathbb{Z}', ...WIDE_ACTIONS],
+      ],
+    },
+    MATURA_LETTERS,
+  ],
+}
+
+// Prostsze klawiatury do odpowiedzi jednego rodzaju. Wybiera je rodzaj odpowiedzi i temat, a nie
+// zadanie, żeby brak klawisza nie zdradzał, jaki jest wynik. Jednostek i nazwy przed znakiem
+// równości serwer nie wymaga, więc nie ma do nich klawiszy.
+const GAP: Key = { class: 'separator', width: 0.5 }
+const SQUARE = '#@^{2}'
+const POWER_OF = '#@^{#?}'
+const SQUARE_ROOT = '\\sqrt{#0}'
+// Zbiór z jedną liczbą, np. {0} między przedziałami.
+const SET: Key = { insert: '\\{#?\\}', label: '{ }' }
+// Dwa szersze klawisze zajmują tyle miejsca co trzy zwykłe.
+const FRACTION_AND_ROOT: Key[] = [
+  { ...FRACTION, width: 1.5 },
+  { latex: SQUARE_ROOT, width: 1.5 },
+]
+const ARROWS: Key[] = [
+  { label: '[left]', width: 1.5 },
+  { label: '[right]', width: 1.5 },
+]
+const DIGITS: Key[][] = [
+  ['7', '8', '9'],
+  ['4', '5', '6'],
+  ['1', '2', '3'],
+  ['0', ',', BACKSPACE],
+]
+
+function card(left: Key[][]): Layout {
+  return { label: '123', rows: left.map((row, index) => [...row, GAP, ...DIGITS[index]!]) }
+}
+
+const ANSWER_KEYS = {
+  liczba: [card([['-'], [FRACTION], ['[left]'], ['[right]']])],
+  'liczba-z-potega': [
+    card([
+      ['(', ')'],
+      ['-', '\\cdot'],
+      [FRACTION, POWER_OF],
+      ['[left]', '[right]'],
+    ]),
+  ],
+  'liczba-z-pierwiastkiem': [
+    card([
+      ['(', ')'],
+      ['-', '+'],
+      [FRACTION, SQUARE_ROOT],
+      ['[left]', '[right]'],
+    ]),
+  ],
+  'liczba-z-pi': [card([['(', ')', '^{\\circ}'], ['-', '+', '\\pi'], FRACTION_AND_ROOT, ARROWS])],
+  potegi: [
+    card([
+      ['(', ')', SQUARE],
+      ['-', '+', '\\cdot'],
+      [FRACTION, SQUARE_ROOT, ROOT],
+      ['[left]', '[right]', POWER_OF],
+    ]),
+  ],
+  'kilka-liczb': [
+    card([[{ latex: ';', width: 2 }], ['-', '+'], [FRACTION, SQUARE_ROOT], ['[left]', '[right]']]),
+  ],
+  'rownanie-trygonometryczne': [
+    card([
+      [';', 'k'],
+      ['-', '+'],
+      [FRACTION, '\\pi'],
+      ['[left]', '[right]'],
+    ]),
+  ],
+  punkt: [
+    card([
+      ['(', ';', ')'],
+      [
+        { latex: '-', width: 1.5 },
+        { latex: '+', width: 1.5 },
+      ],
+      FRACTION_AND_ROOT,
+      ARROWS,
+    ]),
+  ],
+  przedzial: [
+    card([
+      ['(', ')', '[', ']'],
+      [';', '\\cup', '\\infty', SET],
+      [FRACTION, SQUARE_ROOT, '\\emptyset', '\\mathbb{R}'],
+      ['[left]', '[right]', '-', '+'],
+    ]),
+  ],
+  rownanie: [
+    card([
+      ['x', 'y', '='],
+      ['(', ')', SQUARE],
+      ['-', '+', FRACTION],
+      ['[left]', '[right]', SQUARE_ROOT],
+    ]),
+  ],
+  // We wzorze bywa dowolna litera, więc tylko ta klawiatura ma drugą kartę.
+  wzor: [
+    card([
+      ['x', 'a', 'n', '\\pi'],
+      ['(', ')', '|#0|', FRACTION],
+      [SQUARE, POWER_OF, SQUARE_ROOT, '\\cdot'],
+      ['[left]', '[right]', '-', '+'],
+    ]),
+    letters(['(', ')', SQUARE, '\\cdot', '-', '+', '[left]', '[right]']),
+  ],
+} satisfies Record<string, Layout[]>
+
+export type AnswerKeys = keyof typeof ANSWER_KEYS
+
+export function answerKeys(name: string | undefined): Layout[] | undefined {
+  return ANSWER_KEYS[name as AnswerKeys]
+}
+
+const KIND_KEYS: Record<Exclude<ResultKind, 'liczba'>, AnswerKeys> = {
+  wartosci: 'kilka-liczb',
+  przedzial: 'przedzial',
+  punkt: 'punkt',
+  punkty: 'punkt',
+  serie: 'rownanie-trygonometryczne',
+  rownanie: 'rownanie',
+  wyrazenie: 'wzor',
+}
+
+// Przy jednej liczbie o klawiszach decyduje temat: w zadaniu o cenach nie wyjdzie pierwiastek,
+// a w stereometrii bywa i pierwiastek, i π. Pierwiastek jest też tam, gdzie łatwo go dostać przez
+// pomyłkę w rachunkach. Temat spoza listy dostaje klawiaturę egzaminu.
+const NUMBER_TOPICS: Partial<Record<AnswerKeys, string[]>> = {
+  liczba: [
+    'czas-predkosc-skala',
+    'dowody-algebra',
+    'fundamenty',
+    'funkcja-liniowa',
+    'inne-funkcje',
+    'katy-i-symetria',
+    'os-liczbowa',
+    'podzielnosc',
+    'prawdopodobienstwo',
+    'procenty',
+    'procenty-i-ceny',
+    'proporcje',
+    'rownania-i-zadania-tekstowe',
+    'srednia',
+    'uklad-rownan',
+    'uklad-wspolrzednych',
+    'ulamki',
+    'wyrazenia',
+  ],
+  'liczba-z-potega': ['kombinatoryka', 'rachunek-prawdopodobienstwa'],
+  'liczba-z-pierwiastkiem': [
+    'algebra',
+    'bryly',
+    'ciagi',
+    'dlugosci-i-obwody',
+    'funkcja-kwadratowa',
+    'geometria-analityczna',
+    'nieskonczonosc-w-ciagach',
+    'pochodna',
+    'pola',
+    'rownania-nierownosci',
+    'statystyka',
+    'trojkaty-i-czworokaty',
+    'wartosc-bezwzgledna',
+    'wielomiany',
+    'wykresy',
+    'wzory-vieta',
+  ],
+  'liczba-z-pi': ['okregi', 'optymalizacja', 'planimetria', 'stereometria', 'trygonometria'],
+  potegi: ['funkcja-wykladnicza', 'logarytmy', 'pierwiastki', 'potegi'],
+}
+
+export function keysFor(kind: ResultKind, exam: string, topic: string): AnswerKeys | undefined {
+  if (kind === 'wartosci' && topic === 'trygonometria') return 'rownanie-trygonometryczne'
+  if (kind !== 'liczba') return KIND_KEYS[kind]
+  // Pierwiastki i π wychodzą w optymalizacji dopiero na rozszerzeniu.
+  if (topic === 'optymalizacja' && exam === 'matura-podstawowa') return 'liczba'
+  const names = Object.keys(NUMBER_TOPICS) as AnswerKeys[]
+  return names.find((name) => NUMBER_TOPICS[name]!.includes(topic))
+}

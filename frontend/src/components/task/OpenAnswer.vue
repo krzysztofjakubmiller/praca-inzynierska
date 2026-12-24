@@ -54,6 +54,8 @@ defineExpose({ ready, send })
         v-model="answers[index]!"
         v-model:readable="readable[index]"
         :kind="result.kind"
+        :exam="task.exam"
+        :topic="task.topic"
         :label="label(index)"
         :disabled="sent"
         :correct="correct?.[index] ?? null"

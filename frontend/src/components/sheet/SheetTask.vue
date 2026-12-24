@@ -165,6 +165,8 @@ function label(index: number): string {
         :model-value="given.answers[index] ?? ''"
         :readable="given.readable[index] ?? null"
         :kind="result.kind"
+        :exam="task.exam"
+        :topic="task.topic"
         :label="label(index)"
         :disabled="given.checked !== undefined || busy"
         :correct="resultCorrect"

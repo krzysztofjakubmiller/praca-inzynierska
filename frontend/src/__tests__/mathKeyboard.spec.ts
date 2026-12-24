@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { answerKeys, keysFor } from '@/keyboardKeys'
 import { addHideButton, chooseKeys, closeOnOutsideTap } from '@/mathKeyboard'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -37,19 +38,56 @@ it('przy przycisku chowa klawiaturę dopiero po kliknięciu, a poza nim od razu'
   expect(keyboard.hide).toHaveBeenCalledTimes(2)
 })
 
-it('daje własne klawisze przedziałom, a reszcie pól klawiaturę egzaminu', () => {
+it('daje polu jego klawiaturę, a bez nazwy klawiaturę egzaminu', () => {
   const keyboard = { visible: false, layouts: [] as { label: string }[] }
   vi.stubGlobal('mathVirtualKeyboard', keyboard)
-  const cards = (kind?: string) => {
+  const cards = (keys?: string) => {
     const field = document.createElement('math-field')
-    if (kind) field.dataset.kind = kind
+    if (keys) field.dataset.keys = keys
     chooseKeys(field)
     return keyboard.layouts.map((layout) => layout.label)
   }
 
   expect(cards('przedzial')).toEqual(['123'])
-  expect(cards('liczba')).toEqual(['123', 'symbole', 'abc'])
-  cards('przedzial')
-  // Wzór w rozmowie z Konduktorem nie ma rodzaju odpowiedzi.
+  expect(cards('wzor')).toEqual(['123', 'abc'])
+  // Wzór w rozmowie z Konduktorem nie ma nazwy klawiatury.
   expect(cards()).toEqual(['123', 'symbole', 'abc'])
+})
+
+it('wybiera klawiaturę według rodzaju odpowiedzi i tematu', () => {
+  const basic = 'matura-podstawowa'
+  const extended = 'matura-rozszerzona'
+  expect(keysFor('liczba', 'e8', 'procenty-i-ceny')).toBe('liczba')
+  expect(keysFor('liczba', basic, 'stereometria')).toBe('liczba-z-pi')
+  expect(keysFor('liczba', basic, 'optymalizacja')).toBe('liczba')
+  expect(keysFor('liczba', extended, 'optymalizacja')).toBe('liczba-z-pi')
+  expect(keysFor('liczba', extended, 'granice')).toBeUndefined()
+  expect(keysFor('wartosci', extended, 'wzory-vieta')).toBe('kilka-liczb')
+  expect(keysFor('wartosci', extended, 'trygonometria')).toBe('rownanie-trygonometryczne')
+  expect(keysFor('punkty', extended, 'geometria-analityczna')).toBe('punkt')
+  expect(keysFor('wyrazenie', extended, 'optymalizacja')).toBe('wzor')
+})
+
+it.each([
+  'liczba',
+  'liczba-z-potega',
+  'liczba-z-pierwiastkiem',
+  'liczba-z-pi',
+  'potegi',
+  'kilka-liczb',
+  'rownanie-trygonometryczne',
+  'punkt',
+  'przedzial',
+  'rownanie',
+  'wzor',
+])('klawiatura „%s” ma równe rzędy i wszystkie cyfry', (name) => {
+  const rows = answerKeys(name)![0]!.rows
+  const widths = rows.map((row) =>
+    row.reduce((sum, key) => sum + ((typeof key === 'object' && key.width) || 1), 0),
+  )
+
+  const signs = rows.flat().map((key) => (typeof key === 'object' ? key.latex : key))
+
+  expect(new Set(widths).size).toBe(1)
+  expect(signs).toEqual(expect.arrayContaining([...'0123456789', ',', '-']))
 })

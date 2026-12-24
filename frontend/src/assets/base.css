@@ -394,8 +394,8 @@ canvas {
 }
 
 /* Klawiatura do jednego rodzaju odpowiedzi ma mniej klawiszy, więc mogą być większe. */
-:root .ML__keyboard #kind-keys {
-  --keycap-width: min(72px, 13cqw);
+:root .ML__keyboard [id^='answer-keys'] {
+  --keycap-width: min(72px, 97cqw / var(--columns));
   --keycap-height: 48px;
 }
 

@@ -18,6 +18,9 @@ const props = defineProps<{ exercise: Exercise; number: number; about: string }>
 
 const emit = defineEmits<{ done: [] }>()
 
+// Klucz zadania to egzamin/temat/notatka/numer.
+const [exam, topic] = props.exercise.key.split('/') as [string, string]
+
 const answer = ref('')
 const readable = ref<boolean | null>(null)
 const solved = ref(props.exercise.answer)
@@ -99,6 +102,8 @@ async function newBoard(): Promise<Picture | null> {
           v-model="answer"
           v-model:readable="readable"
           :kind="exercise.kind"
+          :exam="exam"
+          :topic="topic"
           label="Twój wynik"
           :correct="wrong ? false : null"
         />

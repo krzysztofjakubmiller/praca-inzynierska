@@ -1,153 +1,39 @@
-import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive'
+import type { VirtualKeyboardLayout } from 'mathlive'
 import type { Exam } from '@/config/exams'
-import type { ResultKind } from '@/practice'
-
-type Key = string | Partial<VirtualKeyboardKeycap>
-type Layout = { label: string; rows: Key[][] }
-
-// Klawiatura do równań, osobna dla każdego egzaminu: są na niej tylko znaki, które występują
-// w jego zadaniach. Polskie zapisy: tg, przecinek dziesiętny, przedziały z nawiasem [.
-// Na 123 są liczby, potęgi i nawiasy przedziałów, a znaki zbiorów (∪, ∩, ∈) razem w symbolach.
-const BACKSPACE: Key = { label: '[backspace]', width: 1 }
-// W symbolach ostatni rząd ma mniej klawiszy, więc są szersze i rząd jest równy z resztą.
-const wide = (label: string): Key => ({ label, width: 2 })
-const WIDE_ACTIONS = ['[left]', '[right]', '[backspace]'].map(wide)
-const POWER = ['x', '#@^{2}', '#@^{#?}', '\\sqrt{#0}']
-// Ułamek w zwykłej wielkości był wyższy od klawisza (klasa fraction w base.css go zmniejsza).
-// Ułamek zawsze zaczyna się pusty: liczba wpisana przed nim zostaje całościami, jak w zeszycie
-// (5, potem ułamek, daje 5 i 3/4). Sam ułamek wpisuje się od przycisku.
-const FRACTION: Key = { latex: '\\frac{#?}{#?}', class: 'fraction' }
-// Logarytm i pierwiastek z pustymi polami nie mieszczą się na klawiszu: logarytm ma sam napis,
-// a pierwiastek mniejszą czcionkę.
-const LOGARITHM: Key = { insert: '\\log_{#?}{#0}', label: 'log' }
-const ROOT: Key = { latex: '\\sqrt[#?]{#0}', class: 'small' }
-// Na egzaminie ósmoklasisty są tylko pierwiastki drugiego i trzeciego stopnia.
-const CUBE_ROOT: Key = { latex: '\\sqrt[3]{#0}', class: 'small' }
-// \notin rysuje się znakiem z innej czcionki niż \in, a \not\in tą samą, więc wyglądają jak para.
-const NOT_IN: Key = { latex: '\\not\\in', insert: '\\not\\in' }
-const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
-const GAP: Key = { class: 'separator', width: 0.5 }
-// Zbiór z jedną liczbą, np. {0} między przedziałami.
-const SET: Key = { insert: '\\{#?\\}', label: '{ }' }
-// Granica ciągu. Wynik po znaku równości aplikacja czyta jak zwykłą liczbę.
-const LIMIT: Key = { latex: '\\lim_{n\\to\\infty}', class: 'small' }
-
-function numbers(left: Key[][], first: string): Layout {
-  const right = [
-    ['7', '8', '9', first],
-    ['4', '5', '6', '\\cdot'],
-    ['1', '2', '3', '-'],
-    ['0', ',', '+', BACKSPACE],
-  ]
-  return { label: '123', rows: left.map((row, index) => [...row, '[separator]', ...right[index]!]) }
-}
-
-function letters(symbols: string[]): Layout {
-  const row = (text: string) =>
-    [...text].map((letter) => ({
-      label: letter,
-      class: 'hide-shift',
-      shift: { label: letter.toUpperCase() },
-    }))
-  return {
-    label: 'abc',
-    rows: [
-      symbols,
-      row('qwertyuiop'),
-      row('asdfghjkl'),
-      ['[shift]', ...row('zxcvbnm'), '[backspace]'],
-    ],
-  }
-}
-
-const MATURA_NUMBERS = numbers(
-  [
-    POWER,
-    [FRACTION, '|#0|', '\\pi', '\\infty'],
-    ['(', ')', '[', ']'],
-    [';', '\\%', '[left]', '[right]'],
-  ],
-  '=',
-)
-const MATURA_LETTERS = letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '\\Delta', '\\Omega'])
-
-const LAYOUTS: Record<Exam['id'], Layout[]> = {
-  e8: [
-    numbers(
-      [
-        POWER,
-        [FRACTION, CUBE_ROOT, '|#0|', '\\pi'],
-        ['(', ')', '\\%', '^{\\circ}'],
-        [';', '=', '[left]', '[right]'],
-      ],
-      '\\div',
-    ),
-    letters(['\\alpha', '\\beta', '\\gamma', '\\delta', '<', '>', '\\le', '\\ge']),
-  ],
-  'matura-podstawowa': [
-    MATURA_NUMBERS,
-    {
-      label: 'symbole',
-      rows: [
-        [...FUNCTIONS, 'f(x)'],
-        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}'],
-        ['\\in', NOT_IN, '\\cup', '\\emptyset', '\\mathbb{R}', '^{\\circ}'],
-        WIDE_ACTIONS,
-      ],
-    },
-    MATURA_LETTERS,
-  ],
-  'matura-rozszerzona': [
-    MATURA_NUMBERS,
-    {
-      label: 'symbole',
-      rows: [
-        [...FUNCTIONS, 'f(x)', LIMIT],
-        ['<', '>', '\\le', '\\ge', '\\neq', 'a_{#?}', '^{\\circ}'],
-        ['\\in', NOT_IN, '\\cup', '\\cap', '\\setminus', '\\emptyset', '\\mathbb{R}'],
-        ['\\mathbb{Z}', ...WIDE_ACTIONS],
-      ],
-    },
-    MATURA_LETTERS,
-  ],
-}
-
-// Klawisze do jednego rodzaju odpowiedzi, wspólne dla egzaminów: jedna karta i tylko to, co jest
-// potrzebne w tym zapisie. Rodzaj, którego tu nie ma, dostaje klawiaturę egzaminu. Klawisze nie
-// zależą od zadania, więc nie podpowiadają wyniku.
-const KIND_KEYS: Partial<Record<ResultKind, Key[][]>> = {
-  przedzial: [
-    ['(', ')', '[', ']', GAP, '7', '8', '9'],
-    [';', '\\cup', '\\infty', SET, GAP, '4', '5', '6'],
-    [FRACTION, '\\sqrt{#0}', '\\emptyset', '\\mathbb{R}', GAP, '1', '2', '3'],
-    ['[left]', '[right]', '-', '+', GAP, '0', ',', BACKSPACE],
-  ],
-}
+import { answerKeys, EXAM_KEYS, type Layout } from '@/keyboardKeys'
 
 let loading: Promise<void> | null = null
 
 // Egzamin z adresu strony, np. /e8/cwicz/ulamki. Tam, gdzie go nie ma, jest klawiatura
 // rozszerzenia, bo ma najwięcej znaków.
 function currentExam(): Exam['id'] {
-  const exam = Object.keys(LAYOUTS).find((id) => location.pathname.split('/').includes(id))
+  const exam = Object.keys(EXAM_KEYS).find((id) => location.pathname.split('/').includes(id))
   return (exam ?? 'matura-rozszerzona') as Exam['id']
+}
+
+// Klawiatura do jednego rodzaju odpowiedzi ma mało klawiszy, więc są tak szerokie, jak pozwala
+// ekran (base.css liczy to z liczby kolumn).
+function largeKeys({ label, rows }: Layout, index: number): VirtualKeyboardLayout {
+  const id = `answer-keys-${index}`
+  const columns = Math.max(
+    ...rows.map((row) =>
+      row.reduce((sum, key) => sum + ((typeof key === 'object' && key.width) || 1), 0),
+    ),
+  )
+  return { label, layers: [{ id, rows, style: `#${id} { --columns: ${columns} }` }] }
 }
 
 let chosen = ''
 
-// Klawiatura jest jedna na całą stronę, więc klawisze zmieniają się przy wejściu w pole. Rodzaj
-// odpowiedzi pole ma w atrybucie data-kind.
+// Klawiatura jest jedna na całą stronę, więc klawisze zmieniają się przy wejściu w pole. Nazwę
+// swojej klawiatury pole ma w atrybucie data-keys, a bez niej dostaje klawiaturę egzaminu.
 export function chooseKeys(field: HTMLElement) {
-  const kind = field.dataset.kind as ResultKind | undefined
-  const keys = kind && KIND_KEYS[kind]
-  const name = keys ? kind : currentExam()
+  const own = answerKeys(field.dataset.keys)
+  const name = own ? field.dataset.keys! : currentExam()
   if (name === chosen) return
   chosen = name
   const keyboard = window.mathVirtualKeyboard
-  const layouts: VirtualKeyboardLayout[] = keys
-    ? [{ label: '123', layers: [{ id: 'kind-keys', rows: keys }] }]
-    : LAYOUTS[currentExam()]
-  keyboard.layouts = layouts
+  keyboard.layouts = own ? own.map(largeKeys) : EXAM_KEYS[currentExam()]
   if (!keyboard.visible) return
   // Otwartą klawiaturę MathLive buduje od nowa w następnej klatce i nie wysyła wtedy zdarzeń.
   requestAnimationFrame(() => {

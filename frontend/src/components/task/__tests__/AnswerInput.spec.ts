@@ -1,12 +1,20 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import type { ResultKind } from '@/practice'
 import AnswerInput from '../AnswerInput.vue'
 
 vi.mock('@/mathKeyboard', () => ({ loadMathLive: () => Promise.resolve() }))
 
 async function mountField(correct?: boolean | null) {
   const wrapper = mount(AnswerInput, {
-    props: { modelValue: '', kind: 'liczba', label: 'Twój wynik', correct },
+    props: {
+      modelValue: '',
+      kind: 'liczba',
+      exam: 'e8',
+      topic: 'pola',
+      label: 'Twój wynik',
+      correct,
+    },
   })
   await flushPromises()
   return wrapper
@@ -23,5 +31,21 @@ describe('AnswerInput', () => {
   it('shows whether the checked answer is right', async () => {
     expect((await mountField(true)).text()).toContain('dobrze')
     expect((await mountField(false)).text()).toContain('źle')
+  })
+
+  it('names the keyboard and shows only signs it has in the example', async () => {
+    const field = async (kind: ResultKind, topic: string) => {
+      const wrapper = mount(AnswerInput, {
+        props: { modelValue: '', kind, exam: 'matura-rozszerzona', topic, label: 'Wynik' },
+      })
+      await flushPromises()
+      return wrapper.find('math-field').attributes()
+    }
+
+    const price = await field('liczba', 'procenty-i-ceny')
+    expect(price['data-keys']).toBe('liczba')
+    expect(price.placeholder).not.toContain('sqrt')
+    expect((await field('liczba', 'stereometria')).placeholder).toContain('sqrt')
+    expect((await field('liczba', 'granice'))['data-keys']).toBeUndefined()
   })
 })
