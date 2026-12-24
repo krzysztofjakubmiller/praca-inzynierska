@@ -51,6 +51,16 @@ answer = "$-\\frac{7}{25}$"
 steps = ["Wybieram wzór z cosinusem.", "$2\\cdot9/25-1=-7/25$."]
 trap = false
 
+[exercises.example]
+task = 'Wiadomo, że $\cos x=\dfrac23$. Oblicz $\cos2x$.'
+steps = [
+  'Są trzy wzory na $\cos2x$. Znamy cosinus, więc bierzemy ten, w którym jest tylko cosinus: $\cos2x=2\cos^2x-1$.',
+  'Podnosimy do kwadratu: $\cos^2x=\left(\dfrac23\right)^2=\dfrac49$.',
+  'Mnożymy przez $2$: $2\cdot\dfrac49=\dfrac89$.',
+  'Odejmujemy $1$: $\dfrac89-\dfrac99=-\dfrac19$.',
+]
+answer = '$-\dfrac19$'
+
 [[exercises]]
 title = "Sinus podwójnego kąta"
 content = 'Kąt $x$ jest ostry i $\sin x=\frac5{13}$. Oblicz $\sin 2x$.'
@@ -58,6 +68,16 @@ kind = "liczba"
 answer = "$\\frac{120}{169}$"
 steps = ["Z jedynki mam $\\cos x=12/13$.", "Mnożę $2\\cdot5\\cdot12/169=120/169$."]
 trap = false
+
+[exercises.example]
+task = 'Kąt $x$ jest ostry i $\sin x=\dfrac{8}{17}$. Oblicz $\sin2x$.'
+steps = [
+  'Wzór: $\sin2x=2\sin x\cos x$. Brakuje cosinusa.',
+  'Jedynka trygonometryczna: $\cos^2x=1-\sin^2x=1-\dfrac{64}{289}=\dfrac{225}{289}$.',
+  'Kąt jest ostry, więc cosinus jest dodatni: $\cos x=\dfrac{15}{17}$.',
+  'Wstawiamy: $\sin2x=2\cdot\dfrac{8}{17}\cdot\dfrac{15}{17}=\dfrac{240}{289}$.',
+]
+answer = '$\dfrac{240}{289}$'
 
 [[exercises]]
 title = "Od podwójnego kąta do sinusa"
@@ -67,6 +87,16 @@ answer = "$\\frac{1}{3}$"
 steps = ["$1-2\\sin^2x=1/3$.", "Dzielę $2/3$ przez dwa."]
 trap = false
 
+[exercises.example]
+task = 'Wiadomo, że $\cos2x=\dfrac35$. Oblicz $\sin^2x$.'
+steps = [
+  'Szukamy $\sin^2x$, więc bierzemy wzór z samym sinusem: $\cos2x=1-2\sin^2x$.',
+  'Wstawiamy: $\dfrac35=1-2\sin^2x$.',
+  'Przenosimy sinus na lewo, a $\dfrac35$ na prawo: $2\sin^2x=1-\dfrac35=\dfrac25$.',
+  'Dzielimy przez $2$: $\sin^2x=\dfrac15$.',
+]
+answer = '$\dfrac15$'
+
 [[exercises]]
 title = "Z tangensa na sinus"
 content = 'Wiadomo, że $\tan x=2$. Oblicz $\sin 2x$.'
@@ -75,6 +105,17 @@ answer = "$\\frac{4}{5}$"
 steps = ["Dzielę $2\\sin x\\cos x$ przez jedynkę zapisaną jako $\\sin^2x+\\cos^2x$.", "Po podzieleniu góry i dołu przez $\\cos^2x$ mam $2\\tan x/(1+\\tan^2x)=4/5$."]
 trap = false
 
+[exercises.example]
+task = 'Wiadomo, że $\tan x=3$. Oblicz $\sin2x$.'
+steps = [
+  'Wzór: $\sin2x=2\sin x\cos x$. Chcemy zamienić to na tangens, czyli $\dfrac{\sin x}{\cos x}$.',
+  'Dzielenie przez $1$ nic nie zmienia, a $1=\sin^2x+\cos^2x$. Zapisujemy $\sin2x=\dfrac{2\sin x\cos x}{\sin^2x+\cos^2x}$.',
+  'Dzielimy górę i dół przez $\cos^2x$. Góra: $\dfrac{2\sin x\cos x}{\cos^2x}=2\cdot\dfrac{\sin x}{\cos x}=2\tan x$.',
+  'Dół: $\dfrac{\sin^2x}{\cos^2x}+\dfrac{\cos^2x}{\cos^2x}=\tan^2x+1$.',
+  'Mamy $\sin2x=\dfrac{2\tan x}{\tan^2x+1}$. Wstawiamy $3$: $\dfrac{2\cdot3}{9+1}=\dfrac{6}{10}=\dfrac35$.',
+]
+answer = '$\dfrac35$'
+
 [[exercises]]
 title = "Kąt w drugiej ćwiartce"
 content = 'Kąt $x$ jest w drugiej ćwiartce i $\sin x=\frac35$. Oblicz $\sin 2x$.'
@@ -82,3 +123,13 @@ kind = "liczba"
 answer = "$-\\frac{24}{25}$"
 steps = ["Cosinus jest ujemny, więc wynosi $-4/5$.", "Mnożę $2\\cdot3/5\\cdot(-4/5)=-24/25$."]
 trap = true
+
+[exercises.example]
+task = 'Kąt $x$ jest w drugiej ćwiartce i $\sin x=\dfrac{5}{13}$. Oblicz $\sin2x$.'
+steps = [
+  'Wzór: $\sin2x=2\sin x\cos x$. Brakuje cosinusa.',
+  'Jedynka trygonometryczna: $\cos^2x=1-\dfrac{25}{169}=\dfrac{144}{169}$.',
+  'W drugiej ćwiartce cosinus jest ujemny, więc $\cos x=-\dfrac{12}{13}$.',
+  'Wstawiamy: $\sin2x=2\cdot\dfrac{5}{13}\cdot\left(-\dfrac{12}{13}\right)=-\dfrac{120}{169}$.',
+]
+answer = '$-\dfrac{120}{169}$'

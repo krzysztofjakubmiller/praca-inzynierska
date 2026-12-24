@@ -49,6 +49,15 @@ answer = "$16$"
 steps = ["Odległości to 5 i 11.", "Dodaję i mam 16."]
 trap = false
 
+[exercises.example]
+task = 'Funkcja ma wzór $f(x)=|x-1|+|x-5|$. Oblicz $f(-2)$.'
+steps = [
+  'Wstawiamy $-2$ w miejsce każdego $x$: $|-2-1|+|-2-5|$.',
+  'Liczymy środki: $|-3|+|-7|$.',
+  'Wartość bezwzględna to odległość od zera, więc opuszczamy minusy: $3+7=10$.',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Najmniejsza wartość"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Podaj jej najmniejszą wartość.'
@@ -56,6 +65,16 @@ kind = "liczba"
 answer = "$6$"
 steps = ["Najkrótsza droga prowadzi od 2 do 8 bez zawracania.", "$8-2=6$."]
 trap = false
+
+[exercises.example]
+task = 'Funkcja ma wzór $f(x)=|x-1|+|x-5|$. Podaj jej najmniejszą wartość.'
+steps = [
+  '$|x-1|$ to odległość $x$ od $1$, a $|x-5|$ to odległość $x$ od $5$. Funkcja dodaje obie odległości.',
+  'Gdy $x$ stoi między $1$ a $5$, obie odległości razem to cały odcinek od $1$ do $5$, czyli $5-1=4$.',
+  'Gdy $x$ stoi poza tym odcinkiem, trzeba jeszcze do niego dojść, więc suma jest większa.',
+  'Najmniejsza wartość to $4$.',
+]
+answer = '$4$'
 
 [[exercises]]
 title = "Równanie z sumą odległości"
@@ -65,6 +84,17 @@ answer = "$12$"
 steps = ["Wybieram $x>8$.", "$2x-10=14$, więc $x=12$."]
 trap = false
 
+[exercises.example]
+task = 'Funkcja ma wzór $f(x)=|x-1|+|x-5|$. Równanie $f(x)=10$ ma dwa rozwiązania. Podaj większe z nich.'
+steps = [
+  'Między $1$ a $5$ suma odległości to zawsze $4$, więc $10$ wychodzi poza tym odcinkiem. Większe rozwiązanie leży na prawo od $5$.',
+  'Dla $x>5$ oba wyrażenia pod wartością bezwzględną są dodatnie, więc kreski opuszczamy: $x-1+x-5=10$.',
+  'Dodajemy: $2x-6=10$.',
+  'Przenosimy $6$: $2x=16$, więc $x=8$.',
+  '$8$ jest większe od $5$, więc pasuje.',
+]
+answer = '$8$'
+
 [[exercises]]
 title = "Nierówność z sumą odległości"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Rozwiązaniem nierówności $f(x)\le12$ jest przedział. Oblicz jego długość.'
@@ -73,6 +103,17 @@ answer = "$12$"
 steps = ["Zapas 6 daje po 3 z każdej strony.", "$6+3+3=12$."]
 trap = false
 
+[exercises.example]
+task = 'Funkcja ma wzór $f(x)=|x-1|+|x-5|$. Rozwiązaniem nierówności $f(x)\le8$ jest przedział. Oblicz jego długość.'
+steps = [
+  'Między $1$ a $5$ suma odległości to $4$. To mniej niż $8$, więc cały ten odcinek pasuje.',
+  'Idziemy na prawo od $5$. Każdy krok oddala nas i od $1$, i od $5$, więc suma rośnie o $2$.',
+  'Do $8$ brakuje $8-4=4$, a to $4:2=2$ kroki. Dochodzimy do $7$.',
+  'Na lewo od $1$ jest tak samo: $2$ kroki, do $-1$.',
+  'Przedział to $[-1;7]$, a jego długość to $7-(-1)=8$.',
+]
+answer = '$8$'
+
 [[exercises]]
 title = "Ile liczb całkowitych pasuje"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Ile liczb całkowitych spełnia równanie $f(x)=6$?'
@@ -80,3 +121,13 @@ kind = "liczba"
 answer = "$7$"
 steps = ["Biorę cały odcinek od 2 do 8.", "$8-2+1=7$."]
 trap = true
+
+[exercises.example]
+task = 'Funkcja ma wzór $f(x)=|x-1|+|x-5|$. Ile liczb całkowitych spełnia równanie $f(x)=4$?'
+steps = [
+  'Odległość od $1$ i odległość od $5$ mają dać razem $4$.',
+  '$4$ to długość odcinka od $1$ do $5$. Taka suma wychodzi dla każdego $x$ z tego odcinka, razem z końcami.',
+  'Liczby całkowite na nim to $1$, $2$, $3$, $4$, $5$.',
+  'Jest ich $5$.',
+]
+answer = '$5$'

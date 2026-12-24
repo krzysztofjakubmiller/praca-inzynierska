@@ -48,6 +48,17 @@ answer = "$\\frac{25}{4}$"
 steps = ["$q=1/5$.", "$5:(4/5)=25/4$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz sumę nieskończonego szeregu geometrycznego $6+2+\dfrac23+\ldots$'
+steps = [
+  'Pierwszy wyraz: $a_1=6$.',
+  'Iloraz to drugi wyraz podzielony przez pierwszy: $q=\dfrac26=\dfrac13$.',
+  '$q$ leży między $-1$ a $1$, więc szereg ma sumę: $S=\dfrac{a_1}{1-q}$.',
+  'Dół: $1-\dfrac13=\dfrac23$.',
+  'Dzielenie przez ułamek to mnożenie przez odwrotny: $S=6\cdot\dfrac32=9$.',
+]
+answer = '$9$'
+
 [[exercises]]
 title = "Pierwszy wyraz z sumy"
 content = 'Nieskończony szereg geometryczny ma sumę 18 i iloraz $q=\frac13$. Oblicz jego pierwszy wyraz.'
@@ -55,6 +66,16 @@ kind = "liczba"
 answer = "$12$"
 steps = ["$18=a_1/(2/3)$.", "$a_1=12$."]
 trap = false
+
+[exercises.example]
+task = 'Nieskończony szereg geometryczny ma sumę $20$ i iloraz $q=\dfrac14$. Oblicz jego pierwszy wyraz.'
+steps = [
+  'Wzór na sumę: $S=\dfrac{a_1}{1-q}$.',
+  'Liczymy dół: $1-\dfrac14=\dfrac34$.',
+  'Wstawiamy: $20=\dfrac{a_1}{\frac34}$.',
+  'Mnożymy obie strony przez $\dfrac34$: $a_1=20\cdot\dfrac34=15$.',
+]
+answer = '$15$'
 
 [[exercises]]
 title = "Iloraz z sumy"
@@ -64,6 +85,17 @@ answer = "$\\frac{1}{4}$"
 steps = ["$1-q=6/8$.", "$q=1/4$."]
 trap = false
 
+[exercises.example]
+task = 'Nieskończony szereg geometryczny ma sumę $10$ i pierwszy wyraz $4$. Oblicz $q$.'
+steps = [
+  'Wzór na sumę: $S=\dfrac{a_1}{1-q}$. Wstawiamy: $10=\dfrac{4}{1-q}$.',
+  'Mnożymy obie strony przez $1-q$: $10(1-q)=4$.',
+  'Dzielimy przez $10$: $1-q=\dfrac{4}{10}=\dfrac25$.',
+  'Wyliczamy $q$: $q=1-\dfrac25=\dfrac35$.',
+  '$\dfrac35$ leży między $-1$ a $1$, więc szereg naprawdę ma sumę.',
+]
+answer = '$\dfrac35$'
+
 [[exercises]]
 title = "Suma bez pierwszych wyrazów"
 content = 'Nieskończony szereg geometryczny ma $a_1=16$ i $q=\frac12$. Pomijam dwa pierwsze wyrazy i dodaję wszystkie pozostałe. Ile wychodzi?'
@@ -72,6 +104,16 @@ answer = "$8$"
 steps = ["Zaczynam od 4.", "$4:(1/2)=8$."]
 trap = false
 
+[exercises.example]
+task = 'Nieskończony szereg geometryczny ma $a_1=27$ i $q=\dfrac13$. Pomijamy dwa pierwsze wyrazy i dodajemy wszystkie pozostałe. Ile wychodzi?'
+steps = [
+  'Wypisujemy początek. Każdy wyraz to poprzedni razy $\dfrac13$: $27$, $9$, $3$, i tak dalej.',
+  'Pomijamy $27$ i $9$. Zostaje szereg, który zaczyna się od $3$, a iloraz ma dalej $\dfrac13$.',
+  'Suma: $S=\dfrac{3}{1-\frac13}=\dfrac{3}{\frac23}$.',
+  'Dzielimy przez ułamek: $3\cdot\dfrac32=\dfrac92$.',
+]
+answer = '$\dfrac92$'
+
 [[exercises]]
 title = "Kiedy szereg jest zbieżny"
 content = 'Szereg geometryczny ma $a_1=1$ i $q=\frac{x}{3}$. Dla ilu liczb całkowitych $x$ ten szereg jest zbieżny?'
@@ -79,3 +121,14 @@ kind = "liczba"
 answer = "$5$"
 steps = ["Mam $-3<x<3$.", "Liczę od $-2$ do 2, bez końców przedziału. Dostaję 5."]
 trap = true
+
+[exercises.example]
+task = 'Szereg geometryczny ma $a_1=1$ i $q=\dfrac{x}{4}$. Dla ilu liczb całkowitych $x$ ten szereg jest zbieżny?'
+steps = [
+  'Szereg geometryczny z $a_1\ne0$ jest zbieżny wtedy, gdy $-1<q<1$.',
+  'Wstawiamy $q$: $-1<\dfrac{x}{4}<1$.',
+  'Mnożymy wszystko przez $4$: $-4<x<4$.',
+  'Końce nie pasują. Zostają: $-3$, $-2$, $-1$, $0$, $1$, $2$, $3$.',
+  'Jest ich $7$.',
+]
+answer = '$7$'

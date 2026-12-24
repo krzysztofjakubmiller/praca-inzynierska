@@ -49,6 +49,17 @@ answer = "$2$"
 steps = ["W liczniku mam 10.", "Dzielę przez 5 i mam 2."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz odległość punktu $(3,2)$ od prostej $4x-3y+9=0$.'
+steps = [
+  'Wzór: $d=\dfrac{|Ax_0+By_0+C|}{\sqrt{A^2+B^2}}$. Liczby $A$, $B$, $C$ bierzemy z równania prostej, a $x_0$, $y_0$ to współrzędne punktu.',
+  'U nas $A=4$, $B=-3$, $C=9$ oraz $x_0=3$, $y_0=2$.',
+  'Góra: $|4\cdot3-3\cdot2+9|=|12-6+9|=|15|=15$.',
+  'Dół: $\sqrt{4^2+(-3)^2}=\sqrt{16+9}=\sqrt{25}=5$.',
+  'Dzielimy: $d=\dfrac{15}{5}=3$.',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Okrąg styczny do prostej"
 content = 'Okrąg ma środek $(-3,4)$ i jest styczny do prostej $x=5$. Oblicz jego promień.'
@@ -56,6 +67,15 @@ kind = "liczba"
 answer = "$8$"
 steps = ["Mierzę odległość poziomą.", "$5-(-3)=8$."]
 trap = false
+
+[exercises.example]
+task = 'Okrąg ma środek $(2,-5)$ i jest styczny do prostej $y=4$. Oblicz jego promień.'
+steps = [
+  'Styczna dotyka okręgu w jednym punkcie. Promień to wtedy odległość środka od tej prostej.',
+  'Prosta $y=4$ jest pozioma, na wysokości $4$.',
+  'Środek leży na wysokości $-5$. Odległość mierzymy w pionie: $4-(-5)=4+5=9$.',
+]
+answer = '$9$'
 
 [[exercises]]
 title = "Prosta pozioma i okrąg"
@@ -65,6 +85,16 @@ answer = "$2$"
 steps = ["$d=3$, $r=5$.", "$3<5$, więc są dwa."]
 trap = false
 
+[exercises.example]
+task = 'Dany jest okrąg $x^2+y^2=36$ i prosta $x=4$. Ile mają punktów wspólnych?'
+steps = [
+  'Okrąg $x^2+y^2=r^2$ ma środek w $(0,0)$. U nas $r^2=36$, więc $r=6$.',
+  'Prosta $x=4$ jest pionowa i leży $4$ kratki od środka, więc $d=4$.',
+  'Porównujemy odległość z promieniem: $4<6$. Prosta leży bliżej środka niż brzeg okręgu, więc przechodzi przez jego wnętrze.',
+  'Wchodzi do środka w jednym punkcie i wychodzi w drugim. Punkty wspólne są dwa.',
+]
+answer = '$2$'
+
 [[exercises]]
 title = "Długość cięciwy"
 content = 'Okrąg ma promień 5. Cięciwa leży w odległości 4 od środka okręgu. Oblicz długość tej cięciwy.'
@@ -73,6 +103,17 @@ answer = "$6$"
 steps = ["Prostopadła ze środka dzieli cięciwę na połowy.", "Podwajam $\\sqrt{25-16}=3$ i mam 6."]
 trap = false
 
+[exercises.example]
+task = 'Okrąg ma promień $13$. Cięciwa leży w odległości $5$ od środka okręgu. Oblicz długość tej cięciwy.'
+steps = [
+  'Prowadzimy odcinek ze środka okręgu prostopadle do cięciwy. Ma długość $5$ i dzieli cięciwę na pół.',
+  'Prowadzimy też promień do końca cięciwy. Powstaje trójkąt prostokątny: przyprostokątne to $5$ i połowa cięciwy, a przeciwprostokątna to promień $13$.',
+  'Twierdzenie Pitagorasa: połowa cięciwy do kwadratu to $13^2-5^2=169-25=144$.',
+  'Połowa cięciwy: $\sqrt{144}=12$.',
+  'Cała cięciwa: $2\cdot12=24$.',
+]
+answer = '$24$'
+
 [[exercises]]
 title = "Prosta pionowa i okrąg"
 content = 'Dany jest okrąg $x^2+y^2=16$ i prosta $x=-5$. Ile mają punktów wspólnych?'
@@ -80,3 +121,13 @@ kind = "liczba"
 answer = "$0$"
 steps = ["Promień to 4, odległość wynosi 5.", "Prosta omija okrąg. Mam 0 punktów."]
 trap = true
+
+[exercises.example]
+task = 'Dany jest okrąg $x^2+y^2=9$ i prosta $y=3$. Ile mają punktów wspólnych?'
+steps = [
+  'Środek okręgu to $(0,0)$, a $r^2=9$, więc $r=3$.',
+  'Prosta $y=3$ jest pozioma i leży $3$ kratki od środka, więc $d=3$.',
+  'Odległość jest równa promieniowi, więc prosta tylko dotyka okręgu. To styczna.',
+  'Styczna ma z okręgiem jeden punkt wspólny.',
+]
+answer = '$1$'

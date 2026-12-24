@@ -50,6 +50,17 @@ answer = "$7$"
 steps = ["$c^2=25+64-40=49$.", "$c=7$."]
 trap = false
 
+[exercises.example]
+task = 'Trójkąt ma boki $3$ i $8$, a kąt między nimi ma $60^\circ$. Oblicz trzeci bok.'
+steps = [
+  'Twierdzenie cosinusów: $c^2=a^2+b^2-2ab\cos\gamma$. Kąt $\gamma$ leży między bokami $a$ i $b$, naprzeciw boku $c$.',
+  'Wstawiamy $a=3$, $b=8$ i $\cos60^\circ=\dfrac12$: $c^2=3^2+8^2-2\cdot3\cdot8\cdot\dfrac12$.',
+  'Liczymy kwadraty: $9+64=73$.',
+  'Liczymy ostatnią część: $2\cdot3\cdot8=48$, a połowa to $24$.',
+  'Odejmujemy: $c^2=73-24=49$, więc $c=7$.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Trzeci bok, kąt 120°"
 content = 'Trójkąt ma boki 4 i 6, a kąt między nimi ma 120°. Oblicz kwadrat trzeciego boku.'
@@ -57,6 +68,17 @@ kind = "liczba"
 answer = "$76$"
 steps = ["Dodaję $16+36$.", "Dodaję jeszcze $4\\cdot6$, mam 76."]
 trap = false
+
+[exercises.example]
+task = 'Trójkąt ma boki $3$ i $5$, a kąt między nimi ma $120^\circ$. Oblicz kwadrat trzeciego boku.'
+steps = [
+  'Twierdzenie cosinusów: $c^2=a^2+b^2-2ab\cos\gamma$.',
+  'Kąt $120^\circ$ jest rozwarty, więc cosinus jest ujemny: $\cos120^\circ=-\cos60^\circ=-\dfrac12$.',
+  'Wstawiamy: $c^2=3^2+5^2-2\cdot3\cdot5\cdot\left(-\dfrac12\right)$.',
+  'Minus razy minus to plus: $c^2=9+25+15$.',
+  'Liczymy: $c^2=49$. Pytają o kwadrat, więc nie wyciągamy pierwiastka.',
+]
+answer = '$49$'
 
 [[exercises]]
 title = "Cosinus największego kąta"
@@ -66,6 +88,17 @@ answer = "$-\\frac{1}{2}$"
 steps = ["Naprzeciw leży 7.", "$(9+25-49)/30=-1/2$."]
 trap = false
 
+[exercises.example]
+task = 'Trójkąt ma boki $4$, $5$ i $6$. Oblicz cosinus największego kąta.'
+steps = [
+  'Największy kąt leży naprzeciw najdłuższego boku, czyli naprzeciw $6$. Dlatego $c=6$.',
+  'Twierdzenie cosinusów: $6^2=4^2+5^2-2\cdot4\cdot5\cdot\cos\gamma$.',
+  'Liczymy: $36=16+25-40\cos\gamma$, czyli $36=41-40\cos\gamma$.',
+  'Przenosimy cosinus na lewo, a $36$ na prawo: $40\cos\gamma=41-36=5$.',
+  'Dzielimy przez $40$: $\cos\gamma=\dfrac{5}{40}=\dfrac18$.',
+]
+answer = '$\dfrac18$'
+
 [[exercises]]
 title = "Trójkąt równoboczny"
 content = 'Trójkąt ma wszystkie boki długości 7. Oblicz cosinus jednego z jego kątów.'
@@ -74,6 +107,17 @@ answer = "$\\frac{1}{2}$"
 steps = ["Podstawiam trzy siódemki.", "$49/98=1/2$."]
 trap = false
 
+[exercises.example]
+task = 'Trójkąt ma boki $6$, $6$ i $4$. Oblicz cosinus kąta między równymi bokami.'
+steps = [
+  'Kąt między równymi bokami leży naprzeciw trzeciego boku, więc $c=4$.',
+  'Twierdzenie cosinusów: $4^2=6^2+6^2-2\cdot6\cdot6\cdot\cos\gamma$.',
+  'Liczymy: $16=72-72\cos\gamma$.',
+  'Przenosimy: $72\cos\gamma=72-16=56$.',
+  'Dzielimy i skracamy przez $8$: $\cos\gamma=\dfrac{56}{72}=\dfrac79$.',
+]
+answer = '$\dfrac79$'
+
 [[exercises]]
 title = "Ujemny cosinus"
 content = 'Trójkąt ma boki 2 i 3, a cosinus kąta między nimi wynosi $-\frac14$. Oblicz trzeci bok.'
@@ -81,3 +125,14 @@ kind = "liczba"
 answer = "$4$"
 steps = ["Mam $4+9+3=16$ dla kwadratu.", "Pierwiastkuję. Bok ma długość 4."]
 trap = true
+
+[exercises.example]
+task = 'Trójkąt ma boki $2$ i $4$, a cosinus kąta między nimi wynosi $-\dfrac{5}{16}$. Oblicz trzeci bok.'
+steps = [
+  'Twierdzenie cosinusów: $c^2=2^2+4^2-2\cdot2\cdot4\cdot\left(-\dfrac{5}{16}\right)$.',
+  'Liczymy kwadraty: $4+16=20$.',
+  'Liczymy ostatnią część: $2\cdot2\cdot4=16$, a $16\cdot\dfrac{5}{16}=5$. Minus razy minus daje plus.',
+  '$c^2=20+5=25$.',
+  'Bok jest dodatni, więc $c=5$.',
+]
+answer = '$5$'

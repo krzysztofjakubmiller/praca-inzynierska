@@ -49,6 +49,16 @@ answer = "$-3$"
 steps = ["$\\Delta=9$.", "$S=-9/3=-3$."]
 trap = false
 
+[exercises.example]
+task = 'Równanie $2x^2+10x+8=0$ ma dwa rozwiązania. Oblicz ich sumę.'
+steps = [
+  "Wzór Viète'a na sumę: $x_1+x_2=-\\dfrac ba$. Rozwiązań nie trzeba liczyć.",
+  'Odczytujemy $a=2$, $b=10$, $c=8$.',
+  'Wzór działa, gdy rozwiązania istnieją. Sprawdzamy deltę: $\Delta=100-64=36$, a to więcej niż $0$.',
+  'Wstawiamy: $-\dfrac{10}{2}=-5$.',
+]
+answer = '$-5$'
+
 [[exercises]]
 title = "Iloczyn rozwiązań"
 content = 'Równanie $2x^2-x-3=0$ ma dwa rozwiązania. Oblicz ich iloczyn.'
@@ -56,6 +66,16 @@ kind = "liczba"
 answer = "$-\\frac{3}{2}$"
 steps = ["$\\Delta=25$.", "$P=-3/2$."]
 trap = false
+
+[exercises.example]
+task = 'Równanie $3x^2-2x-5=0$ ma dwa rozwiązania. Oblicz ich iloczyn.'
+steps = [
+  "Wzór Viète'a na iloczyn: $x_1\\cdot x_2=\\dfrac ca$.",
+  'Odczytujemy razem ze znakami: $a=3$, $b=-2$, $c=-5$.',
+  'Sprawdzamy deltę: $\Delta=(-2)^2-4\cdot3\cdot(-5)=4+60=64$, więc rozwiązania są dwa.',
+  'Wstawiamy: $\dfrac{-5}{3}=-\dfrac53$.',
+]
+answer = '$-\dfrac53$'
 
 [[exercises]]
 title = "Kwadrat różnicy rozwiązań"
@@ -65,6 +85,17 @@ answer = "$9$"
 steps = ["$\\Delta=9$, $S=7$, $P=10$.", "$49-40=9$."]
 trap = false
 
+[exercises.example]
+task = 'Równanie $x^2-9x+14=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $(x_1-x_2)^2$.'
+steps = [
+  "Ze wzorów Viète'a: suma $S=-\\dfrac{-9}{1}=9$, a iloczyn $P=\\dfrac{14}{1}=14$. Delta to $81-56=25$, więc rozwiązania są dwa.",
+  'Chcemy zapisać $(x_1-x_2)^2$ za pomocą sumy i iloczynu. Rozpisujemy: $x_1^2-2x_1x_2+x_2^2$.',
+  'Kwadrat sumy to $S^2=x_1^2+2x_1x_2+x_2^2$. Różni się tylko środkiem: ma $+2x_1x_2$ zamiast $-2x_1x_2$.',
+  'Trzeba więc od $S^2$ odjąć $4x_1x_2$: $(x_1-x_2)^2=S^2-4P$.',
+  'Wstawiamy: $9^2-4\cdot14=81-56=25$.',
+]
+answer = '$25$'
+
 [[exercises]]
 title = "Suma odwrotności"
 content = 'Równanie $x^2-6x+8=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $\frac1{x_1}+\frac1{x_2}$.'
@@ -73,6 +104,16 @@ answer = "$\\frac{3}{4}$"
 steps = ["$\\Delta=4$, $P=8$ jest niezerowe.", "$S/P=6/8=3/4$."]
 trap = false
 
+[exercises.example]
+task = 'Równanie $x^2-8x+12=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $\dfrac1{x_1}+\dfrac1{x_2}$.'
+steps = [
+  "Ze wzorów Viète'a: suma $S=8$, a iloczyn $P=12$. Delta to $64-48=16$, więc rozwiązania są dwa. Żadne nie jest zerem, bo iloczyn nie jest zerem.",
+  'Sprowadzamy ułamki do wspólnego mianownika $x_1x_2$: $\dfrac{x_2}{x_1x_2}+\dfrac{x_1}{x_1x_2}=\dfrac{x_1+x_2}{x_1x_2}$.',
+  'Na górze jest suma, a na dole iloczyn: $\dfrac SP$.',
+  'Wstawiamy i skracamy przez $4$: $\dfrac{8}{12}=\dfrac23$.',
+]
+answer = '$\dfrac23$'
+
 [[exercises]]
 title = "Dwa dodatnie rozwiązania"
 content = 'Liczba $m$ jest całkowita i $-6\le m\le6$. Dla ilu takich $m$ równanie $x^2-mx+4=0$ ma dwa różne rozwiązania i oba są dodatnie?'
@@ -80,3 +121,14 @@ kind = "liczba"
 answer = "$2$"
 steps = ["Potrzebuję $m^2>16$ i $m>0$, bo iloczyn już jest dodatni.", "Zostają 5 i 6."]
 trap = true
+
+[exercises.example]
+task = 'Liczba $m$ jest całkowita i $-9\le m\le9$. Dla ilu takich $m$ równanie $x^2-mx+9=0$ ma dwa różne rozwiązania i oba są dodatnie?'
+steps = [
+  'Potrzebne są trzy warunki: $\Delta>0$ (dwa różne rozwiązania), iloczyn dodatni (takie same znaki) i suma dodatnia (oba dodatnie, a nie oba ujemne).',
+  'Iloczyn: $\dfrac ca=9$. Jest dodatni zawsze.',
+  'Suma: $-\dfrac ba=-\dfrac{-m}{1}=m$. Ma być dodatnia, więc $m>0$.',
+  'Delta: $\Delta=(-m)^2-4\cdot1\cdot9=m^2-36$. Ma być $m^2>36$, więc $m>6$ lub $m<-6$.',
+  'Razem z $m>0$ zostaje $m>6$. Do $9$ są to liczby $7$, $8$ i $9$, czyli trzy.',
+]
+answer = '$3$'

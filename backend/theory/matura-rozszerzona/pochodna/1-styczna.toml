@@ -50,6 +50,17 @@ answer = "$1$"
 steps = ["Mam $2x-5$.", "$6-5=1$."]
 trap = false
 
+[exercises.example]
+task = "Funkcja ma wzór $f(x)=x^2-3x$. Oblicz $f'(4)$."
+steps = [
+  "$f'(4)$ to pochodna policzona dla $x=4$. Najpierw szukamy wzoru pochodnej.",
+  'Pochodna $x^2$ to $2x$: wykładnik schodzi przed $x$, a sam maleje o $1$.',
+  'Pochodna $-3x$ to $-3$.',
+  "Razem: $f'(x)=2x-3$.",
+  'Wstawiamy $x=4$: $2\cdot4-3=5$.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Współczynnik kierunkowy stycznej"
 content = 'Rysuję styczną do wykresu $y=x^3$ w punkcie, w którym $x=-2$. Oblicz jej współczynnik kierunkowy.'
@@ -57,6 +68,16 @@ kind = "liczba"
 answer = "$12$"
 steps = ["Pochodna to $3x^2$.", "$3\\cdot4=12$."]
 trap = false
+
+[exercises.example]
+task = 'Rysujemy styczną do wykresu $y=x^4$ w punkcie, w którym $x=-1$. Oblicz jej współczynnik kierunkowy.'
+steps = [
+  'Współczynnik kierunkowy stycznej to wartość pochodnej w tym punkcie.',
+  'Pochodna $x^4$: czwórka schodzi na początek, a wykładnik maleje o $1$. Wychodzi $4x^3$.',
+  'Wstawiamy $x=-1$: $4\cdot(-1)^3$.',
+  '$(-1)^3=-1$, więc wynik to $4\cdot(-1)=-4$.',
+]
+answer = '$-4$'
 
 [[exercises]]
 title = "Styczna pozioma"
@@ -66,6 +87,16 @@ answer = "$3$"
 steps = ["Zeruję $4x-12$.", "Dzielę 12 przez 4 i mam 3."]
 trap = false
 
+[exercises.example]
+task = 'Dla jakiego $x$ styczna do wykresu $y=3x^2-24x$ jest pozioma?'
+steps = [
+  'Prosta pozioma ma współczynnik kierunkowy $0$.',
+  'Współczynnik stycznej to pochodna, więc pochodna ma być równa $0$.',
+  'Pochodna: $6x-24$.',
+  'Rozwiązujemy $6x-24=0$: $6x=24$, więc $x=4$.',
+]
+answer = '$4$'
+
 [[exercises]]
 title = "Pochodna pierwiastka"
 content = "Funkcja ma wzór $f(x)=\\sqrt{x}$. Oblicz $f'(16)$."
@@ -74,6 +105,16 @@ answer = "$\\frac{1}{8}$"
 steps = ["Wstawiam do $1/(2\\sqrt{x})$.", "Mam $1/(2\\cdot4)=1/8$."]
 trap = false
 
+[exercises.example]
+task = "Funkcja ma wzór $f(x)=\\sqrt x$. Oblicz $f'(25)$."
+steps = [
+  "Pochodna pierwiastka: $f'(x)=\\dfrac{1}{2\\sqrt x}$.",
+  'Wstawiamy $x=25$: $\dfrac{1}{2\sqrt{25}}$.',
+  '$\sqrt{25}=5$, więc na dole jest $2\cdot5=10$.',
+  'Wychodzi $\dfrac{1}{10}$.',
+]
+answer = '$\dfrac{1}{10}$'
+
 [[exercises]]
 title = "Równanie stycznej"
 content = 'Styczna do wykresu $y=x^2$ w punkcie, w którym $x=3$, ma wzór $y=ax+b$. Oblicz $b$.'
@@ -81,3 +122,13 @@ kind = "liczba"
 answer = "$-9$"
 steps = ["Punkt to $(3,9)$, nachylenie wynosi 6.", "$9=18+b$, więc $b=-9$."]
 trap = true
+
+[exercises.example]
+task = 'Styczna do wykresu $y=x^2$ w punkcie, w którym $x=4$, ma wzór $y=ax+b$. Oblicz $b$.'
+steps = [
+  'Najpierw druga współrzędna punktu styczności: $y=4^2=16$. Punkt to $(4,16)$.',
+  'Współczynnik $a$ to pochodna w tym punkcie. Pochodna to $2x$, więc $a=2\cdot4=8$.',
+  'Styczna ma wzór $y=8x+b$ i przechodzi przez $(4,16)$. Wstawiamy $x=4$ i $y=16$: $16=8\cdot4+b$.',
+  'Liczymy: $16=32+b$, więc $b=16-32=-16$.',
+]
+answer = '$-16$'

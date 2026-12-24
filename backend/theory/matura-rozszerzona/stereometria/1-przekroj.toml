@@ -50,6 +50,16 @@ answer = "$36$"
 steps = ["Podstawa ma 10.", "Dwa ramiona mają razem 26. Mam 36."]
 trap = false
 
+[exercises.example]
+task = 'Stożek ma promień podstawy $6$ i tworzącą $10$. Oblicz obwód jego przekroju osiowego.'
+steps = [
+  'Przekrój osiowy to przecięcie stożka pionowo przez czubek i środek podstawy. Wychodzi trójkąt równoramienny.',
+  'Podstawa trójkąta to średnica koła: $2\cdot6=12$.',
+  'Ramiona to dwie tworzące, każda po $10$.',
+  'Obwód: $12+10+10=32$.',
+]
+answer = '$32$'
+
 [[exercises]]
 title = "Wysokość z tworzącej"
 content = 'Stożek ma średnicę podstawy 16 i tworzącą 17. Oblicz jego wysokość.'
@@ -57,6 +67,17 @@ kind = "liczba"
 answer = "$15$"
 steps = ["Biorę połowę średnicy, czyli 8.", "$\\sqrt{289-64}=15$."]
 trap = false
+
+[exercises.example]
+task = 'Stożek ma średnicę podstawy $10$ i tworzącą $13$. Oblicz jego wysokość.'
+steps = [
+  'Wysokość, promień i tworząca tworzą trójkąt prostokątny. Tworząca jest przeciwprostokątną.',
+  'Promień to połowa średnicy: $10:2=5$.',
+  'Twierdzenie Pitagorasa: $5^2+h^2=13^2$.',
+  'Liczymy: $h^2=169-25=144$.',
+  '$h=\sqrt{144}=12$.',
+]
+answer = '$12$'
 
 [[exercises]]
 title = "Sinus połowy kąta rozwarcia"
@@ -66,6 +87,17 @@ answer = "$\\frac{3}{5}$"
 steps = ["Tworząca ma 5.", "Dzielę promień przez 5 i mam $3/5$."]
 trap = false
 
+[exercises.example]
+task = 'Stożek ma promień podstawy $8$ i wysokość $15$. Oblicz sinus połowy kąta rozwarcia.'
+steps = [
+  'Kąt rozwarcia to kąt przy czubku przekroju osiowego. Wysokość dzieli go na dwie równe połowy.',
+  'Powstaje trójkąt prostokątny: przyprostokątne to promień $8$ i wysokość $15$, a przeciwprostokątna to tworząca $l$.',
+  'Liczymy tworzącą: $l^2=8^2+15^2=64+225=289$, więc $l=17$.',
+  'Sinus to bok naprzeciw kąta podzielony przez przeciwprostokątną. Naprzeciw kąta przy czubku leży promień.',
+  'Wychodzi $\dfrac{8}{17}$.',
+]
+answer = '$\dfrac{8}{17}$'
+
 [[exercises]]
 title = "Średnica z pola przekroju"
 content = 'Przekrój osiowy stożka ma pole 60, a wysokość stożka to 10. Oblicz średnicę podstawy.'
@@ -74,6 +106,16 @@ answer = "$12$"
 steps = ["$r=60:10=6$.", "Podwajam i mam 12."]
 trap = false
 
+[exercises.example]
+task = 'Przekrój osiowy stożka ma pole $35$, a wysokość stożka to $7$. Oblicz średnicę podstawy.'
+steps = [
+  'Przekrój osiowy to trójkąt. Jego podstawa to średnica $d$, a wysokość jest taka jak w stożku.',
+  'Pole trójkąta: $\dfrac{d\cdot h}{2}$. Wstawiamy: $\dfrac{d\cdot7}{2}=35$.',
+  'Mnożymy obie strony przez $2$: $7d=70$.',
+  'Dzielimy przez $7$: $d=10$.',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Promień z kąta rozwarcia"
 content = 'Stożek ma kąt rozwarcia 60° i tworzącą 12. Oblicz promień podstawy.'
@@ -81,3 +123,13 @@ kind = "liczba"
 answer = "$6$"
 steps = ["W połówce trójkąta mam 30°.", "$r=12\\sin30°=6$."]
 trap = true
+
+[exercises.example]
+task = 'Stożek ma kąt rozwarcia $60^\circ$ i tworzącą $8$. Oblicz promień podstawy.'
+steps = [
+  'Kąt rozwarcia leży przy czubku stożka. Wysokość dzieli go na dwie połowy: $60^\circ:2=30^\circ$.',
+  'Powstaje trójkąt prostokątny. Przy czubku ma kąt $30^\circ$, a jego przeciwprostokątna to tworząca $8$.',
+  'Promień leży naprzeciw kąta $30^\circ$, więc używamy sinusa: $\sin30^\circ=\dfrac{r}{8}$.',
+  '$\sin30^\circ=\dfrac12$, więc $r=8\cdot\dfrac12=4$.',
+]
+answer = '$4$'

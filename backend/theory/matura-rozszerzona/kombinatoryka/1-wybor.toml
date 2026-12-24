@@ -50,6 +50,16 @@ answer = "$35$"
 steps = ["Mogę wskazać trzy pominięte osoby.", "$7\\cdot6\\cdot5/6=35$."]
 trap = false
 
+[exercises.example]
+task = 'Z 8 osób wybieramy 3. Na ile sposobów można to zrobić? Kolejność nie ma znaczenia.'
+steps = [
+  'Najpierw udajemy, że kolejność ma znaczenie. Pierwszą osobę wybieramy z 8, drugą z 7, trzecią z 6: $8\cdot7\cdot6=336$.',
+  'Każda trójka policzyła się wtedy kilka razy. Trzy osoby można ustawić na $3\cdot2\cdot1=6$ sposobów.',
+  'Kolejność się nie liczy, więc dzielimy: $336:6=56$.',
+  'To samo daje wzór $\displaystyle\binom83=56$.',
+]
+answer = '$56$'
+
 [[exercises]]
 title = "Napisy z powtarzającymi się literami"
 content = 'Ile różnych napisów mogę ułożyć ze wszystkich liter słowa MAMA?'
@@ -57,6 +67,16 @@ kind = "liczba"
 answer = "$6$"
 steps = ["Zaczynam od $4!$.", "Dzielę przez $2!$ za każdą parę powtórzeń. Mam 6."]
 trap = false
+
+[exercises.example]
+task = 'Ile różnych napisów można ułożyć ze wszystkich liter słowa BANAN?'
+steps = [
+  'Słowo ma 5 liter. Gdyby wszystkie były różne, napisów byłoby $5!=5\cdot4\cdot3\cdot2\cdot1=120$.',
+  'Są jednak dwie litery A. Gdy je zamienimy, napis się nie zmieni, więc dzielimy przez $2!=2$.',
+  'Są też dwie litery N, więc dzielimy jeszcze raz przez $2$.',
+  'Liczymy: $120:2:2=30$.',
+]
+answer = '$30$'
 
 [[exercises]]
 title = "Przekątne wielokąta"
@@ -66,6 +86,16 @@ answer = "$20$"
 steps = ["Łączę pary wierzchołków na 28 sposobów.", "Odejmuję 8 boków. Zostaje 20."]
 trap = false
 
+[exercises.example]
+task = 'Ile przekątnych ma siedmiokąt wypukły?'
+steps = [
+  'Przekątna i bok to odcinki, które łączą dwa wierzchołki.',
+  'Liczymy wszystkie takie odcinki. Pierwszy wierzchołek wybieramy z 7, drugi z 6. Kolejność się nie liczy, więc dzielimy przez 2: $\dfrac{7\cdot6}{2}=21$.',
+  'Wśród nich jest 7 boków, a bok to nie przekątna.',
+  'Odejmujemy: $21-7=14$.',
+]
+answer = '$14$'
+
 [[exercises]]
 title = "Co najmniej jedna z dwóch osób"
 content = 'W grupie jest 6 osób, a wśród nich Ola i Jan. Wybieram trzy osoby tak, żeby była wśród nich Ola, Jan albo oboje. Ile jest takich trójek?'
@@ -74,6 +104,16 @@ answer = "$16$"
 steps = ["Wszystkich jest $\\binom63=20$.", "Odejmuję $\\binom43=4$. Mam 16."]
 trap = false
 
+[exercises.example]
+task = 'W grupie jest 7 osób, a wśród nich Ewa i Adam. Wybieramy trzy osoby tak, żeby była wśród nich Ewa, Adam albo oboje. Ile jest takich trójek?'
+steps = [
+  'Łatwiej policzyć trójki, które nie pasują, i odjąć je od wszystkich.',
+  'Wszystkich trójek jest $\displaystyle\binom73=\frac{7\cdot6\cdot5}{3\cdot2\cdot1}=35$.',
+  'Nie pasują trójki bez Ewy i bez Adama. Wybieramy je z pozostałych 5 osób: $\displaystyle\binom53=\frac{5\cdot4\cdot3}{3\cdot2\cdot1}=10$.',
+  'Zostaje $35-10=25$.',
+]
+answer = '$25$'
+
 [[exercises]]
 title = "Kapitan i zastępca"
 content = 'Z 6 osób wybieram kapitana i jego zastępcę. Na ile sposobów mogę to zrobić?'
@@ -81,3 +121,13 @@ kind = "liczba"
 answer = "$30$"
 steps = ["Mam 6 możliwości i potem 5.", "Nie dzielę przez dwa. Dostaję 30."]
 trap = true
+
+[exercises.example]
+task = 'Z 8 osób wybieramy pierwsze i drugie miejsce w konkursie. Na ile sposobów można to zrobić?'
+steps = [
+  'Pierwsze miejsce może zająć każda z 8 osób.',
+  'Na drugie zostaje 7 osób.',
+  'Mnożymy: $8\cdot7=56$.',
+  'Tu nie dzielimy przez 2, bo miejsca są różne. Ewa pierwsza i Adam drugi to co innego niż na odwrót.',
+]
+answer = '$56$'

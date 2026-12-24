@@ -50,6 +50,17 @@ answer = "$4$"
 steps = ["$L=3L-8$.", "$2L=8$, więc $L=4$."]
 trap = false
 
+[exercises.example]
+task = 'Każdy następny wyraz ciągu liczymy ze wzoru $a_{n+1}=4a_n-15$. Od jakiej liczby trzeba zacząć, żeby wszystkie wyrazy były takie same?'
+steps = [
+  'Oznaczamy tę liczbę $L$. Skoro wszystkie wyrazy są takie same, to $a_n=L$ i $a_{n+1}=L$.',
+  'Wstawiamy $L$ w oba miejsca wzoru: $L=4L-15$.',
+  'Przenosimy $15$ na lewo, a $L$ na prawo: $15=4L-L$, czyli $15=3L$.',
+  'Dzielimy przez $3$: $L=5$.',
+  'Sprawdzamy: $4\cdot5-15=5$. Następny wyraz to znowu $5$.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Trzeci wyraz"
 content = 'Ciąg zaczyna się od $a_1=2$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=3a_n+2$. Oblicz $a_3$.'
@@ -57,6 +68,15 @@ kind = "liczba"
 answer = "$26$"
 steps = ["Mam $a_2=8$.", "$a_3=24+2=26$."]
 trap = false
+
+[exercises.example]
+task = 'Ciąg zaczyna się od $a_1=3$, a każdy następny wyraz liczymy ze wzoru $a_{n+1}=2a_n+5$. Oblicz $a_3$.'
+steps = [
+  'Wzór mówi: weź poprzedni wyraz, pomnóż przez $2$ i dodaj $5$.',
+  'Z pierwszego liczymy drugi: $a_2=2\cdot3+5=11$.',
+  'Z drugiego liczymy trzeci: $a_3=2\cdot11+5=27$.',
+]
+answer = '$27$'
 
 [[exercises]]
 title = "Piąty wyraz"
@@ -66,6 +86,18 @@ answer = "$37$"
 steps = ["$L=5$, więc $a_n-5=2\\cdot2^{n-1}$.", "$a_5=5+32=37$."]
 trap = false
 
+[exercises.example]
+task = 'Ciąg zaczyna się od $a_1=5$, a każdy następny wyraz liczymy ze wzoru $a_{n+1}=3a_n-4$. Oblicz $a_5$.'
+steps = [
+  'Szukamy liczby $L$, która się nie zmienia: $L=3L-4$, więc $2L=4$ i $L=2$.',
+  'Od każdego wyrazu odejmujemy $L=2$. Pierwszy taki wynik to $a_1-2=5-2=3$.',
+  'Te wyniki tworzą ciąg geometryczny z ilorazem $3$, bo we wzorze mnożymy przez $3$.',
+  'Dlatego $a_n-2=3\cdot3^{n-1}$.',
+  'Wstawiamy $n=5$: $a_5-2=3\cdot3^4=3\cdot81=243$.',
+  'Dodajemy $2$: $a_5=245$.',
+]
+answer = '$245$'
+
 [[exercises]]
 title = "Wzór z ułamkiem"
 content = 'Ciąg zaczyna się od $a_1=9$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=\frac{a_n+1}{2}$. Oblicz $a_4$.'
@@ -74,6 +106,17 @@ answer = "$2$"
 steps = ["Odległość od 1 maleje dwukrotnie na krok.", "$a_4=1+8/8=2$."]
 trap = false
 
+[exercises.example]
+task = 'Ciąg zaczyna się od $a_1=17$, a każdy następny wyraz liczymy ze wzoru $a_{n+1}=\dfrac{a_n+3}{2}$. Oblicz $a_4$.'
+steps = [
+  'Szukamy liczby $L$, która się nie zmienia: $L=\dfrac{L+3}{2}$.',
+  'Mnożymy obie strony przez $2$: $2L=L+3$, więc $L=3$.',
+  'Pierwszy wyraz jest oddalony od $3$ o $17-3=14$.',
+  'We wzorze dzielimy przez $2$, więc ta odległość w każdym kroku maleje dwa razy: $14$, $7$, $\dfrac72$, $\dfrac74$.',
+  'Czwarta odległość to $\dfrac74$, więc $a_4=3+\dfrac74=\dfrac{12}{4}+\dfrac74=\dfrac{19}{4}$.',
+]
+answer = '$\dfrac{19}{4}$'
+
 [[exercises]]
 title = "Dalszy wyraz bez liczenia po kolei"
 content = 'Ciąg zaczyna się od $a_1=3$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=a_n+4$. Oblicz $a_{10}$.'
@@ -81,3 +124,13 @@ kind = "liczba"
 answer = "$39$"
 steps = ["Nie dzielę przez $1-q=0$.", "Dodaję 4 dziewięć razy. $3+36=39$."]
 trap = true
+
+[exercises.example]
+task = 'Ciąg zaczyna się od $a_1=2$, a każdy następny wyraz liczymy ze wzoru $a_{n+1}=a_n+6$. Oblicz $a_{12}$.'
+steps = [
+  'Próbujemy znaleźć liczbę, która się nie zmienia: $L=L+6$, czyli $0=6$. Takiej liczby nie ma.',
+  'To nie szkodzi. W każdym kroku dodajemy tyle samo, więc to zwykły ciąg arytmetyczny z $r=6$.',
+  'Od pierwszego do dwunastego wyrazu jest $12-1=11$ kroków.',
+  'Liczymy: $a_{12}=2+11\cdot6=2+66=68$.',
+]
+answer = '$68$'

@@ -50,6 +50,16 @@ answer = "$2$"
 steps = ["$x^2=3$ lub $x^2=-3$.", "Zostają dwa pierwiastki z pierwszej gałęzi."]
 trap = false
 
+[exercises.example]
+task = 'Ile rozwiązań ma równanie $x^4-25=0$?'
+steps = [
+  'Przenosimy $25$ na prawo: $x^4=25$.',
+  '$x^4=(x^2)^2$, więc $x^2=5$ lub $x^2=-5$.',
+  '$x^2=-5$ nie ma rozwiązań, bo kwadrat nigdy nie jest ujemny.',
+  '$x^2=5$ daje dwa rozwiązania: $x=\sqrt5$ i $x=-\sqrt5$.',
+]
+answer = '$2$'
+
 [[exercises]]
 title = "Wartość bezwzględna w równaniu"
 content = 'Podaj największe rozwiązanie równania $x^2-7\lvert x\rvert+10=0$.'
@@ -57,6 +67,17 @@ kind = "liczba"
 answer = "$5$"
 steps = ["Dla $t=\\lvert x\\rvert$ mam $(t-2)(t-5)=0$.", "Największe $x$ to 5."]
 trap = false
+
+[exercises.example]
+task = 'Podaj największe rozwiązanie równania $x^2-9|x|+18=0$.'
+steps = [
+  '$x^2$ to to samo co $|x|^2$, bo kwadrat i tak usuwa minus.',
+  'Podstawiamy $t=|x|$. Wartość bezwzględna nie jest ujemna, więc $t\ge0$. Mamy $t^2-9t+18=0$.',
+  '$\Delta=81-72=9$, $\sqrt\Delta=3$, więc $t_1=\dfrac{9-3}{2}=3$ i $t_2=\dfrac{9+3}{2}=6$. Obie liczby pasują.',
+  '$|x|=3$ daje $x=3$ lub $x=-3$, a $|x|=6$ daje $x=6$ lub $x=-6$.',
+  'Największa z tych czterech liczb to $6$.',
+]
+answer = '$6$'
 
 [[exercises]]
 title = "Równanie kwadratowe w wartości bezwzględnej"
@@ -66,6 +87,16 @@ answer = "$4$"
 steps = ["$x^2=9$ albo $x^2=1$.", "Każdy przypadek daje dwa wyniki. Razem 4."]
 trap = false
 
+[exercises.example]
+task = 'Ile rozwiązań ma równanie $|x^2-10|=6$?'
+steps = [
+  'Wartość bezwzględna równa $6$ znaczy, że w środku jest $6$ albo $-6$.',
+  'Pierwszy przypadek: $x^2-10=6$, więc $x^2=16$. Stąd $x=4$ lub $x=-4$.',
+  'Drugi przypadek: $x^2-10=-6$, więc $x^2=4$. Stąd $x=2$ lub $x=-2$.',
+  'Razem są $4$ rozwiązania.',
+]
+answer = '$4$'
+
 [[exercises]]
 title = "Dokładnie jedno rozwiązanie"
 content = 'Dla jakiego $m$ równanie $x^2-6x+m=0$ ma dokładnie jedno rozwiązanie?'
@@ -74,6 +105,16 @@ answer = "$9$"
 steps = ["Zeruję $\\Delta=36-4m$.", "$m=9$."]
 trap = false
 
+[exercises.example]
+task = 'Dla jakiego $m$ równanie $x^2-10x+m=0$ ma dokładnie jedno rozwiązanie?'
+steps = [
+  'Równanie kwadratowe ma dokładnie jedno rozwiązanie, gdy $\Delta=0$.',
+  'Liczymy deltę: $a=1$, $b=-10$, $c=m$, więc $\Delta=(-10)^2-4\cdot1\cdot m=100-4m$.',
+  'Przyrównujemy do zera: $100-4m=0$.',
+  'Przenosimy: $100=4m$, więc $m=25$.',
+]
+answer = '$25$'
+
 [[exercises]]
 title = "Miejsca zerowe funkcji czwartego stopnia"
 content = 'Ile miejsc zerowych ma funkcja $f(x)=x^4-4x^2$?'
@@ -81,3 +122,15 @@ kind = "liczba"
 answer = "$3$"
 steps = ["$t(t-4)=0$ dla $t=x^2$.", "Zero liczę raz. Z $-2$ i 2 mam razem trzy liczby."]
 trap = true
+
+[exercises.example]
+task = 'Ile miejsc zerowych ma funkcja $f(x)=x^4-16x^2$?'
+steps = [
+  'Miejsca zerowe to rozwiązania równania $x^4-16x^2=0$.',
+  'W obu wyrazach jest $x^2$, więc wyciągamy je przed nawias: $x^2(x^2-16)=0$.',
+  'Iloczyn jest zerem, gdy jeden z czynników jest zerem: $x^2=0$ lub $x^2-16=0$.',
+  '$x^2=0$ daje jedno miejsce zerowe: $x=0$.',
+  '$x^2=16$ daje dwa: $x=4$ i $x=-4$.',
+  'Razem są $3$.',
+]
+answer = '$3$'

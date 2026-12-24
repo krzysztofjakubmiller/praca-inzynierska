@@ -50,6 +50,15 @@ answer = "$\\frac{1}{3}$"
 steps = ["Zostają 2, 4, 6.", "Pasuje jeden z trzech wyników."]
 trap = false
 
+[exercises.example]
+task = 'Rzucamy kostką i wiemy, że wypadła liczba nieparzysta. Jakie jest prawdopodobieństwo, że to piątka?'
+steps = [
+  'Informacja „wypadła nieparzysta” wyrzuca część wyników. Zostają tylko $1$, $3$ i $5$.',
+  'Wszystkich możliwości jest teraz $3$, a nie $6$.',
+  'Piątka to jedna z nich, więc prawdopodobieństwo to $\dfrac13$.',
+]
+answer = '$\dfrac13$'
+
 [[exercises]]
 title = "Ze wzoru"
 content = 'Wiadomo, że $P(B)=0{,}6$ i $P(A\cap B)=0{,}15$. Oblicz $P(A\mid B)$.'
@@ -57,6 +66,16 @@ kind = "liczba"
 answer = "$\\frac{1}{4}$"
 steps = ["Dzielę przez $0{,}6$.", "$15/60=1/4$."]
 trap = false
+
+[exercises.example]
+task = 'Wiadomo, że $P(B)=0{,}8$ i $P(A\cap B)=0{,}2$. Oblicz $P(A\mid B)$.'
+steps = [
+  '$P(A\mid B)$ czytamy: prawdopodobieństwo $A$, gdy wiemy, że zaszło $B$.',
+  'Wzór: $P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}$. Na dole jest to, co wiemy na pewno.',
+  'Wstawiamy: $\dfrac{0{,}2}{0{,}8}$.',
+  'Mnożymy górę i dół przez $10$: $\dfrac28=\dfrac14$.',
+]
+answer = '$\dfrac14$'
 
 [[exercises]]
 title = "Zdarzenia niezależne"
@@ -66,6 +85,16 @@ answer = "$\\frac{1}{5}$"
 steps = ["Mnożę prawdopodobieństwa.", "$\\frac12\\cdot\\frac25=\\frac15$."]
 trap = false
 
+[exercises.example]
+task = 'Zdarzenia $A$ i $B$ są niezależne. $P(A)=\dfrac34$, a $P(B)=\dfrac29$. Jakie jest prawdopodobieństwo, że zajdą oba?'
+steps = [
+  'Niezależne znaczy, że jedno zdarzenie nie wpływa na drugie.',
+  'Wtedy prawdopodobieństwa mnożymy: $P(A\cap B)=P(A)\cdot P(B)$.',
+  'Wstawiamy: $\dfrac34\cdot\dfrac29=\dfrac{6}{36}$.',
+  'Skracamy przez $6$: $\dfrac16$.',
+]
+answer = '$\dfrac16$'
+
 [[exercises]]
 title = "Dwie kostki i znana suma"
 content = 'Rzucam dwiema kostkami i wiem, że suma oczek to 5. Jakie jest prawdopodobieństwo, że na pierwszej kostce jest 1?'
@@ -74,6 +103,16 @@ answer = "$\\frac{1}{4}$"
 steps = ["Pierwsza może pokazać 1, 2, 3 albo 4. Druga jest wtedy ustalona.", "Pasuje jedna para z czterech."]
 trap = false
 
+[exercises.example]
+task = 'Rzucamy dwiema kostkami i wiemy, że suma oczek to $4$. Jakie jest prawdopodobieństwo, że na pierwszej kostce jest $3$?'
+steps = [
+  'Wypisujemy tylko te wyniki, w których suma to $4$. Pierwsza liczba to pierwsza kostka: $(1,3)$, $(2,2)$, $(3,1)$.',
+  'Wszystkich możliwości jest więc $3$.',
+  '$3$ na pierwszej kostce jest tylko w parze $(3,1)$. Pasuje jedna.',
+  'Prawdopodobieństwo to $\dfrac13$.',
+]
+answer = '$\dfrac13$'
+
 [[exercises]]
 title = "Dane z grupy osób"
 content = 'W grupie jest 30 osób. Pływa 12 osób, biega 10 osób, a 6 osób robi jedno i drugie. Losuję jedną osobę z tych, które pływają. Jakie jest prawdopodobieństwo, że ta osoba też biega?'
@@ -81,3 +120,13 @@ kind = "liczba"
 answer = "$\\frac{1}{2}$"
 steps = ["Biorę 12 pływających, choć biega 10.", "Dzielę $6:12=1/2$."]
 trap = true
+
+[exercises.example]
+task = 'W grupie jest 25 osób. Czyta 15 osób, rysuje 8 osób, a 6 osób robi jedno i drugie. Losujemy jedną osobę z tych, które czytają. Jakie jest prawdopodobieństwo, że ta osoba też rysuje?'
+steps = [
+  'Losujemy tylko z osób, które czytają. Jest ich 15 i to jest liczba na dole ułamka, a nie 25.',
+  'Wśród nich szukamy tych, które też rysują. To osoby, które robią jedno i drugie: 6.',
+  'Zapisujemy ułamek: $\dfrac{6}{15}$.',
+  'Skracamy przez $3$: $\dfrac25$.',
+]
+answer = '$\dfrac25$'
