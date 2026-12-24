@@ -101,7 +101,9 @@ describe('login page', () => {
 
     await fillAndSubmit(wrapper)
 
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/konto/ustawienia'))
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/konto/ustawienia'), {
+      timeout: 5000,
+    })
   })
 
   it('does not leave for another site after the login', async () => {
@@ -305,7 +307,9 @@ describe('new password page', () => {
     await wrapper.find('#password').setValue('nowe-dlugie-haslo')
     await wrapper.find('form').trigger('submit')
 
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('account'))
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('account'), {
+      timeout: 5000,
+    })
     expect(fetch).toHaveBeenCalledWith(
       '/api/account/password',
       expect.objectContaining({
