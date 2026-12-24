@@ -9,7 +9,7 @@ short = "Cel"
 type = "lista"
 items = [
   '„Dzieli się przez $3$”: wyciągamy $3$ przed nawias, bo $3\cdot(\ldots)$ zawsze dzieli się przez $3$. Np. $3n+6={3(n+2)}$.',
-  '„Daje resztę $2$ z dzielenia przez $3$”: ma wyjść $3\cdot(\ldots)+2$. Np. $3n+5=3n+3+2={3(n+1)}+2$.',
+  '„Daje resztę $2$ z dzielenia przez $3$”: ma wyjść $3\cdot(\ldots)+2$. Np. $3n+5=3n+5-2+2=3n+3+2={3(n+1)}+2$.',
   '„Większe lub równe”: przenosimy wszystko na lewo i robimy kwadrat, bo kwadrat nigdy nie jest ujemny. Np. ${(a-3)^2}\ge0$.',
 ]
 
@@ -56,6 +56,7 @@ type = "kroki"
 steps = [
   'Zapisujemy liczby z zadania literami.',
   'Opuszczamy nawiasy i dodajemy to, co podobne: $n^2$ do $n^2$, $n$ do $n$, liczby do liczb.',
+  'Gdy pytają o resztę, np. $5$: odejmujemy $5$ i od razu dodajemy $5$ na końcu. Łączymy liczby przed ostatnią piątką, a ona zostaje jako reszta.',
   'Wyciągamy przed nawias liczbę, o którą pytają.',
   'Piszemy zdanie na koniec, np. „Liczba w nawiasie jest całkowita, więc całość dzieli się przez $3$. Co należało wykazać”.',
 ]
@@ -70,7 +71,7 @@ items = [
   'Sprawdzenie dla $n=1$, $n=2$ i $n=3$ to nie dowód, bo liczb jest nieskończenie wiele.',
   'Dwie różne liczby nieparzyste to $2k+1$ i $2m+1$. Przy tej samej literze byłaby to ta sama liczba.',
   '${(n+2)^2}$ to nie $n^2+4$. Dobrze: $n^2+4n+4$.',
-  'Reszta nie może być ujemna. Zamiast $6k-1$ piszemy $6k-6+5={6(k-1)}+5$, więc reszta to $5$.',
+  'Reszta nie może być ujemna, więc przy dzieleniu $6k-1$ przez $6$ to nie jest $-1$. Odejmujemy i dodajemy $5$: $6k-1-5+5=6k-6+5={6(k-1)}+5$. Reszta to $5$.',
   'Bez zdania na końcu dowód jest niedokończony.',
 ]
 
@@ -138,21 +139,21 @@ answer = '$3(n+1)$, co należało wykazać'
 
 [[exercises]]
 title = "Reszta z dzielenia"
-content = 'Wykaż, że dla każdej liczby całkowitej $k$ liczba $25k^2+10k-2$ daje resztę $3$ z dzielenia przez $5$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $5$.'
+content = 'Wykaż, że dla każdej liczby całkowitej $k$ liczba ${25k^2+10k-2}$ daje resztę $3$ z dzielenia przez $5$. Zapisz dowód w zeszycie. Potem wpisz to, co zostało w nawiasie po wyciągnięciu $5$.'
 kind = "wyrazenie"
 answer = '$5k^2+2k-1$'
 steps = [
-  'Reszta ma wynosić $3$, więc zamiast $-2$ piszemy $-5+3$.',
-  '$25k^2+10k-2=25k^2+10k-5+3$',
+  'Reszta ma wynosić $3$, więc odejmujemy $3$ i od razu dodajemy $3$ na końcu: ${25k^2+10k-2-3+3}$.',
+  'Łączymy liczby przed ostatnią trójką: $-2-3=-5$. Mamy ${25k^2+10k-5+3}$.',
   'Wyciągamy $5$ z trzech pierwszych wyrazów: ${5(5k^2+2k-1)}+3$.',
   'Liczba $5k^2+2k-1$ jest całkowita, więc reszta z dzielenia przez $5$ to $3$. Co należało wykazać.',
 ]
 
 [exercises.example]
-task = 'Wykaż, że dla każdej liczby całkowitej $k$ liczba $36k^2+12k-1$ daje resztę $5$ z dzielenia przez $6$.'
+task = 'Wykaż, że dla każdej liczby całkowitej $k$ liczba ${36k^2+12k-1}$ daje resztę $5$ z dzielenia przez $6$.'
 steps = [
-  'Reszta ma wynosić $5$, więc zamiast $-1$ piszemy $-6+5$. To ta sama liczba.',
-  '$36k^2+12k-1=36k^2+12k-6+5$',
+  'Reszta ma wynosić $5$. Odejmujemy $5$ i od razu dodajemy $5$ na końcu: ${36k^2+12k-1-5+5}$. Liczba się nie zmienia, bo $-5+5=0$.',
+  'Łączymy liczby przed ostatnią piątką: $-1-5=-6$. Piątki na końcu nie ruszamy, bo to nasza reszta. Mamy ${36k^2+12k-6+5}$.',
   'Wyciągamy $6$ z trzech pierwszych wyrazów: ${6(6k^2+2k-1)}+5$.',
   'Liczba $6k^2+2k-1$ jest całkowita, więc reszta z dzielenia przez $6$ to $5$.',
 ]
@@ -166,7 +167,9 @@ answer = '$n^2+4n+4$'
 steps = [
   'Ze wzoru: ${(n+1)^2}=n^2+2n+1$, ${(n+2)^2}=n^2+4n+4$, ${(n+3)^2}=n^2+6n+9$.',
   'Dodajemy: $3n^2+12n+14$.',
-  'Reszta ma wynosić $2$, więc $14$ rozbijamy na $12+2$: $3n^2+12n+12+2={3(n^2+4n+4)}+2$.',
+  'Reszta ma wynosić $2$, więc odejmujemy $2$ i od razu dodajemy $2$ na końcu: ${3n^2+12n+14-2+2}$.',
+  'Łączymy liczby przed ostatnią dwójką: $14-2=12$. Mamy ${3n^2+12n+12+2}$.',
+  'Wyciągamy $3$ z trzech pierwszych wyrazów: ${3(n^2+4n+4)}+2$.',
   'Liczba $n^2+4n+4$ jest całkowita, więc reszta z dzielenia przez $3$ to $2$. Co należało wykazać.',
 ]
 
@@ -175,7 +178,9 @@ task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba ${(n+2)^2}+{(n+3)^
 steps = [
   'Każdy nawias liczymy ze wzoru ${(a+b)^2}=a^2+2ab+b^2$: ${(n+2)^2}=n^2+4n+4$, ${(n+3)^2}=n^2+6n+9$, ${(n+4)^2}=n^2+8n+16$.',
   'Dodajemy: $n^2$ są trzy, $4n+6n+8n=18n$, $4+9+16=29$. Mamy $3n^2+18n+29$.',
-  'Reszta ma wynosić $2$, więc $29$ rozbijamy na $27+2$: $3n^2+18n+27+2={3(n^2+6n+9)}+2$.',
+  'Reszta ma wynosić $2$. Odejmujemy $2$ i od razu dodajemy $2$ na końcu: ${3n^2+18n+29-2+2}$.',
+  'Łączymy liczby przed ostatnią dwójką: $29-2=27$. Dwójki na końcu nie ruszamy, bo to nasza reszta. Mamy ${3n^2+18n+27+2}$.',
+  'Wyciągamy $3$ z trzech pierwszych wyrazów: ${3(n^2+6n+9)}+2$.',
   'Liczba $n^2+6n+9$ jest całkowita, więc reszta z dzielenia przez $3$ to $2$.',
 ]
 answer = '$3(n^2+6n+9)+2$, co należało wykazać'
@@ -394,7 +399,7 @@ kind = "liczba"
 answer = '$21$'
 steps = [
   'Rozbijamy potęgi: $4^{n+1}=4^n\cdot4$ i $4^{n+2}=4^n\cdot16$.',
-  'Wyciągamy $4^n$ przed nawias: $4^{n(1+4+16)}=4^n\cdot21$.',
+  'Wyciągamy $4^n$ przed nawias: $4^n{(1+4+16)}=4^n\cdot21$.',
   '$21=7\cdot3$, więc mamy $7\cdot3\cdot4^n$.',
   'Liczba $3\cdot4^n$ jest całkowita, więc całość dzieli się przez $7$. Co należało wykazać.',
 ]
@@ -403,7 +408,7 @@ steps = [
 task = 'Wykaż, że dla każdej liczby całkowitej $n\ge0$ liczba $9^n+9^{n+1}+9^{n+2}$ dzieli się przez $13$.'
 steps = [
   'Rozbijamy potęgi: $9^{n+1}=9^n\cdot9$ i $9^{n+2}=9^n\cdot9^2=9^n\cdot81$.',
-  'Wyciągamy $9^n$ przed nawias. Z pierwszej potęgi zostaje $1$: $9^{n(1+9+81)}=9^n\cdot91$.',
+  'Wyciągamy $9^n$ przed nawias. Z pierwszej potęgi zostaje $1$: $9^n{(1+9+81)}=9^n\cdot91$.',
   '$91=13\cdot7$, więc mamy $13\cdot7\cdot9^n$.',
   'Liczba $7\cdot9^n$ jest całkowita, więc całość dzieli się przez $13$.',
 ]
