@@ -721,8 +721,9 @@ def typed_latex(text: str) -> str:
     shown = latex(
         parse_unevaluated(plain_text(text), TYPED_NAMES, TYPED_TRANSFORMATIONS), order="none"
     )
-    # Bez wyliczania 1/3 to 1 razy 1/3 i SymPy drukuje "1 \cdot \frac{1}{3}".
-    shown = re.sub(r"(?<![\d.])1 \\cdot (?=\\frac\{1\})", "", shown)
+    # Bez wyliczania 1/3 to 1 razy 1/3 i SymPy drukuje "1 \cdot \frac{1}{3}", a przy potędze albo
+    # pierwiastku w mianowniku "1 \frac{1}{2 \sqrt{3}}", co wygląda jak liczba mieszana.
+    shown = re.sub(r"(?<![\d.])1 (?:\\cdot )?(?=\\frac\{1\})", "", shown)
     return re.sub(r"(?<=\d)\.(?=\d)", "{,}", with_mixed_numbers(shown, text))
 
 

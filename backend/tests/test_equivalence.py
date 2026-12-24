@@ -208,6 +208,8 @@ def test_expected_problem_names_the_result():
         ("3^2", "liczba", "3^{2}"),
         ("22/48", "liczba", "\\frac{22}{48}"),
         ("1/2+1/3", "liczba", "\\frac{1}{2} + \\frac{1}{3}"),
+        (r"\frac{1}{2\sqrt{3}}", "liczba", r"\frac{1}{2 \sqrt{3}}"),
+        (r"2+\frac{1}{4^{3}}", "liczba", r"2 + \frac{1}{4^{3}}"),
         ("21*(1/3)", "liczba", "21 \\cdot \\frac{1}{3}"),
         ("2(3+1)", "liczba", "2 \\left(3 + 1\\right)"),
         ("x√2", "wyrazenie", "x \\sqrt{2}"),
