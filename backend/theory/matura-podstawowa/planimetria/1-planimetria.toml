@@ -64,6 +64,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Trzeci kąt trójkąta"
 content = 'Dwa kąty trójkąta mają $48^\circ$ i $67^\circ$. Ile stopni ma trzeci kąt?'
 kind = "liczba"
 answer = '$65$'
@@ -72,6 +73,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Druga przyprostokątna"
 content = 'W trójkącie prostokątnym przeciwprostokątna ma długość $13$, a jedna przyprostokątna $5$. Oblicz długość drugiej przyprostokątnej.'
 kind = "liczba"
 answer = '$12$'
@@ -82,6 +84,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Pole trójkąta równobocznego"
 content = 'Oblicz pole trójkąta równobocznego o boku $6$.'
 kind = "liczba"
 answer = '$9\sqrt3$'
@@ -91,6 +94,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kąt środkowy i wpisany"
 content = 'Kąt środkowy i kąt wpisany są oparte na tym samym łuku. Kąt środkowy ma $110^\circ$. Ile stopni ma kąt wpisany?'
 kind = "liczba"
 answer = '$55$'
@@ -100,6 +104,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Bok rombu z przekątnych"
 content = 'Romb ma przekątne $6$ i $8$. Oblicz długość jego boku.'
 kind = "liczba"
 answer = '$5$'

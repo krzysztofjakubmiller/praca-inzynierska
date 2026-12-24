@@ -61,24 +61,28 @@ items = [
 ]
 
 [[exercises]]
+title = "Wierzchołek z miejsc zerowych"
 content = 'Funkcja kwadratowa ma miejsca zerowe $-2$ i $8$. Ile wynosi pierwsza współrzędna wierzchołka jej wykresu?'
 kind = "liczba"
 answer = '$3$'
 steps = ['Wierzchołek leży w połowie: $\dfrac{-2+8}{2}=3$.']
 
 [[exercises]]
+title = "Drugie miejsce zerowe"
 content = 'Wierzchołek paraboli ma pierwszą współrzędną $-1$. Jedno miejsce zerowe to $4$. Podaj drugie miejsce zerowe.'
 kind = "liczba"
 answer = '$-6$'
 steps = ['Od $-1$ do $4$ jest $5$.', '$-1-5=-6$']
 
 [[exercises]]
+title = "Oś z dwóch równych wartości"
 content = 'Funkcja kwadratowa ma taką samą wartość dla $x=2$ i dla $x=10$. Jej oś symetrii to prosta $x=p$. Ile wynosi $p$?'
 kind = "liczba"
 answer = '$6$'
 steps = ['Równe wartości, więc oś jest w połowie: $\dfrac{2+10}{2}=6$.']
 
 [[exercises]]
+title = "Druga taka sama wartość"
 content = 'Oś symetrii wykresu funkcji kwadratowej $f$ to prosta $x=5$. Wiadomo, że $f(1)=7$. Ile wynosi $f(9)$?'
 kind = "liczba"
 answer = '$7$'
@@ -88,6 +92,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Miejsce zerowe z największej wartości"
 content = 'Funkcja kwadratowa ma największą wartość dla $x=-2$. Jedno jej miejsce zerowe to $3$. Podaj drugie miejsce zerowe.'
 kind = "liczba"
 answer = '$-7$'

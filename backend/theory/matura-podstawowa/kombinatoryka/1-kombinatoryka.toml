@@ -50,6 +50,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Liczby dwucyfrowe"
 content = 'Ile jest liczb dwucyfrowych?'
 kind = "liczba"
 answer = '$90$'
@@ -60,6 +61,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Parzyste liczby trzycyfrowe"
 content = 'Ile jest parzystych liczb trzycyfrowych? Cyfry mogą się powtarzać.'
 kind = "liczba"
 answer = '$450$'
@@ -69,6 +71,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Osoby w kolejce"
 content = 'Na ile sposobów można ustawić $5$ osób w kolejce?'
 kind = "liczba"
 answer = '$120$'
@@ -78,6 +81,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Każdy z każdym"
 content = 'W turnieju gra $6$ drużyn. Każda gra z każdą jeden mecz. Ile będzie wszystkich meczów?'
 kind = "liczba"
 answer = '$15$'
@@ -87,6 +91,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Liczby z nieparzystych cyfr"
 content = 'Ile jest liczb czterocyfrowych, które mają same nieparzyste cyfry? Cyfry mogą się powtarzać.'
 kind = "liczba"
 answer = '$625$'

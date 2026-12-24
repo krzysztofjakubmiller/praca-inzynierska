@@ -63,6 +63,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Prosta równoległa"
 content = 'Prosta jest równoległa do prostej $y=-2x+5$ i przechodzi przez punkt $(1; 4)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=-2x+6$'
@@ -72,6 +73,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Prosta prostopadła"
 content = 'Prosta jest prostopadła do prostej $y=\dfrac12x$ i przechodzi przez punkt $(2; 3)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=-2x+7$'
@@ -82,6 +84,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Odbicie względem osi"
 content = 'Punkt $(-3; 4)$ odbijamy symetrycznie względem osi $x$. Podaj współrzędne nowego punktu.'
 kind = "punkt"
 answer = '$(-3; -4)$'
@@ -90,6 +93,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Punkt przecięcia prostych"
 content = 'W jakim punkcie przecinają się proste $y=3x-1$ i $y=x+5$?'
 kind = "punkt"
 answer = '$(3; 8)$'
@@ -99,6 +103,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Parametr i proste równoległe"
 content = 'Proste $y=(m+1)x+2$ i $y=4x-3$ są równoległe. Oblicz $m$.'
 kind = "wartosci"
 answer = '$m=3$'

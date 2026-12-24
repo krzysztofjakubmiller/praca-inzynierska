@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Średnia trzech liczb"
 content = "Oblicz średnią liczb 7, 8, 12."
 kind = "liczba"
 answer = "$9$"
@@ -50,6 +51,7 @@ steps = ["Suma wynosi 27.", "Dzielę przez 3 i mam 9."]
 trap = false
 
 [[exercises]]
+title = "Suma ze średniej"
 content = 'Średnia pięciu liczb wynosi 14. Ile wynosi suma tych pięciu liczb?'
 kind = "liczba"
 answer = "$70$"
@@ -57,6 +59,7 @@ steps = ["Gdyby każda wynosiła 14, suma byłaby taka sama.", "$5\\cdot14=70$."
 trap = false
 
 [[exercises]]
+title = "Brakująca liczba"
 content = 'Średnia trzech liczb wynosi 8. Dwie z nich to 5 i 9. Jaka jest trzecia liczba?'
 kind = "liczba"
 answer = "$10$"
@@ -64,6 +67,7 @@ steps = ["Potrzebuję $3\\cdot8=24$.", "Odejmuję $24-14=10$."]
 trap = false
 
 [[exercises]]
+title = "Mediana"
 content = 'Oblicz medianę liczb 12, 4, 9, 5.'
 kind = "liczba"
 answer = "$7$"
@@ -71,6 +75,7 @@ steps = ["Porządkuję 4, 5, 9, 12.", "Biorę $(5+9):2=7$."]
 trap = false
 
 [[exercises]]
+title = "Średnia z zerami"
 content = 'Trzy osoby zdobyły po 0 punktów, a czwarta osoba 8 punktów. Oblicz średnią liczbę punktów tych czterech osób.'
 kind = "liczba"
 answer = "$2$"

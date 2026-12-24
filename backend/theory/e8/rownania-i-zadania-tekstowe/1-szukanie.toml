@@ -44,6 +44,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Proste równanie"
 content = 'Rozwiąż równanie $3x+4=25$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$7$"
@@ -51,6 +52,7 @@ steps = ["Odejmuję 4. Mam $3x=21$.", "Dzielę przez 3 i mam 7."]
 trap = false
 
 [[exercises]]
+title = "Litera po obu stronach"
 content = 'Rozwiąż równanie $5x=2x+27$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$9$"
@@ -58,6 +60,7 @@ steps = ["Odejmuję $2x$ po obu stronach.", "$3x=27$, więc $x=9$."]
 trap = false
 
 [[exercises]]
+title = "Cena jednego zeszytu"
 content = 'Kupuję cztery takie same zeszyty i gumkę za 3 zł. Płacę razem 23 zł. Ile złotych kosztuje jeden zeszyt?'
 kind = "liczba"
 answer = "$5$"
@@ -65,6 +68,7 @@ steps = ["$4x+3=23$.", "Na zeszyty zostaje 20 zł, po 5 zł."]
 trap = false
 
 [[exercises]]
+title = "Zadanie o wieku"
 content = 'Za 7 lat będę mieć 21 lat. Ile lat mam teraz?'
 kind = "liczba"
 answer = "$14$"
@@ -72,6 +76,7 @@ steps = ["$x+7=21$.", "$21-7=14$."]
 trap = false
 
 [[exercises]]
+title = "Dwie części jednej całości"
 content = 'Mam dwie wstążki. Dłuższa ma trzy razy tyle centymetrów co krótsza. Razem mają 32 cm. Ile cm ma dłuższa?'
 kind = "liczba"
 answer = "$24$"

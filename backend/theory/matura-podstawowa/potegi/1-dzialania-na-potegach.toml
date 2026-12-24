@@ -70,6 +70,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wspólna podstawa"
 content = 'Oblicz $\dfrac{3^7\cdot 9}{27^2}$.'
 kind = "liczba"
 answer = '$27$'
@@ -80,6 +81,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Ujemny wykładnik"
 content = 'Oblicz $\left(\dfrac25\right)^{-2}$.'
 kind = "liczba"
 answer = '$\dfrac{25}{4}$'
@@ -89,6 +91,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wykładnik ułamkowy"
 content = 'Oblicz $16^{\frac34}$.'
 kind = "liczba"
 answer = '$8$'
@@ -98,6 +101,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Dodawanie takich samych potęg"
 content = 'Zapisz $2^{30}+2^{30}$ jako jedną potęgę liczby $2$.'
 kind = "liczba"
 answer = '$2^{31}$'
@@ -108,6 +112,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Minus w nawiasie i bez nawiasu"
 content = 'Oblicz $(-3)^2-3^2$.'
 kind = "liczba"
 answer = '$0$'

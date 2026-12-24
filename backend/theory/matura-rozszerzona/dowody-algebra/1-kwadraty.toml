@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Najmniejsza wartość wyrażenia"
 content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2-8x+19$?'
 kind = "liczba"
 answer = "$3$"
@@ -50,6 +51,7 @@ steps = ["Dopisuję 16 do pierwszych dwóch składników.", "Mam $(x-4)^2+3$, wi
 trap = false
 
 [[exercises]]
+title = "Pełny kwadrat w równaniu"
 content = 'Rozwiąż równanie $x^2+10x+25=0$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$-5$"
@@ -57,6 +59,7 @@ steps = ["Mam $(x+5)^2=0$.", "$x+5=0$, więc $x=-5$."]
 trap = false
 
 [[exercises]]
+title = "Nierówność dla każdej liczby"
 content = 'Nierówność $x^2+2x\ge c$ ma być prawdziwa dla każdej liczby $x$. Jaka jest największa taka liczba $c$?'
 kind = "liczba"
 answer = "$-1$"
@@ -64,6 +67,7 @@ steps = ["Piszę $(x+1)^2-1$.", "Przy $x=-1$ osiągam $-1$."]
 trap = false
 
 [[exercises]]
+title = "Suma kwadratów przy stałej sumie"
 content = 'Dwie liczby $x$ i $y$ mają sumę $6$. Jaką najmniejszą wartość może mieć $x^2+y^2$?'
 kind = "liczba"
 answer = "$18$"
@@ -71,6 +75,7 @@ steps = ["$2(x^2+y^2)=(x+y)^2+(x-y)^2\\ge36$.", "Dla $x=y=3$ mam 18."]
 trap = false
 
 [[exercises]]
+title = "Dwa kwadraty z jedną literą"
 content = 'Jaką najmniejszą wartość może mieć wyrażenie $x^2+(x-2)^2$?'
 kind = "liczba"
 answer = "$2$"

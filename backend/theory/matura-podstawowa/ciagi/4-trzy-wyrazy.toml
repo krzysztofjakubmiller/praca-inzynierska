@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Środkowy wyraz arytmetycznego"
 content = 'Ciąg arytmetyczny ma trzy wyrazy: $9$, $x$, $23$. Oblicz $x$.'
 kind = "liczba"
 answer = "$16$"
@@ -49,6 +50,7 @@ steps = ["Dodaję $9+23=32$.", "Połowa to 16."]
 trap = false
 
 [[exercises]]
+title = "Pierwszy wyraz arytmetycznego"
 content = 'Ciąg arytmetyczny ma trzy wyrazy: $a$, $4$, $10$. Oblicz $a$.'
 kind = "liczba"
 answer = "$-2$"
@@ -56,6 +58,7 @@ steps = ["$a+10=8$.", "Odejmuję 10 i mam $-2$."]
 trap = false
 
 [[exercises]]
+title = "Środkowy wyraz geometrycznego"
 content = 'Ciąg geometryczny ma trzy wyrazy: $4$, $x$, $36$. Liczba $x$ jest dodatnia. Oblicz $x$.'
 kind = "liczba"
 answer = "$12$"
@@ -63,6 +66,7 @@ steps = ["$b^2=144$.", "Biorę dodatni pierwiastek 12."]
 trap = false
 
 [[exercises]]
+title = "Ostatni wyraz geometrycznego"
 content = 'Ciąg geometryczny ma trzy wyrazy: $3$, $-6$, $c$. Oblicz $c$.'
 kind = "liczba"
 answer = "$12$"
@@ -70,6 +74,7 @@ steps = ["Iloraz to $-2$.", "$c=(-6)(-2)=12$."]
 trap = false
 
 [[exercises]]
+title = "Ile liczb pasuje"
 content = 'Ciąg geometryczny ma trzy wyrazy: $5$, $b$, $20$. Ile różnych liczb można wstawić za $b$?'
 kind = "liczba"
 answer = "$2$"

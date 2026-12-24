@@ -38,6 +38,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Największy iloczyn przy stałej sumie"
 content = 'Dwie liczby mają sumę $12$. Mnożymy je przez siebie. Jaki największy wynik może wyjść?'
 kind = "liczba"
 answer = '$36$'
@@ -47,6 +48,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Największe pole przy ścianie"
 content = 'Mamy $40$ m płotu. Grodzimy nim prostokątny wybieg przy ścianie budynku, więc płot stoi tylko z trzech stron. Ile m$^2$ może mieć największy taki wybieg?'
 kind = "liczba"
 answer = '$200$'
@@ -58,6 +60,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Najmniejszy koszt"
 content = 'Koszt produkcji opisuje funkcja $f(x)=x^2-8x+20$. Dla jakiego $x$ koszt jest najmniejszy?'
 kind = "liczba"
 answer = '$4$'
@@ -67,6 +70,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Najmniejszy iloczyn przy stałej różnicy"
 content = 'Jedna liczba jest o $6$ większa od drugiej. Mnożymy je przez siebie. Jaki najmniejszy wynik może wyjść?'
 kind = "liczba"
 answer = '$-9$'

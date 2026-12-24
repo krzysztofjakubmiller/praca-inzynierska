@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wartość wyrażenia"
 content = 'Oblicz $4x+7$, jeśli $x=3$.'
 kind = "liczba"
 answer = "$19$"
@@ -50,6 +51,7 @@ steps = ["Podstawiam $4\\cdot3+7$.", "Dodaję $12+7=19$."]
 trap = false
 
 [[exercises]]
+title = "Wyrazy podobne"
 content = 'Uprość wyrażenie $7a+2-3a$. Jaka liczba stoi teraz przy $a$?'
 kind = "liczba"
 answer = "$4$"
@@ -57,6 +59,7 @@ steps = ["Zbieram tylko wyrazy z $a$.", "$7-3=4$."]
 trap = false
 
 [[exercises]]
+title = "Wyrażenie z dwiema literami"
 content = 'Oblicz $2a+b$, jeśli $a=5$ i $b=8$.'
 kind = "liczba"
 answer = "$18$"
@@ -64,6 +67,7 @@ steps = ["Podwajam 5.", "$10+8=18$."]
 trap = false
 
 [[exercises]]
+title = "Trzy kolejne liczby"
 content = 'Mam trzy kolejne liczby: $n$, $n+1$ i $n+2$. Oblicz ich sumę, jeśli $n=9$.'
 kind = "liczba"
 answer = "$30$"
@@ -71,6 +75,7 @@ steps = ["Zapisuję $n+(n+1)+(n+2)$.", "$3n+3=27+3=30$."]
 trap = false
 
 [[exercises]]
+title = "Z opisu na działanie"
 content = 'Pomnóż liczbę 8 przez 3, a potem odejmij 5. Ile wychodzi?'
 kind = "liczba"
 answer = "$19$"

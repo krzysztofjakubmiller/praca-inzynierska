@@ -85,6 +85,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Dodawanie pierwiastków"
 content = 'Oblicz $\sqrt{50}+\sqrt{8}$.'
 kind = "liczba"
 answer = '$7\sqrt2$'
@@ -95,6 +96,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Pierwiastek w mianowniku"
 content = 'Zapisz $\dfrac{10}{\sqrt5}$ bez pierwiastka w mianowniku.'
 kind = "liczba"
 answer = '$2\sqrt5$'
@@ -104,6 +106,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kwadrat z pierwiastkiem"
 content = 'Oblicz $(3\sqrt2)^2$.'
 kind = "liczba"
 answer = '$18$'
@@ -114,6 +117,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Mnożenie pierwiastków"
 content = 'Oblicz $\sqrt{12}\cdot\sqrt3$.'
 kind = "liczba"
 answer = '$6$'
@@ -123,6 +127,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Suma w mianowniku"
 content = 'Zapisz $\dfrac{2}{\sqrt3+1}$ bez pierwiastka w mianowniku.'
 kind = "liczba"
 answer = '$\sqrt3-1$'

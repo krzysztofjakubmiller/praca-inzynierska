@@ -44,6 +44,7 @@ items = [
 ]
 
 [[exercises]]
+title = "NWW dwóch liczb"
 content = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 8 i 12.'
 kind = "liczba"
 answer = "$24$"
@@ -51,6 +52,7 @@ steps = ["Mam $2^3$ oraz $2^2\\cdot3$.", "Biorę $8\\cdot3=24$."]
 trap = false
 
 [[exercises]]
+title = "NWW trzech liczb"
 content = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 3, 5 i 15.'
 kind = "liczba"
 answer = "$15$"
@@ -58,6 +60,7 @@ steps = ["15 już dzieli się przez 3 i 5.", "Mniejsza dodatnia liczba nie podzi
 trap = false
 
 [[exercises]]
+title = "Suma ułamków z $x$"
 content = 'Rozwiąż równanie $\frac{x}{2}+\frac{x}{3}=10$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$12$"
@@ -65,6 +68,7 @@ steps = ["Mnożę przez 6 i mam $3x+2x=60$.", "$x=12$."]
 trap = false
 
 [[exercises]]
+title = "Najmniejsza liczba w nierówności"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $\frac{x}{3}>2$.'
 kind = "liczba"
 answer = "$7$"
@@ -72,6 +76,7 @@ steps = ["Mnożę przez dodatnie 3. Mam $x>6$.", "Pierwsza liczba całkowita to 
 trap = false
 
 [[exercises]]
+title = "Ułamek i liczba obok"
 content = 'Rozwiąż równanie $\frac{x+2}{4}+3=8$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$18$"

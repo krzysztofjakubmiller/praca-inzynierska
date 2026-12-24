@@ -50,6 +50,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Dalszy wyraz ciągu"
 content = 'Ciąg arytmetyczny ma $a_1=4$ i $r=5$. Oblicz $a_{20}$.'
 kind = "liczba"
 answer = '$99$'
@@ -59,6 +60,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Różnica z dwóch wyrazów"
 content = 'W ciągu arytmetycznym $a_2=11$ i $a_6=3$. Oblicz różnicę $r$.'
 kind = "liczba"
 answer = '$-2$'
@@ -68,6 +70,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Suma początkowych wyrazów"
 content = 'Oblicz sumę pierwszych dziesięciu wyrazów ciągu arytmetycznego $3, 7, 11, \ldots$'
 kind = "liczba"
 answer = '$210$'
@@ -77,6 +80,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Trzy wyrazy z $x$"
 content = 'Liczby $x-1$, $6$, $2x+1$ to trzy kolejne wyrazy ciągu arytmetycznego. Oblicz $x$.'
 kind = "wartosci"
 answer = '$x=4$'
@@ -86,6 +90,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Numer wyrazu"
 content = 'Ciąg arytmetyczny ma $a_1=2$ i $r=3$. Jeden z jego wyrazów to $50$. Który to wyraz? Podaj jego numer.'
 kind = "liczba"
 answer = '$17$'

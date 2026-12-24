@@ -75,6 +75,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Przeciwprostokątna"
 content = 'W trójkącie prostokątnym przyprostokątne mają $7$ cm i $24$ cm. Ile cm ma przeciwprostokątna?'
 kind = "liczba"
 answer = '$25$'
@@ -84,6 +85,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Przyprostokątna"
 content = 'W trójkącie prostokątnym przeciwprostokątna ma $26$ cm, a jedna z przyprostokątnych $10$ cm. Ile cm ma druga przyprostokątna?'
 kind = "liczba"
 answer = '$24$'
@@ -93,6 +95,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Przekątna kwadratu"
 content = 'Kwadrat ma bok $8$ cm. Ile cm ma jego przekątna? Zapisz wynik z pierwiastkiem.'
 kind = "liczba"
 answer = '$8\sqrt2$'
@@ -102,6 +105,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Odcinek w układzie współrzędnych"
 content = 'Oblicz długość odcinka, który łączy punkty $(-1, 2)$ i $(8, 14)$.'
 kind = "liczba"
 answer = '$15$'
@@ -111,6 +115,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wysokość trójkąta równoramiennego"
 content = 'Trójkąt równoramienny ma podstawę $14$ cm i ramiona po $25$ cm. Ile cm ma wysokość opuszczona na podstawę?'
 kind = "liczba"
 answer = '$24$'

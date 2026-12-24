@@ -92,6 +92,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Z ogólnej na iloczynową"
 content = 'Zapisz $x^2+2x-15$ w postaci iloczynowej, czyli jako dwa nawiasy pomnożone przez siebie.'
 kind = "wyrazenie"
 answer = '$(x+5)(x-3)$'
@@ -102,6 +103,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Z iloczynowej na ogólną"
 content = 'Zapisz $3(x-1)(x+4)$ w postaci ogólnej, czyli jako $ax^2+bx+c$. Ile wynosi $b$?'
 kind = "liczba"
 answer = '$9$'
@@ -111,12 +113,14 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wierzchołek z postaci ogólnej"
 content = 'Podaj współrzędne wierzchołka paraboli $y=x^2-10x+21$.'
 kind = "punkt"
 answer = '$(5; -4)$'
 steps = ['$p=\dfrac{10}{2}=5$', '$q=25-50+21=-4$', '$W=(5; -4)$']
 
 [[exercises]]
+title = "Wierzchołek z postaci iloczynowej"
 content = 'Podaj współrzędne wierzchołka paraboli $y=-2(x+1)(x-5)$.'
 kind = "punkt"
 answer = '$(2; 18)$'
@@ -127,6 +131,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Miejsca zerowe z postaci kanonicznej"
 content = 'Podaj miejsca zerowe funkcji $f(x)=3(x+2)^2-27$.'
 kind = "wartosci"
 answer = '$x=1$, $x=-5$'

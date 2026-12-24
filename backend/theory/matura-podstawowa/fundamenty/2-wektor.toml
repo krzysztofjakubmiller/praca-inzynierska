@@ -76,24 +76,28 @@ items = [
 ]
 
 [[exercises]]
+title = "Punkt po przesunięciu"
 content = 'Punkt $A=(3; -2)$ przesunięto o wektor $[-5; 4]$. Podaj współrzędne nowego punktu.'
 kind = "punkt"
 answer = '$(-2; 2)$'
 steps = ['W bok: $3+(-5)=-2$.', 'W pionie: $-2+4=2$.', '$(-2; 2)$']
 
 [[exercises]]
+title = "Punkt przed przesunięciem"
 content = 'Punkt $A$ przesunięto o wektor $[2; -3]$ i trafił na $B=(6; 1)$. Podaj współrzędne punktu $A$.'
 kind = "punkt"
 answer = '$(4; 4)$'
 steps = ['Cofam się: koniec minus wektor.', '$6-2=4$, $1-(-3)=4$', '$(4; 4)$']
 
 [[exercises]]
+title = "Przesunięcie paraboli"
 content = 'Parabolę $y=x^2$ przesunięto o wektor $[3; -7]$. Podaj współrzędne wierzchołka nowej paraboli.'
 kind = "punkt"
 answer = '$(3; -7)$'
 steps = ['Wierzchołek $y=x^2$ to $(0; 0)$.', '$(0+3; 0-7)=(3; -7)$']
 
 [[exercises]]
+title = "Miejsce zerowe po przesunięciu"
 content = 'Funkcja $y=f(x)$ ma jedno miejsce zerowe: $4$. Podaj miejsce zerowe funkcji $y=f(x+6)$.'
 kind = "liczba"
 answer = '$-2$'

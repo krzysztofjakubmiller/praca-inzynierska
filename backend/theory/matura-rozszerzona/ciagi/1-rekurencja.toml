@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Ciąg stały"
 content = 'Każdy następny wyraz ciągu liczę ze wzoru $a_{n+1}=3a_n-8$. Od jakiej liczby trzeba zacząć, żeby wszystkie wyrazy były takie same?'
 kind = "liczba"
 answer = "$4$"
@@ -50,6 +51,7 @@ steps = ["$L=3L-8$.", "$2L=8$, więc $L=4$."]
 trap = false
 
 [[exercises]]
+title = "Trzeci wyraz"
 content = 'Ciąg zaczyna się od $a_1=2$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=3a_n+2$. Oblicz $a_3$.'
 kind = "liczba"
 answer = "$26$"
@@ -57,6 +59,7 @@ steps = ["Mam $a_2=8$.", "$a_3=24+2=26$."]
 trap = false
 
 [[exercises]]
+title = "Piąty wyraz"
 content = 'Ciąg zaczyna się od $a_1=7$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=2a_n-5$. Oblicz $a_5$.'
 kind = "liczba"
 answer = "$37$"
@@ -64,6 +67,7 @@ steps = ["$L=5$, więc $a_n-5=2\\cdot2^{n-1}$.", "$a_5=5+32=37$."]
 trap = false
 
 [[exercises]]
+title = "Wzór z ułamkiem"
 content = 'Ciąg zaczyna się od $a_1=9$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=\frac{a_n+1}{2}$. Oblicz $a_4$.'
 kind = "liczba"
 answer = "$2$"
@@ -71,6 +75,7 @@ steps = ["Odległość od 1 maleje dwukrotnie na krok.", "$a_4=1+8/8=2$."]
 trap = false
 
 [[exercises]]
+title = "Dalszy wyraz bez liczenia po kolei"
 content = 'Ciąg zaczyna się od $a_1=3$, a każdy następny wyraz liczę ze wzoru $a_{n+1}=a_n+4$. Oblicz $a_{10}$.'
 kind = "liczba"
 answer = "$39$"

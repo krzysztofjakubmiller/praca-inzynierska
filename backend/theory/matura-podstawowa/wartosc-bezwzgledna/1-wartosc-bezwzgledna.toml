@@ -53,6 +53,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Równanie"
 content = 'Rozwiąż równanie $|x-4|=6$.'
 kind = "wartosci"
 answer = '$x=-2$, $x=10$'
@@ -62,6 +63,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Nierówność ze znakiem mniejszości"
 content = 'Rozwiąż nierówność $|x-2|<5$.'
 kind = "przedzial"
 answer = '$x\in(-3; 7)$'
@@ -71,6 +73,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Nierówność ze znakiem większości"
 content = 'Rozwiąż nierówność $|x+3|\ge 2$.'
 kind = "przedzial"
 answer = '$x\in(-\infty; -5]\cup[-1; +\infty)$'
@@ -81,6 +84,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wartość bezwzględna i pierwiastek"
 content = 'Oblicz $|3-\sqrt{10}|$.'
 kind = "liczba"
 answer = '$\sqrt{10}-3$'
@@ -90,6 +94,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Równanie z zerem"
 content = 'Rozwiąż równanie $|2x-6|=0$.'
 kind = "wartosci"
 answer = '$x=3$'

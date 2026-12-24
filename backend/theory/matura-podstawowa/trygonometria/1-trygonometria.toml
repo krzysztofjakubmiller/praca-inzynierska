@@ -87,6 +87,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Sinus z boków"
 content = 'Trójkąt prostokątny ma przyprostokątne $6$ i $8$. Oblicz sinus kąta, który leży naprzeciw boku $6$.'
 kind = "liczba"
 answer = '$\dfrac35$'
@@ -96,6 +97,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Sinus z cosinusa"
 content = 'Kąt $\alpha$ jest ostry i $\cos\alpha=\dfrac{5}{13}$. Oblicz $\sin\alpha$.'
 kind = "liczba"
 answer = '$\dfrac{12}{13}$'
@@ -105,6 +107,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Bok naprzeciw kąta 30°"
 content = 'W trójkącie prostokątnym przeciwprostokątna ma długość $10$, a jeden z kątów ostrych ma $30^\circ$. Oblicz długość boku naprzeciw tego kąta.'
 kind = "liczba"
 answer = '$5$'
@@ -114,6 +117,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Trójkąt z równymi przyprostokątnymi"
 content = 'Trójkąt prostokątny ma dwie przyprostokątne o długości $4$. Oblicz długość przeciwprostokątnej.'
 kind = "liczba"
 answer = '$4\sqrt2$'
@@ -123,6 +127,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Tangens z boków"
 content = 'Trójkąt prostokątny ma przyprostokątne $3$ i $4$. Oblicz tangens kąta, który leży naprzeciw boku $4$.'
 kind = "liczba"
 answer = '$\dfrac43$'

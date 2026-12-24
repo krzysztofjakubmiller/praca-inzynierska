@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wartość funkcji"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Oblicz $f(-3)$.'
 kind = "liczba"
 answer = "$16$"
@@ -49,6 +50,7 @@ steps = ["Odległości to 5 i 11.", "Dodaję i mam 16."]
 trap = false
 
 [[exercises]]
+title = "Najmniejsza wartość"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$6$"
@@ -56,6 +58,7 @@ steps = ["Najkrótsza droga prowadzi od 2 do 8 bez zawracania.", "$8-2=6$."]
 trap = false
 
 [[exercises]]
+title = "Równanie z sumą odległości"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Równanie $f(x)=14$ ma dwa rozwiązania. Podaj większe z nich.'
 kind = "liczba"
 answer = "$12$"
@@ -63,6 +66,7 @@ steps = ["Wybieram $x>8$.", "$2x-10=14$, więc $x=12$."]
 trap = false
 
 [[exercises]]
+title = "Nierówność z sumą odległości"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Rozwiązaniem nierówności $f(x)\le12$ jest przedział. Oblicz jego długość.'
 kind = "liczba"
 answer = "$12$"
@@ -70,6 +74,7 @@ steps = ["Zapas 6 daje po 3 z każdej strony.", "$6+3+3=12$."]
 trap = false
 
 [[exercises]]
+title = "Ile liczb całkowitych pasuje"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Ile liczb całkowitych spełnia równanie $f(x)=6$?'
 kind = "liczba"
 answer = "$7$"

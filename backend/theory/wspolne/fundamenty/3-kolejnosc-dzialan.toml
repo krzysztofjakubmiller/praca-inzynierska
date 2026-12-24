@@ -46,24 +46,28 @@ items = [
 ]
 
 [[exercises]]
+title = "Dzielenie przed odejmowaniem"
 content = 'Oblicz $18-12:3\cdot2$.'
 kind = "liczba"
 answer = '$10$'
 steps = ['Dzielenie i mnożenie od lewej: $12:3=4$, $4\cdot2=8$.', '$18-8=10$']
 
 [[exercises]]
+title = "Potęga i nawias"
 content = 'Oblicz $5\cdot2^3-(9-5)^2$.'
 kind = "liczba"
 answer = '$24$'
 steps = ['Nawias: $9-5=4$.', 'Potęgi: $2^3=8$, $4^2=16$.', '$5\cdot8-16=40-16=24$']
 
 [[exercises]]
+title = "Działania w ułamku"
 content = 'Oblicz $\dfrac{3\cdot7-1}{2+2\cdot4}$.'
 kind = "liczba"
 answer = '$2$'
 steps = ['Góra: $21-1=20$.', 'Dół: $2+8=10$.', '$20:10=2$']
 
 [[exercises]]
+title = "Nawias w nawiasie"
 content = 'Oblicz $30-[12-(8-5)]\cdot2$.'
 kind = "liczba"
 answer = '$12$'
@@ -74,6 +78,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Od lewej do prawej"
 content = 'Oblicz $24:4\cdot3-2^2$.'
 kind = "liczba"
 answer = '$14$'

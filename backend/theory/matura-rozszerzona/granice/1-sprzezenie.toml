@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Granica z różnicą kwadratów"
 content = 'Oblicz granicę $\lim_{x\to4}\frac{x^2-16}{x-4}$.'
 kind = "liczba"
 answer = "$8$"
@@ -50,6 +51,7 @@ steps = ["Rozkładam licznik na $(x-4)(x+4)$.", "Zostaje $x+4$, więc granica wy
 trap = false
 
 [[exercises]]
+title = "Granica z różnicą sześcianów"
 content = 'Oblicz granicę $\lim_{x\to1}\frac{x^3-1}{x-1}$.'
 kind = "liczba"
 answer = "$3$"
@@ -57,6 +59,7 @@ steps = ["Po skróceniu mam $x^2+x+1$.", "Podstawiam 1 i mam 3."]
 trap = false
 
 [[exercises]]
+title = "Granica z pierwiastkiem"
 content = 'Oblicz granicę $\lim_{x\to0}\frac{\sqrt{4+x}-2}{x}$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
@@ -64,6 +67,7 @@ steps = ["Po pomnożeniu przez sprzężenie i skróceniu mam $1/(\\sqrt{4+x}+2)$
 trap = false
 
 [[exercises]]
+title = "Granica w nieskończoności"
 content = 'Oblicz granicę $\lim_{x\to+\infty}\frac{3x^2-2}{2x^2+x}$.'
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
@@ -71,6 +75,7 @@ steps = ["Dzielę przez $x^2$.", "W $(3-2/x^2)/(2+1/x)$ składniki $2/x^2$ i $1/
 trap = false
 
 [[exercises]]
+title = "Granica w minus nieskończoności"
 content = 'Oblicz granicę $\lim_{x\to-\infty}\frac{\sqrt{x^2}}{x}$.'
 kind = "liczba"
 answer = "$-1$"

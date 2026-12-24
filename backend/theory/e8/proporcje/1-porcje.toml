@@ -41,6 +41,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Cena kilku sztuk"
 content = 'Trzy bułki kosztują 6 zł. Ile złotych kosztuje pięć takich bułek?'
 kind = "liczba"
 answer = "$10$"
@@ -48,6 +49,7 @@ steps = ["Jedna kosztuje $6:3=2$ zł.", "Pięć kosztuje $5\\cdot2=10$ zł."]
 trap = false
 
 [[exercises]]
+title = "Mniejsza porcja"
 content = '600 ml soku wystarcza dla 8 osób. Ile ml soku potrzeba dla 4 osób?'
 kind = "liczba"
 answer = "$300$"
@@ -55,6 +57,7 @@ steps = ["Liczbę osób dzielę przez dwa.", "Dzielę też $600:2=300$."]
 trap = false
 
 [[exercises]]
+title = "Ile sztuk wyjdzie"
 content = 'Z 12 m sznurka wychodzą 3 takie same siatki. Ile takich siatek wyjdzie z 28 m sznurka?'
 kind = "liczba"
 answer = "$7$"
@@ -62,6 +65,7 @@ steps = ["Na jedną idą 4 m.", "$28:4=7$."]
 trap = false
 
 [[exercises]]
+title = "Dwie długości w stosunku"
 content = 'Mam dwie listwy. Ich długości są w stosunku $3:5$. Krótsza ma 12 cm. Ile cm ma dłuższa?'
 kind = "liczba"
 answer = "$20$"
@@ -69,6 +73,7 @@ steps = ["Jedna część ma $12:3=4$ cm.", "Pięć części ma 20 cm."]
 trap = false
 
 [[exercises]]
+title = "Podział kwoty w stosunku"
 content = 'Dzielę 42 zł na dwie części w stosunku $2:5$. Ile złotych ma mniejsza część?'
 kind = "liczba"
 answer = "$12$"

@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Największa liczba mniejsza od podanej"
 content = 'Podaj największą liczbę całkowitą, która jest mniejsza od 7.'
 kind = "liczba"
 answer = "$6$"
@@ -49,6 +50,7 @@ steps = ["Siódemka ma pustą kropkę.", "Cofam się do 6."]
 trap = false
 
 [[exercises]]
+title = "Najmniejsza liczba w nierówności"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x\ge-3$.'
 kind = "liczba"
 answer = "$-3$"
@@ -56,6 +58,7 @@ steps = ["Idę w prawo od pełnej kropki.", "Sam koniec pasuje, czyli $-3$."]
 trap = false
 
 [[exercises]]
+title = "Ile liczb od jednej do drugiej"
 content = 'Ile jest liczb całkowitych od 2 do 8? Liczby 2 i 8 też licz.'
 kind = "liczba"
 answer = "$7$"
@@ -63,6 +66,7 @@ steps = ["Mam 6 przerw.", "Dodaję 1 i mam 7 punktów."]
 trap = false
 
 [[exercises]]
+title = "Najmniejsza liczba całkowita i ułamek"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x>-1{,}4$.'
 kind = "liczba"
 answer = "$-1$"
@@ -70,6 +74,7 @@ steps = ["Liczba $-2$ jest za mała.", "Kolejna to $-1$."]
 trap = false
 
 [[exercises]]
+title = "Liczby parzyste w nierówności"
 content = 'Ile parzystych liczb całkowitych spełnia nierówność $-4<x<4$?'
 kind = "liczba"
 answer = "$3$"

@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Kwota rabatu"
 content = 'Gra kosztuje 65 zł. Dostaję 20% rabatu. Ile złotych wynosi ten rabat?'
 kind = "liczba"
 answer = "$13$"
@@ -49,6 +50,7 @@ steps = ["Zamieniam $20\\%$ na jedną piątą.", "Dzielę $65:5=13$."]
 trap = false
 
 [[exercises]]
+title = "Cena po obniżce"
 content = 'Buty kosztowały 160 zł. Przeceniono je o 25%. Ile złotych kosztują teraz?'
 kind = "liczba"
 answer = "$120$"
@@ -56,6 +58,7 @@ steps = ["Ćwierć ze 160 zł to 40 zł.", "Odejmuję $160-40=120$."]
 trap = false
 
 [[exercises]]
+title = "Cena przed podwyżką"
 content = 'Bilet podrożał o 10% i teraz kosztuje 33 zł. Ile złotych kosztował przed podwyżką?'
 kind = "liczba"
 answer = "$30$"
@@ -63,6 +66,7 @@ steps = ["33 zł to $110\\%$, więc $10\\%$ to $33:11=3$ zł.", "Odejmuję podwy
 trap = false
 
 [[exercises]]
+title = "O ile procent spadła cena"
 content = 'Cena spadła z 80 zł na 60 zł. O ile procent spadła? Wpisz samą liczbę, bez znaku %.'
 kind = "liczba"
 answer = "$25$"
@@ -70,6 +74,7 @@ steps = ["Różnica wynosi 20 zł.", "Porównuję z dawną ceną. $20:80=0{,}25$
 trap = false
 
 [[exercises]]
+title = "Podwyżka, a potem obniżka"
 content = 'Rower kosztował 200 zł. Najpierw podrożał o 20%, a potem nową cenę obniżono o 20%. Ile złotych kosztuje teraz?'
 kind = "liczba"
 answer = "$192$"

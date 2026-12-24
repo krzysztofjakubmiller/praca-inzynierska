@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Ile razy doliczą odsetki"
 content = 'Odsetki są doliczane co kwartał, czyli co 3 miesiące. Ile razy zostaną doliczone przez 3 lata?'
 kind = "liczba"
 answer = "$12$"
@@ -50,6 +51,7 @@ steps = ["W roku są cztery.", "$4\\cdot3=12$."]
 trap = false
 
 [[exercises]]
+title = "Procent za jeden miesiąc"
 content = 'Lokata ma 18% w skali roku, a odsetki są doliczane co miesiąc. Ile procent jest doliczane co miesiąc? Wpisz samą liczbę, bez znaku %.'
 kind = "liczba"
 answer = '$1{,}5$'
@@ -57,6 +59,7 @@ steps = ["Dzielę przez 12.", "$18:12=1{,}5$."]
 trap = false
 
 [[exercises]]
+title = "Lokata kwartalna"
 content = 'Wpłacam 200 zł na pół roku. Lokata ma 20% w skali roku, a odsetki są doliczane co kwartał. Ile złotych będzie na lokacie po pół roku?'
 kind = "liczba"
 answer = '$220{,}50$'
@@ -64,6 +67,7 @@ steps = ["Mam dwa razy po 5%. Po kwartale mam 210 zł.", "Dodaję $10{,}50$ zł 
 trap = false
 
 [[exercises]]
+title = "Wpłata na początku"
 content = 'Lokata ma 12% w skali roku, a odsetki są doliczane co kwartał. Po pierwszym kwartale jest na niej 515 zł. Ile złotych wpłacono na początku?'
 kind = "liczba"
 answer = "$500$"
@@ -71,6 +75,7 @@ steps = ["Mnożnik to $1{,}03$.", "$515:1{,}03=500$."]
 trap = false
 
 [[exercises]]
+title = "Same odsetki"
 content = 'Wpłacam 100 zł na rok. Lokata ma 10% w skali roku, a odsetki są doliczane co pół roku. Ile złotych wyniosą same odsetki po roku?'
 kind = "liczba"
 answer = '$10{,}25$'

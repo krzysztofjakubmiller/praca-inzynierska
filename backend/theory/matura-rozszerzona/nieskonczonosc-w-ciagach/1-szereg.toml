@@ -41,6 +41,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Suma szeregu"
 content = 'Oblicz sumę nieskończonego szeregu geometrycznego $5+1+\frac15+\ldots$'
 kind = "liczba"
 answer = "$\\frac{25}{4}$"
@@ -48,6 +49,7 @@ steps = ["$q=1/5$.", "$5:(4/5)=25/4$."]
 trap = false
 
 [[exercises]]
+title = "Pierwszy wyraz z sumy"
 content = 'Nieskończony szereg geometryczny ma sumę 18 i iloraz $q=\frac13$. Oblicz jego pierwszy wyraz.'
 kind = "liczba"
 answer = "$12$"
@@ -55,6 +57,7 @@ steps = ["$18=a_1/(2/3)$.", "$a_1=12$."]
 trap = false
 
 [[exercises]]
+title = "Iloraz z sumy"
 content = 'Nieskończony szereg geometryczny ma sumę 8 i pierwszy wyraz 6. Oblicz $q$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
@@ -62,6 +65,7 @@ steps = ["$1-q=6/8$.", "$q=1/4$."]
 trap = false
 
 [[exercises]]
+title = "Suma bez pierwszych wyrazów"
 content = 'Nieskończony szereg geometryczny ma $a_1=16$ i $q=\frac12$. Pomijam dwa pierwsze wyrazy i dodaję wszystkie pozostałe. Ile wychodzi?'
 kind = "liczba"
 answer = "$8$"
@@ -69,6 +73,7 @@ steps = ["Zaczynam od 4.", "$4:(1/2)=8$."]
 trap = false
 
 [[exercises]]
+title = "Kiedy szereg jest zbieżny"
 content = 'Szereg geometryczny ma $a_1=1$ i $q=\frac{x}{3}$. Dla ilu liczb całkowitych $x$ ten szereg jest zbieżny?'
 kind = "liczba"
 answer = "$5$"

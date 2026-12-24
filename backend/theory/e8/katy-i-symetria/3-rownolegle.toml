@@ -41,6 +41,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Kąty przy ramieniu trapezu"
 content = 'Przy jednym ramieniu trapezu leżą dwa kąty. Jeden ma 71°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$109$"
@@ -48,6 +49,7 @@ steps = ["Razem dają 180°.", "$180-71=109$."]
 trap = false
 
 [[exercises]]
+title = "Kąty naprzeciwko w równoległoboku"
 content = 'Jeden kąt równoległoboku ma 115°. Ile stopni ma kąt naprzeciwko niego?'
 kind = "liczba"
 answer = "$115$"
@@ -55,6 +57,7 @@ steps = ["Sąsiedni ma 65°.", "Następny ma $180-65=115$°."]
 trap = false
 
 [[exercises]]
+title = "Kąty naprzemianległe"
 content = 'Dwie proste równoległe przecina trzecia prosta. Jeden z kątów naprzemianległych ma 42°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$42$"
@@ -62,6 +65,7 @@ steps = ["Rozpoznaję literę Z.", "Przenoszę 42°."]
 trap = false
 
 [[exercises]]
+title = "Kąty obok siebie w równoległoboku"
 content = 'W równoległoboku jeden kąt jest dwa razy większy od kąta obok niego. Ile stopni ma mniejszy z tych kątów?'
 kind = "liczba"
 answer = "$60$"
@@ -69,6 +73,7 @@ steps = ["$x+2x=180$.", "Dzielę przez 3 i mam 60°."]
 trap = false
 
 [[exercises]]
+title = "Przekątna prostokąta i kąty"
 content = 'Przekątna prostokąta tworzy z dłuższym bokiem kąt 25°. Ile stopni ma kąt między tą przekątną a krótszym bokiem?'
 kind = "liczba"
 answer = "$65$"

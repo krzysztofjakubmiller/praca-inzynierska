@@ -44,6 +44,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wspólna podstawa"
 content = 'Rozwiąż równanie $9^x=27$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
@@ -51,6 +52,7 @@ steps = ["Zapisuję $3^{2x}=3^3$.", "$2x=3$, więc $x=3/2$."]
 trap = false
 
 [[exercises]]
+title = "Wyciąganie potęgi przed nawias"
 content = 'Rozwiąż równanie $2^{x+1}+2^x=24$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$3$"
@@ -58,6 +60,7 @@ steps = ["Wyłączam $2^x(2+1)=24$.", "$2^x=8$, więc $x=3$."]
 trap = false
 
 [[exercises]]
+title = "Podstawienie $t$"
 content = 'Równanie $4^x-5\cdot2^x+4=0$ ma dwa rozwiązania. Podaj mniejsze z nich.'
 kind = "liczba"
 answer = "$0$"
@@ -65,6 +68,7 @@ steps = ["$(t-1)(t-4)=0$.", "Wybieram $2^x=1$, więc $x=0$."]
 trap = false
 
 [[exercises]]
+title = "Nierówność z ułamkiem w podstawie"
 content = 'Podaj największą liczbę całkowitą, która spełnia nierówność $\left(\frac12\right)^x>\frac18$.'
 kind = "liczba"
 answer = "$2$"
@@ -72,6 +76,7 @@ steps = ["Po prawej mam $(1/2)^3$.", "Funkcja maleje, więc $x<3$. Biorę 2."]
 trap = false
 
 [[exercises]]
+title = "Ile jest rozwiązań"
 content = 'Ile rozwiązań ma równanie $4^x-3\cdot2^x-4=0$?'
 kind = "liczba"
 answer = "$1$"

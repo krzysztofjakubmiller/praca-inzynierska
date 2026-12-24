@@ -85,6 +85,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Cosinus kąta rozwartego"
 content = 'Oblicz $\cos120^\circ$.'
 kind = "liczba"
 answer = '$-\dfrac12$'
@@ -94,6 +95,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Sinus kąta rozwartego"
 content = 'Oblicz $\sin135^\circ$.'
 kind = "liczba"
 answer = '$\dfrac{\sqrt2}{2}$'
@@ -104,6 +106,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Sinus z cosinusa"
 content = 'Kąt $\alpha$ jest rozwarty i $\cos\alpha=-\dfrac{12}{13}$. Oblicz $\sin\alpha$.'
 kind = "liczba"
 answer = '$\dfrac{5}{13}$'
@@ -113,6 +116,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kąt nachylenia prostej"
 content = 'Prosta $y=\sqrt3x-1$ tworzy z osią $x$ kąt ostry. Ile stopni ma ten kąt?'
 kind = "liczba"
 answer = '$60$'
@@ -122,6 +126,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Tangens jako ułamek"
 content = 'Kąt $\alpha$ jest ostry i $\operatorname{tg}\alpha=2$. Oblicz $\dfrac{\sin\alpha}{\cos\alpha}+1$.'
 kind = "liczba"
 answer = '$3$'

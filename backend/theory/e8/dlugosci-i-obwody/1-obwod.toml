@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Obwód kwadratu"
 content = 'Kwadrat ma bok 12 cm. Oblicz jego obwód w cm.'
 kind = "liczba"
 answer = "$48$"
@@ -49,6 +50,7 @@ steps = ["Mam cztery równe boki.", "$4\\cdot12=48$."]
 trap = false
 
 [[exercises]]
+title = "Obwód w różnych jednostkach"
 content = 'Prostokąt ma boki 3 dm i 7 cm. Oblicz jego obwód w cm.'
 kind = "liczba"
 answer = "$74$"
@@ -56,6 +58,7 @@ steps = ["Zamieniam 3 dm na 30 cm.", "$2(30+7)=74$."]
 trap = false
 
 [[exercises]]
+title = "Przekątna prostokąta"
 content = 'Prostokąt ma boki 5 cm i 12 cm. Ile cm ma jego przekątna?'
 kind = "liczba"
 answer = "$13$"
@@ -63,6 +66,7 @@ steps = ["Rysuję trójkąt stanowiący połowę prostokąta.", "$\\sqrt{25+144}
 trap = false
 
 [[exercises]]
+title = "Krótszy bok trójkąta prostokątnego"
 content = 'W trójkącie prostokątnym najdłuższy bok ma 10 cm, a jeden z krótszych boków 6 cm. Ile cm ma trzeci bok?'
 kind = "liczba"
 answer = "$8$"
@@ -70,6 +74,7 @@ steps = ["Odejmuję kwadraty $100-36=64$.", "$\\sqrt{64}=8$."]
 trap = false
 
 [[exercises]]
+title = "Obwód sklejonej figury"
 content = 'Mam dwa kwadraty o boku 7 cm. Sklejam je bokami w jeden prostokąt. Oblicz obwód tego prostokąta w cm.'
 kind = "liczba"
 answer = "$42$"

@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Obwód przekroju"
 content = 'Stożek ma promień podstawy 5 i tworzącą 13. Oblicz obwód jego przekroju osiowego.'
 kind = "liczba"
 answer = "$36$"
@@ -50,6 +51,7 @@ steps = ["Podstawa ma 10.", "Dwa ramiona mają razem 26. Mam 36."]
 trap = false
 
 [[exercises]]
+title = "Wysokość z tworzącej"
 content = 'Stożek ma średnicę podstawy 16 i tworzącą 17. Oblicz jego wysokość.'
 kind = "liczba"
 answer = "$15$"
@@ -57,6 +59,7 @@ steps = ["Biorę połowę średnicy, czyli 8.", "$\\sqrt{289-64}=15$."]
 trap = false
 
 [[exercises]]
+title = "Sinus połowy kąta rozwarcia"
 content = 'Stożek ma promień podstawy 3 i wysokość 4. Oblicz sinus połowy kąta rozwarcia.'
 kind = "liczba"
 answer = "$\\frac{3}{5}$"
@@ -64,6 +67,7 @@ steps = ["Tworząca ma 5.", "Dzielę promień przez 5 i mam $3/5$."]
 trap = false
 
 [[exercises]]
+title = "Średnica z pola przekroju"
 content = 'Przekrój osiowy stożka ma pole 60, a wysokość stożka to 10. Oblicz średnicę podstawy.'
 kind = "liczba"
 answer = "$12$"
@@ -71,6 +75,7 @@ steps = ["$r=60:10=6$.", "Podwajam i mam 12."]
 trap = false
 
 [[exercises]]
+title = "Promień z kąta rozwarcia"
 content = 'Stożek ma kąt rozwarcia 60° i tworzącą 12. Oblicz promień podstawy.'
 kind = "liczba"
 answer = "$6$"

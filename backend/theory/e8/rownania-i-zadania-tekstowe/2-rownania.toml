@@ -47,6 +47,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Równanie z nawiasem"
 content = 'Rozwiąż równanie $4(x-1)=2x+8$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$6$'
@@ -57,6 +58,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Równanie z ułamkami"
 content = 'Rozwiąż równanie $\frac{x}{2}-1=\frac{x}{3}$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$6$'
@@ -67,6 +69,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Dwa ułamki po obu stronach"
 content = 'Rozwiąż równanie $\frac{x+1}{3}=\frac{x-2}{2}$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$8$'
@@ -77,6 +80,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Mnożenie nawiasów"
 content = 'Rozwiąż równanie $(x+1)(x+2)=x^2+14$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$4$'
@@ -87,6 +91,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Równanie, do którego pasuje każda liczba"
 content = 'Jaką liczbę trzeba wstawić za $a$, żeby do równania $3x+a=3(x+5)$ pasował każdy $x$?'
 kind = "liczba"
 answer = '$15$'

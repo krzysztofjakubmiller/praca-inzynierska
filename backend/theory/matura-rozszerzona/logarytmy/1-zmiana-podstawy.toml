@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Zamiana podstawy"
 content = "Oblicz $\\log_9 27$."
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
@@ -49,6 +50,7 @@ steps = ["Wybieram podstawę 3.", "Dzielę $3:2$."]
 trap = false
 
 [[exercises]]
+title = "Podstawa ułamkowa"
 content = "Oblicz $\\log_{1/4} 8$."
 kind = "liczba"
 answer = "$-\\frac{3}{2}$"
@@ -56,6 +58,7 @@ steps = ["Wykładniki przy 2 to $-2$ i 3.", "$3:(-2)=-3/2$."]
 trap = false
 
 [[exercises]]
+title = "Iloczyn logarytmów"
 content = "Oblicz $\\log_5 6\\cdot\\log_6 125$."
 kind = "liczba"
 answer = "$3$"
@@ -63,6 +66,7 @@ steps = ["Skracam logarytmy szóstki po zmianie podstawy.", "$\\log_5 125=3$."]
 trap = false
 
 [[exercises]]
+title = "Iloraz logarytmów"
 content = 'Podziel $\log_2 7$ przez $\log_8 7$. Ile wychodzi?'
 kind = "liczba"
 answer = "$3$"
@@ -70,6 +74,7 @@ steps = ["Mianownik to $\\log_2 7/3$.", "Dzielę liczbę przez jej trzecią czę
 trap = false
 
 [[exercises]]
+title = "Niewiadoma w podstawie"
 content = 'Rozwiąż równanie $\log_x 16=4$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$2$"

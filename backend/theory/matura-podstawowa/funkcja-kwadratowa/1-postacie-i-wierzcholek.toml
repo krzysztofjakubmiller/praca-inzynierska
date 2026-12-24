@@ -203,6 +203,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Przecięcie z osią $y$"
 content = 'W jakim punkcie parabola $y=2x^2-3x-7$ przecina oś $y$? Zapisz współrzędne tego punktu.'
 kind = "punkt"
 answer = '$(0; -7)$'
@@ -212,6 +213,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wierzchołek z postaci kanonicznej"
 content = 'Podaj współrzędne wierzchołka paraboli $y=-2(x+1)^2+7$.'
 kind = "punkt"
 answer = '$W=(-1; 7)$'
@@ -223,6 +225,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Zbiór wartości"
 content = 'Podaj zbiór wartości funkcji $f(x)=(x+2)^2-3$.'
 kind = "przedzial"
 answer = '$[-3; +\infty)$'
@@ -233,6 +236,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Miejsca zerowe z postaci iloczynowej"
 content = 'Podaj miejsca zerowe funkcji $f(x)=3(x-2)(x+5)$.'
 kind = "wartosci"
 answer = '$x=2$, $x=-5$'
@@ -242,6 +246,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Największa wartość funkcji"
 content = 'Jaka jest największa wartość funkcji $f(x)=-(x-1)^2+4$?'
 kind = "liczba"
 answer = '$4$'
@@ -251,6 +256,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Liczba miejsc zerowych"
 content = 'Oblicz $\Delta$ i napisz, ile miejsc zerowych ma funkcja $f(x)=x^2-4x+5$. Wpisz tylko liczbę miejsc zerowych.'
 kind = "liczba"
 answer = '$0$'
@@ -261,6 +267,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wzór z miejsc zerowych"
 content = 'Funkcja kwadratowa ma miejsca zerowe $-1$ i $5$, a przed nawiasami stoi $a=2$. Zapisz jej wzór w postaci iloczynowej.'
 kind = "wyrazenie"
 answer = '$2(x+1)(x-5)$'

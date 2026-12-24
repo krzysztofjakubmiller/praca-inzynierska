@@ -52,6 +52,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Sześcian różnicy"
 content = 'Zapisz bez nawiasów: $(x-3)^3$.'
 kind = "wyrazenie"
 answer = '$x^3-9x^2+27x-27$'
@@ -61,6 +62,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Sześcian sumy z pierwiastkiem"
 content = 'Oblicz $(1+\sqrt3)^3$.'
 kind = "liczba"
 answer = '$10+6\sqrt3$'
@@ -71,6 +73,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Najpierw uprość nawias"
 content = 'Oblicz $(\sqrt{12}-\sqrt3)^3$.'
 kind = "liczba"
 answer = '$3\sqrt3$'

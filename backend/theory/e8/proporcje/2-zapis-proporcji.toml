@@ -56,6 +56,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Ile materiału potrzeba"
 content = 'Na $4$ koszulki zużyto $6$ m materiału. Ile metrów potrzeba na $10$ koszulek?'
 kind = "liczba"
 answer = '$15$'
@@ -65,6 +66,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Ile czasu potrzeba"
 content = 'Drukarka drukuje $18$ stron w $2$ min. Ile minut zajmie wydruk $45$ stron?'
 kind = "liczba"
 answer = '$5$'
@@ -74,6 +76,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Z km/min na km/h"
 content = 'Pociąg jedzie z prędkością $1{,}5$ km/min. Ile to km/h?'
 kind = "liczba"
 answer = '$90$'
@@ -83,6 +86,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Droga w innym czasie"
 content = 'Biegacz pokonuje $9$ km w $45$ min. Ile kilometrów przebiegnie w $2$ h w tym samym tempie?'
 kind = "liczba"
 answer = '$24$'
@@ -94,6 +98,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Z km/h na km/min"
 content = 'Rower jedzie z prędkością $24$ km/h. Ile to km/min?'
 kind = "liczba"
 answer = '$0{,}4$'

@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wybór osób"
 content = 'Z 7 osób wybieram 4. Na ile sposobów mogę to zrobić? Kolejność nie ma znaczenia.'
 kind = "liczba"
 answer = "$35$"
@@ -50,6 +51,7 @@ steps = ["Mogę wskazać trzy pominięte osoby.", "$7\\cdot6\\cdot5/6=35$."]
 trap = false
 
 [[exercises]]
+title = "Napisy z powtarzającymi się literami"
 content = 'Ile różnych napisów mogę ułożyć ze wszystkich liter słowa MAMA?'
 kind = "liczba"
 answer = "$6$"
@@ -57,6 +59,7 @@ steps = ["Zaczynam od $4!$.", "Dzielę przez $2!$ za każdą parę powtórzeń. 
 trap = false
 
 [[exercises]]
+title = "Przekątne wielokąta"
 content = 'Ile przekątnych ma ośmiokąt wypukły?'
 kind = "liczba"
 answer = "$20$"
@@ -64,6 +67,7 @@ steps = ["Łączę pary wierzchołków na 28 sposobów.", "Odejmuję 8 boków. Z
 trap = false
 
 [[exercises]]
+title = "Co najmniej jedna z dwóch osób"
 content = 'W grupie jest 6 osób, a wśród nich Ola i Jan. Wybieram trzy osoby tak, żeby była wśród nich Ola, Jan albo oboje. Ile jest takich trójek?'
 kind = "liczba"
 answer = "$16$"
@@ -71,6 +75,7 @@ steps = ["Wszystkich jest $\\binom63=20$.", "Odejmuję $\\binom43=4$. Mam 16."]
 trap = false
 
 [[exercises]]
+title = "Kapitan i zastępca"
 content = 'Z 6 osób wybieram kapitana i jego zastępcę. Na ile sposobów mogę to zrobić?'
 kind = "liczba"
 answer = "$30$"

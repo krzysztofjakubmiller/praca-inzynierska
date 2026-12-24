@@ -57,6 +57,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Średnia arytmetyczna"
 content = 'Oblicz średnią arytmetyczną liczb $4, 7, 9, 12, 8$.'
 kind = "liczba"
 answer = '$8$'
@@ -66,6 +67,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Mediana"
 content = 'Oblicz medianę liczb $9, 2, 7, 4, 5, 11$.'
 kind = "liczba"
 answer = '$6$'
@@ -76,6 +78,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Dominanta"
 content = 'Podaj dominantę danych $3, 5, 5, 2, 8, 5, 3$, czyli liczbę, która powtarza się najczęściej.'
 kind = "liczba"
 answer = '$5$'
@@ -84,6 +87,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Brakująca liczba"
 content = 'Średnia czterech liczb wynosi $6$. Trzy z nich to $3$, $5$ i $8$. Oblicz czwartą liczbę.'
 kind = "liczba"
 answer = '$8$'
@@ -93,6 +97,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Średnia ocen"
 content = 'W klasie $4$ osoby dostały ocenę $5$, a $6$ osób dostało ocenę $2$. Oblicz średnią wszystkich ocen.'
 kind = "liczba"
 answer = '$3{,}2$'

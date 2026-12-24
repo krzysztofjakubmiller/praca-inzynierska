@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wybór wzoru"
 content = 'Funkcja ma dwa wzory: $f(x)=x+1$ dla $x<2$ oraz $f(x)=7$ dla $x\ge2$. Oblicz $f(1)$.'
 kind = "liczba"
 answer = "$2$"
@@ -49,6 +50,7 @@ steps = ["$1<2$.", "$1+1=2$."]
 trap = false
 
 [[exercises]]
+title = "Liczba ujemna we wzorze"
 content = 'Funkcja ma dwa wzory: $f(x)=x^2$ dla $x\le0$ oraz $f(x)=x$ dla $x>0$. Oblicz $f(-3)$.'
 kind = "liczba"
 answer = "$9$"
@@ -56,6 +58,7 @@ steps = ["Biorę pierwszy wzór.", "$(-3)^2=9$."]
 trap = false
 
 [[exercises]]
+title = "Różnica dwóch wartości"
 content = 'Funkcja ma dwa wzory: $f(x)=x$ dla $x<1$ oraz $f(x)=3x$ dla $x\ge1$. Oblicz $f(2)-f(-1)$.'
 kind = "liczba"
 answer = "$7$"
@@ -63,6 +66,7 @@ steps = ["Mam odpowiednio 6 i $-1$.", "$6-(-1)=7$."]
 trap = false
 
 [[exercises]]
+title = "Miejsca zerowe"
 content = 'Funkcja ma dwa wzory: $f(x)=x-1$ dla $x<0$ oraz $f(x)=x+1$ dla $x\ge0$. Ile ma miejsc zerowych?'
 kind = "liczba"
 answer = "$0$"
@@ -70,6 +74,7 @@ steps = ["Pierwszy wzór daje 1, drugi $-1$.", "Oba wyniki są po złej stronie.
 trap = false
 
 [[exercises]]
+title = "Wartość na granicy wzorów"
 content = 'Funkcja ma dwa wzory: $f(x)=2x$ dla $x<3$ oraz $f(x)=x+5$ dla $x\ge3$. Oblicz $f(3)$.'
 kind = "liczba"
 answer = "$8$"

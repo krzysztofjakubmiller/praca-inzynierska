@@ -44,6 +44,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Najmniejsza wartość na przedziale"
 content = 'Funkcja ma wzór $f(x)=x^3-3x$, a $x$ należy do przedziału $[0;2]$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$-2$"
@@ -51,6 +52,7 @@ steps = ["Z zer pochodnej pasuje 1.", "Porównuję 0, $-2$, 2. Biorę $-2$."]
 trap = false
 
 [[exercises]]
+title = "Największa wartość iloczynu"
 content = 'Funkcja ma wzór $f(x)=x^2(6-x)$, a $x$ należy do przedziału $[0;6]$. Podaj jej największą wartość.'
 kind = "liczba"
 answer = "$32$"
@@ -58,6 +60,7 @@ steps = ["Pochodna to $3x(4-x)$. Wewnątrz mam 4.", "Końce dają 0, a dla $x=4$
 trap = false
 
 [[exercises]]
+title = "Najmniejsza wartość z ułamkiem"
 content = 'Funkcja ma wzór $f(x)=x+\frac9x$, a $x$ należy do przedziału $[1;9]$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$6$"
@@ -65,6 +68,7 @@ steps = ["$1-9/x^2=0$ daje w przedziale 3.", "Na końcach mam 10, dla 3 mam 6."]
 trap = false
 
 [[exercises]]
+title = "Największa wartość na końcu przedziału"
 content = 'Funkcja ma wzór $f(x)=x^3$, a $x$ należy do przedziału $[-1;2]$. Podaj jej największą wartość.'
 kind = "liczba"
 answer = "$8$"
@@ -72,6 +76,7 @@ steps = ["Pochodna zeruje się w 0.", "Porównuję $-1,0,8$. Wygrywa 8."]
 trap = false
 
 [[exercises]]
+title = "Wierzchołek poza przedziałem"
 content = 'Funkcja ma wzór $f(x)=x^2$, a $x$ należy do przedziału $[2;5]$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$4$"

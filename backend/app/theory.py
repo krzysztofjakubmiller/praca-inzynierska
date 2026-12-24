@@ -122,6 +122,7 @@ class Section(Strict):
 
 
 class Exercise(Strict):
+    title: str
     content: str
     kind: Literal[KINDS]
     # Poprawny wynik w LaTeX-u, tak jak expected w zasadach oceniania zadań otwartych.
@@ -131,7 +132,6 @@ class Exercise(Strict):
     trap: bool = False
     figure: Figure | None = None
     # Ten sam rodzaj zadania z innymi liczbami, rozwiązany krok po kroku nad ćwiczeniem.
-    title: str | None = None
     example: Example | None = None
 
 

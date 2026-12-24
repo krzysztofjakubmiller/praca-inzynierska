@@ -141,6 +141,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wysokość ściany bocznej"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $8$ i wysokość $3$. Oblicz wysokość ściany bocznej.'
 kind = "liczba"
 answer = '$5$'
@@ -150,6 +151,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wysokość ostrosłupa"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $10$, a wysokość ściany bocznej to $13$. Oblicz wysokość ostrosłupa.'
 kind = "liczba"
 answer = '$12$'
@@ -159,6 +161,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Krawędź boczna"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$ i wysokość $4$. Oblicz długość krawędzi bocznej.'
 kind = "liczba"
 answer = '$\sqrt{34}$'
@@ -170,6 +173,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Krawędź pod kątem 45°"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$. Krawędź boczna jest nachylona do podstawy pod kątem $45^\circ$. Oblicz wysokość ostrosłupa.'
 kind = "liczba"
 answer = '$3\sqrt2$'
@@ -180,6 +184,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kąt ściany z podstawą"
 content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $4$ i wysokość $2$. Ile stopni ma kąt między ścianą boczną a podstawą?'
 kind = "liczba"
 answer = '$45^\circ$'

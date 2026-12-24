@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Równanie czwartego stopnia"
 content = 'Ile rozwiązań ma równanie $x^4-9=0$?'
 kind = "liczba"
 answer = "$2$"
@@ -50,6 +51,7 @@ steps = ["$x^2=3$ lub $x^2=-3$.", "Zostają dwa pierwiastki z pierwszej gałęzi
 trap = false
 
 [[exercises]]
+title = "Wartość bezwzględna w równaniu"
 content = 'Podaj największe rozwiązanie równania $x^2-7\lvert x\rvert+10=0$.'
 kind = "liczba"
 answer = "$5$"
@@ -57,6 +59,7 @@ steps = ["Dla $t=\\lvert x\\rvert$ mam $(t-2)(t-5)=0$.", "Największe $x$ to 5."
 trap = false
 
 [[exercises]]
+title = "Równanie kwadratowe w wartości bezwzględnej"
 content = 'Ile rozwiązań ma równanie $\lvert x^2-5\rvert=4$?'
 kind = "liczba"
 answer = "$4$"
@@ -64,6 +67,7 @@ steps = ["$x^2=9$ albo $x^2=1$.", "Każdy przypadek daje dwa wyniki. Razem 4."]
 trap = false
 
 [[exercises]]
+title = "Dokładnie jedno rozwiązanie"
 content = 'Dla jakiego $m$ równanie $x^2-6x+m=0$ ma dokładnie jedno rozwiązanie?'
 kind = "liczba"
 answer = "$9$"
@@ -71,6 +75,7 @@ steps = ["Zeruję $\\Delta=36-4m$.", "$m=9$."]
 trap = false
 
 [[exercises]]
+title = "Miejsca zerowe funkcji czwartego stopnia"
 content = 'Ile miejsc zerowych ma funkcja $f(x)=x^4-4x^2$?'
 kind = "liczba"
 answer = "$3$"

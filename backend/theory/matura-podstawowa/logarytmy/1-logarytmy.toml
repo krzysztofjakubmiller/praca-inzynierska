@@ -56,6 +56,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Prosty logarytm"
 content = 'Oblicz $\log_5 125$.'
 kind = "liczba"
 answer = '$3$'
@@ -65,6 +66,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Logarytm z ułamka"
 content = 'Oblicz $\log_2\dfrac{1}{16}$.'
 kind = "liczba"
 answer = '$-4$'
@@ -74,6 +76,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Różnica logarytmów"
 content = 'Oblicz $\log_3 54-\log_3 2$.'
 kind = "liczba"
 answer = '$3$'
@@ -83,6 +86,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Suma logarytmów"
 content = 'Oblicz $\log_4 8+\log_4 2$.'
 kind = "liczba"
 answer = '$2$'
@@ -93,6 +97,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Liczba przed logarytmem"
 content = 'Oblicz $2\log_{10} 5+\log_{10} 4$.'
 kind = "liczba"
 answer = '$2$'

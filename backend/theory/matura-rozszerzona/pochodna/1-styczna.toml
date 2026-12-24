@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Pochodna w punkcie"
 content = "Funkcja ma wzór $f(x)=x^2-5x$. Oblicz $f'(3)$."
 kind = "liczba"
 answer = "$1$"
@@ -50,6 +51,7 @@ steps = ["Mam $2x-5$.", "$6-5=1$."]
 trap = false
 
 [[exercises]]
+title = "Współczynnik kierunkowy stycznej"
 content = 'Rysuję styczną do wykresu $y=x^3$ w punkcie, w którym $x=-2$. Oblicz jej współczynnik kierunkowy.'
 kind = "liczba"
 answer = "$12$"
@@ -57,6 +59,7 @@ steps = ["Pochodna to $3x^2$.", "$3\\cdot4=12$."]
 trap = false
 
 [[exercises]]
+title = "Styczna pozioma"
 content = 'Dla jakiego $x$ styczna do wykresu $y=2x^2-12x$ jest pozioma?'
 kind = "liczba"
 answer = "$3$"
@@ -64,6 +67,7 @@ steps = ["Zeruję $4x-12$.", "Dzielę 12 przez 4 i mam 3."]
 trap = false
 
 [[exercises]]
+title = "Pochodna pierwiastka"
 content = "Funkcja ma wzór $f(x)=\\sqrt{x}$. Oblicz $f'(16)$."
 kind = "liczba"
 answer = "$\\frac{1}{8}$"
@@ -71,6 +75,7 @@ steps = ["Wstawiam do $1/(2\\sqrt{x})$.", "Mam $1/(2\\cdot4)=1/8$."]
 trap = false
 
 [[exercises]]
+title = "Równanie stycznej"
 content = 'Styczna do wykresu $y=x^2$ w punkcie, w którym $x=3$, ma wzór $y=ax+b$. Oblicz $b$.'
 kind = "liczba"
 answer = "$-9$"

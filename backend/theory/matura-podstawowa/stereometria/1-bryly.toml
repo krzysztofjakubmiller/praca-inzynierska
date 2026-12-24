@@ -187,6 +187,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Objętość graniastosłupa"
 content = 'Graniastosłup prawidłowy czworokątny ma krawędź podstawy $3$ i wysokość $10$. Oblicz jego objętość.'
 kind = "liczba"
 answer = '$90$'
@@ -196,6 +197,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Objętość ostrosłupa"
 content = 'Podstawa ostrosłupa to kwadrat o boku $6$. Wysokość ostrosłupa to $5$. Oblicz jego objętość.'
 kind = "liczba"
 answer = '$60$'
@@ -206,6 +208,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Objętość walca"
 content = 'Walec ma średnicę podstawy $8$ i wysokość $5$. Oblicz jego objętość.'
 kind = "liczba"
 answer = '$80\pi$'
@@ -215,6 +218,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Tworząca stożka"
 content = 'Stożek ma promień podstawy $3$ i wysokość $4$. Oblicz długość tworzącej.'
 kind = "liczba"
 answer = '$5$'
@@ -224,6 +228,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Pole kuli"
 content = 'Kula ma promień $3$. Oblicz jej pole powierzchni.'
 kind = "liczba"
 answer = '$36\pi$'
@@ -233,6 +238,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Suma krawędzi"
 content = 'Prostopadłościan ma krawędzie $3$, $4$ i $5$. Oblicz sumę długości wszystkich jego krawędzi.'
 kind = "liczba"
 answer = '$48$'
@@ -243,6 +249,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Przekątna sześciokąta"
 content = 'Sześciokąt foremny ma bok $5$. Oblicz długość jego dłuższej przekątnej.'
 kind = "liczba"
 answer = '$10$'
@@ -252,6 +259,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Objętości brył podobnych"
 content = 'Dwie bryły są podobne w skali $k=3$. Mniejsza ma objętość $5$. Oblicz objętość większej.'
 kind = "liczba"
 answer = '$135$'
@@ -261,6 +269,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Od pola do objętości"
 content = 'Mniejszy sześcian ma pole powierzchni $6$ i objętość $1$. Większy sześcian ma pole powierzchni $54$. Oblicz objętość większego sześcianu.'
 kind = "liczba"
 answer = '$27$'

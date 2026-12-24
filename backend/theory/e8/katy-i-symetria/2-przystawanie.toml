@@ -41,6 +41,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Obwód trójkąta przystającego"
 content = 'Trójkąt ma boki 5 cm, 7 cm i 9 cm. Drugi trójkąt jest do niego przystający, czyli taki sam. Ile cm ma obwód drugiego trójkąta?'
 kind = "liczba"
 answer = "$21$"
@@ -48,6 +49,7 @@ steps = ["Przenoszę trzy długości odpowiadających sobie boków.", "$5+7+9=21
 trap = false
 
 [[exercises]]
+title = "Odpowiadające sobie boki"
 content = 'Trójkąty ABC i DEF są przystające: A odpowiada D, B odpowiada E, a C odpowiada F. Wiadomo, że $AB=4$, $BC=6$ i $AC=8$. Ile wynosi $DF$?'
 kind = "liczba"
 answer = "$8$"
@@ -55,6 +57,7 @@ steps = ["D odpowiada A, F odpowiada C.", "Biorę $AC=8$."]
 trap = false
 
 [[exercises]]
+title = "Największy możliwy bok"
 content = 'Trójkąt ma boki 4, 6 i $x$. Jaka jest największa liczba całkowita, którą można wstawić za $x$?'
 kind = "liczba"
 answer = "$9$"
@@ -62,6 +65,7 @@ steps = ["Mam $x<10$.", "Dziewięć pasuje, bo $4+6>9$."]
 trap = false
 
 [[exercises]]
+title = "Trzeci kąt trójkąta"
 content = 'Dwa kąty trójkąta mają 53° i 67°. Ile stopni ma trzeci kąt?'
 kind = "liczba"
 answer = "$60$"
@@ -69,6 +73,7 @@ steps = ["Znam razem 120°.", "Do 180° brakuje 60°."]
 trap = false
 
 [[exercises]]
+title = "Z których odcinków powstanie trójkąt"
 content = 'Mam trzy zestawy odcinków. Pierwszy: 2, 3, 5. Drugi: 3, 4, 6. Trzeci: 4, 4, 9. Z ilu z tych zestawów da się zbudować trójkąt?'
 kind = "liczba"
 answer = "$1$"

@@ -60,6 +60,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Suma przedziałów"
 content = 'Dane są przedziały $A=(-4; 1]$ i $B=[0; 6)$. Podaj ich sumę $A\cup B$.'
 kind = "przedzial"
 answer = '$(-4; 6)$'
@@ -69,6 +70,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Część wspólna"
 content = 'Dane są przedziały $A=[-3; 4]$ i $B=(2; +\infty)$. Podaj ich część wspólną $A\cap B$.'
 kind = "przedzial"
 answer = '$(2; 4]$'
@@ -78,6 +80,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Różnica przedziałów"
 content = 'Dane są przedziały $A=[0; 5]$ i $B=[3; 8]$. Podaj ich różnicę $A\setminus B$.'
 kind = "przedzial"
 answer = '$[0; 3)$'
@@ -88,6 +91,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Od słów do przedziału"
 content = 'Liczba $x$ ma być większa od $-1$ i jednocześnie nie większa niż $3$. Zapisz wszystkie takie liczby jako przedział.'
 kind = "przedzial"
 answer = '$(-1; 3]$'

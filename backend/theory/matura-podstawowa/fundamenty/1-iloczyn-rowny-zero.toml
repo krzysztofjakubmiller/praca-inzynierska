@@ -59,18 +59,21 @@ items = [
 ]
 
 [[exercises]]
+title = "Dwa nawiasy"
 content = 'Rozwiąż równanie $(x-5)(x+8)=0$.'
 kind = "wartosci"
 answer = '$x=5$, $x=-8$'
 steps = ['$x-5=0$, więc $x=5$.', '$x+8=0$, więc $x=-8$.']
 
 [[exercises]]
+title = "$x$ przed nawiasem"
 content = 'Rozwiąż równanie $3x(2x-7)=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=\dfrac72$'
 steps = ['$3x=0$, więc $x=0$.', '$2x=7$, więc $x=\dfrac72$.']
 
 [[exercises]]
+title = "Nawias z sumą kwadratów"
 content = 'Rozwiąż równanie $4x(x+1)(x^2+49)=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=-1$'
@@ -81,6 +84,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Nawias z różnicą kwadratów"
 content = 'Rozwiąż równanie $(x+4)(x^2-16)=0$.'
 kind = "wartosci"
 answer = '$x=-4$, $x=4$'
@@ -91,6 +95,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Po prawej nie ma zera"
 content = 'Rozwiąż równanie $(x-2)(x+1)=4$.'
 kind = "wartosci"
 answer = '$x=3$, $x=-2$'

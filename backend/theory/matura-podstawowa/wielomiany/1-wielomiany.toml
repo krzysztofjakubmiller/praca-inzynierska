@@ -49,6 +49,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Wyciąganie $x$ przed nawias"
 content = 'Rozwiąż równanie $x^3-9x=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=3$, $x=-3$'
@@ -58,6 +59,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Trzy nawiasy"
 content = 'Rozwiąż równanie $(x-1)(x+4)(2x-6)=0$.'
 kind = "wartosci"
 answer = '$x=1$, $x=-4$, $x=3$'
@@ -67,6 +69,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Przenoszenie na jedną stronę"
 content = 'Rozwiąż równanie $x^3=4x^2$.'
 kind = "wartosci"
 answer = '$x=0$, $x=4$'
@@ -77,6 +80,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Grupowanie wyrazów"
 content = 'Rozwiąż równanie $x^3-x^2-4x+4=0$.'
 kind = "wartosci"
 answer = '$x=1$, $x=2$, $x=-2$'
@@ -86,6 +90,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Nawias z sumą kwadratów"
 content = 'Rozwiąż równanie $x(x^2+1)=0$.'
 kind = "wartosci"
 answer = '$x=0$'

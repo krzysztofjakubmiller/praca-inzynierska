@@ -54,6 +54,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Współczynnik proporcjonalności odwrotnej"
 content = 'Wykres funkcji $f(x)=\dfrac{a}{x}$ przechodzi przez punkt $(3; 4)$. Oblicz $a$.'
 kind = "liczba"
 answer = '$12$'
@@ -63,6 +64,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Podstawa funkcji wykładniczej"
 content = 'Wykres funkcji $f(x)=a^x$ przechodzi przez punkt $(2; 9)$. Oblicz $a$.'
 kind = "liczba"
 answer = '$3$'
@@ -73,6 +75,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Ujemny wykładnik"
 content = 'Funkcja ma wzór $f(x)=2^x$. Oblicz $f(-2)$.'
 kind = "liczba"
 answer = '$\dfrac14$'
@@ -82,6 +85,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Więcej maszyn, mniej czasu"
 content = 'Trzy koparki wykopią rów w $8$ godzin. W ile godzin wykopie ten sam rów sześć takich koparek?'
 kind = "liczba"
 answer = '$4$'
@@ -91,6 +95,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Zbiór wartości"
 content = 'Podaj zbiór wartości funkcji $f(x)=3^x$.'
 kind = "przedzial"
 answer = '$(0; +\infty)$'

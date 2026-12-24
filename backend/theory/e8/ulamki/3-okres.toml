@@ -44,6 +44,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Cyfra w rozwinięciu ułamka"
 content = 'Dzielę $2:11$ i zapisuję wynik po przecinku. Jaka cyfra stoi na trzecim miejscu po przecinku?'
 kind = "liczba"
 answer = "$1$"
@@ -51,6 +52,7 @@ steps = ["Dzielę 20 przez 11, zostaje 9. Dzielę 90 przez 11, zostaje 2.", "Mam
 trap = false
 
 [[exercises]]
+title = "Długość okresu"
 content = 'W liczbie $0{,}16(204)$ cyfry w nawiasie powtarzają się bez końca. Z ilu cyfr składa się ten okres?'
 kind = "liczba"
 answer = "$3$"
@@ -58,6 +60,7 @@ steps = ["Pomijam 16.", "W nawiasie są trzy różne cyfry."]
 trap = false
 
 [[exercises]]
+title = "Cyfra na dalekim miejscu"
 content = 'W liczbie $0{,}(385)$ cyfry w nawiasie powtarzają się bez końca. Jaka cyfra stoi na 25. miejscu po przecinku?'
 kind = "liczba"
 answer = "$3$"
@@ -65,6 +68,7 @@ steps = ["$25=8\\cdot3+1$.", "Wracam do pierwszej cyfry, czyli 3."]
 trap = false
 
 [[exercises]]
+title = "Zaokrąglanie ułamka okresowego"
 content = 'Zaokrąglij $1{,}2(67)$ do części setnych.'
 kind = "liczba"
 answer = '$1{,}27$'
@@ -72,6 +76,7 @@ steps = ["Czytam początek $1{,}267$.", "Siódemka podnosi szóstkę do 7. Mam $
 trap = false
 
 [[exercises]]
+title = "Okres, który nie zaczyna się od razu"
 content = 'W liczbie $0{,}1(304)$ cyfry w nawiasie powtarzają się bez końca. Jaka cyfra stoi na 42. miejscu po przecinku?'
 kind = "liczba"
 answer = "$0$"

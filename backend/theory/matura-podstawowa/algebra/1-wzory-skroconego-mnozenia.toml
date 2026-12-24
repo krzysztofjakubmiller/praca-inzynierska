@@ -64,6 +64,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Kwadrat różnicy"
 content = 'Zapisz bez nawiasów: $(x-4)^2$.'
 kind = "wyrazenie"
 answer = '$x^2-8x+16$'
@@ -73,6 +74,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kwadrat sumy z pierwiastkiem"
 content = 'Oblicz $(2\sqrt2+1)^2$.'
 kind = "liczba"
 answer = '$9+4\sqrt2$'
@@ -82,6 +84,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Różnica kwadratów w równaniu"
 content = 'Rozwiąż równanie $x^2-49=0$. Użyj wzoru na różnicę kwadratów.'
 kind = "wartosci"
 answer = '$x=-7$, $x=7$'
@@ -91,6 +94,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Dwa kwadraty w jednym wyrażeniu"
 content = 'Zapisz bez nawiasów: $(x+5)^2-(x-5)^2$.'
 kind = "wyrazenie"
 answer = '$20x$'
@@ -102,6 +106,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Różnica kwadratów z pierwiastkami"
 content = 'Oblicz $(\sqrt5-\sqrt3)(\sqrt5+\sqrt3)$.'
 kind = "liczba"
 answer = '$2$'

@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Kąty przyległe"
 content = 'Dwa kąty są przyległe. Jeden ma 39°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$141$"
@@ -49,6 +50,7 @@ steps = ["Widzę prostą.", "Odejmuję $180-39=141$."]
 trap = false
 
 [[exercises]]
+title = "Kąty w pełnym obrocie"
 content = 'Trzy kąty mają wspólny wierzchołek i razem tworzą pełny obrót. Dwa z nich mają 120° i 95°. Ile stopni ma trzeci?'
 kind = "liczba"
 answer = "$145$"
@@ -56,6 +58,7 @@ steps = ["Dodaję $120+95=215$.", "Brakuje $360-215=145$."]
 trap = false
 
 [[exercises]]
+title = "Drugi kąt ostry"
 content = 'W trójkącie prostokątnym jeden kąt ostry ma 32°. Ile stopni ma drugi kąt ostry?'
 kind = "liczba"
 answer = "$58$"
@@ -63,6 +66,7 @@ steps = ["Po odjęciu kąta prostego zostaje 90°.", "Liczę $90-32=58$."]
 trap = false
 
 [[exercises]]
+title = "Kąt i oś symetrii"
 content = 'Oś symetrii trójkąta równoramiennego dzieli kąt między ramionami na dwie części po 28°. Ile stopni ma cały kąt między ramionami?'
 kind = "liczba"
 answer = "$56$"
@@ -70,6 +74,7 @@ steps = ["Mam dwie połowy.", "Dodaję $28+28=56$."]
 trap = false
 
 [[exercises]]
+title = "Kąt między ramionami"
 content = 'W trójkącie równoramiennym kąt przy podstawie ma 74°. Ile stopni ma kąt między ramionami?'
 kind = "liczba"
 answer = "$32$"

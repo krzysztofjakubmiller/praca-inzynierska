@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Mnożenie przez jedną cyfrę"
 content = "Oblicz $127\\cdot4$."
 kind = "liczba"
 answer = "$508$"
@@ -49,6 +50,7 @@ steps = ["$7\\cdot4=28$, zapisuję 8 i przenoszę 2. $2\\cdot4+2=10$, piszę 0 i
 trap = false
 
 [[exercises]]
+title = "Mnożenie przez liczbę dwucyfrową"
 content = "Oblicz $125\\cdot32$."
 kind = "liczba"
 answer = "$4000$"
@@ -56,6 +58,7 @@ steps = ["Wiersze mają 250 i 3750.", "Suma wynosi 4000."]
 trap = false
 
 [[exercises]]
+title = "Dzielenie bez reszty"
 content = "Oblicz $945:15$."
 kind = "liczba"
 answer = "$63$"
@@ -63,6 +66,7 @@ steps = ["W 94 mieści się sześć piętnastek. Zostaje 4.", "Spisuję 5 i dzie
 trap = false
 
 [[exercises]]
+title = "Dzielenie z resztą"
 content = 'Podziel 743 przez 6. Jaka zostaje reszta?'
 kind = "liczba"
 answer = "$5$"
@@ -70,6 +74,7 @@ steps = ["Po 7 mam resztę 1, po 14 resztę 2.", "Z 23 odejmuję 18. Zostaje 5."
 trap = false
 
 [[exercises]]
+title = "Zero w wyniku dzielenia"
 content = "Oblicz $6021:3$."
 kind = "liczba"
 answer = "$2007$"

@@ -68,18 +68,21 @@ items = [
 ]
 
 [[exercises]]
+title = "Dodawanie do liczby ujemnej"
 content = 'Oblicz $-8+3$.'
 kind = "liczba"
 answer = '$-5$'
 steps = ['Staję na $-8$ i idę o $3$ w prawo.', 'Jestem w $-5$.']
 
 [[exercises]]
+title = "Odejmowanie liczby ujemnej"
 content = 'Oblicz $-7-(-12)$.'
 kind = "liczba"
 answer = '$5$'
 steps = ['Dwa minusy obok siebie: $-7+12$.', 'Z $-7$ o $12$ w prawo: $5$.']
 
 [[exercises]]
+title = "Mnożenie liczb ujemnych"
 content = 'Oblicz $(-3)\cdot 4-(-2)\cdot(-6)$.'
 kind = "liczba"
 answer = '$-24$'
@@ -90,6 +93,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Liczba ujemna za $x$"
 content = 'Oblicz $x^2-5x$, jeśli $x=-3$.'
 kind = "liczba"
 answer = '$24$'
@@ -100,6 +104,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Minus przed potęgą"
 content = 'Oblicz $-4^2+(-4)^2-6$.'
 kind = "liczba"
 answer = '$-6$'

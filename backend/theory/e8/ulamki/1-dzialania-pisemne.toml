@@ -139,6 +139,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Odejmowanie pisemne"
 content = 'Oblicz $4002-1357$.'
 kind = "liczba"
 answer = '$2645$'
@@ -149,6 +150,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Mnożenie pisemne"
 content = 'Oblicz $316\cdot405$.'
 kind = "liczba"
 answer = '$127980$'
@@ -160,6 +162,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Mnożenie z przecinkiem"
 content = 'Oblicz $0{,}06\cdot0{,}7$.'
 kind = "liczba"
 answer = '$0{,}042$'
@@ -170,6 +173,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Dzielenie z przecinkiem"
 content = 'Oblicz $6{,}3:0{,}18$.'
 kind = "liczba"
 answer = '$35$'
@@ -180,6 +184,7 @@ steps = [
 trap = false
 
 [[exercises]]
+title = "Dzielenie pisemne"
 content = 'Oblicz $5535:27$.'
 kind = "liczba"
 answer = '$205$'

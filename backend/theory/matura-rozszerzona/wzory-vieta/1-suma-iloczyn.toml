@@ -42,6 +42,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Suma rozwiązań"
 content = 'Równanie $3x^2+9x+6=0$ ma dwa rozwiązania. Oblicz ich sumę.'
 kind = "liczba"
 answer = "$-3$"
@@ -49,6 +50,7 @@ steps = ["$\\Delta=9$.", "$S=-9/3=-3$."]
 trap = false
 
 [[exercises]]
+title = "Iloczyn rozwiązań"
 content = 'Równanie $2x^2-x-3=0$ ma dwa rozwiązania. Oblicz ich iloczyn.'
 kind = "liczba"
 answer = "$-\\frac{3}{2}$"
@@ -56,6 +58,7 @@ steps = ["$\\Delta=25$.", "$P=-3/2$."]
 trap = false
 
 [[exercises]]
+title = "Kwadrat różnicy rozwiązań"
 content = 'Równanie $x^2-7x+10=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $(x_1-x_2)^2$.'
 kind = "liczba"
 answer = "$9$"
@@ -63,6 +66,7 @@ steps = ["$\\Delta=9$, $S=7$, $P=10$.", "$49-40=9$."]
 trap = false
 
 [[exercises]]
+title = "Suma odwrotności"
 content = 'Równanie $x^2-6x+8=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $\frac1{x_1}+\frac1{x_2}$.'
 kind = "liczba"
 answer = "$\\frac{3}{4}$"
@@ -70,6 +74,7 @@ steps = ["$\\Delta=4$, $P=8$ jest niezerowe.", "$S/P=6/8=3/4$."]
 trap = false
 
 [[exercises]]
+title = "Dwa dodatnie rozwiązania"
 content = 'Liczba $m$ jest całkowita i $-6\le m\le6$. Dla ilu takich $m$ równanie $x^2-mx+4=0$ ma dwa różne rozwiązania i oba są dodatnie?'
 kind = "liczba"
 answer = "$2$"

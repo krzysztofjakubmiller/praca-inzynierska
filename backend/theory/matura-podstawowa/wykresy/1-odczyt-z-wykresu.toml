@@ -61,6 +61,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Dziedzina"
 content = 'Popatrz na wykres na początku notatki. Podaj dziedzinę funkcji $f$.'
 kind = "przedzial"
 answer = '$[-3; 7)$'
@@ -70,6 +71,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Zbiór wartości"
 content = 'Popatrz na wykres na początku notatki. Podaj zbiór wartości funkcji $f$.'
 kind = "przedzial"
 answer = '$[-2; 2]$'
@@ -80,6 +82,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Miejsca zerowe"
 content = 'Popatrz na wykres na początku notatki. Podaj miejsca zerowe funkcji $f$.'
 kind = "wartosci"
 answer = '$x=-1$, $x=4$'
@@ -88,6 +91,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kiedy funkcja jest ujemna"
 content = 'Popatrz na wykres na początku notatki. Dla jakich $x$ funkcja $f$ ma wartości ujemne?'
 kind = "przedzial"
 answer = '$(-1; 4)$'
@@ -97,6 +101,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wartość ze wzoru"
 content = 'Funkcja ma wzór $f(x)=2x-6$. Oblicz $f(5)$.'
 kind = "liczba"
 answer = '$4$'

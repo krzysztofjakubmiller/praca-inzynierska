@@ -87,6 +87,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Bok $x$, rysunek 1"
 content = 'Oblicz długość boku $x$.'
 kind = "liczba"
 answer = '$5\sqrt2$'
@@ -109,6 +110,7 @@ angles = [
 ]
 
 [[exercises]]
+title = "Bok $x$, rysunek 2"
 content = 'Oblicz długość boku $x$.'
 kind = "liczba"
 answer = '$3\sqrt2$'
@@ -132,6 +134,7 @@ angles = [
 ]
 
 [[exercises]]
+title = "Bok $x$, rysunek 3"
 content = 'Oblicz długość boku $x$.'
 kind = "liczba"
 answer = '$4\sqrt3$'
@@ -154,6 +157,7 @@ angles = [
 ]
 
 [[exercises]]
+title = "Bok $x$, rysunek 4"
 content = 'Oblicz długość boku $x$.'
 kind = "liczba"
 answer = '$2\sqrt3$'
@@ -177,6 +181,7 @@ angles = [
 ]
 
 [[exercises]]
+title = "Obwód trójkąta z rysunku"
 content = 'Oblicz obwód trójkąta.'
 kind = "liczba"
 answer = '$12+4\sqrt3$'
@@ -199,6 +204,7 @@ angles = [
 ]
 
 [[exercises]]
+title = "Obwód trójkąta z kątem 45°"
 content = 'W trójkącie prostokątnym jeden z kątów ma $45^\circ$, a przeciwprostokątna ma długość $2$. Oblicz obwód tego trójkąta.'
 kind = "liczba"
 answer = '$2+2\sqrt2$'

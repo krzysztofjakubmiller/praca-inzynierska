@@ -83,6 +83,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Miejsce zerowe"
 content = 'Podaj miejsce zerowe funkcji $f(x)=-4x+6$.'
 kind = "wartosci"
 answer = '$x=\dfrac32$'
@@ -92,6 +93,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Wzór z dwóch punktów"
 content = 'Prosta przechodzi przez punkty $(0; 4)$ i $(2; 0)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=-2x+4$'
@@ -101,6 +103,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Prosta równoległa"
 content = 'Prosta jest równoległa do prostej $y=3x-1$ i przechodzi przez punkt $(1; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=3x+2$'
@@ -110,6 +113,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Prosta prostopadła"
 content = 'Prosta jest prostopadła do prostej $y=-2x+7$ i przechodzi przez punkt $(4; 1)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=\dfrac12x-1$'
@@ -120,6 +124,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Kiedy funkcja maleje"
 content = 'Dla jakich $m$ funkcja $f(x)=(m-3)x+2$ jest malejąca? Zapisz odpowiedź jako przedział.'
 kind = "przedzial"
 answer = '$m\in(-\infty; 3)$'

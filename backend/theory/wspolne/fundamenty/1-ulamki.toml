@@ -110,6 +110,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Dodawanie ułamków"
 content = 'Oblicz $\dfrac23+\dfrac14$.'
 kind = "liczba"
 answer = '$\dfrac{11}{12}$'
@@ -120,6 +121,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Odejmowanie ułamków"
 content = 'Oblicz $\dfrac56-\dfrac38$.'
 kind = "liczba"
 answer = '$\dfrac{11}{24}$'
@@ -130,6 +132,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Mnożenie ułamków"
 content = 'Oblicz $\dfrac{9}{14}\cdot\dfrac{7}{12}$.'
 kind = "liczba"
 answer = '$\dfrac38$'
@@ -140,6 +143,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Dzielenie ułamków"
 content = 'Oblicz $\dfrac{8}{15}:\dfrac{4}{5}$.'
 kind = "liczba"
 answer = '$\dfrac23$'
@@ -150,6 +154,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Liczba mieszana i kolejność działań"
 content = 'Oblicz $1\dfrac13+\dfrac12\cdot\dfrac43$.'
 kind = "liczba"
 answer = '$2$'
@@ -160,6 +165,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Najpierw wspólny mianownik"
 content = 'Oblicz $\dfrac{4}{9}+\dfrac{3}{8}$.'
 kind = "liczba"
 answer = '$\dfrac{59}{72}$'

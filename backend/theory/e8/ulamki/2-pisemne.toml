@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Dodawanie z przecinkiem"
 content = "Oblicz $8{,}04+1{,}6$."
 kind = "liczba"
 answer = '$9{,}64$'
@@ -50,6 +51,7 @@ steps = ["Dopisuję zero do $1{,}60$.", "Dodaję setne, dziesiąte i jedności. 
 trap = false
 
 [[exercises]]
+title = "Odejmowanie z przecinkiem"
 content = "Oblicz $7-2{,}35$."
 kind = "liczba"
 answer = '$4{,}65$'
@@ -57,6 +59,7 @@ steps = ["Piszę $7{,}00$. Rozmieniam jedność na 9 dziesiątych i 10 setnych."
 trap = false
 
 [[exercises]]
+title = "Mnożenie z przecinkiem"
 content = "Oblicz $1{,}2\\cdot3{,}5$."
 kind = "liczba"
 answer = '$4{,}2$'
@@ -64,6 +67,7 @@ steps = ["Mnożę $12\\cdot35=420$.", "Odliczam dwa miejsca i mam $4{,}20$."]
 trap = false
 
 [[exercises]]
+title = "Dzielenie przez liczbę całkowitą"
 content = "Oblicz $15{,}6:3$."
 kind = "liczba"
 answer = '$5{,}2$'
@@ -71,6 +75,7 @@ steps = ["Dzielę 15 przez 3 i wpisuję 5 oraz przecinek.", "Sześć dziesiątyc
 trap = false
 
 [[exercises]]
+title = "Dzielenie przez ułamek dziesiętny"
 content = "Oblicz $2{,}4:0{,}06$."
 kind = "liczba"
 answer = "$40$"

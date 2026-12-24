@@ -58,6 +58,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Suma pierwiastków"
 content = "Oblicz $\\sqrt{49}+\\sqrt{16}$."
 kind = "liczba"
 answer = "$11$"
@@ -65,6 +66,7 @@ steps = ["Rozpoznaję kwadraty 7 i 4.", "Dodaję $7+4=11$."]
 trap = false
 
 [[exercises]]
+title = "Liczba przed pierwiastkiem"
 content = 'Zapisz $\sqrt{50}$ w postaci $a\sqrt2$. Ile wynosi $a$?'
 kind = "liczba"
 answer = "$5$"
@@ -72,6 +74,7 @@ steps = ["Zapisuję $50=25\\cdot2$.", "Wyjmuję $\\sqrt{25}=5$."]
 trap = false
 
 [[exercises]]
+title = "Mnożenie pierwiastków"
 content = "Oblicz $\\sqrt{18}\\cdot\\sqrt8$."
 kind = "liczba"
 answer = "$12$"
@@ -79,6 +82,7 @@ steps = ["Mnożę pod jednym znakiem.", "$\\sqrt{144}=12$."]
 trap = false
 
 [[exercises]]
+title = "Pierwiastek trzeciego stopnia"
 content = "Oblicz $\\sqrt[3]{216}$."
 kind = "liczba"
 answer = "$6$"
@@ -86,6 +90,7 @@ steps = ["Rozkładam $216=8\\cdot27$.", "Wyjmuję $2\\cdot3=6$."]
 trap = false
 
 [[exercises]]
+title = "Suma pod pierwiastkiem"
 content = "Oblicz $\\sqrt{36+64}$."
 kind = "liczba"
 answer = "$10$"

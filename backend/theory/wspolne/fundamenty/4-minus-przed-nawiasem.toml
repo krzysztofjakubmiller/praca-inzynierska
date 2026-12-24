@@ -57,30 +57,35 @@ items = [
 ]
 
 [[exercises]]
+title = "Minus i nawias"
 content = 'Uprość wyrażenie $8-(3-x)$.'
 kind = "wyrazenie"
 answer = '$x+5$'
 steps = ['Minus zmienia oba znaki: $8-3+x$.', '$x+5$']
 
 [[exercises]]
+title = "Liczba przed nawiasem"
 content = 'Uprość wyrażenie $2(x+5)-4(x-1)$.'
 kind = "wyrazenie"
 answer = '$-2x+14$'
 steps = ['$2x+10-4x+4$', '$-2x+14$']
 
 [[exercises]]
+title = "Równanie z minusem przed nawiasem"
 content = 'Rozwiąż równanie $3x-(x-6)=14$.'
 kind = "wartosci"
 answer = '$x=4$'
 steps = ['$3x-x+6=14$', '$2x=8$', '$x=4$']
 
 [[exercises]]
+title = "Minus i liczba przed nawiasem"
 content = 'Rozwiąż równanie $5-2(3-x)=7$.'
 kind = "wartosci"
 answer = '$x=4$'
 steps = ['$5-6+2x=7$', '$2x-1=7$, więc $2x=8$', '$x=4$']
 
 [[exercises]]
+title = "Minus przed ułamkiem"
 content = 'Rozwiąż równanie $5-\dfrac{x-3}{2}=x$.'
 kind = "wartosci"
 answer = '$x=\dfrac{13}{3}$'

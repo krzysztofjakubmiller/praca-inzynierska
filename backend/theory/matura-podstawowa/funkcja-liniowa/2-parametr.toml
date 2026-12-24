@@ -44,6 +44,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Prosta przez punkt"
 content = 'Prosta $y=mx+2$ przechodzi przez punkt $(3,14)$. Oblicz $m$.'
 kind = "liczba"
 answer = "$4$"
@@ -51,6 +52,7 @@ steps = ["Mam $14=3m+2$.", "Odejmuję 2 i dzielę przez 3. Mam 4."]
 trap = false
 
 [[exercises]]
+title = "Proste prostopadłe"
 content = 'Proste $y=(m+1)x$ i $y=\frac{x}{2}+7$ są prostopadłe. Oblicz $m$.'
 kind = "liczba"
 answer = "$-3$"
@@ -58,6 +60,7 @@ steps = ["$(m+1)/2=-1$.", "$m+1=-2$, więc $m=-3$."]
 trap = false
 
 [[exercises]]
+title = "To samo rozwiązanie"
 content = 'Równania $3x-12=0$ i $x+m=9$ mają to samo rozwiązanie. Oblicz $m$.'
 kind = "liczba"
 answer = "$5$"
@@ -65,6 +68,7 @@ steps = ["Z pierwszego mam 4.", "Wstawiam $4+m=9$. Mam 5."]
 trap = false
 
 [[exercises]]
+title = "Proste równoległe"
 content = 'Proste $2y=6x+8$ i $y=mx-5$ są równoległe. Oblicz $m$.'
 kind = "liczba"
 answer = "$3$"
@@ -72,6 +76,7 @@ steps = ["Dzielę pierwsze równanie przez 2.", "$y=3x+4$, więc $m=3$."]
 trap = false
 
 [[exercises]]
+title = "Równanie bez rozwiązania"
 content = "Dla jakiego $m$ równanie $(m-4)x=3$ nie ma rozwiązania?"
 kind = "liczba"
 answer = "$4$"

@@ -43,6 +43,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Trzeci bok, kąt 60°"
 content = 'Trójkąt ma boki 5 i 8, a kąt między nimi ma 60°. Oblicz trzeci bok.'
 kind = "liczba"
 answer = "$7$"
@@ -50,6 +51,7 @@ steps = ["$c^2=25+64-40=49$.", "$c=7$."]
 trap = false
 
 [[exercises]]
+title = "Trzeci bok, kąt 120°"
 content = 'Trójkąt ma boki 4 i 6, a kąt między nimi ma 120°. Oblicz kwadrat trzeciego boku.'
 kind = "liczba"
 answer = "$76$"
@@ -57,6 +59,7 @@ steps = ["Dodaję $16+36$.", "Dodaję jeszcze $4\\cdot6$, mam 76."]
 trap = false
 
 [[exercises]]
+title = "Cosinus największego kąta"
 content = 'Trójkąt ma boki 3, 5 i 7. Oblicz cosinus największego kąta.'
 kind = "liczba"
 answer = "$-\\frac{1}{2}$"
@@ -64,6 +67,7 @@ steps = ["Naprzeciw leży 7.", "$(9+25-49)/30=-1/2$."]
 trap = false
 
 [[exercises]]
+title = "Trójkąt równoboczny"
 content = 'Trójkąt ma wszystkie boki długości 7. Oblicz cosinus jednego z jego kątów.'
 kind = "liczba"
 answer = "$\\frac{1}{2}$"
@@ -71,6 +75,7 @@ steps = ["Podstawiam trzy siódemki.", "$49/98=1/2$."]
 trap = false
 
 [[exercises]]
+title = "Ujemny cosinus"
 content = 'Trójkąt ma boki 2 i 3, a cosinus kąta między nimi wynosi $-\frac14$. Oblicz trzeci bok.'
 kind = "liczba"
 answer = "$4$"

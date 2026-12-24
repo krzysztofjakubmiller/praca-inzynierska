@@ -88,6 +88,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Minus przed nawiasem"
 content = 'Uprość wyrażenie $3(x-2)-(2x-5)$.'
 kind = "wyrazenie"
 answer = '$x-1$'
@@ -97,6 +98,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Mnożenie nawiasów"
 content = 'Zapisz bez nawiasów: $(x+4)(x-2)$.'
 kind = "wyrazenie"
 answer = '$x^2+2x-8$'
@@ -106,6 +108,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Upraszczanie ze wzorami"
 content = 'Uprość wyrażenie $(x-2)^2-(x+1)(x-1)$.'
 kind = "wyrazenie"
 answer = '$-4x+5$'
@@ -117,6 +120,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Skracanie wyrażenia"
 content = 'Skróć wyrażenie $\dfrac{x^2-4x}{x^2-16}$ dla $x\ne-4$ i $x\ne4$.'
 kind = "wyrazenie"
 answer = '$\dfrac{x}{x+4}$'
@@ -126,6 +130,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Liczba, której nie wolno wstawić"
 content = 'Jakiej liczby nie wolno wstawić za $x$ do wyrażenia $\dfrac{x+1}{3x-6}$?'
 kind = "wartosci"
 answer = '$x=2$'

@@ -87,6 +87,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Cena po obniżce"
 content = 'Kurtka kosztowała $240$ zł. Cenę obniżono o $15\%$. Ile złotych kosztuje teraz?'
 kind = "liczba"
 answer = '$204$'
@@ -96,6 +97,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Cena przed podwyżką"
 content = 'Bilet podrożał o $25\%$ i teraz kosztuje $30$ zł. Ile złotych kosztował przed podwyżką?'
 kind = "liczba"
 answer = '$24$'
@@ -106,6 +108,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Podwyżka, a potem obniżka"
 content = 'Cenę podniesiono o $10\%$, a potem nową cenę obniżono o $10\%$. O ile procent cena na końcu jest niższa niż na początku?'
 kind = "liczba"
 answer = '$1$'
@@ -115,6 +118,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Lokata na 2 lata"
 content = 'Wpłacamy $5000$ zł na lokatę $4\%$ w skali roku. Odsetki są doliczane raz w roku. Ile złotych będzie na lokacie po $2$ latach?'
 kind = "liczba"
 answer = '$5408$'
@@ -124,6 +128,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Procent liczby"
 content = 'Oblicz $40\%$ liczby $70$.'
 kind = "liczba"
 answer = '$28$'

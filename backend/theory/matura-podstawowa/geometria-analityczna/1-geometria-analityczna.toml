@@ -48,6 +48,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Środek odcinka"
 content = 'Podaj współrzędne środka odcinka o końcach $A=(-2; 3)$ i $B=(6; -1)$.'
 kind = "punkt"
 answer = '$(2; 1)$'
@@ -56,6 +57,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Długość odcinka"
 content = 'Oblicz długość odcinka o końcach $A=(1; -2)$ i $B=(7; 6)$.'
 kind = "liczba"
 answer = '$10$'
@@ -65,6 +67,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Prosta przez dwa punkty"
 content = 'Prosta przechodzi przez punkty $(-1; 1)$ i $(1; 5)$. Zapisz jej wzór w postaci $y=ax+b$.'
 kind = "rownanie"
 answer = '$y=2x+3$'
@@ -74,6 +77,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Promień okręgu z równania"
 content = 'Okrąg ma równanie $(x-2)^2+(y+5)^2=49$. Ile wynosi jego promień?'
 kind = "liczba"
 answer = '$7$'
@@ -84,6 +88,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Środek okręgu z równania"
 content = 'Okrąg ma równanie $(x+4)^2+(y-3)^2=10$. Podaj współrzędne jego środka.'
 kind = "punkt"
 answer = '$(-4; 3)$'

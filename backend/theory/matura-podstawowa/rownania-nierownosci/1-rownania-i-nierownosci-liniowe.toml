@@ -65,6 +65,7 @@ items = [
 ]
 
 [[exercises]]
+title = "Równanie z nawiasem"
 content = 'Rozwiąż równanie $3(x-2)=x+4$.'
 kind = "wartosci"
 answer = '$x=5$'
@@ -75,6 +76,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Równanie z ułamkami"
 content = 'Rozwiąż równanie $\dfrac{x}{2}+\dfrac{x}{3}=5$.'
 kind = "wartosci"
 answer = '$x=6$'
@@ -84,6 +86,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Prosta nierówność"
 content = 'Rozwiąż nierówność $2x-7<3$.'
 kind = "przedzial"
 answer = '$x\in(-\infty; 5)$'
@@ -93,6 +96,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Nierówność z minusem przy $x$"
 content = 'Rozwiąż nierówność $4-3x\le 1$.'
 kind = "przedzial"
 answer = '$x\in[1; +\infty)$'
@@ -103,6 +107,7 @@ steps = [
 ]
 
 [[exercises]]
+title = "Nierówność z ułamkami"
 content = 'Rozwiąż nierówność $\dfrac{x+1}{2}-\dfrac{x-1}{4}>1$.'
 kind = "przedzial"
 answer = '$x\in(1; +\infty)$'
