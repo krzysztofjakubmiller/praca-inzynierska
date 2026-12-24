@@ -46,7 +46,7 @@ defineProps<{ block: NoteBlock }>()
         <li v-for="(step, index) in block.steps" :key="index"><MathText :text="step" /></li>
       </ol>
       <TheorySketch v-if="block.sketch" :sketch="block.sketch" />
-      <TaskFigure v-else-if="block.figure" :figure="block.figure" />
+      <TaskFigure v-else-if="block.figure" class="theory-block__given" :figure="block.figure" />
     </div>
     <p>
       Odpowiedź: <span class="theory-block__answer"><MathText :text="block.answer" /></span>
@@ -186,6 +186,13 @@ defineProps<{ block: NoteBlock }>()
 @media (min-width: 1100px) {
   .theory-block__split:has(> .theory-block__steps + *) {
     grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+/* Na telefonie rysunek z treści zadania stoi od razu pod nią, a nie dopiero pod rozwiązaniem. */
+@media screen and (max-width: 1099px) {
+  .theory-block__given {
+    order: -1;
   }
 }
 
