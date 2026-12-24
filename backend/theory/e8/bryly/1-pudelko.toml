@@ -51,6 +51,16 @@ answer = "$125$"
 steps = ["Warstwa ma $5\\cdot5=25$ kostek po 1 cm³.", "Mam 5 warstw, więc $25\\cdot5=125$."]
 trap = false
 
+[exercises.example]
+task = 'Sześcian ma krawędź 3 cm. Oblicz jego objętość w cm³.'
+steps = [
+  'Wyobraź sobie, że układamy sześcian z małych kostek. Każda ma objętość 1 cm³.',
+  'Na dnie są 3 rzędy po 3 kostki, czyli $3\cdot3=9$ kostek. To jedna warstwa.',
+  'Sześcian ma 3 cm wysokości, więc takich warstw jest 3.',
+  'Razem: $9\cdot3=27$ kostek, czyli 27 cm³.',
+]
+answer = '$27$'
+
 [[exercises]]
 title = "Pole powierzchni sześcianu"
 content = 'Sześcian ma krawędź 4 cm. Oblicz pole powierzchni wszystkich jego ścian w cm².'
@@ -58,6 +68,16 @@ kind = "liczba"
 answer = "$96$"
 steps = ["Ściana ma $4^2=16$ cm².", "Mam sześć ścian. $6\\cdot16=96$."]
 trap = false
+
+[exercises.example]
+task = 'Sześcian ma krawędź 6 cm. Oblicz pole powierzchni wszystkich jego ścian w cm².'
+steps = [
+  'Każda ściana sześcianu to kwadrat. Tu ma bok 6 cm.',
+  'Pole jednej ściany: $6\cdot6=36$ cm².',
+  'Sześcian ma 6 takich samych ścian: górną, dolną i cztery boczne.',
+  'Razem: $6\cdot36=216$ cm².',
+]
+answer = '$216$'
 
 [[exercises]]
 title = "Objętość ostrosłupa"
@@ -67,6 +87,16 @@ answer = "$42$"
 steps = ["Graniastosłup miałby $18\\cdot7=126$ cm³.", "Dzielę przez trzy. $126:3=42$."]
 trap = false
 
+[exercises.example]
+task = 'Ostrosłup ma pole podstawy 15 cm² i wysokość 8 cm. Oblicz jego objętość w cm³.'
+steps = [
+  'Graniastosłup o tej samej podstawie i wysokości ma objętość: pole podstawy razy wysokość.',
+  'Liczymy: $15\cdot8=120$ cm³.',
+  'Ostrosłup ma czubek, więc jest mniejszy. Mieści się w takim graniastosłupie dokładnie 3 razy.',
+  'Dzielimy przez 3: $120:3=40$ cm³.',
+]
+answer = '$40$'
+
 [[exercises]]
 title = "Litry wody w akwarium"
 content = 'Dno akwarium ma 30 cm na 20 cm. Woda sięga do wysokości 15 cm. Ile litrów wody jest w akwarium?'
@@ -75,6 +105,16 @@ answer = "$9$"
 steps = ["Liczę $30\\cdot20\\cdot15=9000$ cm³.", "Dzielę przez 1000 i mam 9 litrów."]
 trap = false
 
+[exercises.example]
+task = 'Dno akwarium ma 40 cm na 25 cm. Woda sięga do wysokości 12 cm. Ile litrów wody jest w akwarium?'
+steps = [
+  'Woda ma kształt pudełka o wymiarach 40 cm, 25 cm i 12 cm. Bierzemy wysokość wody, a nie akwarium.',
+  'Mnożymy dwa pierwsze: $40\cdot25=1000$.',
+  'Mnożymy przez wysokość: $1000\cdot12=12000$ cm³.',
+  '1 litr to 1000 cm³, więc dzielimy przez 1000: $12000:1000=12$ litrów.',
+]
+answer = '$12$'
+
 [[exercises]]
 title = "Objętość z sumy krawędzi"
 content = 'Wszystkie krawędzie sześcianu mają razem 36 cm. Oblicz objętość tego sześcianu w cm³.'
@@ -82,3 +122,13 @@ kind = "liczba"
 answer = "$27$"
 steps = ["Liczę po cztery krawędzie na dole, u góry i pionowo. $36:12=3$ cm.", "Podnoszę do sześcianu długość jednej krawędzi. $3^3=27$."]
 trap = true
+
+[exercises.example]
+task = 'Wszystkie krawędzie sześcianu mają razem 60 cm. Oblicz objętość tego sześcianu w cm³.'
+steps = [
+  'Liczymy krawędzie sześcianu: 4 na dole, 4 na górze i 4 pionowe. Razem 12.',
+  'Wszystkie są równe, więc jedna ma $60:12=5$ cm.',
+  'Objętość to krawędź razy krawędź razy krawędź: $5\cdot5\cdot5$.',
+  '$5\cdot5=25$, a $25\cdot5=125$ cm³.',
+]
+answer = '$125$'

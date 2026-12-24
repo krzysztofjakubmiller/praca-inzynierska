@@ -149,6 +149,17 @@ steps = [
 ]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $3005-1268$.'
+steps = [
+  'Zaczynamy od jedności: $5-8$ się nie da. Obok stoją zera, więc pożyczamy aż od trójki.',
+  'Z trójki zostaje $2$. Oba zera zamieniają się w $9$, a piątka w $15$.',
+  'Jedności: $15-8=7$. Dziesiątki: $9-6=3$. Setki: $9-2=7$. Tysiące: $2-1=1$.',
+  'Czytamy od tysięcy: $1737$.',
+  'Sprawdzamy dodawaniem: $1737+1268=3005$. Zgadza się.',
+]
+answer = '$1737$'
+
 [[exercises]]
 title = "Mnożenie pisemne"
 content = 'Oblicz $316\cdot405$.'
@@ -161,6 +172,17 @@ steps = [
 ]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $214\cdot306$.'
+steps = [
+  'Mnożymy $214$ przez kolejne cyfry liczby $306$, od końca.',
+  'Przez $6$: $214\cdot6=1284$.',
+  'Przez $0$ wyszłyby same zera, więc ten wiersz pomijamy.',
+  'Przez $3$: $214\cdot3=642$. Trójka to setki, więc wynik przesuwamy o dwie kratki w lewo, czyli jest to $64\,200$.',
+  'Dodajemy oba wiersze: $1284+64\,200=65\,484$.',
+]
+answer = '$65484$'
+
 [[exercises]]
 title = "Mnożenie z przecinkiem"
 content = 'Oblicz $0{,}06\cdot0{,}7$.'
@@ -171,6 +193,16 @@ steps = [
   'Potrzebne są $2+1=3$ cyfry po przecinku, a mamy dwie, więc dopisujemy zera z przodu: $0{,}042$.',
 ]
 trap = false
+
+[exercises.example]
+task = 'Oblicz $0{,}08\cdot0{,}9$.'
+steps = [
+  'Najpierw mnożymy tak, jakby przecinków nie było: $8\cdot9=72$.',
+  'Liczymy cyfry po przecinku. W $0{,}08$ są dwie, w $0{,}9$ jedna. Razem trzy.',
+  'W wyniku też muszą być trzy cyfry po przecinku. W $72$ są tylko dwie, więc dopisujemy z przodu zero: $072$.',
+  'Przed przecinkiem piszemy $0$: $0{,}072$.',
+]
+answer = '$0{,}072$'
 
 [[exercises]]
 title = "Dzielenie z przecinkiem"
@@ -183,6 +215,17 @@ steps = [
 ]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $5{,}4:0{,}12$.'
+steps = [
+  'Nie dzielimy przez liczbę z przecinkiem. Przesuwamy przecinek w obu liczbach o tyle samo miejsc.',
+  'W $0{,}12$ są dwie cyfry po przecinku, więc przesuwamy o dwa: $0{,}12$ zmienia się w $12$.',
+  'W $5{,}4$ też przesuwamy o dwa. Jednej cyfry brakuje, więc dopisujemy zero: $540$.',
+  'Dzielimy $540:12$. $54:12=4$, reszta $6$. Spisujemy $0$ i mamy $60:12=5$.',
+  'Wynik to $45$.',
+]
+answer = '$45$'
+
 [[exercises]]
 title = "Dzielenie pisemne"
 content = 'Oblicz $5535:27$.'
@@ -194,6 +237,16 @@ steps = [
   'Spisujemy 5: $135:27=5$. Wynik to $205$, a nie $25$.',
 ]
 trap = true
+
+[exercises.example]
+task = 'Oblicz $7344:24$.'
+steps = [
+  'Zaczynamy od $73$, bo w samym $7$ liczba $24$ się nie mieści. $73:24=3$, bo $3\cdot24=72$. Reszta to $1$.',
+  'Spisujemy kolejną cyfrę, $4$. Mamy $14$. W $14$ liczba $24$ się nie mieści, więc w wyniku piszemy $0$.',
+  'Spisujemy ostatnią cyfrę, $4$. Mamy $144$. $144:24=6$, bo $6\cdot24=144$.',
+  'Czytamy wynik po kolei: $3$, $0$, $6$, czyli $306$. Zera w środku nie wolno zgubić.',
+]
+answer = '$306$'
 
 [[practice]]
 title = 'Dodawanie liczb naturalnych'

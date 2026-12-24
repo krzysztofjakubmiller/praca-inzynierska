@@ -48,6 +48,15 @@ answer = "$109$"
 steps = ["Razem dają 180°.", "$180-71=109$."]
 trap = false
 
+[exercises.example]
+task = 'Przy jednym ramieniu trapezu leżą dwa kąty. Jeden ma 64°. Ile stopni ma drugi?'
+steps = [
+  'Podstawy trapezu są równoległe, a ramię łączy jedną z drugą.',
+  'Dwa kąty przy tym samym ramieniu mają wtedy razem 180°.',
+  'Odejmujemy ten, który znamy: $180-64=116$.',
+]
+answer = '$116$'
+
 [[exercises]]
 title = "Kąty naprzeciwko w równoległoboku"
 content = 'Jeden kąt równoległoboku ma 115°. Ile stopni ma kąt naprzeciwko niego?'
@@ -55,6 +64,15 @@ kind = "liczba"
 answer = "$115$"
 steps = ["Sąsiedni ma 65°.", "Następny ma $180-65=115$°."]
 trap = false
+
+[exercises.example]
+task = 'Jeden kąt równoległoboku ma 128°. Ile stopni ma kąt naprzeciwko niego?'
+steps = [
+  'Kąt obok ma z naszym razem 180°, więc ma $180-128=52$ stopnie.',
+  'Następny kąt znowu ma z nim razem 180°: $180-52=128$ stopni. To właśnie kąt naprzeciwko.',
+  'Wyszło to samo, bo w równoległoboku kąty naprzeciwko siebie są zawsze równe.',
+]
+answer = '$128$'
 
 [[exercises]]
 title = "Kąty naprzemianległe"
@@ -64,6 +82,15 @@ answer = "$42$"
 steps = ["Rozpoznaję literę Z.", "Przenoszę 42°."]
 trap = false
 
+[exercises.example]
+task = 'Dwie proste równoległe przecina trzecia prosta. Jeden z kątów naprzemianległych ma 57°. Ile stopni ma drugi?'
+steps = [
+  'Kąty naprzemianległe leżą po dwóch stronach przecinającej prostej, w środku, jak w rogach litery Z.',
+  'Gdy proste są równoległe, te dwa kąty są równe.',
+  'Drugi też ma 57°.',
+]
+answer = '$57$'
+
 [[exercises]]
 title = "Kąty obok siebie w równoległoboku"
 content = 'W równoległoboku jeden kąt jest dwa razy większy od kąta obok niego. Ile stopni ma mniejszy z tych kątów?'
@@ -72,6 +99,16 @@ answer = "$60$"
 steps = ["$x+2x=180$.", "Dzielę przez 3 i mam 60°."]
 trap = false
 
+[exercises.example]
+task = 'W równoległoboku jeden kąt jest trzy razy większy od kąta obok niego. Ile stopni ma mniejszy z tych kątów?'
+steps = [
+  'Mniejszy kąt oznaczamy $x$. Większy jest trzy razy taki, czyli $3x$.',
+  'Kąty obok siebie w równoległoboku mają razem 180°: $x+3x=180$.',
+  'Dodajemy: $4x=180$.',
+  'Dzielimy przez 4: $x=45$.',
+]
+answer = '$45$'
+
 [[exercises]]
 title = "Przekątna prostokąta i kąty"
 content = 'Przekątna prostokąta tworzy z dłuższym bokiem kąt 25°. Ile stopni ma kąt między tą przekątną a krótszym bokiem?'
@@ -79,3 +116,12 @@ kind = "liczba"
 answer = "$65$"
 steps = ["Te boki są prostopadłe.", "Do 90° brakuje 65°."]
 trap = true
+
+[exercises.example]
+task = 'Przekątna prostokąta tworzy z dłuższym bokiem kąt 33°. Ile stopni ma kąt między tą przekątną a krótszym bokiem?'
+steps = [
+  'W rogu prostokąta spotykają się dłuższy bok, krótszy bok i przekątna.',
+  'Kąt w rogu ma 90°, a przekątna dzieli go na dwie części.',
+  'Jedna część ma 33°, więc druga ma $90-33=57$ stopni.',
+]
+answer = '$57$'

@@ -50,6 +50,15 @@ answer = "$9$"
 steps = ["Suma wynosi 27.", "Dzielę przez 3 i mam 9."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz średnią liczb 5, 9, 10.'
+steps = [
+  'Średnia to suma wszystkich liczb podzielona przez to, ile ich jest.',
+  'Dodajemy: $5+9+10=24$.',
+  'Liczby są trzy, więc dzielimy przez 3: $24:3=8$.',
+]
+answer = '$8$'
+
 [[exercises]]
 title = "Suma ze średniej"
 content = 'Średnia pięciu liczb wynosi 14. Ile wynosi suma tych pięciu liczb?'
@@ -57,6 +66,14 @@ kind = "liczba"
 answer = "$70$"
 steps = ["Gdyby każda wynosiła 14, suma byłaby taka sama.", "$5\\cdot14=70$."]
 trap = false
+
+[exercises.example]
+task = 'Średnia czterech liczb wynosi 12. Ile wynosi suma tych czterech liczb?'
+steps = [
+  'Średnią liczy się tak: suma podzielona przez 4 daje 12.',
+  'Żeby wrócić do sumy, robimy na odwrót, czyli mnożymy: $4\cdot12=48$.',
+]
+answer = '$48$'
 
 [[exercises]]
 title = "Brakująca liczba"
@@ -66,6 +83,16 @@ answer = "$10$"
 steps = ["Potrzebuję $3\\cdot8=24$.", "Odejmuję $24-14=10$."]
 trap = false
 
+[exercises.example]
+task = 'Średnia trzech liczb wynosi 7. Dwie z nich to 4 i 6. Jaka jest trzecia liczba?'
+steps = [
+  'Najpierw liczymy sumę wszystkich trzech: $3\cdot7=21$.',
+  'Dwie znane liczby dają razem $4+6=10$.',
+  'Trzecia to reszta: $21-10=11$.',
+  'Sprawdzamy: $4+6+11=21$, a $21:3=7$. Zgadza się.',
+]
+answer = '$11$'
+
 [[exercises]]
 title = "Mediana"
 content = 'Oblicz medianę liczb 12, 4, 9, 5.'
@@ -74,6 +101,16 @@ answer = "$7$"
 steps = ["Porządkuję 4, 5, 9, 12.", "Biorę $(5+9):2=7$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz medianę liczb 15, 3, 8, 10.'
+steps = [
+  'Mediana to liczba ze środka, ale dopiero po ustawieniu od najmniejszej do największej.',
+  'Ustawiamy: 3, 8, 10, 15.',
+  'Liczb jest cztery, więc w środku stoją dwie: 8 i 10.',
+  'Wtedy bierzemy ich średnią: $(8+10):2=18:2=9$.',
+]
+answer = '$9$'
+
 [[exercises]]
 title = "Średnia z zerami"
 content = 'Trzy osoby zdobyły po 0 punktów, a czwarta osoba 8 punktów. Oblicz średnią liczbę punktów tych czterech osób.'
@@ -81,3 +118,12 @@ kind = "liczba"
 answer = "$2$"
 steps = ["Mam łącznie 8 punktów i cztery osoby.", "$8:4=2$."]
 trap = true
+
+[exercises.example]
+task = 'Cztery osoby zdobyły po 0 punktów, a piąta osoba 15 punktów. Oblicz średnią liczbę punktów tych pięciu osób.'
+steps = [
+  'Dodajemy punkty wszystkich: $0+0+0+0+15=15$.',
+  'Osób jest pięć. Te z zerem też liczymy.',
+  'Dzielimy: $15:5=3$.',
+]
+answer = '$3$'

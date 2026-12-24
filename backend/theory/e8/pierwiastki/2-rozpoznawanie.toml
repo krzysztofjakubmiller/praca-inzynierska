@@ -51,6 +51,16 @@ answer = "$2$"
 steps = ["Tylko 4 jest kwadratem.", "Zostają dwie."]
 trap = false
 
+[exercises.example]
+task = 'Mam liczby: $\sqrt7$, $\sqrt9$ i $\sqrt{16}$. Ile z nich jest niewymiernych?'
+steps = [
+  'Pierwiastek z liczby całkowitej jest wymierny tylko wtedy, gdy wychodzi liczba całkowita.',
+  '$\sqrt9=3$ i $\sqrt{16}=4$, więc te dwie są wymierne.',
+  '$\sqrt7$: $2\cdot2=4$ to za mało, a $3\cdot3=9$ to za dużo. Nie wychodzi liczba całkowita, więc $\sqrt7$ jest niewymierna.',
+  'Niewymierna jest jedna.',
+]
+answer = '$1$'
+
 [[exercises]]
 title = "Liczba przeciwna"
 content = "Podaj liczbę przeciwną do $-\\sqrt{64}$."
@@ -58,6 +68,15 @@ kind = "liczba"
 answer = "$8$"
 steps = ["Mam $-8$.", "Do zera brakuje 8."]
 trap = false
+
+[exercises.example]
+task = 'Podaj liczbę przeciwną do $-\sqrt{49}$.'
+steps = [
+  'Najpierw liczymy pierwiastek: $\sqrt{49}=7$, bo $7\cdot7=49$.',
+  'Przed pierwiastkiem stoi minus, więc mamy $-7$.',
+  'Liczba przeciwna ma zmieniony znak. Przeciwna do $-7$ to $7$.',
+]
+answer = '$7$'
 
 [[exercises]]
 title = "Liczby między dwoma pierwiastkami"
@@ -67,6 +86,16 @@ answer = "$3$"
 steps = ["Dolny koniec leży między 3 i 4, górny między 6 i 7.", "Biorę 4, 5, 6. Mam 3."]
 trap = false
 
+[exercises.example]
+task = 'Ile liczb całkowitych jest większych od $\sqrt{5}$ i mniejszych od $\sqrt{30}$?'
+steps = [
+  '$\sqrt5$: $2\cdot2=4$, a $3\cdot3=9$. Liczba 5 jest między 4 a 9, więc $\sqrt5$ leży między 2 a 3.',
+  '$\sqrt{30}$: $5\cdot5=25$, a $6\cdot6=36$. Liczba 30 jest między nimi, więc $\sqrt{30}$ leży między 5 a 6.',
+  'Pierwsza liczba całkowita większa od $\sqrt5$ to 3, a ostatnia mniejsza od $\sqrt{30}$ to 5.',
+  'To liczby 3, 4, 5, czyli trzy.',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Liczba tuż pod pierwiastkiem"
 content = 'Podaj największą liczbę całkowitą, która jest mniejsza od $\sqrt{60}$.'
@@ -75,6 +104,16 @@ answer = "$7$"
 steps = ["$49<60<64$.", "Wybieram 7."]
 trap = false
 
+[exercises.example]
+task = 'Podaj największą liczbę całkowitą, która jest mniejsza od $\sqrt{90}$.'
+steps = [
+  'Szukamy dwóch kolejnych liczb, między którymi leży $\sqrt{90}$.',
+  '$9\cdot9=81$, a $10\cdot10=100$.',
+  'Liczba 90 jest między 81 a 100, więc $\sqrt{90}$ leży między 9 a 10.',
+  'Największa liczba całkowita mniejsza od niego to 9.',
+]
+answer = '$9$'
+
 [[exercises]]
 title = "Wyniki działań na pierwiastkach"
 content = 'Oblicz $\sqrt8:\sqrt2$ oraz $\sqrt{18}-3\sqrt2$. Ile z tych dwóch wyników to liczby niewymierne?'
@@ -82,3 +121,13 @@ kind = "liczba"
 answer = "$0$"
 steps = ["Pierwsza to $\\sqrt4=2$.", "Druga to 0. Żadna nie jest niewymierna."]
 trap = true
+
+[exercises.example]
+task = 'Oblicz $\sqrt{27}:\sqrt3$ oraz $\sqrt{12}-\sqrt3$. Ile z tych dwóch wyników to liczby niewymierne?'
+steps = [
+  'Dzielenie zapisujemy pod jednym pierwiastkiem: $\sqrt{27:3}=\sqrt9=3$. To liczba wymierna.',
+  'W drugim wyciągamy liczbę spod pierwiastka: $\sqrt{12}=\sqrt{4\cdot3}=2\sqrt3$.',
+  'Odejmujemy: $2\sqrt3-\sqrt3=\sqrt3$, bo z dwóch takich samych zabieramy jeden.',
+  '$\sqrt3$ nie jest liczbą całkowitą, więc jest niewymierny. Niewymierny jest jeden wynik.',
+]
+answer = '$1$'

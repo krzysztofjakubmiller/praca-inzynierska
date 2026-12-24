@@ -57,6 +57,16 @@ steps = [
 ]
 trap = false
 
+[exercises.example]
+task = 'Rozwiąż równanie $5(x-2)=2x+11$. Ile wynosi $x$?'
+steps = [
+  'Mnożymy przez $5$ każdy wyraz w nawiasie: $5\cdot x=5x$ i $5\cdot2=10$. Mamy $5x-10=2x+11$.',
+  'Przenosimy $2x$ na lewo, a $10$ na prawo. Zmieniamy im znaki: $5x-2x=11+10$.',
+  'Liczymy obie strony: $3x=21$.',
+  'Dzielimy przez $3$: $x=7$.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Równanie z ułamkami"
 content = 'Rozwiąż równanie $\frac{x}{2}-1=\frac{x}{3}$. Ile wynosi $x$?'
@@ -67,6 +77,17 @@ steps = [
   '$x=6$',
 ]
 trap = false
+
+[exercises.example]
+task = 'Rozwiąż równanie $\frac{x}{3}-1=\frac{x}{4}$. Ile wynosi $x$?'
+steps = [
+  'Pozbywamy się ułamków. Szukamy liczby, która dzieli się przez $3$ i przez $4$. To $12$.',
+  'Mnożymy przez $12$ każdy wyraz: $12\cdot\frac{x}{3}=4x$, $12\cdot1=12$, $12\cdot\frac{x}{4}=3x$.',
+  'Zapisujemy: $4x-12=3x$.',
+  'Przenosimy $3x$ na lewo, a $12$ na prawo: $4x-3x=12$.',
+  'Liczymy: $x=12$.',
+]
+answer = '$12$'
 
 [[exercises]]
 title = "Dwa ułamki po obu stronach"
@@ -79,6 +100,17 @@ steps = [
 ]
 trap = false
 
+[exercises.example]
+task = 'Rozwiąż równanie $\frac{x+3}{4}=\frac{x+1}{3}$. Ile wynosi $x$?'
+steps = [
+  'Pozbywamy się ułamków. Przez $4$ i przez $3$ dzieli się $12$, więc mnożymy obie strony przez $12$.',
+  'Lewa strona: $12:4=3$, więc zostaje $3(x+3)$. Prawa: $12:3=4$, więc zostaje $4(x+1)$.',
+  'Mamy $3(x+3)=4(x+1)$. Mnożymy nawiasy: $3x+9=4x+4$.',
+  'Przenosimy $3x$ na prawo, a $4$ na lewo: $9-4=4x-3x$.',
+  'Liczymy: $5=x$.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Mnożenie nawiasów"
 content = 'Rozwiąż równanie $(x+1)(x+2)=x^2+14$. Ile wynosi $x$?'
@@ -90,6 +122,17 @@ steps = [
 ]
 trap = false
 
+[exercises.example]
+task = 'Rozwiąż równanie $(x+2)(x+3)=x^2+21$. Ile wynosi $x$?'
+steps = [
+  'Mnożymy każdy wyraz z pierwszego nawiasu przez każdy z drugiego: $x\cdot x+x\cdot3+2\cdot x+2\cdot3$.',
+  'Liczymy: $x^2+3x+2x+6=x^2+5x+6$.',
+  'Mamy $x^2+5x+6=x^2+21$. Po obu stronach jest $x^2$, więc odejmujemy je: $5x+6=21$.',
+  'Odejmujemy $6$: $5x=15$.',
+  'Dzielimy przez $5$: $x=3$.',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Równanie, do którego pasuje każda liczba"
 content = 'Jaką liczbę trzeba wstawić za $a$, żeby do równania $3x+a=3(x+5)$ pasował każdy $x$?'
@@ -100,6 +143,16 @@ steps = [
   'Obie strony muszą być takie same, więc $a=15$. Dla innej liczby $a$ równanie jest sprzeczne.',
 ]
 trap = true
+
+[exercises.example]
+task = 'Jaką liczbę trzeba wstawić za $a$, żeby do równania $4x+a=4(x+3)$ pasował każdy $x$?'
+steps = [
+  'Mnożymy nawias po prawej: $4\cdot x+4\cdot3=4x+12$.',
+  'Mamy $4x+a=4x+12$.',
+  'Po obu stronach jest $4x$. Równanie jest prawdziwe dla każdego $x$, gdy reszta też jest taka sama.',
+  'Dlatego $a=12$.',
+]
+answer = '$12$'
 
 [[practice]]
 title = 'Równania z nawiasami'

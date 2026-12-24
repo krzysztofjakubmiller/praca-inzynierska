@@ -48,6 +48,14 @@ answer = "$10$"
 steps = ["Jedna kosztuje $6:3=2$ zł.", "Pięć kosztuje $5\\cdot2=10$ zł."]
 trap = false
 
+[exercises.example]
+task = 'Cztery drożdżówki kosztują 12 zł. Ile złotych kosztuje siedem takich drożdżówek?'
+steps = [
+  'Najpierw liczymy cenę jednej: $12:4=3$ zł.',
+  'Siedem kosztuje siedem razy więcej: $7\cdot3=21$ zł.',
+]
+answer = '$21$'
+
 [[exercises]]
 title = "Mniejsza porcja"
 content = '600 ml soku wystarcza dla 8 osób. Ile ml soku potrzeba dla 4 osób?'
@@ -55,6 +63,14 @@ kind = "liczba"
 answer = "$300$"
 steps = ["Liczbę osób dzielę przez dwa.", "Dzielę też $600:2=300$."]
 trap = false
+
+[exercises.example]
+task = '900 ml zupy wystarcza dla 6 osób. Ile ml zupy potrzeba dla 2 osób?'
+steps = [
+  'Sprawdzamy, ile razy mniej jest osób: $6:2=3$. Trzy razy mniej.',
+  'Zupy też potrzeba trzy razy mniej: $900:3=300$ ml.',
+]
+answer = '$300$'
 
 [[exercises]]
 title = "Ile sztuk wyjdzie"
@@ -64,6 +80,15 @@ answer = "$7$"
 steps = ["Na jedną idą 4 m.", "$28:4=7$."]
 trap = false
 
+[exercises.example]
+task = 'Z 15 m materiału wychodzi 5 takich samych zasłon. Ile takich zasłon wyjdzie z 24 m materiału?'
+steps = [
+  'Najpierw liczymy, ile materiału idzie na jedną zasłonę: $15:5=3$ m.',
+  'Sprawdzamy, ile razy 3 m mieści się w 24 m: $24:3=8$.',
+  'Wyjdzie 8 zasłon.',
+]
+answer = '$8$'
+
 [[exercises]]
 title = "Dwie długości w stosunku"
 content = 'Mam dwie listwy. Ich długości są w stosunku $3:5$. Krótsza ma 12 cm. Ile cm ma dłuższa?'
@@ -72,6 +97,15 @@ answer = "$20$"
 steps = ["Jedna część ma $12:3=4$ cm.", "Pięć części ma 20 cm."]
 trap = false
 
+[exercises.example]
+task = 'Mam dwie deski. Ich długości są w stosunku $2:7$. Krótsza ma 10 cm. Ile cm ma dłuższa?'
+steps = [
+  'Stosunek $2:7$ znaczy, że krótsza deska to 2 równe części, a dłuższa to 7 takich samych części.',
+  'Krótsza ma 10 cm, więc jedna część ma $10:2=5$ cm.',
+  'Dłuższa ma 7 części: $7\cdot5=35$ cm.',
+]
+answer = '$35$'
+
 [[exercises]]
 title = "Podział kwoty w stosunku"
 content = 'Dzielę 42 zł na dwie części w stosunku $2:5$. Ile złotych ma mniejsza część?'
@@ -79,3 +113,13 @@ kind = "liczba"
 answer = "$12$"
 steps = ["Dodaję $2+5=7$. Na jedną część przypada 6 zł.", "Biorę dwie części, czyli 12 zł."]
 trap = true
+
+[exercises.example]
+task = 'Dzielę 72 zł na dwie części w stosunku $4:5$. Ile złotych ma mniejsza część?'
+steps = [
+  'Stosunek $4:5$ znaczy, że pierwsza osoba dostaje 4 równe porcje, a druga 5.',
+  'Wszystkich porcji jest $4+5=9$.',
+  'Jedna porcja to $72:9=8$ zł.',
+  'Mniejsza część to 4 porcje: $4\cdot8=32$ zł.',
+]
+answer = '$32$'

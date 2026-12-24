@@ -50,6 +50,16 @@ answer = "$19$"
 steps = ["Podstawiam $4\\cdot3+7$.", "Dodaję $12+7=19$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $5x+3$, jeśli $x=4$.'
+steps = [
+  '$5x$ znaczy $5$ razy $x$. Znaku mnożenia przed literą się nie pisze.',
+  'W miejsce $x$ wstawiamy 4: $5\cdot4+3$.',
+  'Najpierw mnożenie: $5\cdot4=20$.',
+  'Potem dodawanie: $20+3=23$.',
+]
+answer = '$23$'
+
 [[exercises]]
 title = "Wyrazy podobne"
 content = 'Uprość wyrażenie $7a+2-3a$. Jaka liczba stoi teraz przy $a$?'
@@ -57,6 +67,16 @@ kind = "liczba"
 answer = "$4$"
 steps = ["Zbieram tylko wyrazy z $a$.", "$7-3=4$."]
 trap = false
+
+[exercises.example]
+task = 'Uprość wyrażenie $9a+5-2a$. Jaka liczba stoi teraz przy $a$?'
+steps = [
+  'Dodawać i odejmować można tylko to samo: $a$ z $a$, a liczby z liczbami.',
+  'Wyrazy z $a$ to $9a$ i $-2a$. Od 9 sztuk $a$ zabieramy 2 sztuki: $9a-2a=7a$.',
+  'Piątka nie ma $a$, więc zostaje bez zmian. Mamy $7a+5$.',
+  'Przy $a$ stoi 7.',
+]
+answer = '$7$'
 
 [[exercises]]
 title = "Wyrażenie z dwiema literami"
@@ -66,6 +86,15 @@ answer = "$18$"
 steps = ["Podwajam 5.", "$10+8=18$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $3a+b$, jeśli $a=4$ i $b=9$.'
+steps = [
+  '$3a$ znaczy $3$ razy $a$. Wstawiamy $a=4$: $3\cdot4=12$.',
+  'Samo $b$ zamieniamy na 9.',
+  'Dodajemy: $12+9=21$.',
+]
+answer = '$21$'
+
 [[exercises]]
 title = "Trzy kolejne liczby"
 content = 'Mam trzy kolejne liczby: $n$, $n+1$ i $n+2$. Oblicz ich sumę, jeśli $n=9$.'
@@ -74,6 +103,16 @@ answer = "$30$"
 steps = ["Zapisuję $n+(n+1)+(n+2)$.", "$3n+3=27+3=30$."]
 trap = false
 
+[exercises.example]
+task = 'Mam trzy kolejne liczby: $n$, $n+1$ i $n+2$. Oblicz ich sumę, jeśli $n=5$.'
+steps = [
+  'Wstawiamy $n=5$. Pierwsza liczba to 5.',
+  'Druga to $n+1$, czyli $5+1=6$.',
+  'Trzecia to $n+2$, czyli $5+2=7$.',
+  'Dodajemy: $5+6+7=18$.',
+]
+answer = '$18$'
+
 [[exercises]]
 title = "Z opisu na działanie"
 content = 'Pomnóż liczbę 8 przez 3, a potem odejmij 5. Ile wychodzi?'
@@ -81,3 +120,12 @@ kind = "liczba"
 answer = "$19$"
 steps = ["Najpierw potrajam samo 8.", "$24-5=19$."]
 trap = true
+
+[exercises.example]
+task = 'Pomnóż liczbę 6 przez 4, a potem odejmij 9. Ile wychodzi?'
+steps = [
+  'Najpierw mnożymy: $6\cdot4=24$.',
+  'Od tego wyniku odejmujemy 9: $24-9=15$.',
+  'Jednym zapisem to $6\cdot4-9=15$.',
+]
+answer = '$15$'

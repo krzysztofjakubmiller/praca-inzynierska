@@ -48,6 +48,14 @@ answer = "$21$"
 steps = ["Przenoszę trzy długości odpowiadających sobie boków.", "$5+7+9=21$."]
 trap = false
 
+[exercises.example]
+task = 'Trójkąt ma boki 4 cm, 8 cm i 10 cm. Drugi trójkąt jest do niego przystający, czyli taki sam. Ile cm ma obwód drugiego trójkąta?'
+steps = [
+  'Trójkąty przystające mają takie same boki. Drugi też ma 4 cm, 8 cm i 10 cm.',
+  'Obwód to suma boków: $4+8+10=22$ cm.',
+]
+answer = '$22$'
+
 [[exercises]]
 title = "Odpowiadające sobie boki"
 content = 'Trójkąty ABC i DEF są przystające: A odpowiada D, B odpowiada E, a C odpowiada F. Wiadomo, że $AB=4$, $BC=6$ i $AC=8$. Ile wynosi $DF$?'
@@ -55,6 +63,15 @@ kind = "liczba"
 answer = "$8$"
 steps = ["D odpowiada A, F odpowiada C.", "Biorę $AC=8$."]
 trap = false
+
+[exercises.example]
+task = 'Trójkąty ABC i DEF są przystające: A odpowiada D, B odpowiada E, a C odpowiada F. Wiadomo, że $AB=7$, $BC=5$ i $AC=9$. Ile wynosi $EF$?'
+steps = [
+  'Szukamy boku $EF$. Zamieniamy jego litery na litery z pierwszego trójkąta.',
+  'E odpowiada B, a F odpowiada C. Bok $EF$ odpowiada więc bokowi $BC$.',
+  'Odpowiadające sobie boki są równe: $EF=BC=5$.',
+]
+answer = '$5$'
 
 [[exercises]]
 title = "Największy możliwy bok"
@@ -64,6 +81,16 @@ answer = "$9$"
 steps = ["Mam $x<10$.", "Dziewięć pasuje, bo $4+6>9$."]
 trap = false
 
+[exercises.example]
+task = 'Trójkąt ma boki 5, 8 i $x$. Jaka jest największa liczba całkowita, którą można wstawić za $x$?'
+steps = [
+  'Każdy bok trójkąta musi być krótszy niż dwa pozostałe razem. Inaczej boki się nie zejdą.',
+  'Dwa pozostałe mają razem $5+8=13$, więc $x$ musi być mniejsze od 13.',
+  'Samo 13 odpada, bo boki położyłyby się na jednej linii.',
+  'Największa liczba całkowita mniejsza od 13 to 12.',
+]
+answer = '$12$'
+
 [[exercises]]
 title = "Trzeci kąt trójkąta"
 content = 'Dwa kąty trójkąta mają 53° i 67°. Ile stopni ma trzeci kąt?'
@@ -72,6 +99,15 @@ answer = "$60$"
 steps = ["Znam razem 120°.", "Do 180° brakuje 60°."]
 trap = false
 
+[exercises.example]
+task = 'Dwa kąty trójkąta mają 48° i 77°. Ile stopni ma trzeci kąt?'
+steps = [
+  'W każdym trójkącie trzy kąty mają razem 180°.',
+  'Dodajemy dwa znane: $48+77=125$.',
+  'Reszta to trzeci kąt: $180-125=55$.',
+]
+answer = '$55$'
+
 [[exercises]]
 title = "Z których odcinków powstanie trójkąt"
 content = 'Mam trzy zestawy odcinków. Pierwszy: 2, 3, 5. Drugi: 3, 4, 6. Trzeci: 4, 4, 9. Z ilu z tych zestawów da się zbudować trójkąt?'
@@ -79,3 +115,14 @@ kind = "liczba"
 answer = "$1$"
 steps = ["W pierwszym mam równość, w ostatnim $8<9$.", "Pasuje tylko środkowy."]
 trap = true
+
+[exercises.example]
+task = 'Mam trzy zestawy odcinków. Pierwszy: 3, 5, 7. Drugi: 2, 4, 6. Trzeci: 5, 5, 8. Z ilu z tych zestawów da się zbudować trójkąt?'
+steps = [
+  'W każdym zestawie dodajemy dwa krótsze odcinki. Suma musi być większa od najdłuższego.',
+  'Pierwszy: $3+5=8$, a 8 jest większe od 7. Da się.',
+  'Drugi: $2+4=6$, a najdłuższy też ma 6. Suma nie jest większa, więc się nie da.',
+  'Trzeci: $5+5=10$, a 10 jest większe od 8. Da się.',
+  'Pasują dwa zestawy: pierwszy i trzeci.',
+]
+answer = '$2$'

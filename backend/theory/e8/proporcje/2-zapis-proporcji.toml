@@ -65,6 +65,17 @@ steps = [
   '$4x=60$, więc $x=15$.',
 ]
 
+[exercises.example]
+task = 'Na $6$ zeszytów wydano $15$ zł. Ile złotych kosztuje $8$ takich zeszytów?'
+steps = [
+  'Zapisujemy dane w dwóch wierszach. Sztuki stoją pod sztukami, a złote pod złotymi.',
+  '$\begin{array}{rcr}6\text{ szt.}&-&15\text{ zł}\\[2pt]8\text{ szt.}&-&x\text{ zł}\end{array}$',
+  'Mnożymy na krzyż i stawiamy znak równości: $6\cdot x=8\cdot15$.',
+  'Liczymy prawą stronę: $6x=120$.',
+  'Dzielimy przez $6$: $x=20$.',
+]
+answer = '$20$'
+
 [[exercises]]
 title = "Ile czasu potrzeba"
 content = 'Drukarka drukuje $18$ stron w $2$ min. Ile minut zajmie wydruk $45$ stron?'
@@ -75,6 +86,17 @@ steps = [
   '$18x=90$, więc $x=5$.',
 ]
 
+[exercises.example]
+task = 'Maszyna pakuje $24$ paczki w $3$ min. Ile minut zajmie jej spakowanie $56$ paczek?'
+steps = [
+  'Paczki piszemy pod paczkami, a minuty pod minutami.',
+  '$\begin{array}{rcr}24\text{ szt.}&-&3\text{ min}\\[2pt]56\text{ szt.}&-&x\text{ min}\end{array}$',
+  'Mnożymy na krzyż: $24\cdot x=56\cdot3$.',
+  'Liczymy prawą stronę: $24x=168$.',
+  'Dzielimy przez $24$: $x=7$.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Z km/min na km/h"
 content = 'Pociąg jedzie z prędkością $1{,}5$ km/min. Ile to km/h?'
@@ -84,6 +106,17 @@ steps = [
   '$\begin{array}{rcr}1{,}5\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$',
   '$x=1{,}5\cdot60=90$',
 ]
+
+[exercises.example]
+task = 'Samochód jedzie z prędkością $1{,}2$ km/min. Ile to km/h?'
+steps = [
+  '$1{,}2$ km/min znaczy, że w $1$ minutę samochód przejeżdża $1{,}2$ km.',
+  'km/h mówi, ile kilometrów przejeżdża w godzinę. Godzina to $60$ minut.',
+  '$\begin{array}{rcr}1{,}2\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$',
+  'Mnożymy na krzyż: $1\cdot x=1{,}2\cdot60$.',
+  'Liczymy: $x=72$.',
+]
+answer = '$72$'
 
 [[exercises]]
 title = "Droga w innym czasie"
@@ -97,6 +130,17 @@ steps = [
   '$45x=1080$, więc $x=24$.',
 ]
 
+[exercises.example]
+task = 'Rowerzysta pokonuje $12$ km w $40$ min. Ile kilometrów przejedzie w $3$ h w tym samym tempie?'
+steps = [
+  'Czas jest raz w minutach, a raz w godzinach. Zamieniamy godziny na minuty: $3\cdot60=180$ min.',
+  '$\begin{array}{rcr}12\text{ km}&-&40\text{ min}\\[2pt]x\text{ km}&-&180\text{ min}\end{array}$',
+  'Mnożymy na krzyż: $40\cdot x=12\cdot180$.',
+  'Liczymy prawą stronę: $40x=2160$.',
+  'Dzielimy przez $40$: $x=54$.',
+]
+answer = '$54$'
+
 [[exercises]]
 title = "Z km/h na km/min"
 content = 'Rower jedzie z prędkością $24$ km/h. Ile to km/min?'
@@ -106,6 +150,17 @@ steps = [
   '$\begin{array}{rcr}24\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&1\text{ min}\end{array}$',
   '$60x=24$, więc $x=0{,}4$.',
 ]
+
+[exercises.example]
+task = 'Motorower jedzie z prędkością $42$ km/h. Ile to km/min?'
+steps = [
+  '$42$ km/h znaczy, że w godzinę, czyli w $60$ minut, przejeżdża $42$ km.',
+  'km/min mówi, ile przejeżdża w $1$ minutę.',
+  '$\begin{array}{rcr}42\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&1\text{ min}\end{array}$',
+  'Mnożymy na krzyż: $60\cdot x=42\cdot1$, czyli $60x=42$.',
+  'Dzielimy przez $60$: $x=\frac{42}{60}=\frac{7}{10}=0{,}7$.',
+]
+answer = '$0{,}7$'
 
 [[practice]]
 title = "Oblicz niewiadomą"

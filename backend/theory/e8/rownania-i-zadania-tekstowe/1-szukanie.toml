@@ -51,6 +51,16 @@ answer = "$7$"
 steps = ["Odejmuję 4. Mam $3x=21$.", "Dzielę przez 3 i mam 7."]
 trap = false
 
+[exercises.example]
+task = 'Rozwiąż równanie $4x+5=33$. Ile wynosi $x$?'
+steps = [
+  'Chcemy, żeby po lewej zostało samo $x$. Najpierw pozbywamy się piątki.',
+  'Odejmujemy 5 od obu stron: $4x=33-5$, czyli $4x=28$.',
+  '$4x$ znaczy 4 razy $x$, więc dzielimy obie strony przez 4: $x=28:4=7$.',
+  'Sprawdzamy: $4\cdot7+5=28+5=33$. Zgadza się.',
+]
+answer = '$7$'
+
 [[exercises]]
 title = "Litera po obu stronach"
 content = 'Rozwiąż równanie $5x=2x+27$. Ile wynosi $x$?'
@@ -58,6 +68,17 @@ kind = "liczba"
 answer = "$9$"
 steps = ["Odejmuję $2x$ po obu stronach.", "$3x=27$, więc $x=9$."]
 trap = false
+
+[exercises.example]
+task = 'Rozwiąż równanie $7x=3x+20$. Ile wynosi $x$?'
+steps = [
+  '$x$ stoi po obu stronach. Zbieramy je po lewej.',
+  'Odejmujemy $3x$ od obu stron: $7x-3x=20$.',
+  'Liczymy: $4x=20$.',
+  'Dzielimy przez 4: $x=5$.',
+  'Sprawdzamy: $7\cdot5=35$ i $3\cdot5+20=35$. Zgadza się.',
+]
+answer = '$5$'
 
 [[exercises]]
 title = "Cena jednego zeszytu"
@@ -67,6 +88,16 @@ answer = "$5$"
 steps = ["$4x+3=23$.", "Na zeszyty zostaje 20 zł, po 5 zł."]
 trap = false
 
+[exercises.example]
+task = 'Kupuję trzy takie same długopisy i linijkę za 4 zł. Płacę razem 22 zł. Ile złotych kosztuje jeden długopis?'
+steps = [
+  'Nie znamy ceny długopisu, więc oznaczamy ją $x$.',
+  'Trzy długopisy kosztują $3x$, a linijka 4 zł. Razem 22 zł: $3x+4=22$.',
+  'Odejmujemy 4 od obu stron: $3x=18$.',
+  'Dzielimy przez 3: $x=6$.',
+]
+answer = '$6$'
+
 [[exercises]]
 title = "Zadanie o wieku"
 content = 'Za 7 lat będę mieć 21 lat. Ile lat mam teraz?'
@@ -75,6 +106,15 @@ answer = "$14$"
 steps = ["$x+7=21$.", "$21-7=14$."]
 trap = false
 
+[exercises.example]
+task = 'Za 9 lat będę mieć 25 lat. Ile lat mam teraz?'
+steps = [
+  'Mój wiek teraz oznaczamy $x$.',
+  'Za 9 lat będę mieć o 9 więcej, czyli $x+9$. To ma być 25: $x+9=25$.',
+  'Odejmujemy 9 od obu stron: $x=25-9=16$.',
+]
+answer = '$16$'
+
 [[exercises]]
 title = "Dwie części jednej całości"
 content = 'Mam dwie wstążki. Dłuższa ma trzy razy tyle centymetrów co krótsza. Razem mają 32 cm. Ile cm ma dłuższa?'
@@ -82,3 +122,14 @@ kind = "liczba"
 answer = "$24$"
 steps = ["$x+3x=32$, więc krótsza ma 8 cm.", "Potrajam 8 i mam 24 cm."]
 trap = true
+
+[exercises.example]
+task = 'Mam dwa sznurki. Dłuższy ma cztery razy tyle centymetrów co krótszy. Razem mają 45 cm. Ile cm ma dłuższy?'
+steps = [
+  'Krótszy oznaczamy $x$. Dłuższy jest cztery razy taki, czyli $4x$.',
+  'Razem mają 45 cm: $x+4x=45$.',
+  'Dodajemy: $5x=45$.',
+  'Dzielimy przez 5: $x=9$. To krótszy sznurek.',
+  'Pytają o dłuższy: $4\cdot9=36$ cm.',
+]
+answer = '$36$'

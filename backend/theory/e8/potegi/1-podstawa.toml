@@ -46,6 +46,16 @@ answer = "$81$"
 steps = ["Dodaję wykładniki.", "$3^4=81$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $2^2\cdot2^3$.'
+steps = [
+  'Potęgi mają tę samą podstawę, czyli dużą liczbę na dole: 2.',
+  'Rozpisujemy: $2^2\cdot2^3=(2\cdot2)\cdot(2\cdot2\cdot2)$. To pięć dwójek pomnożonych przez siebie.',
+  'Dlatego wykładniki dodajemy: $2^{2+3}=2^5$.',
+  'Liczymy: $2\cdot2\cdot2\cdot2\cdot2=32$.',
+]
+answer = '$32$'
+
 [[exercises]]
 title = "Dzielenie potęg"
 content = "Oblicz $5^5:5^3$."
@@ -53,6 +63,16 @@ kind = "liczba"
 answer = "$25$"
 steps = ["Odejmuję $5-3=2$.", "$5^2=25$."]
 trap = false
+
+[exercises.example]
+task = 'Oblicz $3^6:3^4$.'
+steps = [
+  'Potęgi mają tę samą podstawę 3.',
+  'Sześć trójek dzielimy przez cztery trójki. Cztery się skracają i zostają dwie.',
+  'Dlatego wykładniki odejmujemy: $3^{6-4}=3^2$.',
+  'Liczymy: $3\cdot3=9$.',
+]
+answer = '$9$'
 
 [[exercises]]
 title = "Potęga potęgi"
@@ -62,6 +82,16 @@ answer = "$64$"
 steps = ["Mnożę wykładniki.", "$2^6=64$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $(3^2)^2$.'
+steps = [
+  'Potęga na zewnątrz mówi, ile razy mnożymy to, co w nawiasie: $(3^2)^2=3^2\cdot3^2$.',
+  'Podstawa jest ta sama, więc dodajemy wykładniki: $3^{2+2}=3^4$.',
+  'Szybciej: potęga potęgi to mnożenie wykładników, $2\cdot2=4$.',
+  'Liczymy: $3\cdot3\cdot3\cdot3=81$.',
+]
+answer = '$81$'
+
 [[exercises]]
 title = "Potęga z wykładnikiem 0"
 content = "Oblicz $7^0+7^1$."
@@ -70,6 +100,15 @@ answer = "$8$"
 steps = ["Pierwsza potęga daje 1.", "$1+7=8$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $9^0+9^1$.'
+steps = [
+  'Każda liczba różna od zera podniesiona do potęgi 0 daje 1, więc $9^0=1$.',
+  'Liczba do potęgi 1 to ona sama, więc $9^1=9$.',
+  'Dodajemy: $1+9=10$.',
+]
+answer = '$10$'
+
 [[exercises]]
 title = "Dodawanie potęg"
 content = "Oblicz $2^3+2^3$."
@@ -77,3 +116,12 @@ kind = "liczba"
 answer = "$16$"
 steps = ["Mam dwa razy tę samą ósemkę.", "$2\\cdot8=16$."]
 trap = true
+
+[exercises.example]
+task = 'Oblicz $3^2+3^2$.'
+steps = [
+  'Między potęgami jest plus, a nie razy. Wykładników nie wolno dodawać.',
+  'Liczymy każdą potęgę osobno: $3^2=3\cdot3=9$.',
+  'Dodajemy wyniki: $9+9=18$.',
+]
+answer = '$18$'

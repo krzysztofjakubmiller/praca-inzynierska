@@ -50,6 +50,14 @@ answer = "$2$"
 steps = ["Odcinek ma $14-2=12$.", "$12:6=2$."]
 trap = false
 
+[exercises.example]
+task = 'Na osi liczbowej odcinek od 3 do 18 podzielono na 5 równych części. Jaką długość ma jedna część?'
+steps = [
+  'Liczymy długość całego odcinka. Od większej liczby odejmujemy mniejszą: $18-3=15$.',
+  'Części jest 5 i są równe, więc dzielimy: $15:5=3$.',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Przesunięcie punktu"
 content = 'Stoję w punkcie $(-4,7)$ i idę o 9 kratek w prawo. Ile wynosi teraz pierwsza współrzędna?'
@@ -57,6 +65,16 @@ kind = "liczba"
 answer = "$5$"
 steps = ["Do zera są 4 jednostki.", "Zostaje $9-4=5$."]
 trap = false
+
+[exercises.example]
+task = 'Stoję w punkcie $(-3,5)$ i idę o 8 kratek w prawo. Ile wynosi teraz pierwsza współrzędna?'
+steps = [
+  'Pierwsza współrzędna mówi, gdzie jestem w poziomie. Teraz to $-3$.',
+  'W prawo liczby rosną, więc dodajemy 8: $-3+8$.',
+  'Trzy kroki prowadzą do 0. Zostaje $8-3=5$ kroków, więc staję w 5.',
+  'Druga współrzędna się nie zmienia, bo nie idę w górę ani w dół.',
+]
+answer = '$5$'
 
 [[exercises]]
 title = "Środek na osi liczbowej"
@@ -66,6 +84,15 @@ answer = "$3$"
 steps = ["Odległość to 20.", "Od lewej idę o 10. $-7+10=3$."]
 trap = false
 
+[exercises.example]
+task = 'Jaka liczba leży na osi liczbowej dokładnie w połowie między $-5$ a $11$?'
+steps = [
+  'Liczymy odległość między nimi: od $-5$ do 0 jest 5, a od 0 do 11 jest 11. Razem $5+11=16$.',
+  'Połowa tej odległości to $16:2=8$.',
+  'Z $-5$ idziemy o 8 w prawo: $-5+8=3$.',
+]
+answer = '$3$'
+
 [[exercises]]
 title = "Odległość dwóch punktów"
 content = 'Oblicz odległość między punktami $(2,1)$ i $(8,9)$.'
@@ -74,6 +101,17 @@ answer = "$10$"
 steps = ["Przyprostokątne mają długości 6 i 8.", "$\\sqrt{36+64}=10$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz odległość między punktami $(1,2)$ i $(4,6)$.'
+steps = [
+  'Rysujemy trójkąt prostokątny. Jeden bok idzie poziomo, drugi pionowo, a szukany odcinek jest najdłuższy.',
+  'W poziomie: od 1 do 4 są 3 kratki.',
+  'W pionie: od 2 do 6 są 4 kratki.',
+  'Twierdzenie Pitagorasa: $3^2+4^2=9+16=25$.',
+  '$5\cdot5=25$, więc odległość wynosi 5.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Odbicie punktu"
 content = 'Punkt $(6,-3)$ odbijam symetrycznie względem osi $y$. Ile wynosi druga współrzędna nowego punktu?'
@@ -81,3 +119,12 @@ kind = "liczba"
 answer = "$-3$"
 steps = ["Przechodzę na lewo do $x=-6$.", "Wysokość zostaje równa $-3$."]
 trap = true
+
+[exercises.example]
+task = 'Punkt $(4,-7)$ odbijam symetrycznie względem osi $x$. Ile wynosi druga współrzędna nowego punktu?'
+steps = [
+  'Oś $x$ jest pozioma, jak powierzchnia wody. Punkt leży 7 kratek pod nią.',
+  'Odbicie leży tak samo daleko, ale po drugiej stronie, czyli 7 kratek nad osią.',
+  'Druga współrzędna zmienia się z $-7$ na $7$. Pierwsza dalej jest równa 4.',
+]
+answer = '$7$'

@@ -50,6 +50,16 @@ answer = "$29$"
 steps = ["Do pełnej godziny zostaje 12 minut.", "Dodaję $12+17=29$."]
 trap = false
 
+[exercises.example]
+task = 'Jest godzina 7.35. Ile minut zostało do 8.20?'
+steps = [
+  'Najpierw idziemy do pełnej godziny, czyli do 8.00.',
+  'Godzina ma 60 minut, więc od 7.35 do 8.00 jest $60-35=25$ minut.',
+  'Od 8.00 do 8.20 jest 20 minut.',
+  'Dodajemy: $25+20=45$ minut.',
+]
+answer = '$45$'
+
 [[exercises]]
 title = "Droga z prędkości i czasu"
 content = 'Jadę 30 minut z prędkością 18 km/h. Ile kilometrów przejadę?'
@@ -57,6 +67,15 @@ kind = "liczba"
 answer = "$9$"
 steps = ["To pół godziny.", "Połowa 18 to 9."]
 trap = false
+
+[exercises.example]
+task = 'Jadę 15 minut z prędkością 36 km/h. Ile kilometrów przejadę?'
+steps = [
+  '36 km/h znaczy, że w 1 godzinę, czyli w 60 minut, przejeżdżam 36 km.',
+  'Sprawdzamy, jaka to część godziny: $60:15=4$, więc 15 minut to jedna czwarta godziny.',
+  'Przejadę jedną czwartą drogi: $36:4=9$ km.',
+]
+answer = '$9$'
 
 [[exercises]]
 title = "Średnia prędkość"
@@ -66,6 +85,15 @@ answer = "$20$"
 steps = ["W kwadrans pokonuję średnio 5 km.", "Cztery kwadranse dają 20 km."]
 trap = false
 
+[exercises.example]
+task = 'Przejeżdżam 8 km w 20 minut. Oblicz średnią prędkość w km/h.'
+steps = [
+  'Prędkość w km/h mówi, ile kilometrów przejeżdżam w godzinę, czyli w 60 minut.',
+  'W 60 minutach mieszczą się 3 razy po 20 minut, bo $60:20=3$.',
+  'W każde 20 minut przejeżdżam 8 km, więc w godzinę $3\cdot8=24$ km.',
+]
+answer = '$24$'
+
 [[exercises]]
 title = "Wymiar z planu w skali"
 content = 'Na planie w skali $1:200$ ściana ma 4 cm. Ile metrów ma ta ściana naprawdę?'
@@ -74,6 +102,15 @@ answer = "$8$"
 steps = ["Mnożę $4\\cdot200=800$ cm.", "Dzielę przez 100 i mam 8 m."]
 trap = false
 
+[exercises.example]
+task = 'Na planie w skali $1:500$ droga ma 6 cm. Ile metrów ma ta droga naprawdę?'
+steps = [
+  'Skala $1:500$ znaczy, że 1 cm na planie to 500 cm naprawdę.',
+  'Droga na planie ma 6 cm, więc naprawdę ma $6\cdot500=3000$ cm.',
+  'Pytają o metry. 1 m to 100 cm, więc dzielimy przez 100: $3000:100=30$ m.',
+]
+answer = '$30$'
+
 [[exercises]]
 title = "Czas przejazdu w minutach"
 content = 'Mam do przejechania 7 km. Jadę z prędkością 10 km/h. Ile minut zajmie mi droga?'
@@ -81,3 +118,12 @@ kind = "liczba"
 answer = "$42$"
 steps = ["Mam $0{,}7$ godziny.", "Mnożę przez 60 i dostaję 42 minuty."]
 trap = true
+
+[exercises.example]
+task = 'Mam do przejechania 9 km. Jadę z prędkością 15 km/h. Ile minut zajmie mi droga?'
+steps = [
+  '15 km/h znaczy, że 15 km przejeżdżam w 60 minut.',
+  'Liczymy, ile trwa 1 km: $60:15=4$ minuty.',
+  'Mam 9 km, więc droga trwa $9\cdot4=36$ minut.',
+]
+answer = '$36$'

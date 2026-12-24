@@ -49,6 +49,15 @@ answer = "$13$"
 steps = ["Zamieniam $20\\%$ na jedną piątą.", "Dzielę $65:5=13$."]
 trap = false
 
+[exercises.example]
+task = 'Książka kosztuje 45 zł. Dostaję 20% rabatu. Ile złotych wynosi ten rabat?'
+steps = [
+  'Cała cena to $100\%$. Ile razy $20\%$ mieści się w $100\%$? $100:20=5$.',
+  '$20\%$ to więc jedna piąta ceny.',
+  'Dzielimy cenę przez 5: $45:5=9$ zł.',
+]
+answer = '$9$'
+
 [[exercises]]
 title = "Cena po obniżce"
 content = 'Buty kosztowały 160 zł. Przeceniono je o 25%. Ile złotych kosztują teraz?'
@@ -56,6 +65,15 @@ kind = "liczba"
 answer = "$120$"
 steps = ["Ćwierć ze 160 zł to 40 zł.", "Odejmuję $160-40=120$."]
 trap = false
+
+[exercises.example]
+task = 'Kurtka kosztowała 240 zł. Przeceniono ją o 25%. Ile złotych kosztuje teraz?'
+steps = [
+  '$25\%$ mieści się w $100\%$ cztery razy, więc $25\%$ to jedna czwarta ceny.',
+  'Liczymy, o ile spadła cena: $240:4=60$ zł.',
+  'Pytają o nową cenę, więc odejmujemy: $240-60=180$ zł.',
+]
+answer = '$180$'
 
 [[exercises]]
 title = "Cena przed podwyżką"
@@ -65,6 +83,16 @@ answer = "$30$"
 steps = ["33 zł to $110\\%$, więc $10\\%$ to $33:11=3$ zł.", "Odejmuję podwyżkę i mam $33-3=30$ zł."]
 trap = false
 
+[exercises.example]
+task = 'Bilet podrożał o 20% i teraz kosztuje 48 zł. Ile złotych kosztował przed podwyżką?'
+steps = [
+  'Cena przed podwyżką to $100\%$. Po podwyżce jest $100\%+20\%=120\%$, a to 48 zł.',
+  '$120\%$ to 6 razy po $20\%$. Dlatego $20\%$ to $48:6=8$ zł.',
+  'Dawna cena to $100\%$, czyli 5 razy po $20\%$: $5\cdot8=40$ zł.',
+  'Sprawdzamy: $20\%$ z 40 zł to 8 zł, a $40+8=48$. Zgadza się.',
+]
+answer = '$40$'
+
 [[exercises]]
 title = "O ile procent spadła cena"
 content = 'Cena spadła z 80 zł na 60 zł. O ile procent spadła? Wpisz samą liczbę, bez znaku %.'
@@ -73,6 +101,16 @@ answer = "$25$"
 steps = ["Różnica wynosi 20 zł.", "Porównuję z dawną ceną. $20:80=0{,}25$, czyli $25\\%$."]
 trap = false
 
+[exercises.example]
+task = 'Cena spadła z 50 zł na 35 zł. O ile procent spadła?'
+steps = [
+  'Liczymy, o ile złotych spadła: $50-35=15$ zł.',
+  'Porównujemy z ceną sprzed obniżki, czyli z 50 zł: $\frac{15}{50}$.',
+  'Procent to część ze 100, więc robimy na dole 100. Mnożymy górę i dół przez 2: $\frac{15}{50}=\frac{30}{100}$.',
+  '$\frac{30}{100}$ to $30\%$.',
+]
+answer = '$30\%$'
+
 [[exercises]]
 title = "Podwyżka, a potem obniżka"
 content = 'Rower kosztował 200 zł. Najpierw podrożał o 20%, a potem nową cenę obniżono o 20%. Ile złotych kosztuje teraz?'
@@ -80,3 +118,14 @@ kind = "liczba"
 answer = "$192$"
 steps = ["Dodaję 40 zł, mam 240 zł.", "Teraz odejmuję piątą część z 240 zł. Zostaje $240-48=192$ zł."]
 trap = true
+
+[exercises.example]
+task = 'Hulajnoga kosztowała 300 zł. Najpierw podrożała o 10%, a potem nową cenę obniżono o 10%. Ile złotych kosztuje teraz?'
+steps = [
+  '$10\%$ to jedna dziesiąta. Liczymy podwyżkę: $300:10=30$ zł.',
+  'Cena po podwyżce: $300+30=330$ zł.',
+  'Obniżkę liczymy już z nowej ceny, czyli z 330 zł: $330:10=33$ zł.',
+  'Cena po obniżce: $330-33=297$ zł.',
+  'Nie wraca do 300 zł, bo obniżka była liczona z większej kwoty.',
+]
+answer = '$297$'

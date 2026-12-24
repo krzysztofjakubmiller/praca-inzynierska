@@ -49,6 +49,16 @@ answer = "$508$"
 steps = ["$7\\cdot4=28$, zapisuję 8 i przenoszę 2. $2\\cdot4+2=10$, piszę 0 i przenoszę 1.", "$1\\cdot4+1=5$. Odczytuję 508."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $236\cdot3$.'
+steps = [
+  'Mnożymy od końca. Jedności: $6\cdot3=18$. Piszemy 8, a 1 przenosimy dalej.',
+  'Dziesiątki: $3\cdot3=9$ i dodajemy przeniesione 1: $9+1=10$. Piszemy 0, a 1 przenosimy.',
+  'Setki: $2\cdot3=6$ i dodajemy przeniesione 1: $6+1=7$. Piszemy 7.',
+  'Czytamy wynik: 708.',
+]
+answer = '$708$'
+
 [[exercises]]
 title = "Mnożenie przez liczbę dwucyfrową"
 content = "Oblicz $125\\cdot32$."
@@ -56,6 +66,16 @@ kind = "liczba"
 answer = "$4000$"
 steps = ["Wiersze mają 250 i 3750.", "Suma wynosi 4000."]
 trap = false
+
+[exercises.example]
+task = 'Oblicz $145\cdot24$.'
+steps = [
+  'Mnożymy najpierw przez 4, potem przez 20 i wyniki dodajemy.',
+  'Pierwszy wiersz: $145\cdot4=580$.',
+  'Drugi wiersz: $145\cdot2=290$. Dwójka to dziesiątki, więc dopisujemy zero: 2900.',
+  'Dodajemy: $580+2900=3480$.',
+]
+answer = '$3480$'
 
 [[exercises]]
 title = "Dzielenie bez reszty"
@@ -65,6 +85,17 @@ answer = "$63$"
 steps = ["W 94 mieści się sześć piętnastek. Zostaje 4.", "Spisuję 5 i dzielę 45 przez 15. Mam 63."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $896:14$.'
+steps = [
+  '14 nie mieści się w 8, więc bierzemy dwie cyfry: 89.',
+  '$89:14=6$, bo $6\cdot14=84$, a $7\cdot14=98$ to już za dużo. Zostaje $89-84=5$.',
+  'Spisujemy ostatnią cyfrę, 6. Mamy 56.',
+  '$56:14=4$, bo $4\cdot14=56$. Nic nie zostaje.',
+  'Czytamy wynik: 64.',
+]
+answer = '$64$'
+
 [[exercises]]
 title = "Dzielenie z resztą"
 content = 'Podziel 743 przez 6. Jaka zostaje reszta?'
@@ -73,6 +104,17 @@ answer = "$5$"
 steps = ["Po 7 mam resztę 1, po 14 resztę 2.", "Z 23 odejmuję 18. Zostaje 5."]
 trap = false
 
+[exercises.example]
+task = 'Podziel 625 przez 7. Jaka zostaje reszta?'
+steps = [
+  '7 nie mieści się w 6, więc bierzemy dwie cyfry: 62.',
+  '$62:7=8$, bo $8\cdot7=56$. Zostaje $62-56=6$.',
+  'Spisujemy ostatnią cyfrę, 5. Mamy 65.',
+  '$65:7=9$, bo $9\cdot7=63$. Zostaje $65-63=2$.',
+  'Nie ma już cyfr do spisania, więc reszta to 2.',
+]
+answer = '$2$'
+
 [[exercises]]
 title = "Zero w wyniku dzielenia"
 content = "Oblicz $6021:3$."
@@ -80,3 +122,14 @@ kind = "liczba"
 answer = "$2007$"
 steps = ["Z 6 mam 2. Z 0 i potem z 2 wpisuję po jednym zerze.", "Z 21 mam 7. Wynik to 2007."]
 trap = true
+
+[exercises.example]
+task = 'Oblicz $8016:4$.'
+steps = [
+  'Pierwsza cyfra: $8:4=2$. Piszemy 2.',
+  'Druga cyfra: $0:4=0$. Piszemy 0.',
+  'Trzecia cyfra: 4 nie mieści się w 1. Piszemy 0 i zostaje 1.',
+  'Spisujemy ostatnią cyfrę, 6. Mamy 16. $16:4=4$. Piszemy 4.',
+  'Czytamy wynik: 2004.',
+]
+answer = '$2004$'

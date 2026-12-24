@@ -51,6 +51,15 @@ answer = "$56$"
 steps = ["W rzędzie mam 7 kwadratów jednostkowych.", "W 8 rzędach mam $7\\cdot8=56$."]
 trap = false
 
+[exercises.example]
+task = 'Prostokąt ma boki 6 cm i 9 cm. Oblicz jego pole w cm².'
+steps = [
+  'Pole mówi, ile kwadracików o boku 1 cm mieści się w figurze.',
+  'W jednym rzędzie mieści się 9 kwadracików, a rzędów jest 6.',
+  'Mnożymy: $6\cdot9=54$ cm².',
+]
+answer = '$54$'
+
 [[exercises]]
 title = "Pole trójkąta"
 content = 'Trójkąt ma podstawę 12 cm. Wysokość opuszczona na tę podstawę ma 9 cm. Oblicz pole trójkąta w cm².'
@@ -58,6 +67,15 @@ kind = "liczba"
 answer = "$54$"
 steps = ["Mnożę $12\\cdot9=108$.", "Połowa to 54."]
 trap = false
+
+[exercises.example]
+task = 'Trójkąt ma podstawę 14 cm. Wysokość opuszczona na tę podstawę ma 5 cm. Oblicz pole trójkąta w cm².'
+steps = [
+  'Prostokąt o bokach 14 cm i 5 cm ma pole $14\cdot5=70$ cm².',
+  'Trójkąt o takiej podstawie i wysokości to dokładnie połowa tego prostokąta.',
+  'Dzielimy przez 2: $70:2=35$ cm².',
+]
+answer = '$35$'
 
 [[exercises]]
 title = "Wysokość z pola równoległoboku"
@@ -67,6 +85,15 @@ answer = "$9$"
 steps = ["Zapisuję $7h=63$.", "Dzielę przez 7 i mam 9."]
 trap = false
 
+[exercises.example]
+task = 'Równoległobok ma pole 48 cm², a jeden z jego boków ma 6 cm. Ile cm ma wysokość opuszczona na ten bok?'
+steps = [
+  'Pole równoległoboku to bok razy wysokość opuszczona na ten bok.',
+  'Wysokość oznaczamy $h$ i wstawiamy to, co znamy: $6\cdot h=48$.',
+  'Dzielimy przez 6: $h=48:6=8$ cm.',
+]
+answer = '$8$'
+
 [[exercises]]
 title = "Pole rombu"
 content = 'Romb ma przekątne 10 cm i 16 cm. Oblicz jego pole w cm².'
@@ -75,6 +102,15 @@ answer = "$80$"
 steps = ["Mnożę $10\\cdot16=160$.", "Dzielę przez 2 i mam 80."]
 trap = false
 
+[exercises.example]
+task = 'Romb ma przekątne 8 cm i 12 cm. Oblicz jego pole w cm².'
+steps = [
+  'Gdy znamy przekątne rombu, pole to ich iloczyn podzielony przez 2.',
+  'Mnożymy przekątne: $8\cdot12=96$.',
+  'Dzielimy przez 2: $96:2=48$ cm².',
+]
+answer = '$48$'
+
 [[exercises]]
 title = "Która wysokość do którego boku"
 content = 'Jeden bok trójkąta ma 10 cm, a wysokość opuszczona na ten bok ma 4 cm. Drugi bok ma 5 cm. Oblicz pole trójkąta w cm².'
@@ -82,3 +118,13 @@ kind = "liczba"
 answer = "$20$"
 steps = ["Dobieram do 4 bok 10.", "$4\\cdot10:2=20$."]
 trap = true
+
+[exercises.example]
+task = 'Jeden bok trójkąta ma 12 cm, a wysokość opuszczona na ten bok ma 5 cm. Drugi bok ma 7 cm. Oblicz pole trójkąta w cm².'
+steps = [
+  'Pole trójkąta to bok razy wysokość opuszczona na ten sam bok, podzielone przez 2.',
+  'Wysokość 5 cm jest opuszczona na bok 12 cm, więc te dwie liczby bierzemy razem.',
+  'Bok 7 cm nie jest potrzebny, bo nie znamy wysokości opuszczonej na niego.',
+  'Liczymy: $12\cdot5=60$, a $60:2=30$ cm².',
+]
+answer = '$30$'

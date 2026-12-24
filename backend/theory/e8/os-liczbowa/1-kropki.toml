@@ -49,6 +49,15 @@ answer = "$6$"
 steps = ["Siódemka ma pustą kropkę.", "Cofam się do 6."]
 trap = false
 
+[exercises.example]
+task = 'Podaj największą liczbę całkowitą, która jest mniejsza od 12.'
+steps = [
+  'Szukana liczba ma być mniejsza od 12, więc na osi leży na lewo od 12.',
+  'Samo 12 odpada, bo 12 nie jest mniejsze od 12.',
+  'Pierwsza liczba całkowita na lewo od 12 to 11.',
+]
+answer = '$11$'
+
 [[exercises]]
 title = "Najmniejsza liczba w nierówności"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x\ge-3$.'
@@ -56,6 +65,15 @@ kind = "liczba"
 answer = "$-3$"
 steps = ["Idę w prawo od pełnej kropki.", "Sam koniec pasuje, czyli $-3$."]
 trap = false
+
+[exercises.example]
+task = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x\ge-6$.'
+steps = [
+  'Znak $\ge$ znaczy „większe lub równe”. Liczba może być równa $-6$ albo leżeć na prawo od niej.',
+  'Sprawdzamy $-6$: $-6\ge-6$ to prawda, więc $-6$ pasuje.',
+  'Liczby na lewo, np. $-7$, są mniejsze i już nie pasują. Najmniejsza jest $-6$.',
+]
+answer = '$-6$'
 
 [[exercises]]
 title = "Ile liczb od jednej do drugiej"
@@ -65,6 +83,15 @@ answer = "$7$"
 steps = ["Mam 6 przerw.", "Dodaję 1 i mam 7 punktów."]
 trap = false
 
+[exercises.example]
+task = 'Ile jest liczb całkowitych od 4 do 9? Liczby 4 i 9 też licz.'
+steps = [
+  'Wypisujemy wszystkie: 4, 5, 6, 7, 8, 9. Jest ich 6.',
+  'Szybciej: od 4 do 9 jest $9-4=5$ kroków.',
+  'Liczb jest o jedną więcej niż kroków, bo liczymy też tę, od której zaczynamy: $5+1=6$.',
+]
+answer = '$6$'
+
 [[exercises]]
 title = "Najmniejsza liczba całkowita i ułamek"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x>-1{,}4$.'
@@ -73,6 +100,16 @@ answer = "$-1$"
 steps = ["Liczba $-2$ jest za mała.", "Kolejna to $-1$."]
 trap = false
 
+[exercises.example]
+task = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x>-3{,}7$.'
+steps = [
+  'Liczba $-3{,}7$ leży na osi między $-4$ a $-3$.',
+  'Szukamy liczb większych, czyli na prawo od $-3{,}7$.',
+  '$-4$ leży na lewo, więc nie pasuje.',
+  'Pierwsza liczba całkowita na prawo to $-3$.',
+]
+answer = '$-3$'
+
 [[exercises]]
 title = "Liczby parzyste w nierówności"
 content = 'Ile parzystych liczb całkowitych spełnia nierówność $-4<x<4$?'
@@ -80,3 +117,13 @@ kind = "liczba"
 answer = "$3$"
 steps = ["Skreślam oba końce.", "Zostają $-2,0,2$, czyli trzy."]
 trap = true
+
+[exercises.example]
+task = 'Ile parzystych liczb całkowitych spełnia nierówność $-6<x<5$?'
+steps = [
+  'Znak $<$ znaczy, że końce nie pasują: ani $-6$, ani $5$.',
+  'Liczby parzyste dzielą się przez 2. Zero też jest parzyste.',
+  'Między $-6$ a $5$ parzyste są: $-4$, $-2$, $0$, $2$, $4$.',
+  'Liczymy je: jest ich 5.',
+]
+answer = '$5$'

@@ -84,6 +84,17 @@ steps = [
   '$c=25$',
 ]
 
+[exercises.example]
+task = 'W trójkącie prostokątnym przyprostokątne mają $8$ cm i $15$ cm. Ile cm ma przeciwprostokątna?'
+steps = [
+  'Przyprostokątne to boki przy kącie prostym. Przeciwprostokątna jest naprzeciw niego i jest najdłuższa.',
+  'Twierdzenie Pitagorasa: $a^2+b^2=c^2$, gdzie $c$ to przeciwprostokątna.',
+  'Wstawiamy: $c^2=8^2+15^2$.',
+  'Liczymy: $c^2=64+225=289$.',
+  'Szukamy liczby, która razy siebie daje $289$: $17\cdot17=289$, więc $c=17$.',
+]
+answer = '$17$'
+
 [[exercises]]
 title = "Przyprostokątna"
 content = 'W trójkącie prostokątnym przeciwprostokątna ma $26$ cm, a jedna z przyprostokątnych $10$ cm. Ile cm ma druga przyprostokątna?'
@@ -93,6 +104,17 @@ steps = [
   '$b^2=26^2-10^2=676-100=576$',
   '$b=24$',
 ]
+
+[exercises.example]
+task = 'W trójkącie prostokątnym przeciwprostokątna ma $25$ cm, a jedna z przyprostokątnych $15$ cm. Ile cm ma druga przyprostokątna?'
+steps = [
+  'Twierdzenie Pitagorasa: $a^2+b^2=c^2$. Znamy $c=25$ i $a=15$.',
+  'Wstawiamy: $15^2+b^2=25^2$.',
+  'Liczymy kwadraty: $225+b^2=625$.',
+  'Przenosimy $225$ na prawo i zmieniamy znak: $b^2=625-225=400$.',
+  '$20\cdot20=400$, więc $b=20$.',
+]
+answer = '$20$'
 
 [[exercises]]
 title = "Przekątna kwadratu"
@@ -104,6 +126,17 @@ steps = [
   '$d=\sqrt{64\cdot2}=8\sqrt2$',
 ]
 
+[exercises.example]
+task = 'Kwadrat ma bok $5$ cm. Ile cm ma jego przekątna? Zapisz wynik z pierwiastkiem.'
+steps = [
+  'Przekątna dzieli kwadrat na dwa trójkąty prostokątne. Przyprostokątne to boki kwadratu, po $5$ cm.',
+  'Twierdzenie Pitagorasa: $d^2=5^2+5^2$.',
+  'Liczymy: $d^2=25+25=50$, więc $d=\sqrt{50}$.',
+  'Szukamy w $50$ liczby, którą da się wyjąć spod pierwiastka: $50=25\cdot2$, a $\sqrt{25}=5$.',
+  'Zostaje $d=5\sqrt2$.',
+]
+answer = '$5\sqrt2$'
+
 [[exercises]]
 title = "Odcinek w układzie współrzędnych"
 content = 'Oblicz długość odcinka, który łączy punkty $(-1, 2)$ i $(8, 14)$.'
@@ -113,6 +146,17 @@ steps = [
   'Różnice współrzędnych: $8-(-1)=9$ i $14-2=12$.',
   '$\sqrt{81+144}=\sqrt{225}=15$',
 ]
+
+[exercises.example]
+task = 'Oblicz długość odcinka, który łączy punkty $(-2, 1)$ i $(3, 13)$.'
+steps = [
+  'Rysujemy trójkąt prostokątny: jeden bok idzie poziomo, drugi pionowo, a nasz odcinek jest najdłuższym bokiem.',
+  'Bok poziomy to różnica pierwszych współrzędnych: $3-(-2)=3+2=5$.',
+  'Bok pionowy to różnica drugich współrzędnych: $13-1=12$.',
+  'Twierdzenie Pitagorasa: $5^2+12^2=25+144=169$.',
+  '$13\cdot13=169$, więc odcinek ma długość $13$.',
+]
+answer = '$13$'
 
 [[exercises]]
 title = "Wysokość trójkąta równoramiennego"
@@ -124,6 +168,18 @@ steps = [
   'Wysokość dzieli podstawę na pół: $14:2=7$.',
   '$h^2=25^2-7^2=625-49=576$, więc $h=24$.',
 ]
+
+[exercises.example]
+task = 'Trójkąt równoramienny ma podstawę $16$ cm i ramiona po $17$ cm. Ile cm ma wysokość opuszczona na podstawę?'
+steps = [
+  'W trójkącie równoramiennym ta wysokość dzieli podstawę na dwie równe części: $16:2=8$.',
+  'Powstaje trójkąt prostokątny. Przyprostokątne to $8$ i wysokość $h$, a przeciwprostokątna to ramię $17$.',
+  'Twierdzenie Pitagorasa: $8^2+h^2=17^2$.',
+  'Liczymy kwadraty: $64+h^2=289$.',
+  'Przenosimy $64$: $h^2=289-64=225$.',
+  '$15\cdot15=225$, więc $h=15$.',
+]
+answer = '$15$'
 
 [[practice]]
 title = "Szukam najdłuższego boku"

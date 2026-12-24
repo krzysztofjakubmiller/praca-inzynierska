@@ -65,6 +65,15 @@ answer = "$11$"
 steps = ["Rozpoznaję kwadraty 7 i 4.", "Dodaję $7+4=11$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $\sqrt{64}+\sqrt{9}$.'
+steps = [
+  '$\sqrt{64}$ to liczba, która razy siebie daje 64. $8\cdot8=64$, więc $\sqrt{64}=8$.',
+  '$\sqrt{9}=3$, bo $3\cdot3=9$.',
+  'Dodajemy: $8+3=11$.',
+]
+answer = '$11$'
+
 [[exercises]]
 title = "Liczba przed pierwiastkiem"
 content = 'Zapisz $\sqrt{50}$ w postaci $a\sqrt2$. Ile wynosi $a$?'
@@ -72,6 +81,16 @@ kind = "liczba"
 answer = "$5$"
 steps = ["Zapisuję $50=25\\cdot2$.", "Wyjmuję $\\sqrt{25}=5$."]
 trap = false
+
+[exercises.example]
+task = 'Zapisz $\sqrt{72}$ w postaci $a\sqrt2$. Ile wynosi $a$?'
+steps = [
+  'Pod pierwiastkiem ma zostać 2, więc dzielimy: $72:2=36$. Zapisujemy $72=36\cdot2$.',
+  'Pierwiastek z mnożenia rozdzielamy na dwa: $\sqrt{72}=\sqrt{36}\cdot\sqrt2$.',
+  '$\sqrt{36}=6$, bo $6\cdot6=36$.',
+  'Wychodzi $6\sqrt2$, więc $a=6$.',
+]
+answer = '$6$'
 
 [[exercises]]
 title = "Mnożenie pierwiastków"
@@ -81,6 +100,15 @@ answer = "$12$"
 steps = ["Mnożę pod jednym znakiem.", "$\\sqrt{144}=12$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $\sqrt{27}\cdot\sqrt3$.'
+steps = [
+  'Osobno nie wychodzą liczby całkowite. Mnożenie pierwiastków możemy zapisać pod jednym pierwiastkiem: $\sqrt{27\cdot3}$.',
+  'Mnożymy: $27\cdot3=81$. Mamy $\sqrt{81}$.',
+  '$9\cdot9=81$, więc $\sqrt{81}=9$.',
+]
+answer = '$9$'
+
 [[exercises]]
 title = "Pierwiastek trzeciego stopnia"
 content = "Oblicz $\\sqrt[3]{216}$."
@@ -89,6 +117,15 @@ answer = "$6$"
 steps = ["Rozkładam $216=8\\cdot27$.", "Wyjmuję $2\\cdot3=6$."]
 trap = false
 
+[exercises.example]
+task = 'Oblicz $\sqrt[3]{125}$.'
+steps = [
+  'Mała trójka znaczy pierwiastek trzeciego stopnia. Szukamy liczby, która pomnożona przez siebie trzy razy da 125.',
+  'Próbujemy: $4\cdot4\cdot4=64$, za mało.',
+  '$5\cdot5\cdot5=125$, pasuje.',
+]
+answer = '$5$'
+
 [[exercises]]
 title = "Suma pod pierwiastkiem"
 content = "Oblicz $\\sqrt{36+64}$."
@@ -96,6 +133,15 @@ kind = "liczba"
 answer = "$10$"
 steps = ["Najpierw dodaję pod kreską. Mam 100.", "Szukam liczby, która do kwadratu daje 100. To 10."]
 trap = true
+
+[exercises.example]
+task = 'Oblicz $\sqrt{25+144}$.'
+steps = [
+  'Pod pierwiastkiem jest dodawanie. Najpierw je liczymy: $25+144=169$.',
+  'Szukamy liczby, która razy siebie daje 169: $13\cdot13=169$.',
+  'Nie wolno liczyć osobno $\sqrt{25}+\sqrt{144}=5+12=17$. To zły wynik.',
+]
+answer = '$13$'
 
 [[practice]]
 title = 'Włączanie pod pierwiastek'
