@@ -265,8 +265,10 @@ kind = "wyrazenie"
 answer = '$n+5$'
 steps = [
   'Wyciągamy $7n$ przed nawias: $7n^2+35n={7n(n+5)}$.',
-  'Liczby $n$ i $n+5$ różnią się o $5$, więc jedna z nich jest parzysta.',
-  'Iloczyn ${n(n+5)}$ dzieli się więc przez $2$, a razem z siódemką z przodu przez $7\cdot2=14$. Co należało wykazać.',
+  'Liczba $n$ jest parzysta albo nieparzysta. Sprawdzamy oba przypadki.',
+  'Gdy $n$ jest parzysta, to iloczyn ${n(n+5)}$ dzieli się przez $2$, bo $n$ dzieli się przez $2$.',
+  'Gdy $n$ jest nieparzysta, to $n+5$ jest parzysta, bo nieparzysta $+$ nieparzysta $=$ parzysta, np. ${3+5=8}$.',
+  'W obu przypadkach iloczyn ${n(n+5)}$ dzieli się przez $2$, a razem z siódemką z przodu przez $7\cdot2=14$. Co należało wykazać.',
 ]
 
 [exercises.example]
@@ -274,8 +276,10 @@ task = 'Wykaż, że dla każdej liczby całkowitej $n$ liczba $5n^2+15n$ dzieli 
 steps = [
   'Dziesiątki nie da się wyciągnąć, bo $5$ nie dzieli się przez $10$. Wyciągamy tyle, ile się da, czyli $5n$: $5n^2+15n={5n(n+3)}$.',
   'Piątkę już mamy. Brakuje dwójki, bo $10=5\cdot2$.',
-  'Liczby $n$ i $n+3$ różnią się o $3$, czyli o liczbę nieparzystą. Dlatego jedna z nich jest parzysta, np. $4$ i $7$ albo $5$ i $8$.',
-  'Iloczyn ${n(n+3)}$ dzieli się więc przez $2$, a razem z piątką z przodu przez $5\cdot2=10$.',
+  'Liczba $n$ jest parzysta albo nieparzysta. Sprawdzamy oba przypadki.',
+  'Gdy $n$ jest parzysta, to iloczyn ${n(n+3)}$ dzieli się przez $2$, bo $n$ dzieli się przez $2$.',
+  'Gdy $n$ jest nieparzysta, to $n+3$ jest parzysta, bo nieparzysta $+$ nieparzysta $=$ parzysta, np. ${5+3=8}$.',
+  'W obu przypadkach iloczyn ${n(n+3)}$ dzieli się przez $2$, a razem z piątką z przodu przez $5\cdot2=10$.',
 ]
 answer = '$5n(n+3)$, co należało wykazać'
 
@@ -288,8 +292,10 @@ steps = [
   'Ze wzoru: ${(2n+3)^2}=4n^2+12n+9$.',
   '$4n^2+12n+9-9=4n^2+12n$',
   'Wyciągamy $4n$ przed nawias: ${4n(n+3)}$.',
-  'Liczby $n$ i $n+3$ różnią się o $3$, więc jedna z nich jest parzysta. Iloczyn ${n(n+3)}$ dzieli się przez $2$.',
-  'Razem z czwórką z przodu całość dzieli się przez $4\cdot2=8$. Co należało wykazać.',
+  'Liczba $n$ jest parzysta albo nieparzysta. Sprawdzamy oba przypadki.',
+  'Gdy $n$ jest parzysta, to iloczyn ${n(n+3)}$ dzieli się przez $2$, bo $n$ dzieli się przez $2$.',
+  'Gdy $n$ jest nieparzysta, to $n+3$ jest parzysta, bo nieparzysta $+$ nieparzysta $=$ parzysta, np. ${5+3=8}$.',
+  'W obu przypadkach iloczyn ${n(n+3)}$ dzieli się przez $2$. Razem z czwórką z przodu całość dzieli się przez $4\cdot2=8$. Co należało wykazać.',
 ]
 
 [exercises.example]
