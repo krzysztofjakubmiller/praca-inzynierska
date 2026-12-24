@@ -66,7 +66,7 @@ export interface Exercise {
   figure: Figure | null
   title: string
   /** Nad ćwiczeniem stoi ten sam rodzaj zadania z innymi liczbami, rozwiązany. */
-  example?: Example | null
+  example: Example
   /** Wynik przychodzi dopiero po dobrym sprawdzeniu. */
   answer: string | null
 }

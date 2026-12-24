@@ -32,7 +32,7 @@ const shownSteps = ref(0)
 const whiteboard = useTemplateRef<InstanceType<typeof TaskWhiteboard>>('whiteboard')
 const tutor = useTemplateRef<InstanceType<typeof AiTutor>>('tutor')
 
-const name = computed(() => `${props.exercise.example ? 'Ćwiczenie' : 'Zadanie'} ${props.number}`)
+const name = computed(() => `Ćwiczenie ${props.number}`)
 const status = computed(() => {
   if (solved.value) return 'zrobione'
   return props.exercise.trap ? 'pułapka' : ''

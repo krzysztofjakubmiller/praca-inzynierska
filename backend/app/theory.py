@@ -132,7 +132,7 @@ class Exercise(Strict):
     trap: bool = False
     figure: Figure | None = None
     # Ten sam rodzaj zadania z innymi liczbami, rozwiązany krok po kroku nad ćwiczeniem.
-    example: Example | None = None
+    example: Example
 
 
 class PracticeItem(Strict):
@@ -224,7 +224,7 @@ def note_problems(note: Note) -> list[str]:
                if isinstance(block, (ExampleBlock, FigureBlock)) and block.figure]
     figures += [exercise.figure for exercise in note.exercises if exercise.figure]
     figures += [exercise.example.figure for exercise in note.exercises
-                if exercise.example and exercise.example.figure]
+                if exercise.example.figure]
     figures += [pair.example.figure for pair in note.practice if pair.example.figure]
     for figure in figures:
         problems += figure_problems(figure)
@@ -344,7 +344,7 @@ def get_note(
                 "figure": figure_json(exercise.figure),
                 "answer": exercise.answer if key in done else None,
                 "title": exercise.title,
-                "example": block_json(exercise.example) if exercise.example else None,
+                "example": block_json(exercise.example),
             }
         )
     return {

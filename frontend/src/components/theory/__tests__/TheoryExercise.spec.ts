@@ -12,6 +12,7 @@ const EXERCISE: Exercise = {
   steps: ['Krok pierwszy.', 'Krok drugi.'],
   trap: false,
   figure: null,
+  example: { task: 'Oblicz $1+2$.', steps: ['Dodajemy.'], answer: '3' },
   answer: null,
 }
 

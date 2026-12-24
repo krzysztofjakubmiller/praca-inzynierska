@@ -53,9 +53,6 @@ const assignNote = useTemplateRef('assignNote')
 
 const allNotes = computed(() => `/${props.exam}/teoria`)
 
-// W notatce z przykładem nad każdym zadaniem uczeń czyta przykład i robi to samo na innych liczbach.
-const paired = computed(() => !!current.value?.exercises.some((exercise) => exercise.example))
-
 async function togglePair(key: string, title: HTMLElement) {
   const top = title.getBoundingClientRect().top
   openPairs.value = openPairs.value.includes(key)
@@ -172,7 +169,7 @@ function print(grayscale: boolean, practice = false) {
             </li>
             <li v-if="current.exercises.length">
               <span class="theory__dot" />
-              <a href="#zadania">{{ paired ? 'Ćwiczenia' : 'Zadania' }} <small>{{ done.length }}/{{ current.exercises.length }}</small></a>
+              <a href="#zadania">Ćwiczenia <small>{{ done.length }}/{{ current.exercises.length }}</small></a>
             </li>
             <li v-if="current.practice.length">
               <span class="theory__dot" />
@@ -197,14 +194,10 @@ function print(grayscale: boolean, practice = false) {
 
           <section v-if="current.exercises.length" id="zadania" class="theory__pairs">
             <header class="theory__pairs-head">
-              <h2>{{ paired ? 'Przykłady i ćwiczenia' : 'Zadania' }}</h2>
+              <h2>Przykłady i ćwiczenia</h2>
               <p>
-                Notatka się skończyła, teraz ćwiczymy.
-                {{
-                  paired
-                    ? 'Wybierz zadanie, przeczytaj przykład i zrób to samo na innych liczbach.'
-                    : 'Wybierz zadanie i wpisz wynik.'
-                }}
+                Notatka się skończyła, teraz ćwiczymy. Wybierz zadanie, przeczytaj przykład i zrób to
+                samo na innych liczbach.
                 <span class="no-print">Naraz mogą być otwarte dwa zadania.</span>
               </p>
             </header>
@@ -216,7 +209,7 @@ function print(grayscale: boolean, practice = false) {
               :done="done.includes(exercise.key)"
               @toggle="(title) => togglePair(exercise.key, title)"
             >
-              <div v-if="exercise.example" class="theory__example">
+              <div class="theory__example">
                 <p class="theory__eyebrow">Przykład {{ index + 1 }}</p>
                 <TheoryBlock :block="{ type: 'przyklad', ...exercise.example }" />
               </div>
@@ -232,7 +225,7 @@ function print(grayscale: boolean, practice = false) {
           <section v-if="current.exercises.length" class="theory__solutions">
             <h2>Rozwiązania krok po kroku</h2>
             <div v-for="(exercise, index) in current.exercises" :key="exercise.key">
-              <h3>{{ exercise.example ? 'Ćwiczenie' : 'Zadanie' }} {{ index + 1 }}</h3>
+              <h3>Ćwiczenie {{ index + 1 }}</h3>
               <ol>
                 <li v-for="(step, stepIndex) in exercise.steps" :key="stepIndex">
                   <MathText :text="step" />
