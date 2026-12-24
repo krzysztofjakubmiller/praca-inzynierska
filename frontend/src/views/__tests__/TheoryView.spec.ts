@@ -1,6 +1,7 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
 import TheoryView from '../TheoryView.vue'
+import TheoryExercise from '@/components/theory/TheoryExercise.vue'
 import { profile, type Profile } from '@/profile'
 import type { Note } from '@/theory'
 
@@ -47,18 +48,19 @@ it('strzałka u góry prowadzi do listy notatek', async () => {
   expect(back.text()).toBe('Notatki')
 })
 
+const exercise = (number: number) => ({
+  key: `matura-podstawowa/funkcja-kwadratowa/postacie/${number}`,
+  title: `Tytuł pary ${number}`,
+  example: { task: `Treść przykładu ${number}`, steps: ['Dodajemy.'], answer: '3' },
+  content: `Treść ćwiczenia ${number}`,
+  kind: 'liczba' as const,
+  steps: ['Dodajemy.'],
+  trap: false,
+  figure: null,
+  answer: null,
+})
+
 it('stawia rozwiązany przykład nad każdym ćwiczeniem', async () => {
-  const exercise = (number: number) => ({
-    key: `matura-podstawowa/funkcja-kwadratowa/postacie/${number}`,
-    title: 'Suma kolejnych liczb',
-    example: { task: `Treść przykładu ${number}`, steps: ['Dodajemy.'], answer: '3' },
-    content: `Treść ćwiczenia ${number}`,
-    kind: 'liczba' as const,
-    steps: ['Dodajemy.'],
-    trap: false,
-    figure: null,
-    answer: null,
-  })
   const wrapper = await show({ ...note, exercises: [exercise(1), exercise(2)] })
   const text = wrapper.get('#zadania').text()
   const places = ['Przykład 1', 'Ćwiczenie 1', 'Przykład 2', 'Ćwiczenie 2'].map((name) =>
@@ -67,6 +69,42 @@ it('stawia rozwiązany przykład nad każdym ćwiczeniem', async () => {
 
   expect(places).not.toContain(-1)
   expect(places).toEqual([...places].sort((a, b) => a - b))
+})
+
+it('zwija przykłady i ćwiczenia do tytułów i oznacza zrobione', async () => {
+  vi.stubGlobal('scrollBy', vi.fn<() => void>())
+  const wrapper = await show({ ...note, exercises: [exercise(1), exercise(2)] })
+  const [first, second] = wrapper.findAll('.theory__pair')
+  const hidden = (pair: typeof first) =>
+    (pair!.get('.theory__pair-body').element as HTMLElement).style.display === 'none'
+
+  expect([hidden(first), hidden(second)]).toEqual([true, true])
+  await second!.get('button').trigger('click')
+  expect([hidden(first), hidden(second)]).toEqual([true, false])
+
+  second!.getComponent(TheoryExercise).vm.$emit('done')
+  await flushPromises()
+  expect(first!.find('.theory__dot--done').exists()).toBe(false)
+  expect(second!.find('.theory__dot--done').exists()).toBe(true)
+  expect(wrapper.get('.theory__rail').text()).toContain('1/2')
+})
+
+it('trzecia otwarta para zamyka tę otwartą najdawniej', async () => {
+  vi.stubGlobal('scrollBy', vi.fn<() => void>())
+  const wrapper = await show({ ...note, exercises: [1, 2, 3, 4].map(exercise) })
+  const pairs = wrapper.findAll('.theory__pair h3 button')
+  const open = () =>
+    pairs.flatMap((pair, index) => (pair.attributes('aria-expanded') === 'true' ? index + 1 : []))
+
+  await pairs[0]!.trigger('click')
+  await pairs[1]!.trigger('click')
+  expect(open()).toEqual([1, 2])
+  await pairs[2]!.trigger('click')
+  expect(open()).toEqual([2, 3])
+  await pairs[3]!.trigger('click')
+  expect(open()).toEqual([3, 4])
+  await pairs[2]!.trigger('click')
+  expect(open()).toEqual([4])
 })
 
 it('drukuje notatkę w kolorze albo czarno-biało', async () => {

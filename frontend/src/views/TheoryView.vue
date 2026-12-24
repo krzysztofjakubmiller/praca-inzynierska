@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { backTo } from '@/backTo'
 import AppIcon from '@/components/AppIcon.vue'
@@ -42,7 +42,12 @@ const notes = ref<NoteSummary[] | null>(null)
 const current = ref<Note | null>(null)
 const problem = ref('')
 const offline = ref(false)
-const done = ref(0)
+// Klucze zrobionych zadań.
+const done = ref<string[]>([])
+// Pary przykład i ćwiczenie są zwinięte do tytułów, żeby było widać, że sama notatka jest krótka.
+// Otwarte mogą być dwie naraz: ta, którą uczeń robi, i ta, do której zagląda.
+const MAX_OPEN = 2
+const openPairs = ref<number[]>([])
 const assignNote = useTemplateRef('assignNote')
 
 const allNotes = computed(() => `/${props.exam}/teoria`)
@@ -50,12 +55,25 @@ const allNotes = computed(() => `/${props.exam}/teoria`)
 // W notatce z przykładem nad każdym zadaniem uczeń czyta przykład i robi to samo na innych liczbach.
 const paired = computed(() => !!current.value?.exercises.some((exercise) => exercise.example))
 
+async function togglePair(index: number, event: MouseEvent) {
+  const title = event.currentTarget as HTMLElement
+  const top = title.getBoundingClientRect().top
+  openPairs.value = openPairs.value.includes(index)
+    ? openPairs.value.filter((item) => item !== index)
+    : [...openPairs.value, index].slice(-MAX_OPEN)
+  // Para zamknięta wyżej skraca stronę, a dotknięty tytuł ma zostać w tym samym miejscu ekranu.
+  await nextTick()
+  window.scrollBy({ top: title.getBoundingClientRect().top - top, behavior: 'instant' })
+}
+
 const sectionId = (index: number) => `czesc-${index + 1}`
 
 async function load() {
   problem.value = ''
   offline.value = false
   current.value = null
+  openPairs.value = []
+  done.value = []
   try {
     notes.value = await notesInTopic(props.exam, props.topic)
     const slug = props.note ?? notes.value[0]?.slug
@@ -65,7 +83,7 @@ async function load() {
       return
     }
     current.value = await loadNote(props.exam, props.topic, slug)
-    done.value = current.value.exercises.filter((exercise) => exercise.answer).length
+    done.value = current.value.exercises.filter((item) => item.answer).map((item) => item.key)
   } catch (error) {
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
@@ -154,7 +172,7 @@ function print(grayscale: boolean, practice = false) {
             </li>
             <li v-if="current.exercises.length">
               <span class="theory__dot" />
-              <a href="#zadania">{{ paired ? 'Ćwiczenia' : 'Zadania' }} <small>{{ done }}/{{ current.exercises.length }}</small></a>
+              <a href="#zadania">{{ paired ? 'Ćwiczenia' : 'Zadania' }} <small>{{ done.length }}/{{ current.exercises.length }}</small></a>
             </li>
             <li v-if="current.practice.length">
               <span class="theory__dot" />
@@ -177,21 +195,53 @@ function print(grayscale: boolean, practice = false) {
             <TheoryBlock v-for="(block, blockIndex) in section.blocks" :key="blockIndex" :block="block" />
           </section>
 
-          <section v-if="current.exercises.length" id="zadania" class="theory__stop">
-            <h2><span class="theory__dot" />{{ paired ? 'Przykłady i ćwiczenia' : 'Zadania przykładowe' }}</h2>
-            <template v-for="(exercise, index) in current.exercises" :key="exercise.key">
-              <div v-if="exercise.example" class="theory__example">
-                <p class="theory__eyebrow">Przykład {{ index + 1 }}</p>
-                <h3>{{ exercise.title }}</h3>
-                <TheoryBlock :block="{ type: 'przyklad', ...exercise.example }" />
+          <section v-if="paired" id="zadania" class="theory__pairs">
+            <header class="theory__pairs-head">
+              <h2>Przykłady i ćwiczenia</h2>
+              <p>
+                Notatka się skończyła, teraz ćwiczymy. Wybierz zadanie, przeczytaj przykład i zrób
+                to samo na innych liczbach.
+                <span class="no-print">Naraz mogą być otwarte dwa zadania.</span>
+              </p>
+            </header>
+            <article v-for="(exercise, index) in current.exercises" :key="exercise.key" class="theory__pair">
+              <h3>
+                <button
+                  type="button"
+                  :aria-expanded="openPairs.includes(index)"
+                  :aria-controls="`para-${index + 1}`"
+                  @click="togglePair(index, $event)"
+                >
+                  <span class="theory__dot" :class="{ 'theory__dot--done': done.includes(exercise.key) }" />
+                  <span>{{ index + 1 }}. {{ exercise.title }}</span>
+                  <AppIcon name="chevron-right" class="theory__pair-chevron" />
+                </button>
+              </h3>
+              <div v-show="openPairs.includes(index)" :id="`para-${index + 1}`" class="theory__pair-body">
+                <div v-if="exercise.example" class="theory__example">
+                  <p class="theory__eyebrow">Przykład {{ index + 1 }}</p>
+                  <TheoryBlock :block="{ type: 'przyklad', ...exercise.example }" />
+                </div>
+                <TheoryExercise
+                  :exercise="exercise"
+                  :number="index + 1"
+                  :about="current.title"
+                  @done="done.push(exercise.key)"
+                />
               </div>
-              <TheoryExercise
-                :exercise="exercise"
-                :number="index + 1"
-                :about="current.title"
-                @done="done++"
-              />
-            </template>
+            </article>
+          </section>
+
+          <section v-else-if="current.exercises.length" id="zadania" class="theory__stop">
+            <h2><span class="theory__dot" />Zadania przykładowe</h2>
+            <TheoryExercise
+              v-for="(exercise, index) in current.exercises"
+              :key="exercise.key"
+              :exercise="exercise"
+              :number="index + 1"
+              :about="current.title"
+              @done="done.push(exercise.key)"
+            />
           </section>
 
           <section v-if="current.exercises.length" class="theory__solutions">
@@ -545,14 +595,85 @@ function print(grayscale: boolean, practice = false) {
   background: var(--theory-line-soft);
 }
 
-/* Większy odstęp przed następnym przykładem: ćwiczenie należy do przykładu nad nim. */
-.theory-exercise + .theory__example {
-  margin-top: 1.5rem;
+/* Pas i tło w kolorze linii od brzegu do brzegu ekranu odcinają ćwiczenia od notatki. */
+.theory__pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 1.5rem calc(-1 * var(--gutter)) 0;
+  padding: 0 var(--gutter) 1.5rem;
+  background: color-mix(in srgb, var(--theory-line) 20%, var(--surface));
+  scroll-margin-top: 4rem;
 }
 
-.theory__example h3 {
-  font-size: 1.15rem;
-  font-weight: 750;
+.theory__pairs-head {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 calc(-1 * var(--gutter)) 0.9rem;
+  padding: 1.25rem var(--gutter);
+  border-top: 5px solid var(--theory-line);
+  background: color-mix(in srgb, var(--theory-line) 45%, var(--surface));
+}
+
+.theory__pairs-head h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem);
+  font-weight: 800;
+  font-stretch: 76%;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.theory__pair {
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.theory__pair h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.theory__pair button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem var(--theory-pad);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theory__pair .theory__dot {
+  border-color: var(--theory-line);
+}
+
+.theory__pair .theory__dot--done {
+  background: var(--theory-line);
+}
+
+.theory__pair-chevron {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+}
+
+[aria-expanded='true'] > .theory__pair-chevron {
+  transform: rotate(90deg);
+}
+
+.theory__pair-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 0.25rem var(--theory-pad) var(--theory-pad);
 }
 
 .theory__buttons {
@@ -609,6 +730,40 @@ function print(grayscale: boolean, practice = false) {
 
   #zadania {
     gap: 0.6rem;
+  }
+
+  .theory__pairs,
+  .theory__pairs-head {
+    margin-inline: 0;
+    padding-inline: 0;
+    background: none;
+  }
+
+  /* Na kartce wszystkie pary są rozwinięte. */
+  .theory__pair-body {
+    display: grid !important;
+    padding: 0;
+  }
+
+  .theory__pair {
+    box-shadow: none;
+  }
+
+  .theory__pair button {
+    min-height: 0;
+    padding: 0.4rem 0;
+  }
+
+  .theory__pair h3 {
+    break-after: avoid;
+  }
+
+  .theory__pair-chevron {
+    display: none;
+  }
+
+  .theory__example {
+    break-inside: avoid;
   }
 
   /* Na nową kartkę przechodzi cała tabela albo cały przykład, a nagłówek nie zostaje sam. */
