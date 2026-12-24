@@ -1,5 +1,6 @@
 import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from 'mathlive'
 import type { Exam } from '@/config/exams'
+import type { ResultKind } from '@/practice'
 
 type Key = string | Partial<VirtualKeyboardKeycap>
 type Layout = { label: string; rows: Key[][] }
@@ -25,6 +26,9 @@ const CUBE_ROOT: Key = { latex: '\\sqrt[3]{#0}', class: 'small' }
 // \notin rysuje się znakiem z innej czcionki niż \in, a \not\in tą samą, więc wyglądają jak para.
 const NOT_IN: Key = { latex: '\\not\\in', insert: '\\not\\in' }
 const FUNCTIONS = ['\\sin', '\\cos', '\\operatorname{tg}', LOGARITHM, ROOT]
+const GAP: Key = { class: 'separator', width: 0.5 }
+// Zbiór z jedną liczbą, np. {0} między przedziałami.
+const SET: Key = { insert: '\\{#?\\}', label: '{ }' }
 // Granica ciągu. Wynik po znaku równości aplikacja czyta jak zwykłą liczbę.
 const LIMIT: Key = { latex: '\\lim_{n\\to\\infty}', class: 'small' }
 
@@ -108,13 +112,48 @@ const LAYOUTS: Record<Exam['id'], Layout[]> = {
   ],
 }
 
+// Klawisze do jednego rodzaju odpowiedzi, wspólne dla egzaminów: jedna karta i tylko to, co jest
+// potrzebne w tym zapisie. Rodzaj, którego tu nie ma, dostaje klawiaturę egzaminu. Klawisze nie
+// zależą od zadania, więc nie podpowiadają wyniku.
+const KIND_KEYS: Partial<Record<ResultKind, Key[][]>> = {
+  przedzial: [
+    ['(', ')', '[', ']', GAP, '7', '8', '9'],
+    [';', '\\cup', '\\infty', SET, GAP, '4', '5', '6'],
+    [FRACTION, '\\sqrt{#0}', '\\emptyset', '\\mathbb{R}', GAP, '1', '2', '3'],
+    ['[left]', '[right]', '-', '+', GAP, '0', ',', BACKSPACE],
+  ],
+}
+
 let loading: Promise<void> | null = null
 
 // Egzamin z adresu strony, np. /e8/cwicz/ulamki. Tam, gdzie go nie ma, jest klawiatura
 // rozszerzenia, bo ma najwięcej znaków.
-function examLayouts(): VirtualKeyboardLayout[] {
+function currentExam(): Exam['id'] {
   const exam = Object.keys(LAYOUTS).find((id) => location.pathname.split('/').includes(id))
-  return LAYOUTS[(exam ?? 'matura-rozszerzona') as Exam['id']]
+  return (exam ?? 'matura-rozszerzona') as Exam['id']
+}
+
+let chosen = ''
+
+// Klawiatura jest jedna na całą stronę, więc klawisze zmieniają się przy wejściu w pole. Rodzaj
+// odpowiedzi pole ma w atrybucie data-kind.
+export function chooseKeys(field: HTMLElement) {
+  const kind = field.dataset.kind as ResultKind | undefined
+  const keys = kind && KIND_KEYS[kind]
+  const name = keys ? kind : currentExam()
+  if (name === chosen) return
+  chosen = name
+  const keyboard = window.mathVirtualKeyboard
+  const layouts: VirtualKeyboardLayout[] = keys
+    ? [{ label: '123', layers: [{ id: 'kind-keys', rows: keys }] }]
+    : LAYOUTS[currentExam()]
+  keyboard.layouts = layouts
+  if (!keyboard.visible) return
+  // Otwartą klawiaturę MathLive buduje od nowa w następnej klatce i nie wysyła wtedy zdarzeń.
+  requestAnimationFrame(() => {
+    addHideButton()
+    makeRoom()
+  })
 }
 
 function closeKeyboard() {
@@ -163,9 +202,16 @@ export async function loadMathLive(): Promise<void> {
     for (const type of ['pointerdown', 'mousedown', 'click']) {
       document.addEventListener(type, closeOnOutsideTap, true)
     }
+    // W fazie przechwytywania, bo MathLive pokazuje klawiaturę w swojej obsłudze fokusu.
+    document.addEventListener(
+      'focus',
+      ({ target }) => {
+        if (target instanceof HTMLElement && target.matches('math-field')) chooseKeys(target)
+      },
+      true,
+    )
   })
   await loading
-  window.mathVirtualKeyboard.layouts = examLayouts()
 }
 
 let sheet: HTMLElement | null = null

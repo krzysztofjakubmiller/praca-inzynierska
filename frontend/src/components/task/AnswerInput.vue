@@ -99,6 +99,7 @@ watch(
     <math-field
       v-if="ready"
       :id="id"
+      :data-kind="kind"
       class="answer-input__field"
       :class="{
         'answer-input__field--correct': correct === true,

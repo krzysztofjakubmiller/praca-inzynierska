@@ -819,7 +819,7 @@ def interval_problem(text: str) -> str | None:
     if re.search(r"\\(?:setminus|backslash|neq?)(?![a-z])|≠", text):
         return "Zapisz to jako sumę przedziałów, np. $(-\\infty;\\ a)\\cup(a;\\ \\infty)$."
     if NEXT_TO_EACH_OTHER.search(text):
-        return "Między przedziałami wstaw znak sumy $\\cup$. Jest na klawiaturze w „symbole”."
+        return "Między przedziałami wstaw znak sumy $\\cup$."
     if INEQUALITY.search(text):
         return None
     for piece in text.split(" U "):

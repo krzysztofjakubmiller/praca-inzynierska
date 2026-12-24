@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { addHideButton, closeOnOutsideTap } from '@/mathKeyboard'
+import { addHideButton, chooseKeys, closeOnOutsideTap } from '@/mathKeyboard'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -35,4 +35,21 @@ it('przy przycisku chowa klawiaturę dopiero po kliknięciu, a poza nim od razu'
 
   tap('p', 'pointerdown')
   expect(keyboard.hide).toHaveBeenCalledTimes(2)
+})
+
+it('daje własne klawisze przedziałom, a reszcie pól klawiaturę egzaminu', () => {
+  const keyboard = { visible: false, layouts: [] as { label: string }[] }
+  vi.stubGlobal('mathVirtualKeyboard', keyboard)
+  const cards = (kind?: string) => {
+    const field = document.createElement('math-field')
+    if (kind) field.dataset.kind = kind
+    chooseKeys(field)
+    return keyboard.layouts.map((layout) => layout.label)
+  }
+
+  expect(cards('przedzial')).toEqual(['123'])
+  expect(cards('liczba')).toEqual(['123', 'symbole', 'abc'])
+  cards('przedzial')
+  // Wzór w rozmowie z Konduktorem nie ma rodzaju odpowiedzi.
+  expect(cards()).toEqual(['123', 'symbole', 'abc'])
 })

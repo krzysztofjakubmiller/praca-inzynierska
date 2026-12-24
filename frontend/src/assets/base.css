@@ -393,6 +393,12 @@ canvas {
   line-height: 1;
 }
 
+/* Klawiatura do jednego rodzaju odpowiedzi ma mniej klawiszy, więc mogą być większe. */
+:root .ML__keyboard #kind-keys {
+  --keycap-width: min(72px, 13cqw);
+  --keycap-height: 48px;
+}
+
 :root .ML__keyboard .MLK__keycap.fraction > .ML__latex {
   font-size: 80%;
 }
