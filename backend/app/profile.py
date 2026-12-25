@@ -72,6 +72,8 @@ class ProfileData(BaseModel):
     dark_shade: str
     daily_reviews: str
     learning_difficulties: str
+    # Domyślna wartość jest dla kart otwartych przed wdrożeniem, które tego pola nie wysyłają.
+    just_pass: bool = False
 
 
 def default_exam_year(today: date) -> int:

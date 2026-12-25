@@ -377,6 +377,8 @@ class Profile(Base):
     # Opinia poradni, według której AI ocenia rozwiązania. Rośnie narastająco: dyskalkulia
     # obejmuje też zasady dla specyficznych trudności.
     learning_difficulties: Mapped[str] = mapped_column(default="brak", server_default="brak")
+    # „Byle zdać”: mapa matury podstawowej prowadzi najpierw przez najłatwiejsze tematy.
+    just_pass: Mapped[bool] = mapped_column(default=False, server_default="false")
     # Tematy, które uczeń już przerabiał, według egzaminu, np. {"matura-podstawowa": ["ciagi"]}.
     # Na E8 są to numery tematów z książki, np. {"e8": ["1.3"]}, zamieniane na stacje w book_e8.py.
     # Zaznacza je korepetytor albo administrator. Dla ucznia są zrobione, a ich zadania wchodzą

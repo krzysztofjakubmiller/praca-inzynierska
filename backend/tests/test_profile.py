@@ -77,6 +77,7 @@ def test_new_account_gets_the_default_profile(client, account):
         "dark_shade": "navy",
         "daily_reviews": "srednio",
         "learning_difficulties": "brak",
+        "just_pass": False,
         "exam_years": [year, year + 1, year + 2],
         "exam_dates": {
             "matura-podstawowa": exam_date(year, "matura-podstawowa").isoformat(),
@@ -195,6 +196,13 @@ def test_missing_exam_date_falls_back_to_the_third_of_may():
 )
 def test_default_exam_year_is_the_next_matura(today, year):
     assert default_exam_year(today) == year
+
+
+def test_just_pass_is_saved_and_off_without_the_field(client, account):
+    assert put_profile(client, just_pass=True).json()["just_pass"] is True
+    assert get_profile(client).json()["just_pass"] is True
+
+    assert put_profile(client).json()["just_pass"] is False
 
 
 def test_learning_difficulties_are_saved(client, account):
