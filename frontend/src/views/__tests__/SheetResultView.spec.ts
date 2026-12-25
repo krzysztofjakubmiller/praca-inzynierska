@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
 import SheetResultView from '../SheetResultView.vue'
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: () => {} }) }))
@@ -52,6 +53,14 @@ const RESULT = {
   tasks: [TASK],
 }
 
+const AiTutorStub = defineComponent({
+  emits: ['graded'],
+  setup(_, { expose }) {
+    expose({ open: () => {} })
+    return () => null
+  },
+})
+
 afterEach(() => vi.unstubAllGlobals())
 
 it('źle odczytane zdjęcie można przeczytać dokładniej także po oddaniu arkusza', async () => {
@@ -79,4 +88,28 @@ it('źle odczytane zdjęcie można przeczytać dokładniej także po oddaniu ark
   expect(view.text()).toContain('3/3 pkt')
   expect(view.text()).toContain('Wniosek jest dobry.')
   expect(button()).toBeUndefined()
+})
+
+it('po ocenie Konduktora raport nie mówi już, że oceniał program', async () => {
+  const task = { ...TASK, points: 0, tutor_graded: false, photo: false, can_reread: false }
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ ...RESULT, points: 0, tasks: [task] }))),
+  )
+  const view = mount(SheetResultView, {
+    props: { exam: 'e8', id: '34' },
+    global: { stubs: { RouterLink: true, AiTutor: AiTutorStub } },
+  })
+  await flushPromises()
+  expect(view.text()).toContain('Konduktor nie oceniał')
+
+  await view
+    .findAll('button')
+    .find((item) => item.text() === 'Wyślij rozwiązanie Konduktorowi')!
+    .trigger('click')
+  await flushPromises()
+  view.findComponent(AiTutorStub).vm.$emit('graded', { points: 3, max_points: 3 })
+  await flushPromises()
+
+  expect(view.text()).toContain('Konduktor: 3 pkt')
 })

@@ -71,6 +71,7 @@ async function askTutor(task: SheetResultTask) {
 
 function onGraded(graded: Graded) {
   tutorTask.value!.points = graded.points
+  tutorTask.value!.tutor_graded = true
 }
 
 async function tell(messages: ChatMessage[]) {
