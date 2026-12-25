@@ -392,6 +392,22 @@ def test_failed_trial_leaves_nothing(client, session, student, admin, monkeypatc
     assert session.scalars(select(WeeklyReport)).all() == []
 
 
+@pytest.mark.parametrize(
+    ("days", "text"),
+    [
+        ([0, 0, 0, 0, 0, 0, 70], "nauka była w jednym dniu"),
+        ([0, 35, 0, 0, 0, 0, 35], "nauka była w dwóch dniach"),
+        ([1, 1, 1, 0, 0, 0, 0], "nauka była przez kilka dni"),
+        ([1, 1, 1, 1, 1, 1, 0], "nauka była prawie codziennie"),
+        ([1, 1, 1, 1, 1, 1, 1], "nauka była codziennie"),
+    ],
+)
+def test_opening_matches_the_number_of_days(days, text):
+    numbers = {"days": days, "tasks": sum(days), "previous_tasks": 0}
+
+    assert weekly.opening(numbers) == f"W tym tygodniu {text}."
+
+
 def test_week_name_with_two_months():
     assert weekly.week_name(date(2026, 12, 20)) == "20–26 grudnia"
     assert weekly.week_name(date(2026, 12, 28)) == "28 grudnia–3 stycznia"

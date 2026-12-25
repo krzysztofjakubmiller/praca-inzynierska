@@ -194,12 +194,15 @@ def opening(numbers: dict) -> str:
     active = sum(count > 0 for count in numbers["days"])
     if not tasks:
         return "W tym tygodniu nie było rozwiązanych zadań z matematyki."
-    if active >= 5:
+    if active == 7:
+        text = "W tym tygodniu nauka była codziennie"
+    elif active >= 5:
         text = "W tym tygodniu nauka była prawie codziennie"
     elif active >= 3:
         text = "W tym tygodniu nauka była przez kilka dni"
     else:
-        text = "W tym tygodniu nauki było niewiele"
+        # Bez „niewiele”: w jeden dzień można zrobić kilkadziesiąt zadań.
+        text = f"W tym tygodniu nauka była w {'dwóch dniach' if active == 2 else 'jednym dniu'}"
     if previous and tasks != previous:
         text += f", a zadań {'więcej' if tasks > previous else 'mniej'} niż tydzień wcześniej"
     return text + "."

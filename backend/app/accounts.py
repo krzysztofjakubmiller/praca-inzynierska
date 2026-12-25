@@ -104,6 +104,9 @@ def email_problems(email: str) -> list[str]:
         not local
         or not domain
         or "@" in domain
+        or "." not in domain
+        # Nasza poczta nie obsługuje takich adresów, najczęściej to literówka z polską literą.
+        or not email.isascii()
         or len(email) > 254
         or any(character.isspace() for character in email)
     ):

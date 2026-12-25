@@ -174,7 +174,17 @@ def test_register_rejects_taken_email_regardless_of_case(client, mailbox):
 
 @pytest.mark.parametrize(
     "email",
-    ["", "ola", "ola@", "@example.com", "ola@@example.com", "o la@example.com", "a@" + "b" * 253],
+    [
+        "",
+        "ola",
+        "ola@",
+        "ola@gmail",
+        "żaneta@example.com",
+        "@example.com",
+        "ola@@example.com",
+        "o la@example.com",
+        "a@" + "b" * 250 + ".pl",
+    ],
 )
 def test_register_rejects_bad_email(client, email):
     response = register(client, email=email)
