@@ -47,7 +47,12 @@ title = "Wybór osób"
 content = 'Z 7 osób wybieram 4. Na ile sposobów mogę to zrobić? Kolejność nie ma znaczenia.'
 kind = "liczba"
 answer = "$35$"
-steps = ["Mogę wskazać trzy pominięte osoby.", "$7\\cdot6\\cdot5/6=35$."]
+steps = [
+  'Najpierw udajemy, że kolejność ma znaczenie. Pierwszą osobę wybieramy z 7, drugą z 6, trzecią z 5, czwartą z 4: $7\cdot6\cdot5\cdot4=840$.',
+  'Każda czwórka policzyła się wtedy kilka razy. Cztery osoby można ustawić na $4\cdot3\cdot2\cdot1=24$ sposoby.',
+  'Kolejność się nie liczy, więc dzielimy: $840:24=35$.',
+  'To samo daje wzór $\displaystyle\binom74=35$.',
+]
 trap = false
 
 [exercises.example]
@@ -65,7 +70,12 @@ title = "Napisy z powtarzającymi się literami"
 content = 'Ile różnych napisów mogę ułożyć ze wszystkich liter słowa MAMA?'
 kind = "liczba"
 answer = "$6$"
-steps = ["Zaczynam od $4!$.", "Dzielę przez $2!$ za każdą parę powtórzeń. Mam 6."]
+steps = [
+  'Słowo ma 4 litery. Gdyby wszystkie były różne, napisów byłoby $4!=4\cdot3\cdot2\cdot1=24$.',
+  'Są jednak dwie litery M. Gdy je zamienimy, napis się nie zmieni, więc dzielimy przez $2!=2$.',
+  'Są też dwie litery A, więc dzielimy jeszcze raz przez $2$.',
+  'Liczymy: $24:2:2=6$.',
+]
 trap = false
 
 [exercises.example]
@@ -83,7 +93,12 @@ title = "Przekątne wielokąta"
 content = 'Ile przekątnych ma ośmiokąt wypukły?'
 kind = "liczba"
 answer = "$20$"
-steps = ["Łączę pary wierzchołków na 28 sposobów.", "Odejmuję 8 boków. Zostaje 20."]
+steps = [
+  'Przekątna i bok to odcinki, które łączą dwa wierzchołki.',
+  'Liczymy wszystkie takie odcinki. Pierwszy wierzchołek wybieramy z 8, drugi z 7. Kolejność się nie liczy, więc dzielimy przez 2: $\dfrac{8\cdot7}{2}=28$.',
+  'Wśród nich jest 8 boków, a bok to nie przekątna.',
+  'Odejmujemy: $28-8=20$.',
+]
 trap = false
 
 [exercises.example]
@@ -101,7 +116,12 @@ title = "Co najmniej jedna z dwóch osób"
 content = 'W grupie jest 6 osób, a wśród nich Ola i Jan. Wybieram trzy osoby tak, żeby była wśród nich Ola, Jan albo oboje. Ile jest takich trójek?'
 kind = "liczba"
 answer = "$16$"
-steps = ["Wszystkich jest $\\binom63=20$.", "Odejmuję $\\binom43=4$. Mam 16."]
+steps = [
+  'Łatwiej policzyć trójki, które nie pasują, i odjąć je od wszystkich.',
+  'Wszystkich trójek jest $\displaystyle\binom63=\frac{6\cdot5\cdot4}{3\cdot2\cdot1}=20$.',
+  'Nie pasują trójki bez Oli i bez Jana. Wybieramy je z pozostałych 4 osób: $\displaystyle\binom43=\frac{4\cdot3\cdot2}{3\cdot2\cdot1}=4$.',
+  'Zostaje $20-4=16$.',
+]
 trap = false
 
 [exercises.example]
@@ -119,7 +139,12 @@ title = "Kapitan i zastępca"
 content = 'Z 6 osób wybieram kapitana i jego zastępcę. Na ile sposobów mogę to zrobić?'
 kind = "liczba"
 answer = "$30$"
-steps = ["Mam 6 możliwości i potem 5.", "Nie dzielę przez dwa. Dostaję 30."]
+steps = [
+  'Kapitanem może zostać każda z 6 osób.',
+  'Na zastępcę zostaje 5 osób.',
+  'Mnożymy: $6\cdot5=30$.',
+  'Tu nie dzielimy przez 2, bo role są różne. Ola jako kapitan i Jan jako zastępca to co innego niż na odwrót.',
+]
 trap = true
 
 [exercises.example]

@@ -48,7 +48,14 @@ title = "Najmniejsza wartość na przedziale"
 content = 'Funkcja ma wzór $f(x)=x^3-3x$, a $x$ należy do przedziału $[0;2]$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$-2$"
-steps = ["Z zer pochodnej pasuje 1.", "Porównuję 0, $-2$, 2. Biorę $-2$."]
+steps = [
+  'Najmniejsza wartość na przedziale jest albo na jego końcu, albo tam, gdzie pochodna jest zerem.',
+  "Pochodna: $f'(x)=3x^2-3$.",
+  'Szukamy jej zer: $3x^2-3=0$, więc $3x^2=3$ i $x^2=1$. Stąd $x=1$ lub $x=-1$.',
+  '$-1$ nie należy do $[0;2]$, więc zostaje $x=1$.',
+  'Liczymy wartości na końcach i w $1$: $f(0)=0$, $f(2)=8-6=2$, $f(1)=1-3=-2$.',
+  'Najmniejsza z tych trzech liczb to $-2$.',
+]
 trap = false
 
 [exercises.example]
@@ -68,7 +75,13 @@ title = "Największa wartość iloczynu"
 content = 'Funkcja ma wzór $f(x)=x^2(6-x)$, a $x$ należy do przedziału $[0;6]$. Podaj jej największą wartość.'
 kind = "liczba"
 answer = "$32$"
-steps = ["Pochodna to $3x(4-x)$. Wewnątrz mam 4.", "Końce dają 0, a dla $x=4$ mam $16\\cdot2=32$."]
+steps = [
+  'Najpierw mnożymy nawias, żeby łatwo policzyć pochodną: $f(x)=6x^2-x^3$.',
+  "Pochodna: $f'(x)=12x-3x^2$.",
+  'Szukamy jej zer. Wyciągamy $3x$ przed nawias: $3x(4-x)=0$, więc $x=0$ lub $x=4$.',
+  'Sprawdzamy końce przedziału i $4$: $f(0)=0$, $f(6)=36\cdot0=0$, $f(4)=16\cdot2=32$.',
+  'Największa z nich to $32$.',
+]
 trap = false
 
 [exercises.example]
@@ -87,7 +100,13 @@ title = "Najmniejsza wartość z ułamkiem"
 content = 'Funkcja ma wzór $f(x)=x+\frac9x$, a $x$ należy do przedziału $[1;9]$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$6$"
-steps = ["$1-9/x^2=0$ daje w przedziale 3.", "Na końcach mam 10, dla 3 mam 6."]
+steps = [
+  "Pochodna: $f'(x)=1-\\dfrac{9}{x^2}$, bo pochodna $\\dfrac{1}{x}$ to $-\\dfrac{1}{x^2}$.",
+  'Szukamy jej zer: $1=\dfrac{9}{x^2}$, więc $x^2=9$. Stąd $x=3$ lub $x=-3$.',
+  'Do przedziału $[1;9]$ należy tylko $3$.',
+  'Liczymy wartości na końcach i w $3$: $f(1)=1+9=10$, $f(9)=9+1=10$, $f(3)=3+3=6$.',
+  'Najmniejsza z nich to $6$.',
+]
 trap = false
 
 [exercises.example]
@@ -106,7 +125,12 @@ title = "Największa wartość na końcu przedziału"
 content = 'Funkcja ma wzór $f(x)=x^3$, a $x$ należy do przedziału $[-1;2]$. Podaj jej największą wartość.'
 kind = "liczba"
 answer = "$8$"
-steps = ["Pochodna zeruje się w 0.", "Porównuję $-1,0,8$. Wygrywa 8."]
+steps = [
+  "Pochodna: $f'(x)=3x^2$. Jest zerem dla $x=0$.",
+  'Zero pochodnej nie zawsze daje największą wartość, dlatego sprawdzamy też końce.',
+  '$f(-1)=-1$, $f(0)=0$, $f(2)=8$.',
+  'Największa z nich to $8$, na końcu przedziału.',
+]
 trap = false
 
 [exercises.example]
@@ -124,7 +148,12 @@ title = "Wierzchołek poza przedziałem"
 content = 'Funkcja ma wzór $f(x)=x^2$, a $x$ należy do przedziału $[2;5]$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$4$"
-steps = ["Zero pochodnej leży poza przedziałem.", "Porównuję 4 i 25. Mniejsza jest 4."]
+steps = [
+  "Pochodna: $f'(x)=2x$. Jest zerem dla $x=0$.",
+  '$0$ nie należy do $[2;5]$, więc go nie bierzemy.',
+  'Zostają same końce: $f(2)=2^2=4$ i $f(5)=5^2=25$.',
+  'Mniejsza z nich to $4$.',
+]
 trap = true
 
 [exercises.example]

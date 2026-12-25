@@ -46,7 +46,11 @@ title = "Wartość funkcji"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Oblicz $f(-3)$.'
 kind = "liczba"
 answer = "$16$"
-steps = ["Odległości to 5 i 11.", "Dodaję i mam 16."]
+steps = [
+  'Wstawiamy $-3$ w miejsce każdego $x$: $|-3-2|+|-3-8|$.',
+  'Liczymy środki: $|-5|+|-11|$.',
+  'Wartość bezwzględna to odległość od zera, więc opuszczamy minusy: $5+11=16$.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +67,12 @@ title = "Najmniejsza wartość"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Podaj jej najmniejszą wartość.'
 kind = "liczba"
 answer = "$6$"
-steps = ["Najkrótsza droga prowadzi od 2 do 8 bez zawracania.", "$8-2=6$."]
+steps = [
+  '$|x-2|$ to odległość $x$ od $2$, a $|x-8|$ to odległość $x$ od $8$. Funkcja dodaje obie odległości.',
+  'Gdy $x$ stoi między $2$ a $8$, obie odległości razem to cały odcinek od $2$ do $8$, czyli $8-2=6$.',
+  'Gdy $x$ stoi poza tym odcinkiem, trzeba jeszcze do niego dojść, więc suma jest większa.',
+  'Najmniejsza wartość to $6$.',
+]
 trap = false
 
 [exercises.example]
@@ -81,7 +90,13 @@ title = "Równanie z sumą odległości"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Równanie $f(x)=14$ ma dwa rozwiązania. Podaj większe z nich.'
 kind = "liczba"
 answer = "$12$"
-steps = ["Wybieram $x>8$.", "$2x-10=14$, więc $x=12$."]
+steps = [
+  'Między $2$ a $8$ suma odległości to zawsze $6$, więc $14$ wychodzi poza tym odcinkiem. Większe rozwiązanie leży na prawo od $8$.',
+  'Dla $x>8$ oba wyrażenia pod wartością bezwzględną są dodatnie, więc kreski opuszczamy: $x-2+x-8=14$.',
+  'Dodajemy: $2x-10=14$.',
+  'Przenosimy $10$ na prawo i zmieniamy znak: $2x=24$, więc $x=12$.',
+  '$12$ jest większe od $8$, więc pasuje.',
+]
 trap = false
 
 [exercises.example]
@@ -100,7 +115,13 @@ title = "Nierówność z sumą odległości"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Rozwiązaniem nierówności $f(x)\le12$ jest przedział. Oblicz jego długość.'
 kind = "liczba"
 answer = "$12$"
-steps = ["Zapas 6 daje po 3 z każdej strony.", "$6+3+3=12$."]
+steps = [
+  'Między $2$ a $8$ suma odległości to $6$. To mniej niż $12$, więc cały ten odcinek pasuje.',
+  'Idziemy na prawo od $8$. Każdy krok oddala nas i od $2$, i od $8$, więc suma rośnie o $2$.',
+  'Do $12$ brakuje $12-6=6$, a to $6:2=3$ kroki. Dochodzimy do $11$.',
+  'Na lewo od $2$ jest tak samo: $3$ kroki, do $-1$.',
+  'Przedział to $[-1;11]$, a jego długość to $11-(-1)=12$.',
+]
 trap = false
 
 [exercises.example]
@@ -119,7 +140,12 @@ title = "Ile liczb całkowitych pasuje"
 content = 'Funkcja ma wzór $f(x)=\lvert x-2\rvert+\lvert x-8\rvert$. Ile liczb całkowitych spełnia równanie $f(x)=6$?'
 kind = "liczba"
 answer = "$7$"
-steps = ["Biorę cały odcinek od 2 do 8.", "$8-2+1=7$."]
+steps = [
+  'Odległość od $2$ i odległość od $8$ mają dać razem $6$.',
+  '$6$ to długość odcinka od $2$ do $8$. Taka suma wychodzi dla każdego $x$ z tego odcinka, razem z końcami.',
+  'Liczby całkowite na nim to $2$, $3$, $4$, $5$, $6$, $7$, $8$.',
+  'Jest ich $7$.',
+]
 trap = true
 
 [exercises.example]

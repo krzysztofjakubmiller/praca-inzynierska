@@ -45,7 +45,13 @@ title = "Suma szeregu"
 content = 'Oblicz sumę nieskończonego szeregu geometrycznego $5+1+\frac15+\ldots$'
 kind = "liczba"
 answer = "$\\frac{25}{4}$"
-steps = ["$q=1/5$.", "$5:(4/5)=25/4$."]
+steps = [
+  'Pierwszy wyraz: $a_1=5$.',
+  'Iloraz to drugi wyraz podzielony przez pierwszy: $q=\dfrac15$.',
+  '$q$ leży między $-1$ a $1$, więc szereg ma sumę: $S=\dfrac{a_1}{1-q}$.',
+  'Dół: $1-\dfrac15=\dfrac45$.',
+  'Dzielenie przez ułamek to mnożenie przez odwrotny: $S=5\cdot\frac{5}{4}=\frac{25}{4}$.',
+]
 trap = false
 
 [exercises.example]
@@ -64,7 +70,12 @@ title = "Pierwszy wyraz z sumy"
 content = 'Nieskończony szereg geometryczny ma sumę 18 i iloraz $q=\frac13$. Oblicz jego pierwszy wyraz.'
 kind = "liczba"
 answer = "$12$"
-steps = ["$18=a_1/(2/3)$.", "$a_1=12$."]
+steps = [
+  'Wzór na sumę: $S=\dfrac{a_1}{1-q}$.',
+  'Liczymy dół: $1-\dfrac13=\dfrac23$.',
+  'Wstawiamy: $18=\dfrac{a_1}{\frac23}$.',
+  'Mnożymy obie strony przez $\dfrac23$: $a_1=18\cdot\dfrac23=12$.',
+]
 trap = false
 
 [exercises.example]
@@ -82,7 +93,13 @@ title = "Iloraz z sumy"
 content = 'Nieskończony szereg geometryczny ma sumę 8 i pierwszy wyraz 6. Oblicz $q$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
-steps = ["$1-q=6/8$.", "$q=1/4$."]
+steps = [
+  'Wzór na sumę: $S=\dfrac{a_1}{1-q}$. Wstawiamy: $8=\dfrac{6}{1-q}$.',
+  'Mnożymy obie strony przez $1-q$: $8(1-q)=6$.',
+  'Dzielimy przez $8$: $1-q=\dfrac{6}{8}=\dfrac34$.',
+  'Wyliczamy $q$: $q=1-\frac{3}{4}=\frac{1}{4}$.',
+  '$\dfrac14$ leży między $-1$ a $1$, więc szereg naprawdę ma sumę.',
+]
 trap = false
 
 [exercises.example]
@@ -101,7 +118,12 @@ title = "Suma bez pierwszych wyrazów"
 content = 'Nieskończony szereg geometryczny ma $a_1=16$ i $q=\frac12$. Pomijam dwa pierwsze wyrazy i dodaję wszystkie pozostałe. Ile wychodzi?'
 kind = "liczba"
 answer = "$8$"
-steps = ["Zaczynam od 4.", "$4:(1/2)=8$."]
+steps = [
+  'Wypisujemy początek. Każdy wyraz to poprzedni razy $\dfrac12$: $16$, $8$, $4$, i tak dalej.',
+  'Pomijamy $16$ i $8$. Zostaje szereg, który zaczyna się od $4$, a iloraz ma dalej $\dfrac12$.',
+  'Suma: $S=\dfrac{4}{1-\frac12}=\dfrac{4}{\frac12}$.',
+  'Dzielenie przez $\dfrac12$ to mnożenie przez $2$: $4\cdot2=8$.',
+]
 trap = false
 
 [exercises.example]
@@ -119,7 +141,13 @@ title = "Kiedy szereg jest zbieżny"
 content = 'Szereg geometryczny ma $a_1=1$ i $q=\frac{x}{3}$. Dla ilu liczb całkowitych $x$ ten szereg jest zbieżny?'
 kind = "liczba"
 answer = "$5$"
-steps = ["Mam $-3<x<3$.", "Liczę od $-2$ do 2, bez końców przedziału. Dostaję 5."]
+steps = [
+  'Szereg geometryczny z $a_1\ne0$ jest zbieżny wtedy, gdy $-1<q<1$.',
+  'Wstawiamy $q$: $-1<\dfrac{x}{3}<1$.',
+  'Mnożymy wszystko przez $3$: $-3<x<3$.',
+  'Końce nie pasują. Zostają: $-2$, $-1$, $0$, $1$, $2$.',
+  'Jest ich $5$.',
+]
 trap = true
 
 [exercises.example]

@@ -46,7 +46,12 @@ title = "Suma rozwiązań"
 content = 'Równanie $3x^2+9x+6=0$ ma dwa rozwiązania. Oblicz ich sumę.'
 kind = "liczba"
 answer = "$-3$"
-steps = ["$\\Delta=9$.", "$S=-9/3=-3$."]
+steps = [
+  "Wzór Viète'a na sumę: $x_1+x_2=-\\dfrac ba$. Rozwiązań nie trzeba liczyć.",
+  'Odczytujemy $a=3$, $b=9$, $c=6$.',
+  'Wzór działa, gdy rozwiązania istnieją. Sprawdzamy deltę: $\Delta=81-72=9$, a to więcej niż $0$.',
+  'Wstawiamy: $-\dfrac{9}{3}=-3$.',
+]
 trap = false
 
 [exercises.example]
@@ -64,7 +69,12 @@ title = "Iloczyn rozwiązań"
 content = 'Równanie $2x^2-x-3=0$ ma dwa rozwiązania. Oblicz ich iloczyn.'
 kind = "liczba"
 answer = "$-\\frac{3}{2}$"
-steps = ["$\\Delta=25$.", "$P=-3/2$."]
+steps = [
+  "Wzór Viète'a na iloczyn: $x_1\\cdot x_2=\\dfrac ca$.",
+  'Odczytujemy razem ze znakami: $a=2$, $b=-1$, $c=-3$.',
+  'Sprawdzamy deltę: $\Delta=(-1)^2-4\cdot2\cdot(-3)=1+24=25$, więc rozwiązania są dwa.',
+  'Wstawiamy: $\frac{-3}{2}=-\frac{3}{2}$.',
+]
 trap = false
 
 [exercises.example]
@@ -82,7 +92,13 @@ title = "Kwadrat różnicy rozwiązań"
 content = 'Równanie $x^2-7x+10=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $(x_1-x_2)^2$.'
 kind = "liczba"
 answer = "$9$"
-steps = ["$\\Delta=9$, $S=7$, $P=10$.", "$49-40=9$."]
+steps = [
+  "Ze wzorów Viète'a: suma $S=-\\dfrac{-7}{1}=7$, a iloczyn $P=\\dfrac{10}{1}=10$. Delta to $49-40=9$, więc rozwiązania są dwa.",
+  'Chcemy zapisać $(x_1-x_2)^2$ za pomocą sumy i iloczynu. Rozpisujemy: $x_1^2-2x_1x_2+x_2^2$.',
+  'Kwadrat sumy to $S^2=x_1^2+2x_1x_2+x_2^2$. Różni się tylko środkiem: ma $+2x_1x_2$ zamiast $-2x_1x_2$.',
+  'Trzeba więc od $S^2$ odjąć $4x_1x_2$: $(x_1-x_2)^2=S^2-4P$.',
+  'Wstawiamy: $7^2-4\cdot10=49-40=9$.',
+]
 trap = false
 
 [exercises.example]
@@ -101,7 +117,12 @@ title = "Suma odwrotności"
 content = 'Równanie $x^2-6x+8=0$ ma dwa rozwiązania: $x_1$ i $x_2$. Oblicz $\frac1{x_1}+\frac1{x_2}$.'
 kind = "liczba"
 answer = "$\\frac{3}{4}$"
-steps = ["$\\Delta=4$, $P=8$ jest niezerowe.", "$S/P=6/8=3/4$."]
+steps = [
+  "Ze wzorów Viète'a: suma $S=6$, a iloczyn $P=8$. Delta to $36-32=4$, więc rozwiązania są dwa. Żadne nie jest zerem, bo iloczyn nie jest zerem.",
+  'Sprowadzamy ułamki do wspólnego mianownika $x_1x_2$: $\dfrac{x_2}{x_1x_2}+\dfrac{x_1}{x_1x_2}=\dfrac{x_1+x_2}{x_1x_2}$.',
+  'Na górze jest suma, a na dole iloczyn: $\dfrac SP$.',
+  'Wstawiamy i skracamy przez $2$: $\frac{6}{8}=\frac{3}{4}$.',
+]
 trap = false
 
 [exercises.example]
@@ -119,7 +140,13 @@ title = "Dwa dodatnie rozwiązania"
 content = 'Liczba $m$ jest całkowita i $-6\le m\le6$. Dla ilu takich $m$ równanie $x^2-mx+4=0$ ma dwa różne rozwiązania i oba są dodatnie?'
 kind = "liczba"
 answer = "$2$"
-steps = ["Potrzebuję $m^2>16$ i $m>0$, bo iloczyn już jest dodatni.", "Zostają 5 i 6."]
+steps = [
+  'Potrzebne są trzy warunki: $\Delta>0$ (dwa różne rozwiązania), iloczyn dodatni (takie same znaki) i suma dodatnia (oba dodatnie, a nie oba ujemne).',
+  'Iloczyn: $\dfrac ca=4$. Jest dodatni zawsze.',
+  'Suma: $-\dfrac ba=-\dfrac{-m}{1}=m$. Ma być dodatnia, więc $m>0$.',
+  'Delta: $\Delta=(-m)^2-4\cdot1\cdot4=m^2-16$. Ma być $m^2>16$, więc $m>4$ lub $m<-4$.',
+  'Razem z $m>0$ zostaje $m>4$. Do $6$ są to liczby $5$ i $6$. Jest ich $2$.',
+]
 trap = true
 
 [exercises.example]

@@ -47,7 +47,12 @@ title = "Granica z różnicą kwadratów"
 content = 'Oblicz granicę $\lim_{x\to4}\frac{x^2-16}{x-4}$.'
 kind = "liczba"
 answer = "$8$"
-steps = ["Rozkładam licznik na $(x-4)(x+4)$.", "Zostaje $x+4$, więc granica wynosi 8."]
+steps = [
+  'Wstawiamy $x=4$: na górze $16-16=0$ i na dole $4-4=0$. Wyszło $\dfrac00$, więc trzeba najpierw przekształcić.',
+  'Górę rozkładamy ze wzoru $a^2-b^2=(a-b)(a+b)$: $x^2-16=(x-4)(x+4)$.',
+  'Mamy $\dfrac{(x-4)(x+4)}{x-4}$. Skracamy $x-4$, bo $x$ jest tylko blisko $4$, ale nie jest równe $4$.',
+  'Zostaje $x+4$. Teraz wstawiamy $x=4$: $4+4=8$.',
+]
 trap = false
 
 [exercises.example]
@@ -65,7 +70,13 @@ title = "Granica z różnicą sześcianów"
 content = 'Oblicz granicę $\lim_{x\to1}\frac{x^3-1}{x-1}$.'
 kind = "liczba"
 answer = "$3$"
-steps = ["Po skróceniu mam $x^2+x+1$.", "Podstawiam 1 i mam 3."]
+steps = [
+  'Wstawiamy $x=1$: na górze $1-1=0$, na dole $0$. Wyszło $\dfrac00$, więc przekształcamy.',
+  'Wzór: $a^3-b^3=(a-b)(a^2+ab+b^2)$. U nas $a=x$, $b=1$, bo $1=1^3$.',
+  'Góra to $(x-1)(x^2+x+1)$.',
+  'Skracamy $x-1$. Zostaje $x^2+x+1$.',
+  'Wstawiamy $x=1$: $1+1+1=3$.',
+]
 trap = false
 
 [exercises.example]
@@ -84,7 +95,13 @@ title = "Granica z pierwiastkiem"
 content = 'Oblicz granicę $\lim_{x\to0}\frac{\sqrt{4+x}-2}{x}$.'
 kind = "liczba"
 answer = "$\\frac{1}{4}$"
-steps = ["Po pomnożeniu przez sprzężenie i skróceniu mam $1/(\\sqrt{4+x}+2)$.", "Granica to $1/4$."]
+steps = [
+  'Wstawiamy $x=0$: na górze $\sqrt4-2=0$, na dole $0$. Wyszło $\dfrac00$.',
+  'Pozbywamy się pierwiastka z góry. Mnożymy górę i dół przez to samo wyrażenie z plusem: $\sqrt{4+x}+2$.',
+  'Góra ze wzoru $(a-b)(a+b)=a^2-b^2$: $(\sqrt{4+x})^2-2^2=4+x-4=x$.',
+  'Mamy $\dfrac{x}{x\left(\sqrt{4+x}+2\right)}$. Skracamy $x$ i zostaje $\dfrac{1}{\sqrt{4+x}+2}$.',
+  'Wstawiamy $x=0$: $\frac{1}{2+2}=\frac{1}{4}$.',
+]
 trap = false
 
 [exercises.example]
@@ -103,7 +120,13 @@ title = "Granica w nieskończoności"
 content = 'Oblicz granicę $\lim_{x\to+\infty}\frac{3x^2-2}{2x^2+x}$.'
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
-steps = ["Dzielę przez $x^2$.", "W $(3-2/x^2)/(2+1/x)$ składniki $2/x^2$ i $1/x$ dążą do zera. Mam $3/2$."]
+steps = [
+  'Szukamy największej potęgi $x$ w mianowniku. To $x^2$.',
+  'Dzielimy przez $x^2$ każdy wyraz na górze: $3-\dfrac{2}{x^2}$.',
+  'Dzielimy przez $x^2$ każdy wyraz na dole: $2+\dfrac{1}{x}$.',
+  'Gdy $x$ rośnie bez końca, $\dfrac{2}{x^2}$ i $\dfrac{1}{x}$ są coraz bliżej zera.',
+  'Zostaje $\frac{3}{2}$.',
+]
 trap = false
 
 [exercises.example]
@@ -122,7 +145,12 @@ title = "Granica w minus nieskończoności"
 content = 'Oblicz granicę $\lim_{x\to-\infty}\frac{\sqrt{x^2}}{x}$.'
 kind = "liczba"
 answer = "$-1$"
-steps = ["Pierwiastek to $\\lvert x\\rvert$.", "Dla ujemnych $x$ mam $-x/x=-1$."]
+steps = [
+  '$\sqrt{x^2}=|x|$. Pierwiastek z kwadratu to wartość bezwzględna, a nie samo $x$.',
+  '$x$ dąży do $-\infty$, więc jest ujemne. Dla liczb ujemnych $|x|=-x$.',
+  'Góra to więc $-x$.',
+  'Mamy $\dfrac{-x}{x}=-1$. Dla każdego ujemnego $x$ wychodzi tyle samo, więc granica to $-1$.',
+]
 trap = true
 
 [exercises.example]

@@ -47,7 +47,13 @@ title = "Pochodna w punkcie"
 content = "Funkcja ma wzór $f(x)=x^2-5x$. Oblicz $f'(3)$."
 kind = "liczba"
 answer = "$1$"
-steps = ["Mam $2x-5$.", "$6-5=1$."]
+steps = [
+  "$f'(3)$ to pochodna policzona dla $x=3$. Najpierw szukamy wzoru pochodnej.",
+  'Pochodna $x^2$ to $2x$: wykładnik schodzi przed $x$, a sam maleje o $1$.',
+  'Pochodna $-5x$ to $-5$.',
+  "Razem: $f'(x)=2x-5$.",
+  'Wstawiamy $x=3$: $2\cdot3-5=1$.',
+]
 trap = false
 
 [exercises.example]
@@ -66,7 +72,12 @@ title = "Współczynnik kierunkowy stycznej"
 content = 'Rysuję styczną do wykresu $y=x^3$ w punkcie, w którym $x=-2$. Oblicz jej współczynnik kierunkowy.'
 kind = "liczba"
 answer = "$12$"
-steps = ["Pochodna to $3x^2$.", "$3\\cdot4=12$."]
+steps = [
+  'Współczynnik kierunkowy stycznej to wartość pochodnej w tym punkcie.',
+  'Pochodna $x^3$: trójka schodzi na początek, a wykładnik maleje o $1$. Wychodzi $3x^2$.',
+  'Wstawiamy $x=-2$: $3\cdot(-2)^2$.',
+  '$(-2)^2=4$, bo minus razy minus to plus. Wynik to $3\cdot4=12$.',
+]
 trap = false
 
 [exercises.example]
@@ -84,7 +95,12 @@ title = "Styczna pozioma"
 content = 'Dla jakiego $x$ styczna do wykresu $y=2x^2-12x$ jest pozioma?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Zeruję $4x-12$.", "Dzielę 12 przez 4 i mam 3."]
+steps = [
+  'Prosta pozioma ma współczynnik kierunkowy $0$.',
+  'Współczynnik stycznej to pochodna, więc pochodna ma być równa $0$.',
+  'Pochodna: $4x-12$.',
+  'Rozwiązujemy $4x-12=0$: $4x=12$, więc $x=3$.',
+]
 trap = false
 
 [exercises.example]
@@ -102,7 +118,12 @@ title = "Pochodna pierwiastka"
 content = "Funkcja ma wzór $f(x)=\\sqrt{x}$. Oblicz $f'(16)$."
 kind = "liczba"
 answer = "$\\frac{1}{8}$"
-steps = ["Wstawiam do $1/(2\\sqrt{x})$.", "Mam $1/(2\\cdot4)=1/8$."]
+steps = [
+  "Pochodna pierwiastka: $f'(x)=\\dfrac{1}{2\\sqrt x}$.",
+  'Wstawiamy $x=16$: $\dfrac{1}{2\sqrt{16}}$.',
+  '$\sqrt{16}=4$, więc na dole jest $2\cdot4=8$.',
+  'Wychodzi $\frac{1}{8}$.',
+]
 trap = false
 
 [exercises.example]
@@ -120,7 +141,12 @@ title = "Równanie stycznej"
 content = 'Styczna do wykresu $y=x^2$ w punkcie, w którym $x=3$, ma wzór $y=ax+b$. Oblicz $b$.'
 kind = "liczba"
 answer = "$-9$"
-steps = ["Punkt to $(3,9)$, nachylenie wynosi 6.", "$9=18+b$, więc $b=-9$."]
+steps = [
+  'Najpierw druga współrzędna punktu styczności: $y=3^2=9$. Punkt to $(3,9)$.',
+  'Współczynnik $a$ to pochodna w tym punkcie. Pochodna to $2x$, więc $a=2\cdot3=6$.',
+  'Styczna ma wzór $y=6x+b$ i przechodzi przez $(3,9)$. Wstawiamy $x=3$ i $y=9$: $9=6\cdot3+b$.',
+  'Liczymy: $9=18+b$, więc $b=9-18=-9$.',
+]
 trap = true
 
 [exercises.example]

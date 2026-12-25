@@ -46,7 +46,13 @@ title = "Zamiana podstawy"
 content = "Oblicz $\\log_9 27$."
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
-steps = ["Wybieram podstawę 3.", "Dzielę $3:2$."]
+steps = [
+  '$27$ nie jest całkowitą potęgą dziewiątki, więc zmieniamy podstawę. $9$ i $27$ to potęgi trójki.',
+  'Wzór: $\log_a b=\dfrac{\log_c b}{\log_c a}$. Bierzemy $c=3$: $\log_9 27=\dfrac{\log_3 27}{\log_3 9}$.',
+  '$\log_3 27=3$, bo $3^3=27$.',
+  '$\log_3 9=2$, bo $3^2=9$.',
+  'Wychodzi $\frac{3}{2}$.',
+]
 trap = false
 
 [exercises.example]
@@ -65,7 +71,12 @@ title = "Podstawa ułamkowa"
 content = "Oblicz $\\log_{1/4} 8$."
 kind = "liczba"
 answer = "$-\\frac{3}{2}$"
-steps = ["Wykładniki przy 2 to $-2$ i 3.", "$3:(-2)=-3/2$."]
+steps = [
+  '$\dfrac14$ i $8$ to potęgi dwójki, więc zmieniamy podstawę na $2$: $\dfrac{\log_2 8}{\log_2\frac14}$.',
+  'Góra: $\log_2 8=3$, bo $2^3=8$.',
+  'Dół: $\log_2\dfrac14=-2$, bo $2^{-2}=\dfrac{1}{2^2}=\dfrac14$.',
+  'Dzielimy: $\frac{3}{-2}=-\frac{3}{2}$.',
+]
 trap = false
 
 [exercises.example]
@@ -83,7 +94,12 @@ title = "Iloczyn logarytmów"
 content = "Oblicz $\\log_5 6\\cdot\\log_6 125$."
 kind = "liczba"
 answer = "$3$"
-steps = ["Skracam logarytmy szóstki po zmianie podstawy.", "$\\log_5 125=3$."]
+steps = [
+  'Drugi logarytm zapisujemy z podstawą $5$, taką jak w pierwszym: $\log_6 125=\dfrac{\log_5 125}{\log_5 6}$.',
+  'Mnożymy: $\log_5 6\cdot\dfrac{\log_5 125}{\log_5 6}$.',
+  '$\log_5 6$ jest na górze i na dole, więc się skraca. Zostaje $\log_5 125$.',
+  '$5^3=125$, więc wynik to $3$.',
+]
 trap = false
 
 [exercises.example]
@@ -101,7 +117,12 @@ title = "Iloraz logarytmów"
 content = 'Podziel $\log_2 7$ przez $\log_8 7$. Ile wychodzi?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Mianownik to $\\log_2 7/3$.", "Dzielę liczbę przez jej trzecią część. Mam 3."]
+steps = [
+  'Zapisujemy drugi logarytm z podstawą $2$: $\log_8 7=\dfrac{\log_2 7}{\log_2 8}$.',
+  '$\log_2 8=3$, bo $2^3=8$. Mamy więc $\log_8 7=\dfrac{\log_2 7}{3}$. To jedna trzecia $\log_2 7$.',
+  'Dzielimy liczbę przez jej trzecią część. Trzecia część mieści się w całości trzy razy.',
+  'Wychodzi $3$.',
+]
 trap = false
 
 [exercises.example]
@@ -119,7 +140,12 @@ title = "Niewiadoma w podstawie"
 content = 'Rozwiąż równanie $\log_x 16=4$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$2$"
-steps = ["$x^4=16$ daje kandydatów 2 i $-2$.", "Podstawa jest dodatnia, więc zostaje 2."]
+steps = [
+  'Logarytm mówi, do jakiej potęgi podnieść podstawę. Tutaj $x$ do potęgi $4$ daje $16$: $x^4=16$.',
+  'Pasują dwie liczby: $x=2$ i $x=-2$, bo $2\cdot2\cdot2\cdot2=16$, a cztery minusy razem dają plus.',
+  'Podstawa logarytmu musi być dodatnia i różna od $1$, więc $-2$ odrzucamy.',
+  'Zostaje $x=2$.',
+]
 trap = true
 
 [exercises.example]

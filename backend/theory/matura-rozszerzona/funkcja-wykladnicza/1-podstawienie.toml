@@ -48,7 +48,13 @@ title = "Wspólna podstawa"
 content = 'Rozwiąż równanie $9^x=27$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$\\frac{3}{2}$"
-steps = ["Zapisuję $3^{2x}=3^3$.", "$2x=3$, więc $x=3/2$."]
+steps = [
+  'Chcemy mieć po obu stronach potęgi tej samej liczby. $9$ i $27$ to potęgi trójki.',
+  '$9=3^2$, więc $9^x=(3^2)^x=3^{2x}$. Potęga potęgi to mnożenie wykładników.',
+  '$27=3^3$, bo $3\cdot3\cdot3=27$.',
+  'Mamy $3^{2x}=3^3$. Podstawy są takie same, więc wykładniki też muszą być: $2x=3$.',
+  'Dzielimy przez $2$: $x=\frac{3}{2}$.',
+]
 trap = false
 
 [exercises.example]
@@ -67,7 +73,12 @@ title = "Wyciąganie potęgi przed nawias"
 content = 'Rozwiąż równanie $2^{x+1}+2^x=24$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Wyłączam $2^x(2+1)=24$.", "$2^x=8$, więc $x=3$."]
+steps = [
+  'Dodawanie w wykładniku zamieniamy na mnożenie: $2^{x+1}=2^x\cdot2^1=2\cdot2^x$.',
+  'Mamy $2\cdot2^x+2^x=24$. To dwie sztuki $2^x$ i jeszcze jedna, razem trzy: $3\cdot2^x=24$.',
+  'Dzielimy przez $3$: $2^x=8$.',
+  '$8=2^3$, więc $x=3$.',
+]
 trap = false
 
 [exercises.example]
@@ -85,7 +96,14 @@ title = "Podstawienie $t$"
 content = 'Równanie $4^x-5\cdot2^x+4=0$ ma dwa rozwiązania. Podaj mniejsze z nich.'
 kind = "liczba"
 answer = "$0$"
-steps = ["$(t-1)(t-4)=0$.", "Wybieram $2^x=1$, więc $x=0$."]
+steps = [
+  '$4^x=(2^2)^x=(2^x)^2$. W równaniu są więc $2^x$ i jego kwadrat.',
+  'Podstawiamy $t=2^x$. Potęga jest zawsze dodatnia, więc $t>0$.',
+  'Mamy zwykłe równanie kwadratowe: $t^2-5t+4=0$.',
+  '$\Delta=25-16=9$, $\sqrt\Delta=3$, więc $t_1=\dfrac{5-3}{2}=1$ i $t_2=\dfrac{5+3}{2}=4$. Obie liczby są dodatnie.',
+  'Wracamy do $x$: $2^x=1$ daje $x=0$, a $2^x=4$ daje $x=2$.',
+  'Pytają o mniejsze rozwiązanie, czyli $0$.',
+]
 trap = false
 
 [exercises.example]
@@ -105,7 +123,12 @@ title = "Nierówność z ułamkiem w podstawie"
 content = 'Podaj największą liczbę całkowitą, która spełnia nierówność $\left(\frac12\right)^x>\frac18$.'
 kind = "liczba"
 answer = "$2$"
-steps = ["Po prawej mam $(1/2)^3$.", "Funkcja maleje, więc $x<3$. Biorę 2."]
+steps = [
+  'Zapisujemy prawą stronę jako potęgę $\dfrac12$: $8=2^3$, więc $\dfrac18=\left(\dfrac12\right)^3$.',
+  'Mamy $\left(\dfrac12\right)^x>\left(\dfrac12\right)^3$.',
+  'Podstawa $\dfrac12$ jest mniejsza od $1$, więc im większy wykładnik, tym mniejsza potęga. Znak nierówności trzeba odwrócić: $x<3$.',
+  'Samo $3$ nie pasuje. Największa liczba całkowita mniejsza od $3$ to $2$.',
+]
 trap = false
 
 [exercises.example]
@@ -123,7 +146,13 @@ title = "Ile jest rozwiązań"
 content = 'Ile rozwiązań ma równanie $4^x-3\cdot2^x-4=0$?'
 kind = "liczba"
 answer = "$1$"
-steps = ["$(t-4)(t+1)=0$.", "Odrzucam $-1$. Z $t=4$ mam tylko $x=2$."]
+steps = [
+  '$4^x=(2^x)^2$, więc podstawiamy $t=2^x$. Potęga jest zawsze dodatnia, więc $t>0$.',
+  'Mamy $t^2-3t-4=0$.',
+  '$\Delta=9+16=25$, $\sqrt\Delta=5$, więc $t_1=\dfrac{3-5}{2}=-1$ i $t_2=\dfrac{3+5}{2}=4$.',
+  '$t_1=-1$ odrzucamy, bo $2^x$ nigdy nie jest ujemne.',
+  'Zostaje $2^x=4$, czyli $x=2$. Rozwiązanie jest jedno, więc odpowiedź to $1$.',
+]
 trap = true
 
 [exercises.example]

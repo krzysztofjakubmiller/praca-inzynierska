@@ -48,7 +48,12 @@ title = "Cosinus podwójnego kąta"
 content = 'Wiadomo, że $\cos x=\frac35$. Oblicz $\cos 2x$.'
 kind = "liczba"
 answer = "$-\\frac{7}{25}$"
-steps = ["Wybieram wzór z cosinusem.", "$2\\cdot9/25-1=-7/25$."]
+steps = [
+  'Są trzy wzory na $\cos2x$. Znamy cosinus, więc bierzemy ten, w którym jest tylko cosinus: $\cos2x=2\cos^2x-1$.',
+  'Podnosimy do kwadratu: $\cos^2x=\left(\dfrac35\right)^2=\dfrac{9}{25}$.',
+  'Mnożymy przez $2$: $2\cdot\dfrac{9}{25}=\dfrac{18}{25}$.',
+  'Odejmujemy $1$: $\frac{18}{25}-\frac{25}{25}=-\frac{7}{25}$.',
+]
 trap = false
 
 [exercises.example]
@@ -66,7 +71,12 @@ title = "Sinus podwójnego kąta"
 content = 'Kąt $x$ jest ostry i $\sin x=\frac5{13}$. Oblicz $\sin 2x$.'
 kind = "liczba"
 answer = "$\\frac{120}{169}$"
-steps = ["Z jedynki mam $\\cos x=12/13$.", "Mnożę $2\\cdot5\\cdot12/169=120/169$."]
+steps = [
+  'Wzór: $\sin2x=2\sin x\cos x$. Brakuje cosinusa.',
+  'Jedynka trygonometryczna: $\cos^2x=1-\sin^2x=1-\dfrac{25}{169}=\dfrac{144}{169}$.',
+  'Kąt jest ostry, więc cosinus jest dodatni: $\cos x=\dfrac{12}{13}$.',
+  'Wstawiamy: $\sin2x=2\cdot\frac{5}{13}\cdot\frac{12}{13}=\frac{120}{169}$.',
+]
 trap = false
 
 [exercises.example]
@@ -84,7 +94,12 @@ title = "Od podwójnego kąta do sinusa"
 content = 'Wiadomo, że $\cos 2x=\frac13$. Oblicz $\sin^2 x$.'
 kind = "liczba"
 answer = "$\\frac{1}{3}$"
-steps = ["$1-2\\sin^2x=1/3$.", "Dzielę $2/3$ przez dwa."]
+steps = [
+  'Szukamy $\sin^2x$, więc bierzemy wzór z samym sinusem: $\cos2x=1-2\sin^2x$.',
+  'Wstawiamy: $\dfrac13=1-2\sin^2x$.',
+  'Przenosimy sinus na lewo, a $\dfrac13$ na prawo: $2\sin^2x=1-\dfrac13=\dfrac23$.',
+  'Dzielimy przez $2$: $\sin^2x=\frac{1}{3}$.',
+]
 trap = false
 
 [exercises.example]
@@ -102,7 +117,13 @@ title = "Z tangensa na sinus"
 content = 'Wiadomo, że $\tan x=2$. Oblicz $\sin 2x$.'
 kind = "liczba"
 answer = "$\\frac{4}{5}$"
-steps = ["Dzielę $2\\sin x\\cos x$ przez jedynkę zapisaną jako $\\sin^2x+\\cos^2x$.", "Po podzieleniu góry i dołu przez $\\cos^2x$ mam $2\\tan x/(1+\\tan^2x)=4/5$."]
+steps = [
+  'Wzór: $\sin2x=2\sin x\cos x$. Chcemy zamienić to na tangens, czyli $\dfrac{\sin x}{\cos x}$.',
+  'Dzielenie przez $1$ nic nie zmienia, a $1=\sin^2x+\cos^2x$. Zapisujemy $\sin2x=\dfrac{2\sin x\cos x}{\sin^2x+\cos^2x}$.',
+  'Dzielimy górę i dół przez $\cos^2x$. Góra: $\dfrac{2\sin x\cos x}{\cos^2x}=2\cdot\dfrac{\sin x}{\cos x}=2\tan x$.',
+  'Dół: $\dfrac{\sin^2x}{\cos^2x}+\dfrac{\cos^2x}{\cos^2x}=\tan^2x+1$.',
+  'Mamy $\sin2x=\dfrac{2\tan x}{\tan^2x+1}$. Wstawiamy $2$: $\frac{2\cdot2}{4+1}=\frac{4}{5}$.',
+]
 trap = false
 
 [exercises.example]
@@ -121,7 +142,12 @@ title = "Kąt w drugiej ćwiartce"
 content = 'Kąt $x$ jest w drugiej ćwiartce i $\sin x=\frac35$. Oblicz $\sin 2x$.'
 kind = "liczba"
 answer = "$-\\frac{24}{25}$"
-steps = ["Cosinus jest ujemny, więc wynosi $-4/5$.", "Mnożę $2\\cdot3/5\\cdot(-4/5)=-24/25$."]
+steps = [
+  'Wzór: $\sin2x=2\sin x\cos x$. Brakuje cosinusa.',
+  'Jedynka trygonometryczna: $\cos^2x=1-\dfrac{9}{25}=\dfrac{16}{25}$.',
+  'W drugiej ćwiartce cosinus jest ujemny, więc $\cos x=-\dfrac45$.',
+  'Wstawiamy: $\sin2x=2\cdot\frac{3}{5}\cdot\left(-\frac{4}{5}\right)=-\frac{24}{25}$.',
+]
 trap = true
 
 [exercises.example]
