@@ -6,7 +6,7 @@ SENDER = "Matma po kolei <powiadomienia@matmapokolei.pl>"
 REPLY_TO = "pomoc@matmapokolei.pl"
 
 
-def send_email(to: str, subject: str, text: str):
+def send_email(to: str, subject: str, text: str, html: str | None = None):
     host = os.environ.get("SMTP_HOST")
     # Lokalnie nie ma usługi wysyłki, więc mail trafia do terminala backendu, a link da się
     # skopiować i kliknąć.
@@ -20,6 +20,8 @@ def send_email(to: str, subject: str, text: str):
     message["Reply-To"] = REPLY_TO
     message["Subject"] = subject
     message.set_content(text)
+    if html:
+        message.add_alternative(html, subtype="html")
 
     # 587 to port wysyłki z szyfrowaniem STARTTLS, który obsługuje każda usługa pocztowa.
     with smtplib.SMTP(host, 587, timeout=10) as smtp:

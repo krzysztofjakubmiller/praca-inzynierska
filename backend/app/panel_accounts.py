@@ -20,6 +20,7 @@ from app.models import (
     SourceKind,
     Task,
     TheoryAnswer,
+    WeeklyReport,
 )
 from app.profile import polish_day
 from app.progress import HISTORY_LIMIT, solved_tasks
@@ -270,9 +271,15 @@ def account_data(account_id: int, session: Session = Depends(get_session)):
         .order_by(Solution.id.desc())
         .limit(HISTORY_LIMIT)
     ).all()
+    weeks = session.scalars(
+        select(WeeklyReport)
+        .where(WeeklyReport.account_id == account_id)
+        .order_by(WeeklyReport.last_day.desc())
+    )
     return {
         "summary": summary,
         **usage(session, account_id),
         "requests": ai_requests(session, account_id),
         "solutions": solved_tasks(session, solutions),
+        "weeks": [week.view for week in weeks],
     }

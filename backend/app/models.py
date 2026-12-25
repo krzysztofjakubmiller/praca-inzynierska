@@ -11,6 +11,7 @@ from sqlalchemy import (
     UniqueConstraint,
     false,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -695,3 +696,47 @@ class Brief(Base):
     model: Mapped[str]
     cost: Mapped[float | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# Ustawienia cotygodniowego maila (weekly.py). Wiersz powstaje dopiero przy pierwszej zmianie;
+# bez niego mail przychodzi w niedzielę na adres konta.
+class WeeklyMail(Base):
+    __tablename__ = "weekly_mail"
+
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
+    )
+    enabled: Mapped[bool] = mapped_column(server_default=true())
+    # 0 to poniedziałek, 6 niedziela.
+    weekday: Mapped[int] = mapped_column(SmallInteger, server_default="6")
+    # Potwierdzony inny adres, np. rodzica; puste oznacza adres konta.
+    email: Mapped[str | None]
+    # Adres, który czeka na potwierdzenie linkiem z maila. Do tego czasu nic się nie zmienia.
+    new_email: Mapped[str | None]
+    confirm_hash: Mapped[str | None] = mapped_column(unique=True)
+    confirm_expires_at: Mapped[datetime | None]
+
+
+# Podsumowanie siedmiu dni nauki. Stronę otwiera klucz z maila, w bazie leży tylko jego skrót.
+class WeeklyReport(Base):
+    __tablename__ = "weekly_report"
+    # Dwa serwery działające naraz podczas wdrożenia nie wyślą tego samego tygodnia dwa razy.
+    __table_args__ = (UniqueConstraint("account_id", "last_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
+    last_day: Mapped[date]
+    key_hash: Mapped[str] = mapped_column(unique=True)
+    # Liczby z tego tygodnia (collect w weekly.py), zapisane na stałe, żeby stary link nie
+    # pokazywał nowszych danych.
+    numbers: Mapped[dict] = mapped_column(JSONB)
+    # Opis dla rodzica: summary i tip.
+    description: Mapped[dict] = mapped_column(JSONB)
+    # Puste, gdy opis powstał bez modelu.
+    model: Mapped[str | None]
+    cost: Mapped[float | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    @property
+    def view(self) -> dict:
+        return {"last_day": self.last_day.isoformat(), **self.numbers, **self.description}

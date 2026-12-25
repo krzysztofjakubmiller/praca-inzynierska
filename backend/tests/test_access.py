@@ -22,6 +22,10 @@ PUBLIC_PATHS = (
     "/api/theory/{exam}/{topic}",
     "/api/theory/{exam}/{topic}/{slug}",
     "/api/theory/exercises/{key}/check",
+    # Zamiast logowania klucz z maila, co sprawdza test_weekly.
+    "/api/weekly/confirm",
+    "/api/weekly/reports/{key}",
+    "/api/weekly/reports/{key}/off",
 )
 
 

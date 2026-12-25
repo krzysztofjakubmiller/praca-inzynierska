@@ -98,8 +98,7 @@ def normalized(email: str) -> str:
     return email.strip().lower()
 
 
-def credential_problems(email: str, password: str) -> list[str]:
-    problems = []
+def email_problems(email: str) -> list[str]:
     local, _, domain = email.partition("@")
     if (
         not local
@@ -108,8 +107,12 @@ def credential_problems(email: str, password: str) -> list[str]:
         or len(email) > 254
         or any(character.isspace() for character in email)
     ):
-        problems.append("Niepoprawny adres e-mail.")
-    return problems + password_problems(password)
+        return ["Niepoprawny adres e-mail."]
+    return []
+
+
+def credential_problems(email: str, password: str) -> list[str]:
+    return email_problems(email) + password_problems(password)
 
 
 def password_problems(password: str) -> list[str]:

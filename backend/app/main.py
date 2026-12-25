@@ -26,10 +26,11 @@ from app import (
     survey,
     theory,
     tutors,
+    weekly,
 )
 from app.db import get_session
 
-app = FastAPI()
+app = FastAPI(lifespan=weekly.lifespan)
 app.include_router(panel.router)
 app.include_router(panel_templates.router)
 app.include_router(panel_ai.router)
@@ -50,6 +51,7 @@ app.include_router(sheet_compositions.router)
 app.include_router(survey.router)
 app.include_router(analysis.router)
 app.include_router(theory.router)
+app.include_router(weekly.router)
 app.include_router(book_e8.router)
 
 # Na serwerze frontend i API mają różne adresy, więc przeglądarka przyjmie odpowiedzi API tylko
