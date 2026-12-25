@@ -1,0 +1,209 @@
+title = 'Wyznaczanie litery ze wzoru'
+lead = 'Litera, której szukamy, ma zostać sama po jednej stronie. Robimy to samo co w równaniu, tylko zamiast liczb są litery.'
+
+[[sections]]
+title = 'Jak w równaniu'
+short = 'Równanie'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Po lewej jest zwykłe równanie, w którym szukamy $x$. Po prawej wzór na obwód $L$, w którym szukamy $a$. Kroki są takie same.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ['Równanie', 'Wzór', 'Co robimy']
+rows = [
+  ['$11=2x+5$', '$L=2a+c$', 'odejmujemy to, co dodane'],
+  ['$11-5=2x$', '$L-c=2a$', 'dzielimy przez $2$'],
+  ['$3=x$', '$\dfrac{L-c}{2}=a$', 'gotowe'],
+]
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukamy we wzorze litery, którą mamy wyznaczyć. Pozostałe litery traktujemy jak zwykłe liczby.',
+  'Jeśli jest kreska ułamkowa, mnożymy obie strony przez mianownik. Ułamek znika.',
+  'To, co jest dodane do szukanej litery, odejmujemy od obu stron.',
+  'Przez to, co mnoży szukaną literę, dzielimy obie strony.',
+]
+
+[[sections]]
+title = 'Kiedy we wzorze jest ułamek'
+short = 'Ułamek'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Kreska ułamkowa to dzielenie. Żeby cofnąć dzielenie przez $2$, mnożymy przez $2$: skoro $\dfrac{10}{2}=5$, to $10=5\cdot2$.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Pole trójkąta to $P=\frac{a\cdot h}{2}$. Wyznacz $a$.'
+steps = [
+  'Mnożymy obie strony przez $2$, żeby zniknęła kreska: $2P=a\cdot h$.',
+  'Litera $a$ jest pomnożona przez $h$, więc dzielimy obie strony przez $h$: $\frac{2P}{h}=a$.',
+  'Sprawdzamy na liczbach. Gdy $a=6$ i $h=4$, pole to ${P=\frac{6\cdot4}{2}=12}$. Z nowego wzoru: ${a=\frac{2\cdot12}{4}=\frac{24}{4}=6}$. Zgadza się.',
+]
+answer = '$a=\frac{2P}{h}$'
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Dzielimy całą stronę, a nie tylko jej kawałek. Z $L-c=2a$ wychodzi $a=\dfrac{L-c}{2}$, a nie $a=\dfrac L2-c$.',
+  'Dodawanie cofamy odejmowaniem, a mnożenie dzieleniem. Z $P=a\cdot h$ wychodzi $a=\dfrac Ph$, a nie $a=P-h$.',
+  'Gdy nie masz pewności, wpisz do obu wzorów proste liczby i sprawdź, czy wynik się zgadza.',
+]
+
+[[exercises]]
+title = 'Samo mnożenie'
+content = 'Objętość graniastosłupa to $V=P\cdot h$. Wyznacz $h$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{V}{P}$'
+steps = [
+  'Szukamy $h$. Litera $h$ jest pomnożona przez $P$.',
+  'Mnożenie cofamy dzieleniem, więc dzielimy obie strony przez $P$: $\frac{V}{P}=\frac{P\cdot h}{P}$.',
+  'Po prawej stronie $P$ się skraca i zostaje samo $h$: $\frac{V}{P}=h$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Pole równoległoboku to $P=a\cdot h$. Wyznacz $a$.'
+steps = [
+  'Szukamy $a$. Litera $a$ jest pomnożona przez $h$.',
+  'Mnożenie cofamy dzieleniem, więc dzielimy obie strony przez $h$: $\frac{P}{h}=\frac{a\cdot h}{h}$.',
+  'Po prawej stronie $h$ się skraca i zostaje samo $a$: $\frac{P}{h}=a$.',
+]
+answer = '$a=\frac{P}{h}$'
+
+[[exercises]]
+title = 'Mnożenie i dodawanie'
+content = 'Obwód pewnej figury to $L=4x+y$. Wyznacz $x$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{L-y}{4}$'
+steps = [
+  'Szukamy $x$. Do $4x$ jest dodane $y$.',
+  'Odejmujemy $y$ od obu stron: $L-y=4x$.',
+  'Litera $x$ jest pomnożona przez $4$, więc dzielimy całą lewą stronę przez $4$: $\frac{L-y}{4}=x$.',
+]
+trap = true
+
+[exercises.example]
+task = 'Obwód trójkąta równoramiennego to $L=2b+a$. Wyznacz $b$.'
+steps = [
+  'Szukamy $b$. Do $2b$ jest dodane $a$.',
+  'Odejmujemy $a$ od obu stron: $L-a=2b$.',
+  'Litera $b$ jest pomnożona przez $2$, więc dzielimy całą lewą stronę przez $2$: $\frac{L-a}{2}=b$.',
+]
+answer = '$b=\frac{L-a}{2}$'
+
+[[exercises]]
+title = 'Dwa składniki do odjęcia'
+content = 'Obwód pewnej figury to $L=2x+3y+z$. Wyznacz $x$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{L-3y-z}{2}$'
+steps = [
+  'Szukamy $x$. Do $2x$ są dodane $3y$ i $z$.',
+  'Odejmujemy $3y$ od obu stron: $L-3y=2x+z$.',
+  'Odejmujemy $z$ od obu stron: $L-3y-z=2x$.',
+  'Dzielimy całą lewą stronę przez $2$: $\frac{L-3y-z}{2}=x$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Obwód pewnej figury to $L=3a+2b+c$. Wyznacz $a$.'
+steps = [
+  'Szukamy $a$. Do $3a$ są dodane $2b$ i $c$.',
+  'Odejmujemy $2b$ od obu stron: $L-2b=3a+c$.',
+  'Odejmujemy $c$ od obu stron: $L-2b-c=3a$.',
+  'Dzielimy całą lewą stronę przez $3$: $\frac{L-2b-c}{3}=a$.',
+]
+answer = '$a=\frac{L-2b-c}{3}$'
+
+[[exercises]]
+title = 'Wzór z ułamkiem'
+content = 'Pole rombu o przekątnych $x$ i $y$ to $P=\frac{x\cdot y}{2}$. Wyznacz $y$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{2P}{x}$'
+steps = [
+  'Najpierw pozbywamy się kreski ułamkowej. Mnożymy obie strony przez $2$: $2P=x\cdot y$.',
+  'Szukamy $y$. Litera $y$ jest pomnożona przez $x$.',
+  'Dzielimy obie strony przez $x$: $\frac{2P}{x}=y$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Objętość ostrosłupa to $V=\frac{P\cdot h}{3}$. Wyznacz $h$.'
+steps = [
+  'Najpierw pozbywamy się kreski ułamkowej. Mnożymy obie strony przez $3$: $3V=P\cdot h$.',
+  'Szukamy $h$. Litera $h$ jest pomnożona przez $P$.',
+  'Dzielimy obie strony przez $P$: $\frac{3V}{P}=h$.',
+]
+answer = '$h=\frac{3V}{P}$'
+
+[[exercises]]
+title = 'Wzór z kwadratem'
+content = 'Dany jest wzór $W=\frac{k\cdot x^2}{2}$. Wyznacz $k$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{2W}{x^2}$'
+steps = [
+  'Mnożymy obie strony przez $2$, żeby zniknęła kreska: $2W=k\cdot x^2$.',
+  'Szukamy $k$. Litera $k$ jest pomnożona przez $x^2$. To $x^2$ traktujemy jak jedną liczbę.',
+  'Dzielimy obie strony przez $x^2$: $\frac{2W}{x^2}=k$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Dany jest wzór $V=\frac{a^2\cdot h}{3}$. Wyznacz $h$.'
+steps = [
+  'Mnożymy obie strony przez $3$, żeby zniknęła kreska: $3V=a^2\cdot h$.',
+  'Szukamy $h$. Litera $h$ jest pomnożona przez $a^2$. To $a^2$ traktujemy jak jedną liczbę.',
+  'Dzielimy obie strony przez $a^2$: $\frac{3V}{a^2}=h$.',
+]
+answer = '$h=\frac{3V}{a^2}$'
+
+[[exercises]]
+title = 'Litera w nawiasie'
+content = 'Pole trapezu o podstawach $x$ i $y$ oraz wysokości $h$ to $P=\frac{(x+y)\cdot h}{2}$. Wyznacz $y$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{2P}{h}-x$'
+steps = [
+  'Mnożymy obie strony przez $2$, żeby zniknęła kreska: $2P=(x+y)\cdot h$.',
+  'Cały nawias jest pomnożony przez $h$, więc dzielimy obie strony przez $h$: $\frac{2P}{h}=x+y$.',
+  'Do $y$ jest dodane $x$. Odejmujemy $x$ od obu stron: $\frac{2P}{h}-x=y$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Dany jest wzór $T=\frac{(a+b)\cdot c}{3}$. Wyznacz $a$.'
+steps = [
+  'Mnożymy obie strony przez $3$, żeby zniknęła kreska: $3T=(a+b)\cdot c$.',
+  'Cały nawias jest pomnożony przez $c$, więc dzielimy obie strony przez $c$: $\frac{3T}{c}=a+b$.',
+  'Do $a$ jest dodane $b$. Odejmujemy $b$ od obu stron: $\frac{3T}{c}-b=a$.',
+]
+answer = '$a=\frac{3T}{c}-b$'
+
+[[exercises]]
+title = 'Litera w mianowniku'
+content = 'Dane jest równanie $4k=\frac{m}{n}$, w którym żadna litera nie jest zerem. Wyznacz $n$. W odpowiedzi wpisz to, co stoi po znaku równości.'
+kind = "wyrazenie"
+answer = '$\frac{m}{4k}$'
+steps = [
+  'Szukane $n$ stoi pod kreską. Mnożymy obie strony przez $n$, żeby stamtąd wyszło: $4k\cdot n=m$.',
+  'Teraz $n$ jest pomnożone przez $4k$.',
+  'Dzielimy obie strony przez $4k$: $n=\frac{m}{4k}$.',
+  'Sprawdzamy na liczbach: dla $m=24$ i $n=3$ mamy ${4k=24:3=8}$, a z nowego wzoru $n=24:8=3$. Zgadza się.',
+]
+trap = false
+
+[exercises.example]
+task = 'Dane jest równanie $3a=\frac{b}{c}$, w którym żadna litera nie jest zerem. Wyznacz $c$.'
+steps = [
+  'Szukane $c$ stoi pod kreską. Mnożymy obie strony przez $c$, żeby stamtąd wyszło: $3a\cdot c=b$.',
+  'Teraz $c$ jest pomnożone przez $3a$.',
+  'Dzielimy obie strony przez $3a$: $c=\frac{b}{3a}$.',
+  'Sprawdzamy na liczbach: dla $b=30$ i $c=5$ mamy ${3a=30:5=6}$, a z nowego wzoru $c=30:6=5$. Zgadza się.',
+]
+answer = '$c=\frac{b}{3a}$'

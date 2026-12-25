@@ -1,0 +1,233 @@
+title = 'Zaokrąglanie liczb'
+lead = 'Zaokrąglamy, patrząc tylko na jedną cyfrę: tę, która stoi zaraz za miejscem zaokrąglenia.'
+
+[[sections]]
+title = 'Jak to zrobić'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukamy cyfry, do której zaokrąglamy, np. cyfry setek w liczbie $2743$ to $7$.',
+  'Patrzymy na następną cyfrę po prawej. Tutaj jest to $4$.',
+  'Gdy ta następna cyfra to $0, 1, 2, 3$ lub $4$, nasza cyfra zostaje bez zmian. Gdy to $5, 6, 7, 8$ lub $9$, zwiększamy naszą cyfrę o $1$.',
+  'Dalsze cyfry przed przecinkiem zamieniamy na zera, a dalsze cyfry po przecinku po prostu znikają. Tutaj: $2743\approx2700$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Zaokrąglamy do tej liczby, która leży bliżej. Liczba $2743$ leży między $2700$ a $2800$. Do $2700$ brakuje jej $43$, a do $2800$ aż $57$, więc bliżej jest $2700$. Liczba $2750$ leży dokładnie w środku i wtedy umawiamy się, że idziemy w górę.'
+
+[[sections]]
+title = 'Nazwy miejsc'
+short = 'Miejsca'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Jedna liczba, $2743{,}586$, zaokrąglona do różnych miejsc.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ['Do czego', 'Następna cyfra', 'Wynik']
+rows = [
+  ['tysięcy', '$7$, w górę', '$3000$'],
+  ['setek', '$4$, bez zmian', '$2700$'],
+  ['dziesiątek', '$3$, bez zmian', '$2740$'],
+  ['jedności', '$5$, w górę', '$2744$'],
+  ['części dziesiątych', '$8$, w górę', '$2743{,}6$'],
+  ['części setnych', '$6$, w górę', '$2743{,}59$'],
+]
+
+[[sections]]
+title = 'Z powrotem: które liczby dają ten wynik'
+short = 'Z powrotem'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Które liczby naturalne po zaokrągleniu do dziesiątek dają $70$?'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Liczby naturalne od $65$ do $74$ po zaokrągleniu do dziesiątek dają $70$.'
+[sections.blocks.figure]
+type = "os-liczbowa"
+labels = [60, 65, 70, 74, 80]
+x_name = ""
+intervals = [{ from = 65, to = 74, from_closed = true, to_closed = true }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Od dołu: $65$ ma na końcu $5$, więc idzie w górę do $70$. Liczba $64$ idzie już w dół do $60$.',
+  'Od góry: $74$ ma na końcu $4$, więc idzie w dół do $70$. Liczba $75$ idzie już w górę do $80$.',
+  'Liczb od $65$ do $74$ jest $10$: $65, 66, 67, 68, 69, 70, 71, 72, 73, 74$.',
+  'Szybciej: $74-65+1=10$. Dodajemy $1$, bo samo odejmowanie nie liczy pierwszej z nich.',
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Patrzymy tylko na jedną następną cyfrę. Liczba $3449$ zaokrąglona do setek to $3400$, bo po setkach stoi $4$. Dziewiątka na końcu nic nie zmienia.',
+  'Gdy zwiększamy cyfrę $9$, wychodzi $10$, więc wpisujemy $0$ i dodajemy $1$ do cyfry po lewej: $2960\approx3000$ do setek.',
+  'Zaokrąglamy zawsze liczbę z zadania, a nie poprzednie zaokrąglenie.',
+]
+
+[[exercises]]
+title = 'Zaokrąglanie do setek'
+content = 'Zaokrąglij liczbę $5462$ do pełnych setek.'
+kind = "liczba"
+answer = '$5500$'
+steps = [
+  'Cyfra setek w liczbie $5462$ to $4$.',
+  'Następna cyfra po prawej to $6$.',
+  'Przy $6$ zwiększamy cyfrę setek o $1$: z $4$ robi się $5$.',
+  'Dalsze cyfry zamieniamy na zera: $5500$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Zaokrąglij liczbę $2738$ do pełnych setek.'
+steps = [
+  'Cyfra setek w liczbie $2738$ to $7$.',
+  'Następna cyfra po prawej to $3$.',
+  'Przy $3$ cyfra setek zostaje bez zmian: $7$.',
+  'Dalsze cyfry zamieniamy na zera: $2700$.',
+]
+answer = '$2700$'
+
+[[exercises]]
+title = 'Dziewiątka w środku'
+content = 'Zaokrąglij liczbę $6958$ do pełnych setek.'
+kind = "liczba"
+answer = '$7000$'
+steps = [
+  'Cyfra setek w liczbie $6958$ to $9$.',
+  'Następna cyfra po prawej to $5$, więc cyfrę setek zwiększamy o $1$.',
+  '$9+1=10$. W miejscu setek piszemy $0$, a $1$ dodajemy do cyfry tysięcy: $6+1=7$.',
+  'Dalsze cyfry zamieniamy na zera: $7000$.',
+]
+trap = true
+
+[exercises.example]
+task = 'Zaokrąglij liczbę $3971$ do pełnych setek.'
+steps = [
+  'Cyfra setek w liczbie $3971$ to $9$.',
+  'Następna cyfra po prawej to $7$, więc cyfrę setek zwiększamy o $1$.',
+  '$9+1=10$. W miejscu setek piszemy $0$, a $1$ dodajemy do cyfry tysięcy: $3+1=4$.',
+  'Dalsze cyfry zamieniamy na zera: $4000$.',
+]
+answer = '$4000$'
+
+[[exercises]]
+title = 'Zaokrąglanie po przecinku'
+content = 'Zaokrąglij liczbę $0{,}5283$ do części setnych.'
+kind = "liczba"
+answer = '$0{,}53$'
+steps = [
+  'Pierwsza cyfra po przecinku to części dziesiąte, druga to części setne. Cyfra części setnych to $2$.',
+  'Następna cyfra to $8$, więc zwiększamy $2$ o $1$: robi się $3$.',
+  'Dalsze cyfry po przecinku znikają: $0{,}53$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Zaokrąglij liczbę $0{,}3726$ do części setnych.'
+steps = [
+  'Pierwsza cyfra po przecinku to części dziesiąte, druga to części setne. Cyfra części setnych to $7$.',
+  'Następna cyfra to $2$, więc $7$ zostaje bez zmian.',
+  'Dalsze cyfry po przecinku znikają: $0{,}37$.',
+]
+answer = '$0{,}37$'
+
+[[exercises]]
+title = 'Porównanie zaokrągleń'
+content = 'Liczbę $0{,}362$ zaokrąglono do części dziesiątych, a potem tę samą liczbę $0{,}362$ zaokrąglono do części setnych. O ile większy jest pierwszy wynik od drugiego?'
+kind = "liczba"
+answer = '$0{,}04$'
+steps = [
+  'Do części dziesiątych: cyfra to $3$, następna to $6$, więc w górę. Wychodzi $0{,}4$.',
+  'Do części setnych: cyfra to $6$, następna to $2$, więc bez zmian. Wychodzi $0{,}36$.',
+  'Dopisujemy zero, żeby łatwiej było porównać: $0{,}4=0{,}40$.',
+  'Odejmujemy: $0{,}40-0{,}36=0{,}04$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Liczbę $0{,}274$ zaokrąglono do części dziesiątych, a potem tę samą liczbę $0{,}274$ zaokrąglono do części setnych. O ile większy jest pierwszy wynik od drugiego?'
+steps = [
+  'Do części dziesiątych: cyfra to $2$, następna to $7$, więc w górę. Wychodzi $0{,}3$.',
+  'Do części setnych: cyfra to $7$, następna to $4$, więc bez zmian. Wychodzi $0{,}27$.',
+  'Dopisujemy zero, żeby łatwiej było porównać: $0{,}3=0{,}30$.',
+  'Odejmujemy: $0{,}30-0{,}27=0{,}03$.',
+]
+answer = '$0{,}03$'
+
+[[exercises]]
+title = 'Setki i tysiące'
+content = 'Ola zaokrągliła liczbę $4380$ do pełnych setek, a Jan zaokrąglił tę samą liczbę do pełnych tysięcy. O ile różnią się ich wyniki?'
+kind = "liczba"
+answer = '$400$'
+steps = [
+  'Ola: cyfra setek to $3$, następna to $8$, więc w górę. Wychodzi $4400$.',
+  'Jan: cyfra tysięcy to $4$, następna to $3$, więc bez zmian. Wychodzi $4000$.',
+  'Odejmujemy mniejszą liczbę od większej: $4400-4000=400$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Ola zaokrągliła liczbę $1730$ do pełnych setek, a Jan zaokrąglił tę samą liczbę do pełnych tysięcy. O ile różnią się ich wyniki?'
+steps = [
+  'Ola: cyfra setek to $7$, następna to $3$, więc bez zmian. Wychodzi $1700$.',
+  'Jan: cyfra tysięcy to $1$, następna to $7$, więc w górę. Wychodzi $2000$.',
+  'Odejmujemy mniejszą liczbę od większej: $2000-1700=300$.',
+]
+answer = '$300$'
+
+[[exercises]]
+title = 'Najmniejsza taka liczba'
+content = 'Pewna liczba naturalna po zaokrągleniu do dziesiątek daje $230$. Jaka jest najmniejsza taka liczba?'
+kind = "liczba"
+answer = '$225$'
+steps = [
+  'Liczby trochę mniejsze od $230$ mają dziesiątki o jeden mniejsze: $220, 221, 222$ i tak dalej.',
+  'Do $230$ idą w górę te, które mają na końcu co najmniej $5$.',
+  'Najmniejsza z nich to $225$.',
+  'Sprawdzamy: $225\approx230$, a $224\approx220$. Zgadza się.',
+]
+trap = false
+
+[exercises.example]
+task = 'Pewna liczba naturalna po zaokrągleniu do dziesiątek daje $480$. Jaka jest najmniejsza taka liczba?'
+steps = [
+  'Liczby trochę mniejsze od $480$ mają dziesiątki o jeden mniejsze: $470, 471, 472$ i tak dalej.',
+  'Do $480$ idą w górę te, które mają na końcu co najmniej $5$.',
+  'Najmniejsza z nich to $475$.',
+  'Sprawdzamy: $475\approx480$, a $474\approx470$. Zgadza się.',
+]
+answer = '$475$'
+
+[[exercises]]
+title = 'Ile jest takich liczb'
+content = 'Ile jest liczb naturalnych różnych od $600$, które po zaokrągleniu do setek dają $600$?'
+kind = "liczba"
+answer = '$99$'
+steps = [
+  'Najmniejsza taka liczba to $550$, bo $549$ idzie w dół do $500$.',
+  'Największa taka liczba to $649$, bo $650$ idzie w górę do $700$.',
+  'Liczb od $550$ do $649$ jest $649-550+1=100$.',
+  'Jest wśród nich samo $600$, a w zadaniu są liczby różne od $600$. Odejmujemy je: $100-1=99$.',
+]
+trap = true
+
+[exercises.example]
+task = 'Ile jest liczb naturalnych różnych od $90$, które po zaokrągleniu do dziesiątek dają $90$?'
+steps = [
+  'Najmniejsza taka liczba to $85$, bo $84$ idzie w dół do $80$.',
+  'Największa taka liczba to $94$, bo $95$ idzie w górę do $100$.',
+  'Liczb od $85$ do $94$ jest $94-85+1=10$.',
+  'Jest wśród nich samo $90$, a w zadaniu są liczby różne od $90$. Odejmujemy je: $10-1=9$.',
+]
+answer = '$9$'

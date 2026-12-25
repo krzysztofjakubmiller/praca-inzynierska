@@ -1,0 +1,239 @@
+title = 'Wypisywanie możliwości i suma cyfr'
+lead = 'Gdy pytają, ile jest takich liczb albo wyborów, wypisujemy je po kolei według jednej zasady. Wtedy żadnej nie zgubimy.'
+
+[[sections]]
+title = 'Wypisywanie po kolei'
+short = 'Po kolei'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Suma cyfr to wynik dodania wszystkich cyfr liczby. Suma cyfr liczby $142$ to $1+4+2=7$.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Ile jest liczb dwucyfrowych, których suma cyfr jest równa $4$?'
+steps = [
+  'Wybieramy zasadę: pierwsza cyfra rośnie, a drugą dobieramy tak, żeby suma wyszła $4$.',
+  'Pierwsza cyfra nie może być zerem, bo $04$ to zwykła liczba $4$, a nie liczba dwucyfrowa. Zaczynamy od $1$.',
+  'Pierwsza cyfra $1$: druga to $4-1=3$, czyli $13$.',
+  'Pierwsza cyfra $2$: druga to $4-2=2$, czyli $22$.',
+  'Pierwsza cyfra $3$: druga to $4-3=1$, czyli $31$.',
+  'Pierwsza cyfra $4$: druga to $4-4=0$, czyli $40$.',
+  'Pierwsza cyfra $5$ to już za dużo. Są więc cztery liczby: $13, 22, 31, 40$.',
+]
+answer = '$4$'
+
+[[sections]]
+title = 'Największa i najmniejsza liczba'
+short = 'Największa'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'O wielkości liczby decyduje najpierw pierwsza cyfra, potem druga, na końcu ostatnia. Szukamy liczb trzycyfrowych o sumie cyfr $12$.'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Największa: pierwsza cyfra ma być jak największa, czyli $9$. Zostaje $12-9=3$, więc druga cyfra to $3$, a trzecia $0$. Wychodzi $930$.',
+  'Najmniejsza: pierwsza cyfra ma być jak najmniejsza, ale nie zero, czyli $1$. Zostaje $12-1=11$.',
+  'Ostatnia cyfra może wziąć najwyżej $9$, więc druga musi być równa $11-9=2$. Wychodzi $129$.',
+]
+
+[[sections]]
+title = 'Skąd pewność, że ktoś się powtórzy'
+short = 'Pewność'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'W zadaniu „uzasadnij, że” sprawdzamy, ile osób zmieściłoby się, gdyby teza nie była prawdziwa. Jeśli w grupie jest ich więcej, teza musi być prawdziwa.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'W grupie są $22$ osoby. Uzasadnij, że co najmniej $4$ z nich urodziły się w tym samym dniu tygodnia.'
+steps = [
+  'Dni tygodnia jest $7$.',
+  'Załóżmy, że jest odwrotnie: w każdym dniu urodziły się najwyżej $3$ osoby.',
+  'Wtedy w całej grupie byłoby najwyżej $7\cdot3=21$ osób.',
+  'W grupie są $22$ osoby, czyli więcej niż $21$. Tak być nie może.',
+  'W którymś dniu musiały więc urodzić się co najmniej $4$ osoby.',
+]
+answer = 'co najmniej $4$ osoby, bo $22>7\cdot3$'
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Liczba nie może zaczynać się od zera, ale zero może stać w środku i na końcu.',
+  'Gdy jest kilka warunków, wypisujemy liczby spełniające pierwszy i skreślamy te, które nie spełniają następnych.',
+  'Dwie osoby nie zajmą tego samego miejsca, więc takie wybory pomijamy.',
+]
+
+[[exercises]]
+title = 'Liczby o danej sumie cyfr'
+content = 'Ile jest liczb dwucyfrowych, których suma cyfr jest równa $5$?'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Pierwsza cyfra rośnie od $1$, a druga dopełnia sumę do $5$.',
+  'Dla $1$ druga cyfra to $4$: liczba $14$.',
+  'Dla $2$ druga cyfra to $3$: liczba $23$.',
+  'Dla $3$ druga cyfra to $2$: liczba $32$.',
+  'Dla $4$ druga cyfra to $1$: liczba $41$.',
+  'Dla $5$ druga cyfra to $0$: liczba $50$.',
+  'Większa pierwsza cyfra dałaby już za dużą sumę. Liczb jest $5$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Ile jest liczb dwucyfrowych, których suma cyfr jest równa $3$?'
+steps = [
+  'Pierwsza cyfra rośnie od $1$, a druga dopełnia sumę do $3$.',
+  'Dla $1$ druga cyfra to $2$: liczba $12$.',
+  'Dla $2$ druga cyfra to $1$: liczba $21$.',
+  'Dla $3$ druga cyfra to $0$: liczba $30$.',
+  'Większa pierwsza cyfra dałaby już za dużą sumę. Liczb jest $3$.',
+]
+answer = '$3$'
+
+[[exercises]]
+title = 'Kilka warunków naraz'
+content = 'Ile jest liczb dwucyfrowych mniejszych od $40$, które są podzielne przez $4$ i mają sumę cyfr większą od $6$?'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  'Najpierw wypisujemy liczby dwucyfrowe mniejsze od $40$ i podzielne przez $4$. Zaczynamy od $12$ i dodajemy po $4$: $12, 16, 20, 24, 28, 32, 36$.',
+  'Liczymy sumy cyfr. $12$: $1+2=3$. $16$: $1+6=7$. $20$: $2+0=2$. $24$: $2+4=6$.',
+  'Dalej: $28$: $2+8=10$. $32$: $3+2=5$. $36$: $3+6=9$.',
+  'Suma ma być większa od $6$, więc samo $6$ nie wystarcza. Zostają $16, 28, 36$.',
+  'Są $3$ takie liczby.',
+]
+trap = true
+
+[exercises.example]
+task = 'Ile jest liczb dwucyfrowych mniejszych od $30$, które są podzielne przez $3$ i mają sumę cyfr większą od $3$?'
+steps = [
+  'Najpierw wypisujemy liczby dwucyfrowe mniejsze od $30$ i podzielne przez $3$. Zaczynamy od $12$ i dodajemy po $3$: $12, 15, 18, 21, 24, 27$.',
+  'Liczymy sumy cyfr. $12$: $1+2=3$. $15$: $1+5=6$. $18$: $1+8=9$.',
+  'Dalej: $21$: $2+1=3$. $24$: $2+4=6$. $27$: $2+7=9$.',
+  'Suma ma być większa od $3$, więc samo $3$ nie wystarcza. Zostają $15, 18, 24, 27$.',
+  'Są $4$ takie liczby.',
+]
+answer = '$4$'
+
+[[exercises]]
+title = 'Mała suma cyfr w długiej liczbie'
+content = 'Ile jest liczb czterocyfrowych, których suma cyfr jest równa $2$?'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Pierwsza cyfra nie może być zerem, a suma to $2$, więc pierwsza cyfra to $2$ albo $1$.',
+  'Pierwsza cyfra $2$: na resztę zostaje $0$, czyli liczba $2000$.',
+  'Pierwsza cyfra $1$: na trzy pozostałe miejsca zostaje jedna jedynka i dwa zera.',
+  'Ta jedynka może stać na drugim, trzecim albo czwartym miejscu: $1100, 1010, 1001$.',
+  'Razem $1+3=4$ liczby.',
+]
+trap = false
+
+[exercises.example]
+task = 'Ile jest liczb trzycyfrowych, których suma cyfr jest równa $2$?'
+steps = [
+  'Pierwsza cyfra nie może być zerem, a suma to $2$, więc pierwsza cyfra to $2$ albo $1$.',
+  'Pierwsza cyfra $2$: na resztę zostaje $0$, czyli liczba $200$.',
+  'Pierwsza cyfra $1$: na dwa pozostałe miejsca zostaje jedna jedynka i jedno zero.',
+  'Ta jedynka może stać na drugim albo trzecim miejscu: $110, 101$.',
+  'Razem $1+2=3$ liczby.',
+]
+answer = '$3$'
+
+[[exercises]]
+title = 'Największa i najmniejsza'
+content = 'Spośród liczb trzycyfrowych o sumie cyfr równej $5$ wybrano największą i najmniejszą. Oblicz sumę tych dwóch liczb.'
+kind = "liczba"
+answer = '$604$'
+steps = [
+  'Największa: pierwsza cyfra ma być jak największa. Suma to $5$, więc może to być $5$, a reszta to zera: $500$.',
+  'Najmniejsza: pierwsza cyfra ma być jak najmniejsza, ale nie zero, czyli $1$. Zostaje $5-1=4$.',
+  'Druga cyfra też ma być jak najmniejsza, czyli $0$. Całe $4$ trafia na koniec: $104$.',
+  'Dodajemy: $500+104=604$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Spośród liczb trzycyfrowych o sumie cyfr równej $4$ wybrano największą i najmniejszą. Oblicz sumę tych dwóch liczb.'
+steps = [
+  'Największa: pierwsza cyfra ma być jak największa. Suma to $4$, więc może to być $4$, a reszta to zera: $400$.',
+  'Najmniejsza: pierwsza cyfra ma być jak najmniejsza, ale nie zero, czyli $1$. Zostaje $4-1=3$.',
+  'Druga cyfra też ma być jak najmniejsza, czyli $0$. Całe $3$ trafia na koniec: $103$.',
+  'Dodajemy: $400+103=503$.',
+]
+answer = '$503$'
+
+[[exercises]]
+title = 'Niewidoczne ścianki kostek'
+content = 'Rzucono trzema sześciennymi kostkami do gry. Suma oczek na wszystkich widocznych ściankach jest równa $56$. Niewidoczne są tylko te ścianki, na których kostki stoją. Ile oczek jest razem na niewidocznych ściankach?'
+kind = "liczba"
+answer = '$7$'
+steps = [
+  'Kostka ma ścianki z $1, 2, 3, 4, 5$ i $6$ oczkami. Razem na jednej kostce: $1+2+3+4+5+6=21$.',
+  'Na trzech kostkach są $3\cdot21=63$ oczka.',
+  'Widać $56$, więc reszta jest na niewidocznych ściankach: $63-56=7$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Rzucono dwiema sześciennymi kostkami do gry. Suma oczek na wszystkich widocznych ściankach jest równa $37$. Niewidoczne są tylko te ścianki, na których kostki stoją. Ile oczek jest razem na niewidocznych ściankach?'
+steps = [
+  'Kostka ma ścianki z $1, 2, 3, 4, 5$ i $6$ oczkami. Razem na jednej kostce: $1+2+3+4+5+6=21$.',
+  'Na dwóch kostkach są $2\cdot21=42$ oczka.',
+  'Widać $37$, więc reszta jest na niewidocznych ściankach: $42-37=5$.',
+]
+answer = '$5$'
+
+[[exercises]]
+title = 'Wybór miejsc'
+content = 'W przedziale jest sześć wolnych miejsc o numerach od $1$ do $6$. Przy oknie są miejsca $1$ i $2$. Przodem do kierunku jazdy są miejsca $1$, $3$ i $5$. Ola chce siedzieć przy oknie, a Ewa przodem do kierunku jazdy. Na ile sposobów mogą wybrać miejsca?'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Ola ma do wyboru miejsce $1$ albo $2$. Sprawdzamy oba przypadki po kolei.',
+  'Ola na miejscu $1$: Ewa nie może już wziąć jedynki, więc zostają jej $3$ i $5$. To $2$ sposoby.',
+  'Ola na miejscu $2$: Ewa może wziąć $1$, $3$ albo $5$. To $3$ sposoby.',
+  'Razem: $2+3=5$ sposobów.',
+]
+trap = true
+
+[exercises.example]
+task = 'W przedziale są cztery wolne miejsca o numerach od $1$ do $4$. Przy oknie są miejsca $1$ i $2$. Przodem do kierunku jazdy są miejsca $1$ i $3$. Ola chce siedzieć przy oknie, a Ewa przodem do kierunku jazdy. Na ile sposobów mogą wybrać miejsca?'
+steps = [
+  'Ola ma do wyboru miejsce $1$ albo $2$. Sprawdzamy oba przypadki po kolei.',
+  'Ola na miejscu $1$: Ewa nie może już wziąć jedynki, więc zostaje jej $3$. To $1$ sposób.',
+  'Ola na miejscu $2$: Ewa może wziąć $1$ albo $3$. To $2$ sposoby.',
+  'Razem: $1+2=3$ sposoby.',
+]
+answer = '$3$'
+
+[[exercises]]
+title = 'Ile osób daje pewność'
+content = 'Ile najmniej osób musi być w grupie, żeby mieć pewność, że co najmniej $3$ z nich urodziły się w tym samym miesiącu?'
+kind = "liczba"
+answer = '$25$'
+steps = [
+  'Miesięcy jest $12$.',
+  'Sprawdzamy, ile osób może być w grupie, gdy trójki jeszcze nie ma. W każdym miesiącu są wtedy najwyżej $2$ osoby.',
+  'To najwyżej $12\cdot2=24$ osoby. Przy $24$ osobach pewności więc nie ma.',
+  'Gdy dojdzie jeszcze jedna osoba, w którymś miesiącu będą już $3$: $24+1=25$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Ile najmniej osób musi być w grupie, żeby mieć pewność, że co najmniej $3$ z nich urodziły się w tym samym dniu tygodnia?'
+steps = [
+  'Dni tygodnia jest $7$.',
+  'Sprawdzamy, ile osób może być w grupie, gdy trójki jeszcze nie ma. W każdym dniu tygodnia są wtedy najwyżej $2$ osoby.',
+  'To najwyżej $7\cdot2=14$ osób. Przy $14$ osobach pewności więc nie ma.',
+  'Gdy dojdzie jeszcze jedna osoba, w którymś dniu będą już $3$: $14+1=15$.',
+]
+answer = '$15$'

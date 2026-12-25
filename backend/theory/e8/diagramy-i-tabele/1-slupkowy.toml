@@ -1,0 +1,291 @@
+title = 'Diagram słupkowy'
+lead = 'Wysokość słupka mówi, ile czego jest. Odczytujemy wszystkie liczby, zapisujemy je i dopiero potem liczymy.'
+
+[[sections]]
+title = 'Jak czytać słupki'
+short = 'Słupki'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Książki wypożyczone w bibliotece od poniedziałku do piątku.'
+[sections.blocks.figure]
+type = 'diagram-slupkowy'
+categories = ['pn', 'wt', 'śr', 'czw', 'pt']
+charts = [{ values = [20, 35, 25, 40, 30] }]
+y_label = 'liczba książek'
+y_step = 10
+y_minor_step = 5
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Czytamy podpisy osi. Na dole są dni, z boku liczba książek.',
+  'Sprawdzamy, co ile rosną linie. Liczby są co $10$, a między nimi jest jeszcze jedna linia, czyli połowa: co $5$.',
+  'Od góry słupka idziemy w bok do osi. Poniedziałek sięga do $20$. Wtorek kończy się w połowie między $30$ a $40$, czyli na $35$.',
+  'Zapisujemy wszystkie odczytane liczby: $20, 35, 25, 40, 30$.',
+  'Teraz liczymy to, o co pytają. Razem wypożyczono ${20+35+25+40+30=150}$ książek.',
+]
+
+[[sections]]
+title = 'Średnia, część całości, procent'
+short = 'Pytania'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Trzy najczęstsze pytania do tego samego diagramu z książkami.'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Średnia na jeden dzień: sumę dzielimy przez liczbę dni. ${150:5=30}$ książek.',
+  'Jaką część wszystkich książek wypożyczono w środę: środę dajemy do licznika, a całość do mianownika. ${\frac{25}{150}=\frac16}$, bo $25$ mieści się w $150$ sześć razy.',
+  'O ile procent mniej wypożyczono w piątek niż w czwartek: różnica to $40-30=10$. Dzielimy ją przez czwartek, bo z nim porównujemy: ${\frac{10}{40}=\frac14=25\%}$.',
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Oś nie zawsze zaczyna się od zera. Wtedy słupek dwa razy wyższy nie znaczy, że czegoś jest dwa razy więcej. Zawsze odczytujemy liczby z osi.',
+  'W pytaniu „o ile procent mniej niż w czwartek” dzielimy przez liczbę z czwartku, a nie przez liczbę z piątku.',
+  'Gdy są dwa kolory słupków, najpierw sprawdzamy w legendzie, który co oznacza.',
+]
+
+[[exercises]]
+title = 'Suma ze słupków'
+content = 'Diagram pokazuje, ile minut Jan uczył się języka w kolejnych dniach. Razem wyszły $2$ godziny i ile minut?'
+kind = "liczba"
+answer = '$20$'
+steps = [
+  'Odczytujemy słupki: poniedziałek $30$, wtorek $25$, środa $45$, czwartek $40$.',
+  'Dodajemy: $30+25+45+40=140$ minut.',
+  'Godzina ma $60$ minut, więc $2$ godziny to $120$ minut.',
+  'Zostaje $140-120=20$ minut.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-slupkowy'
+categories = ['pn', 'wt', 'śr', 'czw']
+charts = [{ values = [30, 25, 45, 40] }]
+y_label = 'minuty'
+y_step = 10
+y_minor_step = 5
+
+[exercises.example]
+task = 'Diagram pokazuje, ile minut Ala uczyła się języka w kolejnych dniach. Razem wyszły $2$ godziny i ile minut?'
+steps = [
+  'Odczytujemy słupki: poniedziałek $20$, wtorek $30$, środa $45$, czwartek $35$.',
+  'Dodajemy: $20+30+45+35=130$ minut.',
+  'Godzina ma $60$ minut, więc $2$ godziny to $120$ minut.',
+  'Zostaje $130-120=10$ minut.',
+]
+answer = '$10$'
+
+[exercises.example.figure]
+type = 'diagram-slupkowy'
+categories = ['pn', 'wt', 'śr', 'czw']
+charts = [{ values = [20, 30, 45, 35] }]
+y_label = 'minuty'
+y_step = 10
+y_minor_step = 5
+
+[[exercises]]
+title = 'Średnia z diagramu'
+content = 'Diagram pokazuje liczbę finalistów konkursów w pięciu kolejnych latach. Oblicz średnią liczbę finalistów na rok.'
+kind = "liczba"
+answer = '$7$'
+steps = [
+  'Odczytujemy słupki po kolei: $7, 5, 8, 4, 11$.',
+  'Dodajemy: $7+5+8+4+11=35$.',
+  'Lat jest pięć, więc dzielimy przez $5$: $35:5=7$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-slupkowy'
+categories = ['2020', '2021', '2022', '2023', '2024']
+charts = [{ values = [7, 5, 8, 4, 11] }]
+y_label = 'finaliści'
+y_step = 2
+y_minor_step = 1
+
+[exercises.example]
+task = 'Diagram pokazuje liczbę finalistów konkursów w czterech kolejnych latach. Oblicz średnią liczbę finalistów na rok.'
+steps = [
+  'Odczytujemy słupki po kolei: $6, 4, 9, 5$.',
+  'Dodajemy: $6+4+9+5=24$.',
+  'Lata są cztery, więc dzielimy przez $4$: $24:4=6$.',
+]
+answer = '$6$'
+
+[exercises.example.figure]
+type = 'diagram-slupkowy'
+categories = ['2021', '2022', '2023', '2024']
+charts = [{ values = [6, 4, 9, 5] }]
+y_label = 'finaliści'
+y_step = 2
+y_minor_step = 1
+
+[[exercises]]
+title = 'Część całości'
+content = 'Diagram pokazuje zysk firmy w czterech kwartałach roku. Jaką częścią zysku z całego roku jest zysk z I kwartału? Zapisz ułamek.'
+kind = "liczba"
+answer = '$\frac14$'
+steps = [
+  'Odczytujemy słupki: I kwartał $200$, II $100$, III $250$, IV $250$ (w tysiącach złotych).',
+  'Zysk z całego roku: $200+100+250+250=800$.',
+  'Część całości to ułamek: I kwartał w liczniku, cały rok w mianowniku: $\frac{200}{800}$.',
+  'Skracamy przez $200$: $\frac{200}{800}=\frac14$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-slupkowy'
+categories = ['I', 'II', 'III', 'IV']
+charts = [{ values = [200, 100, 250, 250] }]
+y_label = 'zysk w tys. zł'
+y_step = 100
+y_minor_step = 50
+
+[exercises.example]
+task = 'Diagram pokazuje zysk firmy w czterech kwartałach roku. Jaką częścią zysku z całego roku jest zysk z I kwartału? Zapisz ułamek.'
+steps = [
+  'Odczytujemy słupki: I kwartał $100$, II $150$, III $200$, IV $150$ (w tysiącach złotych).',
+  'Zysk z całego roku: $100+150+200+150=600$.',
+  'Część całości to ułamek: I kwartał w liczniku, cały rok w mianowniku: $\frac{100}{600}$.',
+  'Skracamy przez $100$: $\frac{100}{600}=\frac16$.',
+]
+answer = '$\frac16$'
+
+[exercises.example.figure]
+type = 'diagram-slupkowy'
+categories = ['I', 'II', 'III', 'IV']
+charts = [{ values = [100, 150, 200, 150] }]
+y_label = 'zysk w tys. zł'
+y_step = 100
+y_minor_step = 50
+
+[[exercises]]
+title = 'O ile procent mniej'
+content = 'Diagram pokazuje, ile minut Jan uczył się w piątek i w sobotę. O ile procent krócej uczył się w sobotę niż w piątek?'
+kind = "liczba"
+answer = '$30\%$'
+steps = [
+  'Odczytujemy słupki: piątek $50$ minut, sobota $35$ minut.',
+  'Różnica: $50-35=15$ minut.',
+  'Porównujemy z piątkiem, więc dzielimy przez $50$: $\frac{15}{50}$.',
+  'Rozszerzamy do setnych: $\frac{15}{50}=\frac{30}{100}=30\%$.',
+]
+trap = true
+
+[exercises.figure]
+type = 'diagram-slupkowy'
+categories = ['pt', 'sob']
+charts = [{ values = [50, 35] }]
+y_label = 'minuty'
+y_step = 10
+y_minor_step = 5
+
+[exercises.example]
+task = 'Diagram pokazuje, ile minut Ala uczyła się w piątek i w sobotę. O ile procent krócej uczyła się w sobotę niż w piątek?'
+steps = [
+  'Odczytujemy słupki: piątek $40$ minut, sobota $30$ minut.',
+  'Różnica: $40-30=10$ minut.',
+  'Porównujemy z piątkiem, więc dzielimy przez $40$: $\frac{10}{40}$.',
+  'Skracamy i rozszerzamy do setnych: $\frac{10}{40}=\frac14=\frac{25}{100}=25\%$.',
+]
+answer = '$25\%$'
+
+[exercises.example.figure]
+type = 'diagram-slupkowy'
+categories = ['pt', 'sob']
+charts = [{ values = [40, 30] }]
+y_label = 'minuty'
+y_step = 10
+y_minor_step = 5
+
+[[exercises]]
+title = 'Dwa słupki obok siebie'
+content = 'Diagram pokazuje, ile butelek wody dostarczono do sklepu i ile sprzedano przez trzy dni. Ile dostarczonych butelek nie sprzedano przez te trzy dni?'
+kind = "liczba"
+answer = '$45$'
+steps = [
+  'Poniedziałek: dostarczono $60$, sprzedano $45$. Zostało $60-45=15$.',
+  'Wtorek: dostarczono $50$, sprzedano $40$. Zostało $50-40=10$.',
+  'Środa: dostarczono $80$, sprzedano $60$. Zostało $80-60=20$.',
+  'Razem: $15+10+20=45$ butelek.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-slupkowy'
+categories = ['pn', 'wt', 'śr']
+charts = [{ title = 'dostarczone', values = [60, 50, 80] }, { title = 'sprzedane', values = [45, 40, 60] }]
+grouped = true
+y_label = 'butelki'
+y_step = 10
+y_minor_step = 5
+
+[exercises.example]
+task = 'Diagram pokazuje, ile butelek wody dostarczono do sklepu i ile sprzedano przez trzy dni. Ile dostarczonych butelek nie sprzedano przez te trzy dni?'
+steps = [
+  'Poniedziałek: dostarczono $40$, sprzedano $30$. Zostało $40-30=10$.',
+  'Wtorek: dostarczono $60$, sprzedano $50$. Zostało $60-50=10$.',
+  'Środa: dostarczono $50$, sprzedano $45$. Zostało $50-45=5$.',
+  'Razem: $10+10+5=25$ butelek.',
+]
+answer = '$25$'
+
+[exercises.example.figure]
+type = 'diagram-slupkowy'
+categories = ['pn', 'wt', 'śr']
+charts = [{ title = 'dostarczone', values = [40, 60, 50] }, { title = 'sprzedane', values = [30, 50, 45] }]
+grouped = true
+y_label = 'butelki'
+y_step = 10
+y_minor_step = 5
+
+[[exercises]]
+title = 'Powyżej średniej'
+content = 'Diagram pokazuje wyniki pięciu osób w skoku wzwyż. Ile osób miało wynik wyższy od średniej wszystkich wyników?'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  'Oś zaczyna się od $140$, więc odczytujemy liczby z osi: $150, 170, 165, 165, 150$.',
+  'Dodajemy: $150+170+165+165+150=800$.',
+  'Osób jest pięć, więc średnia to $800:5=160$.',
+  'Wyższe od $160$ są wyniki $170, 165, 165$. To $3$ osoby.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-slupkowy'
+categories = ['A', 'B', 'C', 'D', 'E']
+charts = [{ values = [150, 170, 165, 165, 150] }]
+y_label = 'wynik w cm'
+y_step = 10
+y_minor_step = 5
+y_min = 140
+
+[exercises.example]
+task = 'Diagram pokazuje wyniki czterech osób w skoku wzwyż. Ile osób miało wynik wyższy od średniej wszystkich wyników?'
+steps = [
+  'Oś zaczyna się od $140$, więc odczytujemy liczby z osi: $160, 170, 150, 180$.',
+  'Dodajemy: $160+170+150+180=660$.',
+  'Osoby są cztery, więc średnia to $660:4=165$.',
+  'Wyższe od $165$ są wyniki $170$ i $180$. To $2$ osoby.',
+]
+answer = '$2$'
+
+[exercises.example.figure]
+type = 'diagram-slupkowy'
+categories = ['A', 'B', 'C', 'D']
+charts = [{ values = [160, 170, 150, 180] }]
+y_label = 'wynik w cm'
+y_step = 10
+y_minor_step = 5
+y_min = 140

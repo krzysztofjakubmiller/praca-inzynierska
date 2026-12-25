@@ -1,0 +1,205 @@
+title = 'Obliczanie ze wzoru'
+lead = 'Wzór mówi, co po kolei zrobić z liczbami. Wpisujemy liczby w miejsce liter i liczymy.'
+
+[[sections]]
+title = 'Jak to zrobić'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Sprawdzamy, co oznacza każda litera. Jest to napisane w zadaniu.',
+  'Wpisujemy liczbę wszędzie tam, gdzie stoi litera.',
+  'Między liczbą a literą i między liczbą a nawiasem jest ukryte mnożenie: $2n$ to $2\cdot n$, a $n(n-3)$ to $n\cdot(n-3)$.',
+  'Liczymy w kolejności: nawias, potęga, mnożenie i dzielenie, na końcu dodawanie i odejmowanie.',
+]
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Dany jest wzór $w=2n(n+1)$. Oblicz $w$ dla $n=3$.'
+steps = [
+  'Wpisujemy $3$ w miejsce każdej litery $n$: $w=2\cdot3\cdot(3+1)$.',
+  'Najpierw nawias: $3+1=4$.',
+  'Teraz mnożenie: ${2\cdot3\cdot4=6\cdot4=24}$.',
+]
+answer = '$w=24$'
+
+[[sections]]
+title = 'Wzór bez nawiasu'
+short = 'Nawias'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Ten sam wzór można zapisać bez nawiasu. To, co stoi przed nawiasem, mnożymy przez każdy składnik w nawiasie.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Zapisz bez nawiasu: $2n(n+1)$.'
+steps = [
+  'Mnożymy przez pierwszy składnik: ${2n\cdot n=2n^2}$, bo $n\cdot n=n^2$.',
+  'Mnożymy przez drugi składnik: ${2n\cdot1=2n}$.',
+  'Dodajemy oba wyniki: $2n^2+2n$.',
+  'Sprawdzamy dla $n=3$: ${2\cdot9+2\cdot3=18+6=24}$. Wcześniej z nawiasem też wyszło $24$.',
+]
+answer = '$2n^2+2n$'
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'We wzorze $2n^2$ do kwadratu podnosimy tylko $n$. Dla $n=3$ wychodzi ${2\cdot9=18}$, a nie ${6^2=36}$.',
+  'Litera może stać we wzorze dwa razy. Liczbę wpisujemy w oba miejsca.',
+  'Przy mnożeniu nawiasu nie gubimy drugiego składnika: $2n(n+1)$ to $2n^2+2n$, a nie $2n^2+1$.',
+]
+
+[[exercises]]
+title = 'Suma kolejnych liczb'
+content = 'Sumę liczb $1+2+3+\ldots+n$ można obliczyć ze wzoru ${S=\frac12n(n+1)}$. Oblicz sumę liczb od $1$ do $20$.'
+kind = "liczba"
+answer = '$210$'
+steps = [
+  'Dodajemy liczby od $1$ do $20$, więc $n=20$.',
+  'Wpisujemy $20$ w oba miejsca: $S=\frac12\cdot20\cdot(20+1)$.',
+  'Nawias: $20+1=21$.',
+  'Połowa z $20$ to $10$, więc $S=10\cdot21$.',
+  'Mnożymy: $10\cdot21=210$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Sumę liczb $1+2+3+\ldots+n$ można obliczyć ze wzoru ${S=\frac12n(n+1)}$. Oblicz sumę liczb od $1$ do $10$.'
+steps = [
+  'Dodajemy liczby od $1$ do $10$, więc $n=10$.',
+  'Wpisujemy $10$ w oba miejsca: $S=\frac12\cdot10\cdot(10+1)$.',
+  'Nawias: $10+1=11$.',
+  'Połowa z $10$ to $5$, więc $S=5\cdot11$.',
+  'Mnożymy: $5\cdot11=55$.',
+]
+answer = '$55$'
+
+[[exercises]]
+title = 'Przekątne wielokąta'
+content = 'Liczbę przekątnych $k$ wielokąta o $n$ bokach oblicza się ze wzoru $k=\frac{n(n-3)}{2}$. Ile przekątnych ma siedmiokąt?'
+kind = "liczba"
+answer = '$14$'
+steps = [
+  'Siedmiokąt ma $7$ boków, więc $n=7$.',
+  'Wpisujemy $7$ w oba miejsca: $k=\frac{7\cdot(7-3)}{2}$.',
+  'Nawias: $7-3=4$.',
+  'Licznik: $7\cdot4=28$.',
+  'Kreska ułamkowa to dzielenie: $28:2=14$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Liczbę przekątnych $k$ wielokąta o $n$ bokach oblicza się ze wzoru $k=\frac{n(n-3)}{2}$. Ile przekątnych ma pięciokąt?'
+steps = [
+  'Pięciokąt ma $5$ boków, więc $n=5$.',
+  'Wpisujemy $5$ w oba miejsca: $k=\frac{5\cdot(5-3)}{2}$.',
+  'Nawias: $5-3=2$.',
+  'Licznik: $5\cdot2=10$.',
+  'Kreska ułamkowa to dzielenie: $10:2=5$.',
+]
+answer = '$5$'
+
+[[exercises]]
+title = 'O ile więcej'
+content = 'Liczbę przekątnych $k$ wielokąta o $n$ bokach oblicza się ze wzoru $k=\frac{n(n-3)}{2}$. O ile więcej przekątnych ma ośmiokąt niż czworokąt?'
+kind = "liczba"
+answer = '$18$'
+steps = [
+  'Pytanie „o ile więcej” oznacza odejmowanie. Najpierw liczymy przekątne każdej figury osobno.',
+  'Ośmiokąt, $n=8$: ${k=\frac{8\cdot(8-3)}{2}=\frac{8\cdot5}{2}=\frac{40}{2}=20}$.',
+  'Czworokąt, $n=4$: ${k=\frac{4\cdot(4-3)}{2}=\frac{4\cdot1}{2}=\frac42=2}$.',
+  'Odejmujemy: $20-2=18$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Liczbę przekątnych $k$ wielokąta o $n$ bokach oblicza się ze wzoru $k=\frac{n(n-3)}{2}$. O ile więcej przekątnych ma sześciokąt niż pięciokąt?'
+steps = [
+  'Pytanie „o ile więcej” oznacza odejmowanie. Najpierw liczymy przekątne każdej figury osobno.',
+  'Sześciokąt, $n=6$: ${k=\frac{6\cdot(6-3)}{2}=\frac{6\cdot3}{2}=\frac{18}{2}=9}$.',
+  'Pięciokąt, $n=5$: ${k=\frac{5\cdot(5-3)}{2}=\frac{5\cdot2}{2}=\frac{10}{2}=5}$.',
+  'Odejmujemy: $9-5=4$.',
+]
+answer = '$4$'
+
+[[exercises]]
+title = 'Najpierw szukamy $n$'
+content = 'Liczby $a$ i $c$ oblicza się ze wzorów $a=2n+1$ oraz $c=2n^2+2n+1$. Ile wynosi $c$, gdy $a=7$?'
+kind = "liczba"
+answer = '$25$'
+steps = [
+  'We wzorze na $c$ jest litera $n$, a znamy tylko $a$. Najpierw szukamy $n$.',
+  'Do wzoru $a=2n+1$ wpisujemy $a=7$: $7=2n+1$.',
+  'Odejmujemy $1$ od obu stron: $6=2n$.',
+  'Dzielimy obie strony przez $2$: $3=n$.',
+  'Wpisujemy $n=3$ do wzoru na $c$: $c=2\cdot3^2+2\cdot3+1$.',
+  'Najpierw potęga: $3^2=9$, więc $c=2\cdot9+2\cdot3+1$.',
+  'Mnożenie i dodawanie: $18+6+1=25$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Liczby $a$ i $c$ oblicza się ze wzorów $a=2n+1$ oraz $c=2n^2+2n+1$. Ile wynosi $c$, gdy $a=5$?'
+steps = [
+  'We wzorze na $c$ jest litera $n$, a znamy tylko $a$. Najpierw szukamy $n$.',
+  'Do wzoru $a=2n+1$ wpisujemy $a=5$: $5=2n+1$.',
+  'Odejmujemy $1$ od obu stron: $4=2n$.',
+  'Dzielimy obie strony przez $2$: $2=n$.',
+  'Wpisujemy $n=2$ do wzoru na $c$: $c=2\cdot2^2+2\cdot2+1$.',
+  'Najpierw potęga: $2^2=4$, więc $c=2\cdot4+2\cdot2+1$.',
+  'Mnożenie i dodawanie: $8+4+1=13$.',
+]
+answer = '$13$'
+
+[[exercises]]
+title = 'Wzór bez nawiasu'
+content = 'Wzór $S=\frac12n(n+6)$ zapisano bez nawiasu: $S=\frac12n^2+\ldots\cdot n$. Jaka liczba stoi w miejscu kropek?'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  'To, co stoi przed nawiasem, czyli $\frac12n$, mnożymy przez każdy składnik w nawiasie.',
+  'Pierwszy składnik: $\frac12n\cdot n=\frac12n^2$. Ta część jest już zapisana.',
+  'Drugi składnik: $\frac12n\cdot6$. Połowa z $6$ to $3$, więc wychodzi $3n$.',
+  'Cały wzór: $S=\frac12n^2+3n$. W miejscu kropek stoi $3$.',
+]
+trap = true
+
+[exercises.example]
+task = 'Wzór $S=\frac12n(n+4)$ zapisano bez nawiasu: $S=\frac12n^2+\ldots\cdot n$. Jaka liczba stoi w miejscu kropek?'
+steps = [
+  'To, co stoi przed nawiasem, czyli $\frac12n$, mnożymy przez każdy składnik w nawiasie.',
+  'Pierwszy składnik: $\frac12n\cdot n=\frac12n^2$. Ta część jest już zapisana.',
+  'Drugi składnik: $\frac12n\cdot4$. Połowa z $4$ to $2$, więc wychodzi $2n$.',
+  'Cały wzór: $S=\frac12n^2+2n$. W miejscu kropek stoi $2$.',
+]
+answer = '$2$'
+
+[[exercises]]
+title = 'Różnica dwóch wzorów'
+content = 'Dane są wzory $b=3n(n+2)$ i $c=3n^2+6n+4$. O ile liczba $c$ jest większa od liczby $b$?'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Wzór na $b$ zapisujemy bez nawiasu, żeby oba wzory dało się porównać.',
+  'Mnożymy: ${3n\cdot n=3n^2}$ i ${3n\cdot2=6n}$, więc $b=3n^2+6n$.',
+  'We wzorze $c=3n^2+6n+4$ jest to samo $3n^2+6n$ i jeszcze $4$.',
+  'Liczba $c$ jest więc większa od $b$ o $4$, bez względu na to, ile wynosi $n$.',
+  'Sprawdzamy dla $n=1$: ${b=3\cdot1\cdot3=9}$, ${c=3+6+4=13}$, a $13-9=4$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Dane są wzory $b=2n(n+3)$ i $c=2n^2+6n+5$. O ile liczba $c$ jest większa od liczby $b$?'
+steps = [
+  'Wzór na $b$ zapisujemy bez nawiasu, żeby oba wzory dało się porównać.',
+  'Mnożymy: ${2n\cdot n=2n^2}$ i ${2n\cdot3=6n}$, więc $b=2n^2+6n$.',
+  'We wzorze $c=2n^2+6n+5$ jest to samo $2n^2+6n$ i jeszcze $5$.',
+  'Liczba $c$ jest więc większa od $b$ o $5$, bez względu na to, ile wynosi $n$.',
+  'Sprawdzamy dla $n=1$: ${b=2\cdot1\cdot4=8}$, ${c=2+6+5=13}$, a $13-8=5$.',
+]
+answer = '$5$'

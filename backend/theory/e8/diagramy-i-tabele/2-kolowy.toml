@@ -1,0 +1,252 @@
+title = 'Diagram kołowy'
+lead = 'Całe koło to wszyscy, czyli $100\%$. Każdy wycinek to część tej całości.'
+
+[[sections]]
+title = 'Całe koło to 100%'
+short = '100%'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Ulubione zwierzęta $80$ ankietowanych uczniów.'
+[sections.blocks.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 40, label = '40%', legend = 'pies' }, { value = 25, label = '25%', legend = 'kot' }, { value = 20, label = '20%', legend = 'chomik' }, { value = 15, label = '?', legend = 'królik' }]
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Dodajemy znane procenty: ${40\%+25\%+20\%=85\%}$.',
+  'Brakujący wycinek to reszta do całości: ${100\%-85\%=15\%}$. Tyle osób wybrało królika.',
+  'Wycinek z kątem prostym to ćwiartka koła, czyli $25\%$. Tak wygląda tutaj kot.',
+]
+
+[[sections]]
+title = 'Od procentu do liczby osób'
+short = 'Osoby'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'W ankiecie wzięło udział $80$ uczniów. Najłatwiej zacząć od $10\%$, bo wystarczy podzielić całość przez $10$.'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$10\%$ z $80$ to $80:10=8$ osób.',
+  'Pies, $40\%$, to cztery razy po $10\%$: $4\cdot8=32$ osoby.',
+  'Chomik, $20\%$, to dwa razy po $10\%$: $2\cdot8=16$ osób.',
+  '$5\%$ to połowa z $10\%$, czyli $4$ osoby. Królik, $15\%$, to $10\%$ i $5\%$ razem: $8+4=12$ osób.',
+  'Kot, $25\%$, to ćwiartka: $80:4=20$ osób.',
+  'Sprawdzamy: $32+20+16+12=80$. Zgadza się.',
+]
+
+[[sections]]
+title = 'Od liczby osób do całości'
+short = 'Całość'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Czasem znamy tylko jeden wycinek: $20\%$ to $16$ osób. Pytamy, ile razy $20\%$ mieści się w $100\%$: ${100:20=5}$. Całość jest więc pięć razy większa: $5\cdot16=80$ osób.'
+
+[[sections]]
+title = 'Ułamki i procenty'
+short = 'Ułamki'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'W treści zamiast procentu bywa ułamek albo słowa „co piąty”. Najpierw zamieniamy wszystko na procenty.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ['Słowami', 'Ułamek', 'Procent']
+rows = [
+  ['połowa', '$\frac12$', '$100\%:2=50\%$'],
+  ['co czwarty', '$\frac14$', '$100\%:4=25\%$'],
+  ['co piąty', '$\frac15$', '$100\%:5=20\%$'],
+  ['co dziesiąty', '$\frac1{10}$', '$100\%:10=10\%$'],
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Procent to nie liczba osób. $20\%$ to $20$ osób tylko wtedy, gdy wszystkich jest $100$.',
+  'Gdy pytają „ile osób więcej”, odpowiedzią jest liczba osób, a nie różnica procentów.',
+  'Jeśli po dodaniu wszystkich wycinków nie wychodzi $100\%$, gdzieś jest błąd.',
+]
+
+[[exercises]]
+title = 'Brakujący wycinek'
+content = 'Diagram pokazuje, jakie filmy lubią uczniowie. Ile procent uczniów wybrało komedie?'
+kind = "liczba"
+answer = '$20\%$'
+steps = [
+  'Dodajemy znane procenty: ${45\%+25\%+10\%=80\%}$.',
+  'Całe koło to $100\%$, więc komedie to ${100\%-80\%=20\%}$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 45, label = '45%', legend = 'fantasy' }, { value = 25, label = '25%', legend = 'przygodowe' }, { value = 10, label = '10%', legend = 'przyrodnicze' }, { value = 20, label = '?', legend = 'komedie' }]
+
+[exercises.example]
+task = 'Diagram pokazuje, jakie filmy lubią uczniowie. Ile procent uczniów wybrało komedie?'
+steps = [
+  'Dodajemy znane procenty: ${35\%+30\%+20\%=85\%}$.',
+  'Całe koło to $100\%$, więc komedie to ${100\%-85\%=15\%}$.',
+]
+answer = '$15\%$'
+
+[exercises.example.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 35, label = '35%', legend = 'fantasy' }, { value = 30, label = '30%', legend = 'przygodowe' }, { value = 20, label = '20%', legend = 'przyrodnicze' }, { value = 15, label = '?', legend = 'komedie' }]
+
+[[exercises]]
+title = 'Ile to zadań'
+content = 'Test składa się z $60$ zadań. Diagram pokazuje, ile procent zadań jest z każdego działu. Ile jest zadań ze statystyki?'
+kind = "liczba"
+answer = '$9$'
+steps = [
+  'Ze statystyki jest $15\%$ zadań.',
+  '$10\%$ z $60$ to $60:10=6$ zadań.',
+  '$5\%$ to połowa z tego: $6:2=3$ zadania.',
+  '$15\%$ to $10\%$ i $5\%$ razem: $6+3=9$ zadań.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 40, label = '40%', legend = 'algebra' }, { value = 45, label = '45%', legend = 'geometria' }, { value = 15, label = '15%', legend = 'statystyka' }]
+
+[exercises.example]
+task = 'Test składa się z $20$ zadań. Diagram pokazuje, ile procent zadań jest z każdego działu. Ile jest zadań z algebry?'
+steps = [
+  'Z algebry jest $35\%$ zadań.',
+  '$10\%$ z $20$ to $20:10=2$ zadania, więc $30\%$ to $3\cdot2=6$ zadań.',
+  '$5\%$ to połowa z $10\%$: $2:2=1$ zadanie.',
+  '$35\%$ to $30\%$ i $5\%$ razem: $6+1=7$ zadań.',
+]
+answer = '$7$'
+
+[exercises.example.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 35, label = '35%', legend = 'algebra' }, { value = 40, label = '40%', legend = 'geometria' }, { value = 25, label = '25%', legend = 'statystyka' }]
+
+[[exercises]]
+title = 'Ile osób było w ankiecie'
+content = 'Diagram pokazuje wyniki ankiety o ulubionym zwierzęciu. Chomika wybrało $12$ osób. Ile osób wzięło udział w ankiecie?'
+kind = "liczba"
+answer = '$60$'
+steps = [
+  'Z diagramu: chomik to $20\%$, a z treści: $12$ osób. Czyli $20\%$ to $12$ osób.',
+  'Wszyscy to $100\%$. Sprawdzamy, ile razy $20\%$ mieści się w $100\%$: ${100:20=5}$.',
+  'Mnożymy: $5\cdot12=60$ osób.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 50, label = '50%', legend = 'pies' }, { value = 30, label = '30%', legend = 'kot' }, { value = 20, label = '20%', legend = 'chomik' }]
+
+[exercises.example]
+task = 'Diagram pokazuje wyniki ankiety o ulubionym zwierzęciu. Kota wybrało $9$ osób. Ile osób wzięło udział w ankiecie?'
+steps = [
+  'Z diagramu: kot to $25\%$, a z treści: $9$ osób. Czyli $25\%$ to $9$ osób.',
+  'Wszyscy to $100\%$. Sprawdzamy, ile razy $25\%$ mieści się w $100\%$: ${100:25=4}$.',
+  'Mnożymy: $4\cdot9=36$ osób.',
+]
+answer = '$36$'
+
+[exercises.example.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 60, label = '60%', legend = 'pies' }, { value = 25, label = '25%', legend = 'kot' }, { value = 15, label = '15%', legend = 'chomik' }]
+
+[[exercises]]
+title = 'Z jednego wycinka do drugiego'
+content = 'Diagram pokazuje, z jakich portali korzystają uczniowie. Portal A wybrało $24$ uczniów. Ilu uczniów wybrało portal B?'
+kind = "liczba"
+answer = '$18$'
+steps = [
+  'Portal A to $40\%$, czyli $40\%$ to $24$ uczniów.',
+  'Najpierw liczymy $10\%$. To cztery razy mniej niż $40\%$: $24:4=6$ uczniów.',
+  'Portal B to $30\%$, czyli trzy razy po $10\%$: $3\cdot6=18$ uczniów.',
+]
+trap = false
+
+[exercises.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 40, label = '40%', legend = 'A' }, { value = 30, label = '30%', legend = 'B' }, { value = 20, label = '20%', legend = 'C' }, { value = 10, label = '10%', legend = 'D' }]
+
+[exercises.example]
+task = 'Diagram pokazuje, z jakich portali korzystają uczniowie. Portal A wybrało $10$ uczniów. Ilu uczniów wybrało portal B?'
+steps = [
+  'Portal A to $20\%$, czyli $20\%$ to $10$ uczniów.',
+  'Najpierw liczymy $10\%$. To dwa razy mniej niż $20\%$: $10:2=5$ uczniów.',
+  'Portal B to $30\%$, czyli trzy razy po $10\%$: $3\cdot5=15$ uczniów.',
+]
+answer = '$15$'
+
+[exercises.example.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 20, label = '20%', legend = 'A' }, { value = 30, label = '30%', legend = 'B' }, { value = 40, label = '40%', legend = 'C' }, { value = 10, label = '10%', legend = 'D' }]
+
+[[exercises]]
+title = 'O ile osób więcej'
+content = 'W ankiecie wzięło udział $80$ osób. O ile więcej osób wybrało sok jabłkowy niż pomarańczowy?'
+kind = "liczba"
+answer = '$16$'
+steps = [
+  'Różnica w procentach: ${45\%-25\%=20\%}$.',
+  'Pytają o liczbę osób, więc liczymy $20\%$ z $80$.',
+  '$10\%$ z $80$ to $80:10=8$ osób.',
+  '$20\%$ to dwa razy więcej: $2\cdot8=16$ osób.',
+]
+trap = true
+
+[exercises.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 45, label = '45%', legend = 'jabłkowy' }, { value = 25, label = '25%', legend = 'pomarańczowy' }, { value = 30, label = '30%', legend = 'inny' }]
+
+[exercises.example]
+task = 'W ankiecie wzięło udział $50$ osób. O ile więcej osób wybrało sok jabłkowy niż pomarańczowy?'
+steps = [
+  'Różnica w procentach: ${50\%-30\%=20\%}$.',
+  'Pytają o liczbę osób, więc liczymy $20\%$ z $50$.',
+  '$10\%$ z $50$ to $50:10=5$ osób.',
+  '$20\%$ to dwa razy więcej: $2\cdot5=10$ osób.',
+]
+answer = '$10$'
+
+[exercises.example.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 50, label = '50%', legend = 'jabłkowy' }, { value = 30, label = '30%', legend = 'pomarańczowy' }, { value = 20, label = '20%', legend = 'inny' }]
+
+[[exercises]]
+title = 'Ułamek, „co piąty” i procent'
+content = 'Połowa uczniów dojeżdża do szkoły autobusem, co piąty rowerem, $25\%$ przychodzi pieszo, a pozostali jadą samochodem. Ile procent uczniów jedzie samochodem?'
+kind = "liczba"
+answer = '$5\%$'
+steps = [
+  'Zamieniamy wszystko na procenty. Połowa to ${100\%:2=50\%}$.',
+  'Co piąty to ${100\%:5=20\%}$.',
+  'Dodajemy znane części: ${50\%+20\%+25\%=95\%}$.',
+  'Samochodem jedzie reszta: ${100\%-95\%=5\%}$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Jedna czwarta uczniów dojeżdża do szkoły autobusem, co dziesiąty rowerem, $30\%$ przychodzi pieszo, a pozostali jadą samochodem. Ile procent uczniów jedzie samochodem?'
+steps = [
+  'Zamieniamy wszystko na procenty. Jedna czwarta to ${100\%:4=25\%}$.',
+  'Co dziesiąty to ${100\%:10=10\%}$.',
+  'Dodajemy znane części: ${25\%+10\%+30\%=65\%}$.',
+  'Samochodem jedzie reszta: ${100\%-65\%=35\%}$.',
+]
+answer = '$35\%$'
+
+[exercises.example.figure]
+type = 'diagram-kolowy'
+slices = [{ value = 25, label = '25%', legend = 'autobus' }, { value = 10, label = '10%', legend = 'rower' }, { value = 30, label = '30%', legend = 'pieszo' }, { value = 35, label = '?', legend = 'samochód' }]
