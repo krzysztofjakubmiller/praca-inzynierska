@@ -78,6 +78,9 @@ async function pick(event: Event) {
         Napisz na czacie
       </button>
     </div>
+    <p class="photo-answer__hint">
+      Zdjęcie oceni AI: pokaż samą kartkę, bez twarzy i nazwiska.
+    </p>
     <p v-if="chat" class="photo-answer__hint">
       Na czacie piszesz własnymi słowami, jakie masz obliczenia i wynik. Gdy czegoś zabraknie,
       Konduktor dopyta przed oceną.

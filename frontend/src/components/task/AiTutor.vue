@@ -368,6 +368,7 @@ defineExpose({ open: openChat, sendPhoto, startAnswer })
       <div class="ai-tutor__who">
         <h2 id="ai-tutor-title" class="ai-tutor__title">Konduktor</h2>
         <p class="ai-tutor__about">{{ about }}</p>
+        <p class="ai-tutor__notice">Konduktor to sztuczna inteligencja (AI) i może się mylić.</p>
       </div>
       <button type="button" class="icon-button" aria-label="Zamknij rozmowę" @click="close">
         <AppIcon name="close" />
@@ -629,6 +630,11 @@ defineExpose({ open: openChat, sendPhoto, startAnswer })
 .ai-tutor__title {
   font-size: 1.0625rem;
   font-weight: 700;
+}
+
+.ai-tutor__notice {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
 }
 
 .ai-tutor__about {
