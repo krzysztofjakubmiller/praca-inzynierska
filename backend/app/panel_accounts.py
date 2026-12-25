@@ -273,7 +273,7 @@ def account_data(account_id: int, session: Session = Depends(get_session)):
     ).all()
     weeks = session.scalars(
         select(WeeklyReport)
-        .where(WeeklyReport.account_id == account_id)
+        .where(WeeklyReport.account_id == account_id, WeeklyReport.trial.is_(False))
         .order_by(WeeklyReport.last_day.desc())
     )
     return {

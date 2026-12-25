@@ -85,6 +85,7 @@ function day(moment: string | null) {
           v-if="opened.includes(account.id)"
           :account-id="account.id"
           :load="panelApi.accountData"
+          :send-trial="panelApi.sendWeeklyTrial"
         />
       </details>
     </section>

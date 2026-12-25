@@ -51,7 +51,10 @@ function turnOff() {
       </header>
       <WeekSummary :report="report" />
       <footer id="wylacz" class="weekly__footer">
-        <p v-if="turnedOff" role="status">
+        <p v-if="report.trial">
+          To jest próba. W prawdziwym mailu w tym miejscu jest przycisk do wyłączenia maili.
+        </p>
+        <p v-else-if="turnedOff" role="status">
           Maile są wyłączone. Włączyć je można w ustawieniach konta ucznia.
         </p>
         <button v-else class="button button--quiet" type="button" @click="turnOff">

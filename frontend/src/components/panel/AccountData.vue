@@ -17,6 +17,8 @@ import { weekName } from '@/weekly'
 const props = defineProps<{
   accountId: number
   load: (id: number) => Promise<AccountDetails>
+  /** Tylko w panelu: próbny mail z podsumowaniem tygodnia do zalogowanego administratora. */
+  sendTrial?: (id: number) => Promise<{ email: string }>
 }>()
 
 const FEEDBACK: Record<Feedback, string> = {
@@ -28,6 +30,8 @@ const FEEDBACK: Record<Feedback, string> = {
 
 const data = ref<AccountDetails | null>(null)
 const problem = ref('')
+const trial = ref('')
+const sendingTrial = ref(false)
 
 onMounted(async () => {
   try {
@@ -36,6 +40,18 @@ onMounted(async () => {
     problem.value = (error as Error).message
   }
 })
+
+async function trialMail() {
+  sendingTrial.value = true
+  trial.value = ''
+  try {
+    trial.value = `Wysłano na ${(await props.sendTrial!(props.accountId)).email}.`
+  } catch (error) {
+    trial.value = (error as Error).message
+  } finally {
+    sendingTrial.value = false
+  }
+}
 
 function day(moment: string) {
   return new Date(moment).toLocaleDateString('pl-PL', { dateStyle: 'medium' })
@@ -117,6 +133,20 @@ const groups = computed<{ title: string; rows: [string, string | number][] }[]>(
     </div>
 
     <AiUsage :usage="data" />
+
+    <section v-if="sendTrial" class="data__trial">
+      <h3 class="data__title">Cotygodniowy mail</h3>
+      <p>Próba z ostatnich siedmiu dni tego konta. Uczeń i rodzic nic nie dostaną.</p>
+      <button
+        class="button button--quiet"
+        type="button"
+        :disabled="sendingTrial"
+        @click="trialMail"
+      >
+        {{ sendingTrial ? 'Wysyłam…' : 'Wyślij próbny mail do mnie' }}
+      </button>
+      <p v-if="trial" role="status">{{ trial }}</p>
+    </section>
 
     <details v-if="data.weeks.length">
       <summary class="data__more">Podsumowania tygodni ({{ data.weeks.length }})</summary>
@@ -200,6 +230,12 @@ const groups = computed<{ title: string; rows: [string, string | number][] }[]>(
   font-weight: 650;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+.data__trial {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
 }
 
 .data__more {

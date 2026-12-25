@@ -133,4 +133,24 @@ describe('PanelAccountsView', () => {
     await wrapper.find('select').setValue('ai_cost')
     expect(names()).toEqual(['jan@example.com', 'ola@example.com'])
   })
+
+  it('sends a trial weekly mail about the opened account', async () => {
+    vi.spyOn(panelApi, 'accounts').mockResolvedValue([OLA])
+    vi.spyOn(panelApi, 'aiUsage').mockResolvedValue(USAGE)
+    vi.spyOn(panelApi, 'accountData').mockResolvedValue(DETAILS)
+    const send = vi
+      .spyOn(panelApi, 'sendWeeklyTrial')
+      .mockResolvedValue({ email: 'admin@example.com' })
+    const wrapper = mount(PanelAccountsView, { global: { plugins: [router] } })
+    await flushPromises()
+    await wrapper.find('details').trigger('toggle')
+    await flushPromises()
+
+    const button = wrapper.findAll('button').find((item) => item.text().startsWith('Wyślij próbny'))
+    await button!.trigger('click')
+    await flushPromises()
+
+    expect(send).toHaveBeenCalledExactlyOnceWith(1)
+    expect(wrapper.text()).toContain('Wysłano na admin@example.com.')
+  })
 })

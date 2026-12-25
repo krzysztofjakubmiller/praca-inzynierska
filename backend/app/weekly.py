@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import mail, sheets
+from app.access import require_admin
 from app.accounts import (
     current_account,
     email_problems,
@@ -39,6 +40,7 @@ from app.models import (
 from app.profile import polish_day
 
 router = APIRouter(prefix="/api/weekly")
+panel_router = APIRouter(prefix="/api/panel/weekly", dependencies=[Depends(require_admin)])
 
 CHECK_EVERY = timedelta(minutes=10)
 # Najwcześniejsza godzina wysyłki w wybranym dniu, czasu polskiego.
@@ -272,12 +274,30 @@ def email_html(week: str, numbers: dict, description: dict, link: str) -> str:
 </body></html>"""
 
 
+def mail_report(to: str, report: WeeklyReport, key: str):
+    week = week_name(date.fromisoformat(report.numbers["first_day"]))
+    link = f"{frontend_url()}/tydzien/{key}"
+    subject = f"Tydzień z matematyką: {week}"
+    text = (
+        f"Tydzień z matematyką, {week}\n\n{report.description['summary']}\n\n"
+        f"Cały tydzień: {link}\n\nNie chcę dostawać tych maili: {link}#wylacz\n"
+    )
+    mail.send_email(
+        to,
+        f"Próba: {subject}" if report.trial else subject,
+        text,
+        email_html(week, report.numbers, report.description, link),
+        mail.WEEKLY_SENDER,
+    )
+
+
 def send_report(session: Session, account: Account, last_day: date):
     settings = session.get(WeeklyMail, account.id)
     # Zmiana dnia w środku tygodnia nie daje drugiego maila o tych samych dniach.
     sent_lately = session.scalar(
         select(WeeklyReport.id).where(
             WeeklyReport.account_id == account.id,
+            WeeklyReport.trial.is_(False),
             WeeklyReport.last_day > last_day - timedelta(days=7),
         )
     )
@@ -314,20 +334,8 @@ def send_report(session: Session, account: Account, last_day: date):
     report.description, report.model, report.cost = describe(numbers)
     session.commit()
 
-    week = week_name(date.fromisoformat(numbers["first_day"]))
-    link = f"{frontend_url()}/tydzien/{key}"
-    text = (
-        f"Tydzień z matematyką, {week}\n\n{report.description['summary']}\n\n"
-        f"Cały tydzień: {link}\n\nNie chcę dostawać tych maili: {link}#wylacz\n"
-    )
     try:
-        mail.send_email(
-            (settings and settings.email) or account.email,
-            f"Tydzień z matematyką: {week}",
-            text,
-            email_html(week, numbers, report.description, link),
-            mail.WEEKLY_SENDER,
-        )
+        mail_report((settings and settings.email) or account.email, report, key)
     except OSError:
         # Następna próba za kilka minut. Błędy SMTP to też OSError.
         session.delete(report)
@@ -490,6 +498,47 @@ def read_report(key: str, session: Session = Depends(get_session)):
 
 @router.post("/reports/{key}/off", status_code=204)
 def turn_off(key: str, session: Session = Depends(get_session)):
-    account = session.get(Account, find_report(session, key).account_id)
-    own_settings(session, account).enabled = False
+    report = find_report(session, key)
+    # Administrator klikający w swojej próbie nie może wyłączyć maili uczniowi.
+    if report.trial:
+        return
+    own_settings(session, session.get(Account, report.account_id)).enabled = False
     session.commit()
+
+
+# Próba przed włączeniem maili uczniom: ostatnie siedem dni wybranego konta, zawsze na adres
+# zalogowanego administratora.
+@panel_router.post("/{account_id}/trial")
+def send_trial(
+    account_id: int,
+    admin: Account = Depends(current_account),
+    session: Session = Depends(get_session),
+):
+    if not admin.is_admin:
+        raise HTTPException(status_code=403, detail=["To konto nie ma roli administratora."])
+    student = session.get(Account, account_id)
+    if student is None:
+        raise HTTPException(status_code=404, detail=["Nie ma takiego konta."])
+    last_day = session.scalar(select(polish_day(func.now()))) - timedelta(days=1)
+    numbers = collect(session, student, last_day)
+    description, model, cost = describe(numbers)
+    key = secrets.token_urlsafe(32)
+    report = WeeklyReport(
+        account_id=student.id,
+        last_day=last_day,
+        trial=True,
+        key_hash=token_hash(key),
+        numbers=numbers,
+        description=description,
+        model=model,
+        cost=cost,
+    )
+    try:
+        mail_report(admin.email, report, key)
+    except OSError:
+        raise HTTPException(
+            status_code=502, detail=["Nie udało się wysłać maila. Spróbuj za chwilę."]
+        )
+    session.add(report)
+    session.commit()
+    return {"email": admin.email}

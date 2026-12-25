@@ -6,6 +6,7 @@ import WeekSummary from '../WeekSummary.vue'
 const REPORT: WeekReport = {
   first_day: '2026-12-20',
   last_day: '2026-12-26',
+  trial: false,
   days: [3, 0, 5, 0, 0, 1, 0],
   tasks: 9,
   previous_tasks: 12,

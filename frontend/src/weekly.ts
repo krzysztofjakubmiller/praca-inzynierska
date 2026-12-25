@@ -12,6 +12,8 @@ export interface WeekTopic {
 export interface WeekReport {
   first_day: string
   last_day: string
+  /** Próba wysłana z panelu do administratora. */
+  trial: boolean
   /** Zadania w kolejnych dniach, od first_day. */
   days: number[]
   tasks: number

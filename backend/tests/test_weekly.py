@@ -320,6 +320,78 @@ def test_administrator_sees_all_weeks_and_deleted_account_takes_them(
     assert session.scalars(select(WeeklyReport)).all() == []
 
 
+@pytest.fixture
+def admin(session):
+    account, headers = logged_in(session, "wlasciciel@example.com")
+    account.is_admin = True
+    session.flush()
+    return account, headers | {"Authorization": "Bearer haslo-panelu"}
+
+
+def test_trial_goes_only_to_the_administrator(client, session, student, admin, mails):
+    session.add(WeeklyMail(account_id=student[0].id, email="rodzic@example.com"))
+    solve(session, student[0], make_task(session, number=20), date.today() - timedelta(days=2))
+
+    response = client.post(f"/api/panel/weekly/{student[0].id}/trial", headers=admin[1])
+
+    assert response.json() == {"email": "wlasciciel@example.com"}
+    assert [to for to, _ in mails] == ["wlasciciel@example.com"]
+    report = client.get(f"/api/weekly/reports/{key_from(mails[0][1])}").json()
+    assert (report["trial"], report["tasks"]) == (True, 1)
+
+
+def test_trial_does_not_take_the_place_of_the_real_week(client, session, student, admin, mails):
+    address = f"/api/panel/weekly/{student[0].id}/trial"
+    client.post(address, headers=admin[1])
+    client.post(address, headers=admin[1])
+    trials = session.scalars(select(WeeklyReport)).all()
+    assert len(trials) == 2
+    for trial in trials:
+        trial.last_day = LAST_DAY
+    session.flush()
+    mails.clear()
+
+    weekly.send_due(session, SUNDAY, "wszyscy")
+
+    assert [to for to, _ in mails] == ["uczen@example.com"]
+    data = client.get(f"/api/panel/accounts/{student[0].id}", headers=admin[1]).json()
+    assert len(data["weeks"]) == 1
+
+
+def test_button_in_the_trial_does_not_turn_the_student_off(client, student, admin, mails):
+    client.post(f"/api/panel/weekly/{student[0].id}/trial", headers=admin[1])
+
+    client.post(f"/api/weekly/reports/{key_from(mails[0][1])}/off")
+
+    assert client.get("/api/weekly", headers=student[1]).json()["enabled"] is True
+
+
+def test_only_an_administrator_sends_a_trial(client, session, student, admin, mails):
+    address = f"/api/panel/weekly/{student[0].id}/trial"
+    without_password = {"Cookie": admin[1]["Cookie"]}
+    with_password = student[1] | {"Authorization": "Bearer haslo-panelu"}
+
+    assert client.post(address, headers=without_password).status_code == 401
+    assert client.post(address, headers=with_password).status_code == 403
+    # Bez żadnego administratora panel wpuszcza samym hasłem, ale próby i tak nie wyśle.
+    admin[0].is_admin = False
+    session.flush()
+    assert client.post(address, headers=with_password).status_code == 403
+    assert mails == []
+
+
+def test_failed_trial_leaves_nothing(client, session, student, admin, monkeypatch):
+    def broken(*args):
+        raise smtplib.SMTPServerDisconnected
+
+    monkeypatch.setattr(mail, "send_email", broken)
+
+    response = client.post(f"/api/panel/weekly/{student[0].id}/trial", headers=admin[1])
+
+    assert response.status_code == 502
+    assert session.scalars(select(WeeklyReport)).all() == []
+
+
 def test_week_name_with_two_months():
     assert weekly.week_name(date(2026, 12, 20)) == "20–26 grudnia"
     assert weekly.week_name(date(2026, 12, 28)) == "28 grudnia–3 stycznia"

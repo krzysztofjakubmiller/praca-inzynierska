@@ -320,6 +320,8 @@ export const panelApi = {
   accounts: () => request<AccountSummary[]>('/accounts'),
   aiUsage: () => request<AiUsage>('/accounts/usage'),
   accountData: (id: number) => request<AccountDetails>(`/accounts/${id}`),
+  sendWeeklyTrial: (id: number) =>
+    request<{ email: string }>(`/weekly/${id}/trial`, { method: 'POST' }),
   roles: () => request<AccountRoles[]>('/roles'),
   saveRoles: (roles: AccountRoles) => request<void>('/roles', json('PUT', roles)),
   students: () => request<Student[]>('/students'),

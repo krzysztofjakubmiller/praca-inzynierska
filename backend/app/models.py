@@ -11,6 +11,7 @@ from sqlalchemy import (
     UniqueConstraint,
     false,
     func,
+    text,
     true,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -721,11 +722,21 @@ class WeeklyMail(Base):
 class WeeklyReport(Base):
     __tablename__ = "weekly_report"
     # Dwa serwery działające naraz podczas wdrożenia nie wyślą tego samego tygodnia dwa razy.
-    __table_args__ = (UniqueConstraint("account_id", "last_day"),)
+    __table_args__ = (
+        Index(
+            "weekly_report_one_per_week",
+            "account_id",
+            "last_day",
+            unique=True,
+            postgresql_where=text("NOT trial"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("account.id", ondelete="CASCADE"))
     last_day: Mapped[date]
+    # Próba wysłana z panelu do administratora. Nie liczy się jako wysłany tydzień.
+    trial: Mapped[bool] = mapped_column(server_default=false())
     key_hash: Mapped[str] = mapped_column(unique=True)
     # Liczby z tego tygodnia (collect w weekly.py), zapisane na stałe, żeby stary link nie
     # pokazywał nowszych danych.
@@ -739,4 +750,9 @@ class WeeklyReport(Base):
 
     @property
     def view(self) -> dict:
-        return {"last_day": self.last_day.isoformat(), **self.numbers, **self.description}
+        return {
+            "last_day": self.last_day.isoformat(),
+            "trial": self.trial,
+            **self.numbers,
+            **self.description,
+        }

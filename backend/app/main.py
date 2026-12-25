@@ -52,6 +52,7 @@ app.include_router(survey.router)
 app.include_router(analysis.router)
 app.include_router(theory.router)
 app.include_router(weekly.router)
+app.include_router(weekly.panel_router)
 app.include_router(book_e8.router)
 
 # Na serwerze frontend i API mają różne adresy, więc przeglądarka przyjmie odpowiedzi API tylko
