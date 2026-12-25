@@ -48,7 +48,11 @@ title = "Pole prostokąta"
 content = 'Prostokąt ma boki 7 cm i 8 cm. Oblicz jego pole w cm².'
 kind = "liczba"
 answer = "$56$"
-steps = ["W rzędzie mam 7 kwadratów jednostkowych.", "W 8 rzędach mam $7\\cdot8=56$."]
+steps = [
+  'Pole mówi, ile kwadracików o boku 1 cm mieści się w figurze.',
+  'W jednym rzędzie mieści się 8 kwadracików, a rzędów jest 7.',
+  'Mnożymy: $7\cdot8=56$ cm².',
+]
 trap = false
 
 [exercises.example]
@@ -65,7 +69,11 @@ title = "Pole trójkąta"
 content = 'Trójkąt ma podstawę 12 cm. Wysokość opuszczona na tę podstawę ma 9 cm. Oblicz pole trójkąta w cm².'
 kind = "liczba"
 answer = "$54$"
-steps = ["Mnożę $12\\cdot9=108$.", "Połowa to 54."]
+steps = [
+  'Prostokąt o bokach 12 cm i 9 cm ma pole $12\cdot9=108$ cm².',
+  'Trójkąt o takiej podstawie i wysokości to dokładnie połowa tego prostokąta.',
+  'Dzielimy przez 2: $108:2=54$ cm².',
+]
 trap = false
 
 [exercises.example]
@@ -82,7 +90,11 @@ title = "Wysokość z pola równoległoboku"
 content = 'Równoległobok ma pole 63 cm², a jeden z jego boków ma 7 cm. Ile cm ma wysokość opuszczona na ten bok?'
 kind = "liczba"
 answer = "$9$"
-steps = ["Zapisuję $7h=63$.", "Dzielę przez 7 i mam 9."]
+steps = [
+  'Pole równoległoboku to bok razy wysokość opuszczona na ten bok.',
+  'Wysokość oznaczamy $h$ i wstawiamy to, co znamy: $7\cdot h=63$.',
+  'Dzielimy przez 7: $h=63:7=9$ cm.',
+]
 trap = false
 
 [exercises.example]
@@ -99,7 +111,11 @@ title = "Pole rombu"
 content = 'Romb ma przekątne 10 cm i 16 cm. Oblicz jego pole w cm².'
 kind = "liczba"
 answer = "$80$"
-steps = ["Mnożę $10\\cdot16=160$.", "Dzielę przez 2 i mam 80."]
+steps = [
+  'Gdy znamy przekątne rombu, pole to ich iloczyn podzielony przez 2.',
+  'Mnożymy przekątne: $10\cdot16=160$.',
+  'Dzielimy przez 2: $160:2=80$ cm².',
+]
 trap = false
 
 [exercises.example]
@@ -116,7 +132,12 @@ title = "Która wysokość do którego boku"
 content = 'Jeden bok trójkąta ma 10 cm, a wysokość opuszczona na ten bok ma 4 cm. Drugi bok ma 5 cm. Oblicz pole trójkąta w cm².'
 kind = "liczba"
 answer = "$20$"
-steps = ["Dobieram do 4 bok 10.", "$4\\cdot10:2=20$."]
+steps = [
+  'Pole trójkąta to bok razy wysokość opuszczona na ten sam bok, podzielone przez 2.',
+  'Wysokość 4 cm jest opuszczona na bok 10 cm, więc te dwie liczby bierzemy razem.',
+  'Bok 5 cm nie jest potrzebny, bo nie znamy wysokości opuszczonej na niego.',
+  'Liczymy: $10\cdot4=40$, a $40:2=20$ cm².',
+]
 trap = true
 
 [exercises.example]

@@ -43,7 +43,12 @@ title = "Mnożenie potęg"
 content = "Oblicz $3^2\\cdot3^2$."
 kind = "liczba"
 answer = "$81$"
-steps = ["Dodaję wykładniki.", "$3^4=81$."]
+steps = [
+  'Potęgi mają tę samą podstawę, czyli dużą liczbę na dole: 3.',
+  'Rozpisujemy: $3^2\cdot3^2=(3\cdot3)\cdot(3\cdot3)$. To cztery trójki pomnożone przez siebie.',
+  'Dlatego wykładniki dodajemy: $3^{2+2}=3^4$.',
+  'Liczymy: $3\cdot3\cdot3\cdot3=81$.',
+]
 trap = false
 
 [exercises.example]
@@ -61,7 +66,12 @@ title = "Dzielenie potęg"
 content = "Oblicz $5^5:5^3$."
 kind = "liczba"
 answer = "$25$"
-steps = ["Odejmuję $5-3=2$.", "$5^2=25$."]
+steps = [
+  'Potęgi mają tę samą podstawę 5.',
+  'Pięć piątek dzielimy przez trzy piątki. Trzy się skracają i zostają dwie.',
+  'Dlatego wykładniki odejmujemy: $5^{5-3}=5^2$.',
+  'Liczymy: $5\cdot5=25$.',
+]
 trap = false
 
 [exercises.example]
@@ -79,7 +89,12 @@ title = "Potęga potęgi"
 content = "Oblicz $(2^2)^3$."
 kind = "liczba"
 answer = "$64$"
-steps = ["Mnożę wykładniki.", "$2^6=64$."]
+steps = [
+  'Potęga na zewnątrz mówi, ile razy mnożymy to, co w nawiasie: $(2^2)^3=2^2\cdot2^2\cdot2^2$.',
+  'Podstawa jest ta sama, więc dodajemy wykładniki: $2^{2+2+2}=2^6$.',
+  'Szybciej: potęga potęgi to mnożenie wykładników, $2\cdot3=6$.',
+  'Liczymy: $2\cdot2\cdot2\cdot2\cdot2\cdot2=64$.',
+]
 trap = false
 
 [exercises.example]
@@ -97,7 +112,11 @@ title = "Potęga z wykładnikiem 0"
 content = "Oblicz $7^0+7^1$."
 kind = "liczba"
 answer = "$8$"
-steps = ["Pierwsza potęga daje 1.", "$1+7=8$."]
+steps = [
+  'Każda liczba różna od zera podniesiona do potęgi 0 daje 1, więc $7^0=1$.',
+  'Liczba do potęgi 1 to ona sama, więc $7^1=7$.',
+  'Dodajemy: $1+7=8$.',
+]
 trap = false
 
 [exercises.example]
@@ -114,7 +133,11 @@ title = "Dodawanie potęg"
 content = "Oblicz $2^3+2^3$."
 kind = "liczba"
 answer = "$16$"
-steps = ["Mam dwa razy tę samą ósemkę.", "$2\\cdot8=16$."]
+steps = [
+  'Między potęgami jest plus, a nie razy. Wykładników nie wolno dodawać.',
+  'Liczymy każdą potęgę osobno: $2^3=2\cdot2\cdot2=8$.',
+  'Dodajemy wyniki: $8+8=16$.',
+]
 trap = true
 
 [exercises.example]

@@ -46,7 +46,11 @@ title = "Największa liczba mniejsza od podanej"
 content = 'Podaj największą liczbę całkowitą, która jest mniejsza od 7.'
 kind = "liczba"
 answer = "$6$"
-steps = ["Siódemka ma pustą kropkę.", "Cofam się do 6."]
+steps = [
+  'Szukana liczba ma być mniejsza od 7, więc na osi leży na lewo od 7.',
+  'Samo 7 odpada, bo 7 nie jest mniejsze od 7.',
+  'Pierwsza liczba całkowita na lewo od 7 to 6.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +67,10 @@ title = "Najmniejsza liczba w nierówności"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x\ge-3$.'
 kind = "liczba"
 answer = "$-3$"
-steps = ["Idę w prawo od pełnej kropki.", "Sam koniec pasuje, czyli $-3$."]
+steps = [
+  'Znak $\ge$ znaczy „większe lub równe”. Liczba może być równa $-3$ albo leżeć na prawo od niej.',
+  'Liczby na lewo, np. $-4$, są mniejsze i już nie pasują. Najmniejsza jest $-3$.',
+]
 trap = false
 
 [exercises.example]
@@ -80,7 +87,11 @@ title = "Ile liczb od jednej do drugiej"
 content = 'Ile jest liczb całkowitych od 2 do 8? Liczby 2 i 8 też licz.'
 kind = "liczba"
 answer = "$7$"
-steps = ["Mam 6 przerw.", "Dodaję 1 i mam 7 punktów."]
+steps = [
+  'Wypisujemy wszystkie: 2, 3, 4, 5, 6, 7, 8. Jest ich 7.',
+  'Szybciej: od 2 do 8 jest $8-2=6$ kroków.',
+  'Liczb jest o jedną więcej niż kroków, bo liczymy też tę, od której zaczynamy: $6+1=7$.',
+]
 trap = false
 
 [exercises.example]
@@ -97,7 +108,12 @@ title = "Najmniejsza liczba całkowita i ułamek"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $x>-1{,}4$.'
 kind = "liczba"
 answer = "$-1$"
-steps = ["Liczba $-2$ jest za mała.", "Kolejna to $-1$."]
+steps = [
+  'Liczba $-1{,}4$ leży na osi między $-2$ a $-1$.',
+  'Szukamy liczb większych, czyli na prawo od $-1{,}4$.',
+  '$-2$ leży na lewo, więc nie pasuje.',
+  'Pierwsza liczba całkowita na prawo to $-1$.',
+]
 trap = false
 
 [exercises.example]
@@ -115,7 +131,12 @@ title = "Liczby parzyste w nierówności"
 content = 'Ile parzystych liczb całkowitych spełnia nierówność $-4<x<4$?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Skreślam oba końce.", "Zostają $-2,0,2$, czyli trzy."]
+steps = [
+  'Znak $<$ znaczy, że końce nie pasują: ani $-4$, ani $4$.',
+  'Liczby parzyste dzielą się przez 2. Zero też jest parzyste.',
+  'Między $-4$ a $4$ parzyste są: $-2$, $0$, $2$.',
+  'Liczymy je: są 3.',
+]
 trap = true
 
 [exercises.example]

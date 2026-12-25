@@ -80,8 +80,11 @@ content = 'W trójkącie prostokątnym przyprostokątne mają $7$ cm i $24$ cm. 
 kind = "liczba"
 answer = '$25$'
 steps = [
-  '$c^2=7^2+24^2=49+576=625$',
-  '$c=25$',
+  'Przyprostokątne to boki przy kącie prostym. Przeciwprostokątna jest naprzeciw niego i jest najdłuższa.',
+  'Twierdzenie Pitagorasa: $a^2+b^2=c^2$, gdzie $c$ to przeciwprostokątna.',
+  'Wstawiamy: $c^2=7^2+24^2$.',
+  'Liczymy: $c^2=49+576=625$.',
+  'Szukamy liczby, która razy siebie daje $625$: $25\cdot25=625$, więc $c=25$.',
 ]
 
 [exercises.example]
@@ -101,8 +104,11 @@ content = 'W trójkącie prostokątnym przeciwprostokątna ma $26$ cm, a jedna z
 kind = "liczba"
 answer = '$24$'
 steps = [
-  '$b^2=26^2-10^2=676-100=576$',
-  '$b=24$',
+  'Twierdzenie Pitagorasa: $a^2+b^2=c^2$. Znamy $c=26$ i $a=10$.',
+  'Wstawiamy: $10^2+b^2=26^2$.',
+  'Liczymy kwadraty: $100+b^2=676$.',
+  'Przenosimy $100$ na prawo i zmieniamy znak: $b^2=676-100=576$.',
+  '$24\cdot24=576$, więc $b=24$.',
 ]
 
 [exercises.example]
@@ -122,8 +128,11 @@ content = 'Kwadrat ma bok $8$ cm. Ile cm ma jego przekątna? Zapisz wynik z pier
 kind = "liczba"
 answer = '$8\sqrt2$'
 steps = [
-  '$d^2=8^2+8^2=128$',
-  '$d=\sqrt{64\cdot2}=8\sqrt2$',
+  'Przekątna dzieli kwadrat na dwa trójkąty prostokątne. Przyprostokątne to boki kwadratu, po $8$ cm.',
+  'Twierdzenie Pitagorasa: $d^2=8^2+8^2$.',
+  'Liczymy: $d^2=64+64=128$, więc $d=\sqrt{128}$.',
+  'Szukamy w $128$ liczby, którą da się wyjąć spod pierwiastka: $128=64\cdot2$, a $\sqrt{64}=8$.',
+  'Zostaje $d=8\sqrt2$.',
 ]
 
 [exercises.example]
@@ -143,8 +152,11 @@ content = 'Oblicz długość odcinka, który łączy punkty $(-1, 2)$ i $(8, 14)
 kind = "liczba"
 answer = '$15$'
 steps = [
-  'Różnice współrzędnych: $8-(-1)=9$ i $14-2=12$.',
-  '$\sqrt{81+144}=\sqrt{225}=15$',
+  'Rysujemy trójkąt prostokątny: jeden bok idzie poziomo, drugi pionowo, a nasz odcinek jest najdłuższym bokiem.',
+  'Bok poziomy to różnica pierwszych współrzędnych: $8-(-1)=8+1=9$.',
+  'Bok pionowy to różnica drugich współrzędnych: $14-2=12$.',
+  'Twierdzenie Pitagorasa: $9^2+12^2=81+144=225$.',
+  '$15\cdot15=225$, więc odcinek ma długość $15$.',
 ]
 
 [exercises.example]
@@ -165,8 +177,12 @@ kind = "liczba"
 answer = '$24$'
 trap = true
 steps = [
-  'Wysokość dzieli podstawę na pół: $14:2=7$.',
-  '$h^2=25^2-7^2=625-49=576$, więc $h=24$.',
+  'W trójkącie równoramiennym ta wysokość dzieli podstawę na dwie równe części: $14:2=7$.',
+  'Powstaje trójkąt prostokątny. Przyprostokątne to $7$ i wysokość $h$, a przeciwprostokątna to ramię $25$.',
+  'Twierdzenie Pitagorasa: $7^2+h^2=25^2$.',
+  'Liczymy kwadraty: $49+h^2=625$.',
+  'Przenosimy $49$ na prawo i zmieniamy znak: $h^2=625-49=576$.',
+  '$24\cdot24=576$, więc $h=24$.',
 ]
 
 [exercises.example]

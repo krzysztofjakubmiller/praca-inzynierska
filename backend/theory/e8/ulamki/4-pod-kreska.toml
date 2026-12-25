@@ -46,7 +46,12 @@ title = "Mnożenie przez jedną cyfrę"
 content = "Oblicz $127\\cdot4$."
 kind = "liczba"
 answer = "$508$"
-steps = ["$7\\cdot4=28$, zapisuję 8 i przenoszę 2. $2\\cdot4+2=10$, piszę 0 i przenoszę 1.", "$1\\cdot4+1=5$. Odczytuję 508."]
+steps = [
+  'Mnożymy od końca. Jedności: $7\cdot4=28$. Piszemy 8, a 2 przenosimy dalej.',
+  'Dziesiątki: $2\cdot4=8$ i dodajemy przeniesione 2: $8+2=10$. Piszemy 0, a 1 przenosimy.',
+  'Setki: $1\cdot4=4$ i dodajemy przeniesione 1: $4+1=5$. Piszemy 5.',
+  'Czytamy wynik: 508.',
+]
 trap = false
 
 [exercises.example]
@@ -64,7 +69,12 @@ title = "Mnożenie przez liczbę dwucyfrową"
 content = "Oblicz $125\\cdot32$."
 kind = "liczba"
 answer = "$4000$"
-steps = ["Wiersze mają 250 i 3750.", "Suma wynosi 4000."]
+steps = [
+  'Mnożymy najpierw przez 2, potem przez 30 i wyniki dodajemy.',
+  'Pierwszy wiersz: $125\cdot2=250$.',
+  'Drugi wiersz: $125\cdot3=375$. Trójka to dziesiątki, więc dopisujemy zero: 3750.',
+  'Dodajemy: $250+3750=4000$.',
+]
 trap = false
 
 [exercises.example]
@@ -82,7 +92,13 @@ title = "Dzielenie bez reszty"
 content = "Oblicz $945:15$."
 kind = "liczba"
 answer = "$63$"
-steps = ["W 94 mieści się sześć piętnastek. Zostaje 4.", "Spisuję 5 i dzielę 45 przez 15. Mam 63."]
+steps = [
+  '15 nie mieści się w 9, więc bierzemy dwie cyfry: 94.',
+  '15 mieści się w 94 sześć razy, bo $6\cdot15=90$, a $7\cdot15=105$ to już za dużo. Zostaje $94-90=4$.',
+  'Spisujemy ostatnią cyfrę, 5. Mamy 45.',
+  '$45:15=3$, bo $3\cdot15=45$. Nic nie zostaje.',
+  'Czytamy wynik: 63.',
+]
 trap = false
 
 [exercises.example]
@@ -101,7 +117,12 @@ title = "Dzielenie z resztą"
 content = 'Podziel 743 przez 6. Jaka zostaje reszta?'
 kind = "liczba"
 answer = "$5$"
-steps = ["Po 7 mam resztę 1, po 14 resztę 2.", "Z 23 odejmuję 18. Zostaje 5."]
+steps = [
+  'Pierwsza cyfra to 7. 6 mieści się w niej jeden raz i zostaje $7-6=1$.',
+  'Spisujemy kolejną cyfrę, 4. Mamy 14. 6 mieści się w 14 dwa razy, bo $2\cdot6=12$. Zostaje $14-12=2$.',
+  'Spisujemy ostatnią cyfrę, 3. Mamy 23. 6 mieści się w 23 trzy razy, bo $3\cdot6=18$. Zostaje $23-18=5$.',
+  'Nie ma już cyfr do spisania, więc reszta to 5.',
+]
 trap = false
 
 [exercises.example]
@@ -120,7 +141,13 @@ title = "Zero w wyniku dzielenia"
 content = "Oblicz $6021:3$."
 kind = "liczba"
 answer = "$2007$"
-steps = ["Z 6 mam 2. Z 0 i potem z 2 wpisuję po jednym zerze.", "Z 21 mam 7. Wynik to 2007."]
+steps = [
+  'Pierwsza cyfra: $6:3=2$. Piszemy 2.',
+  'Druga cyfra: $0:3=0$. Piszemy 0.',
+  'Trzecia cyfra: 3 nie mieści się w 2. Piszemy 0 i zostaje 2.',
+  'Spisujemy ostatnią cyfrę, 1. Mamy 21. $21:3=7$. Piszemy 7.',
+  'Czytamy wynik: 2007.',
+]
 trap = true
 
 [exercises.example]

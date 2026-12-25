@@ -62,7 +62,11 @@ title = "Suma pierwiastków"
 content = "Oblicz $\\sqrt{49}+\\sqrt{16}$."
 kind = "liczba"
 answer = "$11$"
-steps = ["Rozpoznaję kwadraty 7 i 4.", "Dodaję $7+4=11$."]
+steps = [
+  '$\sqrt{49}$ to liczba, która razy siebie daje 49. $7\cdot7=49$, więc $\sqrt{49}=7$.',
+  '$\sqrt{16}=4$, bo $4\cdot4=16$.',
+  'Dodajemy: $7+4=11$.',
+]
 trap = false
 
 [exercises.example]
@@ -79,7 +83,12 @@ title = "Liczba przed pierwiastkiem"
 content = 'Zapisz $\sqrt{50}$ w postaci $a\sqrt2$. Ile wynosi $a$?'
 kind = "liczba"
 answer = "$5$"
-steps = ["Zapisuję $50=25\\cdot2$.", "Wyjmuję $\\sqrt{25}=5$."]
+steps = [
+  'Pod pierwiastkiem ma zostać 2, więc dzielimy: $50:2=25$. Zapisujemy $50=25\cdot2$.',
+  'Pierwiastek z mnożenia rozdzielamy na dwa: $\sqrt{50}=\sqrt{25}\cdot\sqrt2$.',
+  '$\sqrt{25}=5$, bo $5\cdot5=25$.',
+  'Wychodzi $5\sqrt2$, więc $a=5$.',
+]
 trap = false
 
 [exercises.example]
@@ -97,7 +106,11 @@ title = "Mnożenie pierwiastków"
 content = "Oblicz $\\sqrt{18}\\cdot\\sqrt8$."
 kind = "liczba"
 answer = "$12$"
-steps = ["Mnożę pod jednym znakiem.", "$\\sqrt{144}=12$."]
+steps = [
+  'Osobno nie wychodzą liczby całkowite. Mnożenie pierwiastków możemy zapisać pod jednym pierwiastkiem: $\sqrt{18\cdot8}$.',
+  'Mnożymy: $18\cdot8=144$. Mamy $\sqrt{144}$.',
+  '$12\cdot12=144$, więc $\sqrt{144}=12$.',
+]
 trap = false
 
 [exercises.example]
@@ -114,7 +127,11 @@ title = "Pierwiastek trzeciego stopnia"
 content = "Oblicz $\\sqrt[3]{216}$."
 kind = "liczba"
 answer = "$6$"
-steps = ["Rozkładam $216=8\\cdot27$.", "Wyjmuję $2\\cdot3=6$."]
+steps = [
+  'Mała trójka znaczy pierwiastek trzeciego stopnia. Szukamy liczby, która pomnożona przez siebie trzy razy da 216.',
+  'Próbujemy: $5\cdot5\cdot5=125$, za mało.',
+  '$6\cdot6\cdot6=216$, pasuje. Wynik to 6.',
+]
 trap = false
 
 [exercises.example]
@@ -131,7 +148,11 @@ title = "Suma pod pierwiastkiem"
 content = "Oblicz $\\sqrt{36+64}$."
 kind = "liczba"
 answer = "$10$"
-steps = ["Najpierw dodaję pod kreską. Mam 100.", "Szukam liczby, która do kwadratu daje 100. To 10."]
+steps = [
+  'Pod pierwiastkiem jest dodawanie. Najpierw je liczymy: $36+64=100$.',
+  'Nie wolno liczyć osobno $\sqrt{36}+\sqrt{64}=6+8=14$. To zły wynik.',
+  'Szukamy liczby, która razy siebie daje 100: $10\cdot10=100$, więc wynik to 10.',
+]
 trap = true
 
 [exercises.example]

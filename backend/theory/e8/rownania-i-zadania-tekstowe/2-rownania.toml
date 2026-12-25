@@ -52,8 +52,10 @@ content = 'Rozwiąż równanie $4(x-1)=2x+8$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$6$'
 steps = [
-  '$4x-4=2x+8$',
-  '$2x=12$, więc $x=6$.',
+  'Mnożymy przez $4$ każdy wyraz w nawiasie: $4\cdot x=4x$ i $4\cdot1=4$. Mamy $4x-4=2x+8$.',
+  'Przenosimy $2x$ na lewo, a $4$ na prawo. Zmieniamy im znaki: $4x-2x=8+4$.',
+  'Liczymy obie strony: $2x=12$.',
+  'Dzielimy przez $2$: $x=6$.',
 ]
 trap = false
 
@@ -73,8 +75,11 @@ content = 'Rozwiąż równanie $\frac{x}{2}-1=\frac{x}{3}$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$6$'
 steps = [
-  'Mnożymy obie strony przez $6$: $3x-6=2x$.',
-  '$x=6$',
+  'Pozbywamy się ułamków. Szukamy liczby, która dzieli się przez $2$ i przez $3$. To $6$.',
+  'Mnożymy przez $6$ każdy wyraz: $6\cdot\frac{x}{2}=3x$, $6\cdot1=6$, $6\cdot\frac{x}{3}=2x$.',
+  'Zapisujemy: $3x-6=2x$.',
+  'Przenosimy $2x$ na lewo, a $6$ na prawo i zmieniamy im znaki: $3x-2x=6$.',
+  'Liczymy: $x=6$.',
 ]
 trap = false
 
@@ -95,8 +100,11 @@ content = 'Rozwiąż równanie $\frac{x+1}{3}=\frac{x-2}{2}$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$8$'
 steps = [
-  'Mnożymy obie strony przez $6$: $2(x+1)=3(x-2)$.',
-  '$2x+2=3x-6$, więc $x=8$.',
+  'Pozbywamy się ułamków. Przez $3$ i przez $2$ dzieli się $6$, więc mnożymy obie strony przez $6$.',
+  'Lewa strona: $6:3=2$, więc zostaje $2(x+1)$. Prawa: $6:2=3$, więc zostaje $3(x-2)$.',
+  'Mamy $2(x+1)=3(x-2)$. Mnożymy nawiasy: $2x+2=3x-6$.',
+  'Przenosimy $2x$ na prawo, a $6$ na lewo i zmieniamy im znaki: $2+6=3x-2x$.',
+  'Liczymy: $8=x$.',
 ]
 trap = false
 
@@ -117,8 +125,11 @@ content = 'Rozwiąż równanie $(x+1)(x+2)=x^2+14$. Ile wynosi $x$?'
 kind = "liczba"
 answer = '$4$'
 steps = [
-  '$x^2+3x+2=x^2+14$',
-  '$3x=12$, więc $x=4$.',
+  'Mnożymy każdy wyraz z pierwszego nawiasu przez każdy z drugiego: $x\cdot x+x\cdot2+1\cdot x+1\cdot2$.',
+  'Liczymy: $x^2+2x+x+2=x^2+3x+2$.',
+  'Mamy $x^2+3x+2=x^2+14$. Po obu stronach jest $x^2$, więc odejmujemy je: $3x+2=14$.',
+  'Odejmujemy $2$: $3x=12$.',
+  'Dzielimy przez $3$: $x=4$.',
 ]
 trap = false
 
@@ -139,8 +150,10 @@ content = 'Jaką liczbę trzeba wstawić za $a$, żeby do równania $3x+a=3(x+5)
 kind = "liczba"
 answer = '$15$'
 steps = [
-  '$3x+a=3x+15$',
-  'Obie strony muszą być takie same, więc $a=15$. Dla innej liczby $a$ równanie jest sprzeczne.',
+  'Mnożymy nawias po prawej: $3\cdot x+3\cdot5=3x+15$.',
+  'Mamy $3x+a=3x+15$.',
+  'Po obu stronach jest $3x$. Równanie jest prawdziwe dla każdego $x$, gdy reszta też jest taka sama.',
+  'Dlatego $a=15$.',
 ]
 trap = true
 

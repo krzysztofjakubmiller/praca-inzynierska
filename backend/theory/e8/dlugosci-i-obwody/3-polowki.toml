@@ -45,7 +45,11 @@ title = "Bok naprzeciw kąta 30°"
 content = 'Trójkąt ma kąty 30°, 60° i 90°. Najdłuższy bok ma 18 cm. Ile cm ma bok naprzeciw kąta 30°?'
 kind = "liczba"
 answer = "$9$"
-steps = ["Biorę połowę najdłuższego boku.", "$18:2=9$."]
+steps = [
+  'Ten trójkąt to połowa trójkąta równobocznego.',
+  'Najdłuższy bok to cały bok trójkąta równobocznego, a bok naprzeciw 30° to jego połowa.',
+  'Liczymy połowę: $18:2=9$ cm.',
+]
 trap = false
 
 [exercises.example]
@@ -62,7 +66,11 @@ title = "Bok kwadratu z przekątnej"
 content = 'Kwadrat ma przekątną $7\sqrt2$ cm. Ile cm ma bok tego kwadratu?'
 kind = "liczba"
 answer = "$7$"
-steps = ["$a\\sqrt2=7\\sqrt2$.", "Dzielę przez $\\sqrt2$, mam 7."]
+steps = [
+  'Kwadrat o boku $a$ ma przekątną $a\sqrt2$.',
+  'Nasza przekątna to $7\sqrt2$, więc $a\sqrt2=7\sqrt2$.',
+  'Po obu stronach stoi $\sqrt2$, więc $a=7$.',
+]
 trap = false
 
 [exercises.example]
@@ -79,7 +87,12 @@ title = "Wysokość trójkąta równobocznego"
 content = 'Trójkąt równoboczny ma bok 8 cm. Oblicz jego wysokość i podnieś ją do kwadratu. Jaka liczba wychodzi?'
 kind = "liczba"
 answer = "$48$"
-steps = ["Wysokość to $4\\sqrt3$ cm.", "$16\\cdot3=48$."]
+steps = [
+  'Wysokość trójkąta równobocznego o boku $a$ to $\frac{a\sqrt3}{2}$.',
+  'Wstawiamy $a=8$: $\frac{8\sqrt3}{2}=4\sqrt3$ cm.',
+  'Podnosimy do kwadratu osobno liczbę i osobno pierwiastek: $4^2=16$, a $(\sqrt3)^2=3$.',
+  'Mnożymy: $16\cdot3=48$.',
+]
 trap = false
 
 [exercises.example]
@@ -97,7 +110,13 @@ title = "Pole kwadratu z przekątnej"
 content = 'Kwadrat ma przekątną 10 cm. Oblicz pole tego kwadratu w cm².'
 kind = "liczba"
 answer = "$50$"
-steps = ["$2a^2=100$.", "$a^2=50$."]
+steps = [
+  'Przekątna dzieli kwadrat na dwa trójkąty prostokątne o bokach $a$ i $a$.',
+  'Twierdzenie Pitagorasa: $a^2+a^2=10^2$.',
+  'Dodajemy po lewej i liczymy po prawej: $2a^2=100$.',
+  'Dzielimy przez 2: $a^2=50$.',
+  'Pole kwadratu to właśnie $a\cdot a=a^2$, więc wynosi 50 cm². Boku nie trzeba liczyć.',
+]
 trap = false
 
 [exercises.example]
@@ -116,7 +135,11 @@ title = "Najdłuższy bok z boku naprzeciw 60°"
 content = 'Trójkąt ma kąty 30°, 60° i 90°. Bok naprzeciw kąta 60° ma $6\sqrt3$ cm. Ile cm ma najdłuższy bok?'
 kind = "liczba"
 answer = "$12$"
-steps = ["Krótsza przyprostokątna ma 6 cm.", "Podwajam 6 i mam 12."]
+steps = [
+  'W takim trójkącie bok naprzeciw 30° to $a$, naprzeciw 60° to $a\sqrt3$, a najdłuższy to $2a$.',
+  'Znamy bok naprzeciw 60°, więc $a\sqrt3=6\sqrt3$. Stąd $a=6$.',
+  'Najdłuższy bok to $2a=2\cdot6=12$ cm.',
+]
 trap = true
 
 [exercises.example]

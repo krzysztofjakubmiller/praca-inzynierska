@@ -47,7 +47,12 @@ title = "Wartość wyrażenia"
 content = 'Oblicz $4x+7$, jeśli $x=3$.'
 kind = "liczba"
 answer = "$19$"
-steps = ["Podstawiam $4\\cdot3+7$.", "Dodaję $12+7=19$."]
+steps = [
+  '$4x$ znaczy $4$ razy $x$. Znaku mnożenia przed literą się nie pisze.',
+  'W miejsce $x$ wstawiamy 3: $4\cdot3+7$.',
+  'Najpierw mnożenie: $4\cdot3=12$.',
+  'Potem dodawanie: $12+7=19$.',
+]
 trap = false
 
 [exercises.example]
@@ -65,7 +70,12 @@ title = "Wyrazy podobne"
 content = 'Uprość wyrażenie $7a+2-3a$. Jaka liczba stoi teraz przy $a$?'
 kind = "liczba"
 answer = "$4$"
-steps = ["Zbieram tylko wyrazy z $a$.", "$7-3=4$."]
+steps = [
+  'Dodawać i odejmować można tylko to samo: $a$ z $a$, a liczby z liczbami.',
+  'Wyrazy z $a$ to $7a$ i $-3a$. Od 7 sztuk $a$ zabieramy 3 sztuki: $7a-3a=4a$.',
+  'Dwójka nie ma $a$, więc zostaje bez zmian. Mamy $4a+2$.',
+  'Przy $a$ stoi 4.',
+]
 trap = false
 
 [exercises.example]
@@ -83,7 +93,11 @@ title = "Wyrażenie z dwiema literami"
 content = 'Oblicz $2a+b$, jeśli $a=5$ i $b=8$.'
 kind = "liczba"
 answer = "$18$"
-steps = ["Podwajam 5.", "$10+8=18$."]
+steps = [
+  '$2a$ znaczy $2$ razy $a$. Wstawiamy $a=5$: $2\cdot5=10$.',
+  'Samo $b$ zamieniamy na 8.',
+  'Dodajemy: $10+8=18$.',
+]
 trap = false
 
 [exercises.example]
@@ -100,7 +114,12 @@ title = "Trzy kolejne liczby"
 content = 'Mam trzy kolejne liczby: $n$, $n+1$ i $n+2$. Oblicz ich sumę, jeśli $n=9$.'
 kind = "liczba"
 answer = "$30$"
-steps = ["Zapisuję $n+(n+1)+(n+2)$.", "$3n+3=27+3=30$."]
+steps = [
+  'Wstawiamy $n=9$. Pierwsza liczba to 9.',
+  'Druga to $n+1$, czyli $9+1=10$.',
+  'Trzecia to $n+2$, czyli $9+2=11$.',
+  'Dodajemy: $9+10+11=30$.',
+]
 trap = false
 
 [exercises.example]
@@ -118,7 +137,11 @@ title = "Z opisu na działanie"
 content = 'Pomnóż liczbę 8 przez 3, a potem odejmij 5. Ile wychodzi?'
 kind = "liczba"
 answer = "$19$"
-steps = ["Najpierw potrajam samo 8.", "$24-5=19$."]
+steps = [
+  'Najpierw mnożymy: $8\cdot3=24$.',
+  'Od tego wyniku odejmujemy 5: $24-5=19$.',
+  'Jednym zapisem to $8\cdot3-5=19$.',
+]
 trap = true
 
 [exercises.example]

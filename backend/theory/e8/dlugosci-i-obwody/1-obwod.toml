@@ -46,7 +46,11 @@ title = "Obwód kwadratu"
 content = 'Kwadrat ma bok 12 cm. Oblicz jego obwód w cm.'
 kind = "liczba"
 answer = "$48$"
-steps = ["Mam cztery równe boki.", "$4\\cdot12=48$."]
+steps = [
+  'Obwód to długość całego brzegu, czyli suma wszystkich boków.',
+  'Kwadrat ma 4 równe boki: $12+12+12+12$.',
+  'Szybciej: $4\cdot12=48$ cm.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +67,12 @@ title = "Obwód w różnych jednostkach"
 content = 'Prostokąt ma boki 3 dm i 7 cm. Oblicz jego obwód w cm.'
 kind = "liczba"
 answer = "$74$"
-steps = ["Zamieniam 3 dm na 30 cm.", "$2(30+7)=74$."]
+steps = [
+  'Boki są w różnych jednostkach. Najpierw zamieniamy decymetry na centymetry.',
+  '1 dm to 10 cm, więc 3 dm to 30 cm.',
+  'Prostokąt ma dwa boki po 30 cm i dwa po 7 cm. Dodajemy jeden dłuższy i jeden krótszy: $30+7=37$.',
+  'Takie pary są dwie: $2\cdot37=74$ cm.',
+]
 trap = false
 
 [exercises.example]
@@ -81,7 +90,12 @@ title = "Przekątna prostokąta"
 content = 'Prostokąt ma boki 5 cm i 12 cm. Ile cm ma jego przekątna?'
 kind = "liczba"
 answer = "$13$"
-steps = ["Rysuję trójkąt stanowiący połowę prostokąta.", "$\\sqrt{25+144}=13$."]
+steps = [
+  'Przekątna dzieli prostokąt na dwa trójkąty prostokątne.',
+  'W takim trójkącie boki 5 i 12 stoją przy kącie prostym, a przekątna jest najdłuższym bokiem.',
+  'Twierdzenie Pitagorasa: dodajemy kwadraty krótszych boków, $5^2+12^2=25+144=169$.',
+  'To jest kwadrat przekątnej. Szukamy liczby, która razy siebie daje 169: $13\cdot13=169$, więc przekątna ma 13 cm.',
+]
 trap = false
 
 [exercises.example]
@@ -99,7 +113,12 @@ title = "Krótszy bok trójkąta prostokątnego"
 content = 'W trójkącie prostokątnym najdłuższy bok ma 10 cm, a jeden z krótszych boków 6 cm. Ile cm ma trzeci bok?'
 kind = "liczba"
 answer = "$8$"
-steps = ["Odejmuję kwadraty $100-36=64$.", "$\\sqrt{64}=8$."]
+steps = [
+  'Twierdzenie Pitagorasa: kwadraty krótszych boków dodane do siebie dają kwadrat najdłuższego.',
+  'Szukamy krótszego boku, więc od kwadratu najdłuższego odejmujemy kwadrat tego, który znamy: $10^2-6^2$.',
+  'Liczymy: $100-36=64$.',
+  'Szukamy liczby, która razy siebie daje 64: $8\cdot8=64$, więc trzeci bok ma 8 cm.',
+]
 trap = false
 
 [exercises.example]
@@ -117,7 +136,12 @@ title = "Obwód sklejonej figury"
 content = 'Mam dwa kwadraty o boku 7 cm. Sklejam je bokami w jeden prostokąt. Oblicz obwód tego prostokąta w cm.'
 kind = "liczba"
 answer = "$42$"
-steps = ["Dwa obwody to 56 cm.", "Odejmuję długości dwóch sklejonych brzegów. $56-14=42$."]
+steps = [
+  'Kwadraty stoją obok siebie, więc prostokąt ma długość $7+7=14$ cm.',
+  'Wysokość się nie zmienia, dalej jest 7 cm.',
+  'Boków, którymi skleiliśmy kwadraty, nie liczymy, bo są w środku.',
+  'Obwód: dwa boki po 14 cm i dwa po 7 cm, czyli $2\cdot14+2\cdot7=28+14=42$ cm.',
+]
 trap = true
 
 [exercises.example]

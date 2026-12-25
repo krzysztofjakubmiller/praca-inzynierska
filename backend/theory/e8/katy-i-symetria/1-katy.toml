@@ -46,7 +46,11 @@ title = "Kąty przyległe"
 content = 'Dwa kąty są przyległe. Jeden ma 39°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$141$"
-steps = ["Widzę prostą.", "Odejmuję $180-39=141$."]
+steps = [
+  'Kąty przyległe leżą obok siebie i razem tworzą linię prostą.',
+  'Linia prosta to kąt 180°.',
+  'Odejmujemy ten, który znamy: $180-39=141$.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +67,11 @@ title = "Kąty w pełnym obrocie"
 content = 'Trzy kąty mają wspólny wierzchołek i razem tworzą pełny obrót. Dwa z nich mają 120° i 95°. Ile stopni ma trzeci?'
 kind = "liczba"
 answer = "$145$"
-steps = ["Dodaję $120+95=215$.", "Brakuje $360-215=145$."]
+steps = [
+  'Pełny obrót dookoła punktu to 360°.',
+  'Dodajemy dwa kąty, które znamy: $120+95=215$.',
+  'Reszta to trzeci kąt: $360-215=145$.',
+]
 trap = false
 
 [exercises.example]
@@ -80,7 +88,11 @@ title = "Drugi kąt ostry"
 content = 'W trójkącie prostokątnym jeden kąt ostry ma 32°. Ile stopni ma drugi kąt ostry?'
 kind = "liczba"
 answer = "$58$"
-steps = ["Po odjęciu kąta prostego zostaje 90°.", "Liczę $90-32=58$."]
+steps = [
+  'W każdym trójkącie trzy kąty mają razem 180°.',
+  'Jeden z nich jest prosty i ma 90°. Na dwa ostre zostaje $180-90=90$ stopni.',
+  'Odejmujemy ten, który znamy: $90-32=58$.',
+]
 trap = false
 
 [exercises.example]
@@ -97,7 +109,10 @@ title = "Kąt i oś symetrii"
 content = 'Oś symetrii trójkąta równoramiennego dzieli kąt między ramionami na dwie części po 28°. Ile stopni ma cały kąt między ramionami?'
 kind = "liczba"
 answer = "$56$"
-steps = ["Mam dwie połowy.", "Dodaję $28+28=56$."]
+steps = [
+  'Oś symetrii dzieli kąt na dwie takie same części.',
+  'Cały kąt to obie części razem: $28+28=56$.',
+]
 trap = false
 
 [exercises.example]
@@ -113,7 +128,11 @@ title = "Kąt między ramionami"
 content = 'W trójkącie równoramiennym kąt przy podstawie ma 74°. Ile stopni ma kąt między ramionami?'
 kind = "liczba"
 answer = "$32$"
-steps = ["Tym razem znam jeden z dwóch równych kątów.", "Odejmuję oba. $180-148=32$."]
+steps = [
+  'W trójkącie równoramiennym oba kąty przy podstawie są równe. Drugi też ma 74°.',
+  'Dodajemy je: $74+74=148$.',
+  'Wszystkie trzy kąty mają razem 180°, więc na trzeci zostaje $180-148=32$.',
+]
 trap = true
 
 [exercises.example]

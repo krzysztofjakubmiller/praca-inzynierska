@@ -46,7 +46,11 @@ title = "Kwota rabatu"
 content = 'Gra kosztuje 65 zł. Dostaję 20% rabatu. Ile złotych wynosi ten rabat?'
 kind = "liczba"
 answer = "$13$"
-steps = ["Zamieniam $20\\%$ na jedną piątą.", "Dzielę $65:5=13$."]
+steps = [
+  'Cała cena to $100\%$. Sprawdzamy, ile razy $20\%$ mieści się w $100\%$: $100:20=5$.',
+  '$20\%$ to więc jedna piąta ceny.',
+  'Dzielimy cenę przez 5: $65:5=13$ zł. Tyle wynosi rabat.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +67,11 @@ title = "Cena po obniżce"
 content = 'Buty kosztowały 160 zł. Przeceniono je o 25%. Ile złotych kosztują teraz?'
 kind = "liczba"
 answer = "$120$"
-steps = ["Ćwierć ze 160 zł to 40 zł.", "Odejmuję $160-40=120$."]
+steps = [
+  '$25\%$ mieści się w $100\%$ cztery razy, więc $25\%$ to jedna czwarta ceny.',
+  'Liczymy, o ile spadła cena: $160:4=40$ zł.',
+  'Pytają o nową cenę, więc odejmujemy: $160-40=120$ zł.',
+]
 trap = false
 
 [exercises.example]
@@ -80,7 +88,12 @@ title = "Cena przed podwyżką"
 content = 'Bilet podrożał o 10% i teraz kosztuje 33 zł. Ile złotych kosztował przed podwyżką?'
 kind = "liczba"
 answer = "$30$"
-steps = ["33 zł to $110\\%$, więc $10\\%$ to $33:11=3$ zł.", "Odejmuję podwyżkę i mam $33-3=30$ zł."]
+steps = [
+  'Cena przed podwyżką to $100\%$. Po podwyżce jest $100\%+10\%=110\%$, a to 33 zł.',
+  '$110\%$ to 11 razy po $10\%$. Dlatego $10\%$ to $33:11=3$ zł.',
+  'Dawna cena to $100\%$, czyli 10 razy po $10\%$: $10\cdot3=30$ zł.',
+  'Sprawdzamy: $10\%$ z 30 zł to 3 zł, a $30+3=33$. Zgadza się, bilet kosztował $30$ zł.',
+]
 trap = false
 
 [exercises.example]
@@ -98,7 +111,13 @@ title = "O ile procent spadła cena"
 content = 'Cena spadła z 80 zł na 60 zł. O ile procent spadła? Wpisz samą liczbę, bez znaku %.'
 kind = "liczba"
 answer = "$25$"
-steps = ["Różnica wynosi 20 zł.", "Porównuję z dawną ceną. $20:80=0{,}25$, czyli $25\\%$."]
+steps = [
+  'Liczymy, o ile złotych spadła: $80-60=20$ zł.',
+  'Porównujemy z ceną sprzed obniżki, czyli z 80 zł: $\frac{20}{80}$.',
+  'Skracamy, dzielimy górę i dół przez 20: $\frac{20}{80}=\frac{1}{4}$.',
+  'Procent to część ze 100, więc robimy na dole 100. Mnożymy górę i dół przez 25: $\frac{1}{4}=\frac{25}{100}$.',
+  '$\frac{25}{100}$ to $25\%$, więc wpisujemy $25$.',
+]
 trap = false
 
 [exercises.example]
@@ -116,7 +135,13 @@ title = "Podwyżka, a potem obniżka"
 content = 'Rower kosztował 200 zł. Najpierw podrożał o 20%, a potem nową cenę obniżono o 20%. Ile złotych kosztuje teraz?'
 kind = "liczba"
 answer = "$192$"
-steps = ["Dodaję 40 zł, mam 240 zł.", "Teraz odejmuję piątą część z 240 zł. Zostaje $240-48=192$ zł."]
+steps = [
+  '$20\%$ to jedna piąta. Liczymy podwyżkę: $200:5=40$ zł.',
+  'Cena po podwyżce: $200+40=240$ zł.',
+  'Obniżkę liczymy już z nowej ceny, czyli z 240 zł: $240:5=48$ zł.',
+  'Cena po obniżce: $240-48=192$ zł.',
+  'Rower nie kosztuje znowu 200 zł, bo obniżka była liczona z większej kwoty. Zostaje $192$ zł.',
+]
 trap = true
 
 [exercises.example]

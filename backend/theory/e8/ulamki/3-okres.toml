@@ -48,7 +48,13 @@ title = "Cyfra w rozwinięciu ułamka"
 content = 'Dzielę $2:11$ i zapisuję wynik po przecinku. Jaka cyfra stoi na trzecim miejscu po przecinku?'
 kind = "liczba"
 answer = "$1$"
-steps = ["Dzielę 20 przez 11, zostaje 9. Dzielę 90 przez 11, zostaje 2.", "Mam $0{,}(18)$, więc wraca 1."]
+steps = [
+  '$11$ nie mieści się w $2$, więc piszemy $0$ i przecinek. Dopisujemy zero i mamy $20$.',
+  '$11$ mieści się w $20$ jeden raz. Zostaje $20-11=9$. Pierwsza cyfra to 1.',
+  'Dopisujemy zero i mamy $90$. $11$ mieści się w $90$ osiem razy, bo $8\cdot11=88$. Zostaje $90-88=2$. Druga cyfra to 8.',
+  'Znowu zostało 2, tak jak na początku. Wszystko zaczyna się powtarzać: $0{,}1818\ldots$, czyli $0{,}(18)$.',
+  'Trzecia cyfra po przecinku to 1.',
+]
 trap = false
 
 [exercises.example]
@@ -67,7 +73,11 @@ title = "Długość okresu"
 content = 'W liczbie $0{,}16(204)$ cyfry w nawiasie powtarzają się bez końca. Z ilu cyfr składa się ten okres?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Pomijam 16.", "W nawiasie są trzy różne cyfry."]
+steps = [
+  'Okres to cyfry w nawiasie, bo tylko one się powtarzają.',
+  '$16$ stoi przed nawiasem, więc do okresu nie należy.',
+  'W nawiasie są cyfry 2, 0, 4. Są 3.',
+]
 trap = false
 
 [exercises.example]
@@ -84,7 +94,12 @@ title = "Cyfra na dalekim miejscu"
 content = 'W liczbie $0{,}(385)$ cyfry w nawiasie powtarzają się bez końca. Jaka cyfra stoi na 25. miejscu po przecinku?'
 kind = "liczba"
 answer = "$3$"
-steps = ["$25=8\\cdot3+1$.", "Wracam do pierwszej cyfry, czyli 3."]
+steps = [
+  'W okresie są 3 cyfry: 3, 8, 5. Co 3 miejsca zaczyna się on od nowa.',
+  'Sprawdzamy, ile całych okresów mieści się w 25 miejscach. Mieści się 8, bo $8\cdot3=24$. Reszta to $25-24=1$.',
+  'Po 24 miejscach okres zaczyna się od nowa, a my idziemy jeszcze o 1 miejsce.',
+  'Pierwsza cyfra okresu to 3.',
+]
 trap = false
 
 [exercises.example]
@@ -102,7 +117,12 @@ title = "Zaokrąglanie ułamka okresowego"
 content = 'Zaokrąglij $1{,}2(67)$ do części setnych.'
 kind = "liczba"
 answer = '$1{,}27$'
-steps = ["Czytam początek $1{,}267$.", "Siódemka podnosi szóstkę do 7. Mam $1{,}27$."]
+steps = [
+  'Rozpisujemy początek liczby. Cyfry 67 się powtarzają: $1{,}26767\ldots$',
+  'Części setne to druga cyfra po przecinku. To $6$.',
+  'Patrzymy na następną cyfrę. To $7$, czyli 5 lub więcej, więc zaokrąglamy w górę.',
+  'Szóstka zmienia się w siódemkę: $1{,}27$.',
+]
 trap = false
 
 [exercises.example]
@@ -120,7 +140,12 @@ title = "Okres, który nie zaczyna się od razu"
 content = 'W liczbie $0{,}1(304)$ cyfry w nawiasie powtarzają się bez końca. Jaka cyfra stoi na 42. miejscu po przecinku?'
 kind = "liczba"
 answer = "$0$"
-steps = ["Odejmuję jedną cyfrę przed okresem. Mam 41.", "$41=13\\cdot3+2$. Druga cyfra to 0."]
+steps = [
+  'Pierwsze miejsce zajmuje 1, a ona nie należy do okresu. Na okres zostaje $42-1=41$ miejsc.',
+  'W okresie są 3 cyfry: 3, 0, 4.',
+  'W 41 miejscach mieści się 13 całych okresów, bo $13\cdot3=39$. Reszta to $41-39=2$.',
+  'Reszta 2 znaczy drugą cyfrę okresu. To 0.',
+]
 trap = true
 
 [exercises.example]

@@ -61,8 +61,11 @@ content = 'Na $4$ koszulki zużyto $6$ m materiału. Ile metrów potrzeba na $10
 kind = "liczba"
 answer = '$15$'
 steps = [
+  'Zapisujemy dane w dwóch wierszach. Sztuki stoją pod sztukami, a metry pod metrami.',
   '$\begin{array}{rcr}4\text{ szt.}&-&6\text{ m}\\[2pt]10\text{ szt.}&-&x\text{ m}\end{array}$',
-  '$4x=60$, więc $x=15$.',
+  'Mnożymy na krzyż i stawiamy znak równości: $4\cdot x=10\cdot6$.',
+  'Liczymy prawą stronę: $4x=60$.',
+  'Dzielimy przez $4$: $x=15$.',
 ]
 
 [exercises.example]
@@ -82,8 +85,11 @@ content = 'Drukarka drukuje $18$ stron w $2$ min. Ile minut zajmie wydruk $45$ s
 kind = "liczba"
 answer = '$5$'
 steps = [
+  'Strony piszemy pod stronami, a minuty pod minutami.',
   '$\begin{array}{rcr}18\text{ str.}&-&2\text{ min}\\[2pt]45\text{ str.}&-&x\text{ min}\end{array}$',
-  '$18x=90$, więc $x=5$.',
+  'Mnożymy na krzyż: $18\cdot x=45\cdot2$.',
+  'Liczymy prawą stronę: $18x=90$.',
+  'Dzielimy przez $18$: $x=5$.',
 ]
 
 [exercises.example]
@@ -103,8 +109,11 @@ content = 'Pociąg jedzie z prędkością $1{,}5$ km/min. Ile to km/h?'
 kind = "liczba"
 answer = '$90$'
 steps = [
+  '$1{,}5$ km/min znaczy, że w $1$ minutę pociąg przejeżdża $1{,}5$ km.',
+  'km/h mówi, ile kilometrów przejeżdża w godzinę. Godzina to $60$ minut.',
   '$\begin{array}{rcr}1{,}5\text{ km}&-&1\text{ min}\\[2pt]x\text{ km}&-&60\text{ min}\end{array}$',
-  '$x=1{,}5\cdot60=90$',
+  'Mnożymy na krzyż: $1\cdot x=1{,}5\cdot60$.',
+  'Liczymy: $x=90$.',
 ]
 
 [exercises.example]
@@ -125,9 +134,11 @@ kind = "liczba"
 answer = '$24$'
 trap = true
 steps = [
-  'Pod minutami muszą stać minuty: $2$ h to $120$ min.',
+  'Czas jest raz w minutach, a raz w godzinach. Zamieniamy godziny na minuty: $2\cdot60=120$ min.',
   '$\begin{array}{rcr}9\text{ km}&-&45\text{ min}\\[2pt]x\text{ km}&-&120\text{ min}\end{array}$',
-  '$45x=1080$, więc $x=24$.',
+  'Mnożymy na krzyż: $45\cdot x=9\cdot120$.',
+  'Liczymy prawą stronę: $45x=1080$.',
+  'Dzielimy przez $45$: $x=24$.',
 ]
 
 [exercises.example]
@@ -147,8 +158,11 @@ content = 'Rower jedzie z prędkością $24$ km/h. Ile to km/min?'
 kind = "liczba"
 answer = '$0{,}4$'
 steps = [
+  '$24$ km/h znaczy, że w godzinę, czyli w $60$ minut, rower przejeżdża $24$ km.',
+  'km/min mówi, ile przejeżdża w $1$ minutę.',
   '$\begin{array}{rcr}24\text{ km}&-&60\text{ min}\\[2pt]x\text{ km}&-&1\text{ min}\end{array}$',
-  '$60x=24$, więc $x=0{,}4$.',
+  'Mnożymy na krzyż: $60\cdot x=24\cdot1$, czyli $60x=24$.',
+  'Dzielimy przez $60$: $x=\frac{24}{60}=\frac{4}{10}=0{,}4$.',
 ]
 
 [exercises.example]

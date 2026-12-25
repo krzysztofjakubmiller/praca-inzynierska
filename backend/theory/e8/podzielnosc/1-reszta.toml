@@ -47,7 +47,11 @@ title = "Cyfry w liczbie"
 content = 'Ile różnych cyfr jest w liczbie 202606?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Wypisuję 2, 0 i 6.", "Każdą liczę raz. Mam 3."]
+steps = [
+  'Czytamy cyfry od lewej: 2, 0, 2, 6, 0, 6.',
+  'Każdą zapisujemy tylko raz: 2, 0, 6.',
+  'Różne cyfry są 3.',
+]
 trap = false
 
 [exercises.example]
@@ -64,7 +68,11 @@ title = "Reszta z dzielenia"
 content = 'Podziel 738 przez 4. Jaka zostaje reszta?'
 kind = "liczba"
 answer = "$2$"
-steps = ["Patrzę na 38.", "$38=9\\cdot4+2$."]
+steps = [
+  '100 dzieli się przez 4, bo $4\cdot25=100$. Dlatego setki nie dają reszty i wystarczą dwie ostatnie cyfry: 38.',
+  'Szukamy, ile razy 4 mieści się w 38: $9\cdot4=36$, a $10\cdot4=40$ to już za dużo.',
+  'Reszta to $38-36=2$.',
+]
 trap = false
 
 [exercises.example]
@@ -81,7 +89,11 @@ title = "Brakująca ostatnia cyfra"
 content = 'W liczbie $71{*}$ gwiazdka zastępuje ostatnią cyfrę. Ile różnych cyfr można tam wstawić, żeby liczba dzieliła się przez 5?'
 kind = "liczba"
 answer = "$2$"
-steps = ["Pasują 0 i 5.", "Mam dwa wybory."]
+steps = [
+  'Liczba dzieli się przez 5, gdy kończy się na 0 albo na 5.',
+  'Gwiazdka to właśnie ostatnia cyfra, więc wychodzą liczby 710 i 715.',
+  'Pasują 2 cyfry.',
+]
 trap = false
 
 [exercises.example]
@@ -98,7 +110,11 @@ title = "Największa liczba podzielna przez 10"
 content = 'Jaka jest największa liczba trzycyfrowa, która dzieli się przez 10?'
 kind = "liczba"
 answer = "$990$"
-steps = ["Pierwsza czterocyfrowa to 1000.", "Cofam się o 10 do 990."]
+steps = [
+  'Największa liczba trzycyfrowa to 999.',
+  'Liczba dzieli się przez 10, gdy kończy się na 0.',
+  'Cofamy się od 999: 998, 997 i tak dalej. Pierwsza z zerem na końcu to 990.',
+]
 trap = false
 
 [exercises.example]
@@ -115,7 +131,13 @@ title = "Brakująca środkowa cyfra"
 content = 'W liczbie $2{*}4$ gwiazdka zastępuje środkową cyfrę. Ile różnych cyfr można tam wstawić, żeby liczba dzieliła się przez 6?'
 kind = "liczba"
 answer = "$4$"
-steps = ["Ostatnia cyfra jest parzysta, więc sprawdzam jeszcze sumę $6+x$.", "Pasują 0, 3, 6 i 9, razem 4."]
+steps = [
+  'Liczba dzieli się przez 6, gdy dzieli się i przez 2, i przez 3.',
+  'Ostatnia cyfra to 4, jest parzysta. Przez 2 liczba dzieli się zawsze.',
+  'Przez 3 dzieli się wtedy, gdy suma cyfr dzieli się przez 3. Bez gwiazdki suma to $2+4=6$.',
+  '6 już dzieli się przez 3, więc gwiazdka też musi się dzielić przez 3: $6+0=6$, $6+3=9$, $6+6=12$, $6+9=15$.',
+  'Pasują 0, 3, 6 i 9, czyli 4 cyfry.',
+]
 trap = true
 
 [exercises.example]

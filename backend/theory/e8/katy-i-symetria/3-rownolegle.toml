@@ -45,7 +45,11 @@ title = "Kąty przy ramieniu trapezu"
 content = 'Przy jednym ramieniu trapezu leżą dwa kąty. Jeden ma 71°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$109$"
-steps = ["Razem dają 180°.", "$180-71=109$."]
+steps = [
+  'Podstawy trapezu są równoległe, a ramię łączy jedną z drugą.',
+  'Dwa kąty przy tym samym ramieniu mają wtedy razem 180°.',
+  'Odejmujemy ten, który znamy: $180-71=109$.',
+]
 trap = false
 
 [exercises.example]
@@ -62,7 +66,11 @@ title = "Kąty naprzeciwko w równoległoboku"
 content = 'Jeden kąt równoległoboku ma 115°. Ile stopni ma kąt naprzeciwko niego?'
 kind = "liczba"
 answer = "$115$"
-steps = ["Sąsiedni ma 65°.", "Następny ma $180-65=115$°."]
+steps = [
+  'Kąt obok ma z naszym razem 180°, więc ma $180-115=65$ stopni.',
+  'Następny kąt znowu ma z nim razem 180°: $180-65=115$ stopni. To właśnie kąt naprzeciwko.',
+  'Wyszło to samo, bo w równoległoboku kąty naprzeciwko siebie są zawsze równe.',
+]
 trap = false
 
 [exercises.example]
@@ -79,7 +87,11 @@ title = "Kąty naprzemianległe"
 content = 'Dwie proste równoległe przecina trzecia prosta. Jeden z kątów naprzemianległych ma 42°. Ile stopni ma drugi?'
 kind = "liczba"
 answer = "$42$"
-steps = ["Rozpoznaję literę Z.", "Przenoszę 42°."]
+steps = [
+  'Kąty naprzemianległe leżą po dwóch stronach przecinającej prostej, w środku, jak w rogach litery Z.',
+  'Gdy proste są równoległe, te dwa kąty są równe.',
+  'Drugi też ma 42°.',
+]
 trap = false
 
 [exercises.example]
@@ -96,7 +108,12 @@ title = "Kąty obok siebie w równoległoboku"
 content = 'W równoległoboku jeden kąt jest dwa razy większy od kąta obok niego. Ile stopni ma mniejszy z tych kątów?'
 kind = "liczba"
 answer = "$60$"
-steps = ["$x+2x=180$.", "Dzielę przez 3 i mam 60°."]
+steps = [
+  'Mniejszy kąt oznaczamy $x$. Większy jest dwa razy taki, czyli $2x$.',
+  'Kąty obok siebie w równoległoboku mają razem 180°: $x+2x=180$.',
+  'Dodajemy: $3x=180$.',
+  'Dzielimy przez 3: $x=60$.',
+]
 trap = false
 
 [exercises.example]
@@ -114,7 +131,11 @@ title = "Przekątna prostokąta i kąty"
 content = 'Przekątna prostokąta tworzy z dłuższym bokiem kąt 25°. Ile stopni ma kąt między tą przekątną a krótszym bokiem?'
 kind = "liczba"
 answer = "$65$"
-steps = ["Te boki są prostopadłe.", "Do 90° brakuje 65°."]
+steps = [
+  'W rogu prostokąta spotykają się dłuższy bok, krótszy bok i przekątna.',
+  'Kąt w rogu ma 90°, a przekątna dzieli go na dwie części.',
+  'Jedna część ma 25°, więc druga ma $90-25=65$ stopni.',
+]
 trap = true
 
 [exercises.example]

@@ -47,7 +47,13 @@ title = "Dodawanie z przecinkiem"
 content = "Oblicz $8{,}04+1{,}6$."
 kind = "liczba"
 answer = '$9{,}64$'
-steps = ["Dopisuję zero do $1{,}60$.", "Dodaję setne, dziesiąte i jedności. Mam $9{,}64$."]
+steps = [
+  'Przecinek piszemy pod przecinkiem. Żeby cyfr było tyle samo, dopisujemy zero: $1{,}6=1{,}60$.',
+  'Dodajemy od końca. Setne: $4+0=4$.',
+  'Dziesiąte: $0+6=6$.',
+  'Jedności: $8+1=9$.',
+  'Czytamy od jedności: $9{,}64$.',
+]
 trap = false
 
 [exercises.example]
@@ -66,7 +72,14 @@ title = "Odejmowanie z przecinkiem"
 content = "Oblicz $7-2{,}35$."
 kind = "liczba"
 answer = '$4{,}65$'
-steps = ["Piszę $7{,}00$. Rozmieniam jedność na 9 dziesiątych i 10 setnych.", "Od prawej dostaję 5, 6 i 4. Mam $4{,}65$."]
+steps = [
+  'Zapisujemy $7$ z dwoma zerami po przecinku: $7{,}00$.',
+  'Setne: $0-5$ się nie da, więc pożyczamy z siódemki. Zostaje $6$ jedności, $9$ dziesiątych i $10$ setnych.',
+  'Setne: $10-5=5$.',
+  'Dziesiąte: $9-3=6$.',
+  'Jedności: $6-2=4$.',
+  'Czytamy: $4{,}65$.',
+]
 trap = false
 
 [exercises.example]
@@ -86,7 +99,12 @@ title = "Mnożenie z przecinkiem"
 content = "Oblicz $1{,}2\\cdot3{,}5$."
 kind = "liczba"
 answer = '$4{,}2$'
-steps = ["Mnożę $12\\cdot35=420$.", "Odliczam dwa miejsca i mam $4{,}20$."]
+steps = [
+  'Mnożymy bez przecinków: $12\cdot35=420$.',
+  'W $1{,}2$ jest jedna cyfra po przecinku, w $3{,}5$ też jedna. Razem dwie.',
+  'W $420$ odliczamy od końca dwie cyfry i stawiamy przecinek: $4{,}20$.',
+  'Zero na końcu po przecinku można opuścić: $4{,}2$.',
+]
 trap = false
 
 [exercises.example]
@@ -104,7 +122,12 @@ title = "Dzielenie przez liczbę całkowitą"
 content = "Oblicz $15{,}6:3$."
 kind = "liczba"
 answer = '$5{,}2$'
-steps = ["Dzielę 15 przez 3 i wpisuję 5 oraz przecinek.", "Sześć dziesiątych dzielę przez 3. Wynik to $5{,}2$."]
+steps = [
+  'Najpierw dzielimy część przed przecinkiem: $15:3=5$.',
+  'Doszliśmy do przecinka, więc w wyniku też stawiamy przecinek: $5{,}$',
+  'Dzielimy cyfrę po przecinku: $6:3=2$.',
+  'Wynik to $5{,}2$.',
+]
 trap = false
 
 [exercises.example]
@@ -122,7 +145,11 @@ title = "Dzielenie przez ułamek dziesiętny"
 content = "Oblicz $2{,}4:0{,}06$."
 kind = "liczba"
 answer = "$40$"
-steps = ["Przesuwam oba przecinki w prawo o dwa miejsca.", "$240:6=40$."]
+steps = [
+  'Chcemy dzielić przez liczbę bez przecinka. W $0{,}06$ przesuwamy przecinek o dwa miejsca w prawo i mamy $6$.',
+  'W $2{,}4$ też przesuwamy o dwa miejsca. Jednej cyfry brakuje, więc dopisujemy zero: $240$.',
+  'Dzielimy: $240:6=40$.',
+]
 trap = true
 
 [exercises.example]

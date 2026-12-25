@@ -48,7 +48,12 @@ title = "Proste równanie"
 content = 'Rozwiąż równanie $3x+4=25$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$7$"
-steps = ["Odejmuję 4. Mam $3x=21$.", "Dzielę przez 3 i mam 7."]
+steps = [
+  'Chcemy, żeby po lewej zostało samo $x$. Najpierw pozbywamy się czwórki.',
+  'Odejmujemy 4 od obu stron: $3x=25-4$, czyli $3x=21$.',
+  '$3x$ znaczy 3 razy $x$, więc dzielimy obie strony przez 3: $x=21:3=7$.',
+  'Sprawdzamy: $3\cdot7+4=21+4=25$. Zgadza się.',
+]
 trap = false
 
 [exercises.example]
@@ -66,7 +71,13 @@ title = "Litera po obu stronach"
 content = 'Rozwiąż równanie $5x=2x+27$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$9$"
-steps = ["Odejmuję $2x$ po obu stronach.", "$3x=27$, więc $x=9$."]
+steps = [
+  '$x$ stoi po obu stronach. Zbieramy je po lewej.',
+  'Odejmujemy $2x$ od obu stron: $5x-2x=27$.',
+  'Liczymy: $3x=27$.',
+  'Dzielimy przez 3: $x=9$.',
+  'Sprawdzamy: $5\cdot9=45$ i $2\cdot9+27=45$. Zgadza się.',
+]
 trap = false
 
 [exercises.example]
@@ -85,7 +96,12 @@ title = "Cena jednego zeszytu"
 content = 'Kupuję cztery takie same zeszyty i gumkę za 3 zł. Płacę razem 23 zł. Ile złotych kosztuje jeden zeszyt?'
 kind = "liczba"
 answer = "$5$"
-steps = ["$4x+3=23$.", "Na zeszyty zostaje 20 zł, po 5 zł."]
+steps = [
+  'Nie znamy ceny zeszytu, więc oznaczamy ją $x$.',
+  'Cztery zeszyty kosztują $4x$, a gumka 3 zł. Razem 23 zł: $4x+3=23$.',
+  'Odejmujemy 3 od obu stron: $4x=20$.',
+  'Dzielimy przez 4: $x=5$.',
+]
 trap = false
 
 [exercises.example]
@@ -103,7 +119,11 @@ title = "Zadanie o wieku"
 content = 'Za 7 lat będę mieć 21 lat. Ile lat mam teraz?'
 kind = "liczba"
 answer = "$14$"
-steps = ["$x+7=21$.", "$21-7=14$."]
+steps = [
+  'Mój wiek teraz oznaczamy $x$.',
+  'Za 7 lat będę mieć o 7 więcej, czyli $x+7$. To ma być 21: $x+7=21$.',
+  'Odejmujemy 7 od obu stron: $x=21-7=14$.',
+]
 trap = false
 
 [exercises.example]
@@ -120,7 +140,13 @@ title = "Dwie części jednej całości"
 content = 'Mam dwie wstążki. Dłuższa ma trzy razy tyle centymetrów co krótsza. Razem mają 32 cm. Ile cm ma dłuższa?'
 kind = "liczba"
 answer = "$24$"
-steps = ["$x+3x=32$, więc krótsza ma 8 cm.", "Potrajam 8 i mam 24 cm."]
+steps = [
+  'Krótszą oznaczamy $x$. Dłuższa jest trzy razy taka, czyli $3x$.',
+  'Razem mają 32 cm: $x+3x=32$.',
+  'Dodajemy: $4x=32$.',
+  'Dzielimy przez 4: $x=8$. To krótsza wstążka.',
+  'Pytają o dłuższą: $3\cdot8=24$ cm.',
+]
 trap = true
 
 [exercises.example]

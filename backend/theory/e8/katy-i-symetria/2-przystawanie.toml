@@ -45,7 +45,10 @@ title = "Obwód trójkąta przystającego"
 content = 'Trójkąt ma boki 5 cm, 7 cm i 9 cm. Drugi trójkąt jest do niego przystający, czyli taki sam. Ile cm ma obwód drugiego trójkąta?'
 kind = "liczba"
 answer = "$21$"
-steps = ["Przenoszę trzy długości odpowiadających sobie boków.", "$5+7+9=21$."]
+steps = [
+  'Trójkąty przystające mają takie same boki. Drugi też ma 5 cm, 7 cm i 9 cm.',
+  'Obwód to suma boków: $5+7+9=21$ cm.',
+]
 trap = false
 
 [exercises.example]
@@ -61,7 +64,11 @@ title = "Odpowiadające sobie boki"
 content = 'Trójkąty ABC i DEF są przystające: A odpowiada D, B odpowiada E, a C odpowiada F. Wiadomo, że $AB=4$, $BC=6$ i $AC=8$. Ile wynosi $DF$?'
 kind = "liczba"
 answer = "$8$"
-steps = ["D odpowiada A, F odpowiada C.", "Biorę $AC=8$."]
+steps = [
+  'Szukamy boku $DF$. Zamieniamy jego litery na litery z pierwszego trójkąta.',
+  'D odpowiada A, a F odpowiada C. Bok $DF$ odpowiada więc bokowi $AC$.',
+  'Odpowiadające sobie boki są równe: $DF=AC=8$.',
+]
 trap = false
 
 [exercises.example]
@@ -78,7 +85,12 @@ title = "Największy możliwy bok"
 content = 'Trójkąt ma boki 4, 6 i $x$. Jaka jest największa liczba całkowita, którą można wstawić za $x$?'
 kind = "liczba"
 answer = "$9$"
-steps = ["Mam $x<10$.", "Dziewięć pasuje, bo $4+6>9$."]
+steps = [
+  'Każdy bok trójkąta musi być krótszy niż dwa pozostałe razem. Inaczej boki się nie zejdą.',
+  'Dwa pozostałe mają razem $4+6=10$, więc $x$ musi być mniejsze od 10.',
+  'Samo 10 odpada, bo boki położyłyby się na jednej linii.',
+  'Największa liczba całkowita mniejsza od 10 to 9.',
+]
 trap = false
 
 [exercises.example]
@@ -96,7 +108,11 @@ title = "Trzeci kąt trójkąta"
 content = 'Dwa kąty trójkąta mają 53° i 67°. Ile stopni ma trzeci kąt?'
 kind = "liczba"
 answer = "$60$"
-steps = ["Znam razem 120°.", "Do 180° brakuje 60°."]
+steps = [
+  'W każdym trójkącie trzy kąty mają razem 180°.',
+  'Dodajemy dwa znane: $53+67=120$.',
+  'Reszta to trzeci kąt: $180-120=60$.',
+]
 trap = false
 
 [exercises.example]
@@ -113,7 +129,13 @@ title = "Z których odcinków powstanie trójkąt"
 content = 'Mam trzy zestawy odcinków. Pierwszy: 2, 3, 5. Drugi: 3, 4, 6. Trzeci: 4, 4, 9. Z ilu z tych zestawów da się zbudować trójkąt?'
 kind = "liczba"
 answer = "$1$"
-steps = ["W pierwszym mam równość, w ostatnim $8<9$.", "Pasuje tylko środkowy."]
+steps = [
+  'W każdym zestawie dodajemy dwa krótsze odcinki. Suma musi być większa od najdłuższego.',
+  'Pierwszy: $2+3=5$, a najdłuższy też ma 5. Suma nie jest większa, więc się nie da.',
+  'Drugi: $3+4=7$, a 7 jest większe od 6. Da się.',
+  'Trzeci: $4+4=8$, a 8 jest mniejsze od 9. Nie da się.',
+  'Pasuje tylko drugi zestaw, czyli 1.',
+]
 trap = true
 
 [exercises.example]

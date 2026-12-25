@@ -47,7 +47,10 @@ title = "Długość jednej części na osi"
 content = 'Na osi liczbowej odcinek od 2 do 14 podzielono na 6 równych części. Jaką długość ma jedna część?'
 kind = "liczba"
 answer = "$2$"
-steps = ["Odcinek ma $14-2=12$.", "$12:6=2$."]
+steps = [
+  'Liczymy długość całego odcinka. Od większej liczby odejmujemy mniejszą: $14-2=12$.',
+  'Części jest 6 i są równe, więc dzielimy: $12:6=2$.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +66,12 @@ title = "Przesunięcie punktu"
 content = 'Stoję w punkcie $(-4,7)$ i idę o 9 kratek w prawo. Ile wynosi teraz pierwsza współrzędna?'
 kind = "liczba"
 answer = "$5$"
-steps = ["Do zera są 4 jednostki.", "Zostaje $9-4=5$."]
+steps = [
+  'Pierwsza współrzędna mówi, gdzie jestem w poziomie. Teraz to $-4$.',
+  'W prawo liczby rosną, więc dodajemy 9: $-4+9$.',
+  'Cztery kroki prowadzą do 0. Zostaje $9-4=5$ kroków, więc staję w 5.',
+  'Druga współrzędna się nie zmienia, bo nie idę w górę ani w dół.',
+]
 trap = false
 
 [exercises.example]
@@ -81,7 +89,11 @@ title = "Środek na osi liczbowej"
 content = 'Jaka liczba leży na osi liczbowej dokładnie w połowie między $-7$ a $13$?'
 kind = "liczba"
 answer = "$3$"
-steps = ["Odległość to 20.", "Od lewej idę o 10. $-7+10=3$."]
+steps = [
+  'Liczymy odległość między nimi: od $-7$ do 0 jest 7, a od 0 do 13 jest 13. Razem $7+13=20$.',
+  'Połowa tej odległości to $20:2=10$.',
+  'Z $-7$ idziemy o 10 w prawo: $-7+10=3$.',
+]
 trap = false
 
 [exercises.example]
@@ -98,7 +110,13 @@ title = "Odległość dwóch punktów"
 content = 'Oblicz odległość między punktami $(2,1)$ i $(8,9)$.'
 kind = "liczba"
 answer = "$10$"
-steps = ["Przyprostokątne mają długości 6 i 8.", "$\\sqrt{36+64}=10$."]
+steps = [
+  'Rysujemy trójkąt prostokątny. Jeden bok idzie poziomo, drugi pionowo, a szukany odcinek jest najdłuższy.',
+  'W poziomie: od 2 do 8 jest 6 kratek.',
+  'W pionie: od 1 do 9 jest 8 kratek.',
+  'Twierdzenie Pitagorasa: $6^2+8^2=36+64=100$.',
+  '$10\cdot10=100$, więc odległość wynosi 10.',
+]
 trap = false
 
 [exercises.example]
@@ -117,7 +135,11 @@ title = "Odbicie punktu"
 content = 'Punkt $(6,-3)$ odbijam symetrycznie względem osi $y$. Ile wynosi druga współrzędna nowego punktu?'
 kind = "liczba"
 answer = "$-3$"
-steps = ["Przechodzę na lewo do $x=-6$.", "Wysokość zostaje równa $-3$."]
+steps = [
+  'Oś $y$ jest pionowa i działa jak lustro na ścianie. Punkt leży 6 kratek na prawo od niej.',
+  'Odbicie leży tak samo daleko, ale po drugiej stronie, czyli 6 kratek na lewo. Pierwsza współrzędna zmienia się z $6$ na $-6$.',
+  'W górę ani w dół punkt się nie rusza, więc druga współrzędna zostaje: $-3$.',
+]
 trap = true
 
 [exercises.example]

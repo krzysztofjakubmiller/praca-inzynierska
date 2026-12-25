@@ -144,8 +144,11 @@ content = 'Oblicz $4002-1357$.'
 kind = "liczba"
 answer = '$2645$'
 steps = [
-  '$2-7$ się nie da, a obok stoją zera. Pożyczamy od czwórki, oba zera zamieniają się w $9$, a dwójka w $12$.',
-  '$2645$, bo $2645+1357=4002$.',
+  'Zaczynamy od jedności: $2-7$ się nie da. Obok stoją zera, więc pożyczamy aż od czwórki.',
+  'Z czwórki zostaje $3$. Oba zera zamieniają się w $9$, a dwójka w $12$.',
+  'Jedności: $12-7=5$. Dziesiątki: $9-5=4$. Setki: $9-3=6$. Tysiące: $3-1=2$.',
+  'Czytamy od tysięcy: $2645$.',
+  'Sprawdzamy dodawaniem: $2645+1357=4002$. Zgadza się.',
 ]
 trap = false
 
@@ -166,9 +169,11 @@ content = 'Oblicz $316\cdot405$.'
 kind = "liczba"
 answer = '$127980$'
 steps = [
-  '$316\cdot5=1580$',
-  'Wiersz z zerami pomijamy. $316\cdot4=1264$ przesuwamy o dwie kratki.',
-  '$1580+126\,400=127\,980$',
+  'Mnożymy $316$ przez kolejne cyfry liczby $405$, od końca.',
+  'Przez $5$: $316\cdot5=1580$.',
+  'Przez $0$ wyszłyby same zera, więc ten wiersz pomijamy.',
+  'Przez $4$: $316\cdot4=1264$. Czwórka to setki, więc wynik przesuwamy o dwie kratki w lewo, czyli jest to $126\,400$.',
+  'Dodajemy oba wiersze: $1580+126\,400=127\,980$.',
 ]
 trap = false
 
@@ -189,8 +194,10 @@ content = 'Oblicz $0{,}06\cdot0{,}7$.'
 kind = "liczba"
 answer = '$0{,}042$'
 steps = [
-  'Liczymy $6\cdot7=42$.',
-  'Potrzebne są $2+1=3$ cyfry po przecinku, a mamy dwie, więc dopisujemy zera z przodu: $0{,}042$.',
+  'Najpierw mnożymy tak, jakby przecinków nie było: $6\cdot7=42$.',
+  'Liczymy cyfry po przecinku. W $0{,}06$ są dwie, w $0{,}7$ jedna. Razem trzy.',
+  'W wyniku też muszą być trzy cyfry po przecinku. W $42$ są tylko dwie, więc dopisujemy z przodu zero: $042$.',
+  'Przed przecinkiem piszemy $0$: $0{,}042$.',
 ]
 trap = false
 
@@ -210,8 +217,11 @@ content = 'Oblicz $6{,}3:0{,}18$.'
 kind = "liczba"
 answer = '$35$'
 steps = [
-  'Przesuwamy przecinek w obu liczbach o dwa miejsca: $630:18$.',
-  '$630:18=35$, bo $35\cdot18=630$.',
+  'Nie dzielimy przez liczbę z przecinkiem. Przesuwamy przecinek w obu liczbach o tyle samo miejsc.',
+  'W $0{,}18$ są dwie cyfry po przecinku, więc przesuwamy o dwa: $0{,}18$ zmienia się w $18$.',
+  'W $6{,}3$ też przesuwamy o dwa. Jednej cyfry brakuje, więc dopisujemy zero: $630$.',
+  'Dzielimy $630$ przez $18$. W $63$ liczba $18$ mieści się $3$ razy, bo $3\cdot18=54$. Reszta to $63-54=9$.',
+  'Spisujemy $0$ i mamy $90:18=5$. Wynik to $35$.',
 ]
 trap = false
 
@@ -232,9 +242,10 @@ content = 'Oblicz $5535:27$.'
 kind = "liczba"
 answer = '$205$'
 steps = [
-  '$55:27=2$, reszta $1$.',
-  'Spisujemy 3: $13:27$ się nie da, więc w wyniku piszemy 0.',
-  'Spisujemy 5: $135:27=5$. Wynik to $205$, a nie $25$.',
+  'Zaczynamy od $55$, bo w samym $5$ liczba $27$ się nie mieści. W $55$ mieści się $2$ razy, bo $2\cdot27=54$. Reszta to $1$.',
+  'Spisujemy kolejną cyfrę, $3$. Mamy $13$. W $13$ liczba $27$ się nie mieści, więc w wyniku piszemy $0$.',
+  'Spisujemy ostatnią cyfrę, $5$. Mamy $135$. $135:27=5$, bo $5\cdot27=135$.',
+  'Czytamy wynik po kolei: $2$, $0$, $5$, czyli $205$. Zera w środku nie wolno zgubić.',
 ]
 trap = true
 

@@ -45,7 +45,10 @@ title = "Cena kilku sztuk"
 content = 'Trzy bułki kosztują 6 zł. Ile złotych kosztuje pięć takich bułek?'
 kind = "liczba"
 answer = "$10$"
-steps = ["Jedna kosztuje $6:3=2$ zł.", "Pięć kosztuje $5\\cdot2=10$ zł."]
+steps = [
+  'Najpierw liczymy cenę jednej: $6:3=2$ zł.',
+  'Pięć kosztuje pięć razy więcej: $5\cdot2=10$ zł.',
+]
 trap = false
 
 [exercises.example]
@@ -61,7 +64,10 @@ title = "Mniejsza porcja"
 content = '600 ml soku wystarcza dla 8 osób. Ile ml soku potrzeba dla 4 osób?'
 kind = "liczba"
 answer = "$300$"
-steps = ["Liczbę osób dzielę przez dwa.", "Dzielę też $600:2=300$."]
+steps = [
+  'Sprawdzamy, ile razy mniej jest osób: $8:4=2$. Dwa razy mniej.',
+  'Soku też potrzeba dwa razy mniej: $600:2=300$ ml.',
+]
 trap = false
 
 [exercises.example]
@@ -77,7 +83,11 @@ title = "Ile sztuk wyjdzie"
 content = 'Z 12 m sznurka wychodzą 3 takie same siatki. Ile takich siatek wyjdzie z 28 m sznurka?'
 kind = "liczba"
 answer = "$7$"
-steps = ["Na jedną idą 4 m.", "$28:4=7$."]
+steps = [
+  'Najpierw liczymy, ile sznurka idzie na jedną siatkę: $12:3=4$ m.',
+  'Sprawdzamy, ile razy 4 m mieści się w 28 m: $28:4=7$.',
+  'Wyjdzie 7 siatek.',
+]
 trap = false
 
 [exercises.example]
@@ -94,7 +104,11 @@ title = "Dwie długości w stosunku"
 content = 'Mam dwie listwy. Ich długości są w stosunku $3:5$. Krótsza ma 12 cm. Ile cm ma dłuższa?'
 kind = "liczba"
 answer = "$20$"
-steps = ["Jedna część ma $12:3=4$ cm.", "Pięć części ma 20 cm."]
+steps = [
+  'Stosunek $3:5$ znaczy, że krótsza listwa to 3 równe części, a dłuższa to 5 takich samych części.',
+  'Krótsza ma 12 cm, więc jedna część ma $12:3=4$ cm.',
+  'Dłuższa ma 5 części: $5\cdot4=20$ cm.',
+]
 trap = false
 
 [exercises.example]
@@ -111,7 +125,12 @@ title = "Podział kwoty w stosunku"
 content = 'Dzielę 42 zł na dwie części w stosunku $2:5$. Ile złotych ma mniejsza część?'
 kind = "liczba"
 answer = "$12$"
-steps = ["Dodaję $2+5=7$. Na jedną część przypada 6 zł.", "Biorę dwie części, czyli 12 zł."]
+steps = [
+  'Stosunek $2:5$ znaczy, że pierwsza część to 2 równe porcje, a druga 5.',
+  'Wszystkich porcji jest $2+5=7$.',
+  'Jedna porcja to $42:7=6$ zł.',
+  'Mniejsza część to 2 porcje: $2\cdot6=12$ zł.',
+]
 trap = true
 
 [exercises.example]
