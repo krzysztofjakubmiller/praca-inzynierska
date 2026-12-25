@@ -87,23 +87,36 @@ function wantedRoom(task: PracticeTask): number {
 }
 
 // Strona A4 bez marginesów @page ma 269 mm, a zadanie nie może przejść na następną. Kartka na
-// ekranie ma szerokość wydruku, więc wysokość treści zmierzona tutaj będzie taka sama na
-// papierze. Gdy treść z pełnym miejscem się nie mieści, miejsce się skraca.
+// czas pomiaru ma szerokość wydruku, także na telefonie, więc wysokość treści będzie taka sama
+// na papierze. Gdy treść z pełnym miejscem się nie mieści, miejsce się skraca. Pierwsze zadanie
+// dzieli stronę z nagłówkiem, który bez niego zostałby sam na kartce.
 async function fitToPages() {
   await nextTick()
   await document.fonts?.ready
   const millimetre = 96 / 25.4
-  const articles = paper.value!.querySelectorAll('.print-sheet__task')
+  const articles = paper.value!.querySelectorAll<HTMLElement>('.print-sheet__task')
+  const header = paper.value!.querySelector('.print-sheet__header')!
+  paper.value!.classList.add('print-sheet__paper--a4')
   sheet.value!.tasks.forEach((task, index) => {
-    const content =
-      articles[index]!.getBoundingClientRect().height / millimetre - room.value[task.id]!
-    const left = 262 - content
+    const article = articles[index]!
+    const contentHeight = () =>
+      article.getBoundingClientRect().height / millimetre - room.value[task.id]!
+    // Duży rysunek i cztery rysunki odpowiedzi bywają razem wyższe niż strona.
+    for (let scale = 0.98; contentHeight() > 262 && scale > 0.5; scale -= 0.02) {
+      article.style.setProperty('--figure-scale', String(scale))
+    }
+    const above =
+      index === 0
+        ? (article.getBoundingClientRect().top - header.getBoundingClientRect().top) / millimetre
+        : 0
+    const left = 262 - above - contentHeight()
     // Zadanie zamknięte z rysunkami w odpowiedziach zajmuje całą stronę i obywa się bez kratki.
     room.value[task.id] =
       left < 20 && task.answer_format !== 'otwarte'
         ? 0
         : Math.max(20, Math.min(wantedRoom(task), left))
   })
+  paper.value!.classList.remove('print-sheet__paper--a4')
 }
 
 function print() {
@@ -407,7 +420,7 @@ onMounted(load)
 .print-sheet__figure :deep(svg:not([aria-hidden])) {
   width: 100%;
   height: auto;
-  max-height: 85mm;
+  max-height: calc(85mm * var(--figure-scale, 1));
   margin-inline: auto;
 }
 
@@ -431,7 +444,7 @@ onMounted(load)
 }
 
 .print-sheet__figure :deep(svg.coordinate-plane) {
-  max-height: 90mm;
+  max-height: calc(90mm * var(--figure-scale, 1));
 }
 
 /* Kilka figur w rzędzie albo długa oś czasu przy zwykłej szerokości wychodziły za małe,
@@ -443,7 +456,7 @@ onMounted(load)
 }
 
 .print-sheet__choice .print-sheet__figure :deep(svg.coordinate-plane) {
-  max-height: 70mm;
+  max-height: calc(70mm * var(--figure-scale, 1));
 }
 
 /* Bez exact przeglądarka może wydrukować kolorowe rysunki na szaro. */
@@ -484,11 +497,16 @@ onMounted(load)
   vertical-align: top;
 }
 
+.print-sheet__paper--a4 {
+  width: 210mm;
+  max-width: none;
+}
+
 @media screen and (max-width: 600px) {
-  .print-sheet__paper {
+  .print-sheet__paper:not(.print-sheet__paper--a4) {
     padding: 1rem;
   }
-  .print-sheet__choices--row {
+  .print-sheet__paper:not(.print-sheet__paper--a4) .print-sheet__choices--row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

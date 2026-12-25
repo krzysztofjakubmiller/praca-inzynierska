@@ -141,6 +141,38 @@ it('korepetytor drukuje arkusz z kluczem bez hasła panelu', async () => {
   }
 })
 
+it('mieści na stronie nagłówek z pierwszym zadaniem i zadanie z dużymi rysunkami', async () => {
+  const MILLIMETRE = 96 / 25.4
+  const twoTasks = { ...sheet, tasks: [task(1), task(2)].map((item) => ({ ...item, studied: false })) }
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(twoTasks))))
+  // Nagłówek ma 45 mm, treść pierwszego zadania 215 mm, a drugiego 300 mm przy pełnych rysunkach.
+  const measure = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      const scale = Number(this.style.getPropertyValue('--figure-scale') || 1)
+      const height = this.id === 'zadanie-1' ? 215 + 20 : 300 * scale + 20
+      return new DOMRect(0, this.id === 'zadanie-1' ? 45 * MILLIMETRE : 0, 0, height * MILLIMETRE)
+    })
+  const wrapper = mount(SheetPrintView, {
+    props: { exam: 'matura-podstawowa', sheetKey: sheet.key },
+    global: { plugins: [router], stubs: { MathText: true, RouterLink: true } },
+  })
+  try {
+    await flushPromises()
+    const [first, second] = wrapper.findAll<HTMLElement>('article')
+    expect(first!.find('.print-sheet__space').exists()).toBe(false)
+    expect(first!.element.style.getPropertyValue('--figure-scale')).toBe('')
+    const scale = Number(second!.element.style.getPropertyValue('--figure-scale'))
+    expect(300 * scale).toBeLessThanOrEqual(262)
+    expect(300 * scale).toBeGreaterThan(250)
+    expect(wrapper.get('main').classes()).not.toContain('print-sheet__paper--a4')
+  } finally {
+    wrapper.unmount()
+    measure.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
 describe('formatTime', () => {
   it('pisze minuty i sekundy, a od godziny także godziny', () => {
     expect(formatTime(75)).toBe('1:15')
