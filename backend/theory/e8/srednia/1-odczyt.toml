@@ -1,4 +1,4 @@
-title = 'Średnia i mediana'
+title = 'Średnia'
 lead = 'Średnia: dodajemy wszystkie liczby i dzielimy przez to, ile ich jest.'
 
 [[sections]]
@@ -10,7 +10,6 @@ steps = [
   'Średnia liczb $4, 6, 11$: $(4+6+11):3=21:3=7$.',
   'Gdy w tabeli jest napisane, ile osób miało dany wynik, mnożymy wynik przez liczbę tych osób.',
   'Dodajemy to, co wyszło, i dzielimy przez liczbę wszystkich osób.',
-  'Mediana: ustawiamy liczby od najmniejszej do największej i bierzemy środkową. Gdy środkowe są dwie, liczymy ich średnią.',
 ]
 
 [[sections.blocks]]
@@ -39,7 +38,7 @@ warning = true
 type = "lista"
 items = [
   'Zero też jest wynikiem. Osobę, która ma 0 punktów, liczymy razem z innymi.',
-  'Przed szukaniem mediany trzeba ustawić liczby po kolei.',
+  'Gdy wyniki są w tabeli, dzielimy przez liczbę osób, a nie przez liczbę wierszy.',
 ]
 
 [[exercises]]
@@ -106,27 +105,29 @@ steps = [
 answer = '$11$'
 
 [[exercises]]
-title = "Mediana"
-content = 'Oblicz medianę liczb 12, 4, 9, 5.'
+title = "Średnia z tabeli"
+content = 'Tabela pokazuje, ile osób dostało jaką ocenę. Oblicz średnią ocen tych osób.'
 kind = "liczba"
-answer = "$7$"
+answer = "$3{,}5$"
 steps = [
-  'Mediana to liczba ze środka, ale dopiero po ustawieniu od najmniejszej do największej.',
-  'Ustawiamy: 4, 5, 9, 12.',
-  'Liczb jest cztery, więc w środku stoją dwie: 5 i 9.',
-  'Wtedy bierzemy ich średnią: $(5+9):2=14:2=7$.',
+  'Liczymy osoby: $2+3+4+1=10$.',
+  'Każdą ocenę mnożymy przez liczbę osób: $2\cdot2=4$, $3\cdot3=9$, $4\cdot4=16$, $6\cdot1=6$.',
+  'Dodajemy: $4+9+16+6=35$.',
+  'Dzielimy przez liczbę osób, a nie przez liczbę ocen w tabeli: $35:10=3{,}5$.',
 ]
 trap = false
+figure = { type = 'tabela', header_rows = 1, rows = [['Ocena', 'Liczba osób'], ['$2$', '$2$'], ['$3$', '$3$'], ['$4$', '$4$'], ['$6$', '$1$']] }
 
 [exercises.example]
-task = 'Oblicz medianę liczb 15, 3, 8, 10.'
+task = 'Tabela pokazuje, ile osób dostało jaką ocenę. Oblicz średnią ocen tych osób.'
 steps = [
-  'Mediana to liczba ze środka, ale dopiero po ustawieniu od najmniejszej do największej.',
-  'Ustawiamy: 3, 8, 10, 15.',
-  'Liczb jest cztery, więc w środku stoją dwie: 8 i 10.',
-  'Wtedy bierzemy ich średnią: $(8+10):2=18:2=9$.',
+  'Liczymy osoby: $1+2+2=5$.',
+  'Każdą ocenę mnożymy przez liczbę osób: $3\cdot1=3$, $4\cdot2=8$, $5\cdot2=10$.',
+  'Dodajemy: $3+8+10=21$.',
+  'Dzielimy przez liczbę osób, a nie przez liczbę ocen w tabeli: $21:5=4{,}2$.',
 ]
-answer = '$9$'
+answer = '$4{,}2$'
+figure = { type = 'tabela', header_rows = 1, rows = [['Ocena', 'Liczba osób'], ['$3$', '$1$'], ['$4$', '$2$'], ['$5$', '$2$']] }
 
 [[exercises]]
 title = "Średnia z zerami"
