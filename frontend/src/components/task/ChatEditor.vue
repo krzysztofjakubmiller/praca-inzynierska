@@ -100,7 +100,6 @@ function pick(event: Event) {
             :data-row="row.id"
             class="chat-editor__field"
             math-virtual-keyboard-policy="auto"
-            :menuItems.prop="[]"
             :aria-label="`Wiersz ${index + 1}: wzór`"
             :value="row.value"
             @input="row.value = ($event.target as HTMLInputElement).value"
@@ -200,7 +199,7 @@ function pick(event: Event) {
 }
 
 /* Menu MathLive (macierze, kolory, tryby) nie jest potrzebne do matury, a na telefonie łatwo
-   je otworzyć zamiast pisać; puste menuItems wyłącza je też przy długim przytrzymaniu.
+   je otworzyć zamiast pisać. Przytrzymanie pola wyłącza mathKeyboard.ts.
    Ikona klawiatury też jest zbędna, bo klawiatura wzorów otwiera się po stuknięciu w pole. */
 .chat-editor__field::part(menu-toggle),
 .chat-editor__field::part(virtual-keyboard-toggle) {

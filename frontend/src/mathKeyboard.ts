@@ -1,4 +1,4 @@
-import type { VirtualKeyboardLayout } from 'mathlive'
+import type { MathfieldElement, VirtualKeyboardLayout } from 'mathlive'
 import type { Exam } from '@/config/exams'
 import { answerKeys, EXAM_KEYS, type Layout } from '@/keyboardKeys'
 
@@ -77,6 +77,14 @@ export function closeOnOutsideTap(event: Event) {
   closeKeyboard()
 }
 
+// Menu MathLive (macierze, kolory, tryby) otwierało się przy przytrzymaniu pola palcem. Biblioteka
+// pozwala je opróżnić dopiero, gdy pole jest już na stronie, więc nie da się tego ustawić
+// w szablonie.
+export function emptyMenu({ target }: Event) {
+  const field = target as MathfieldElement
+  if (field.matches('math-field')) field.menuItems = []
+}
+
 // MathLive ładuje się dopiero przy pierwszym edytorze równań, żeby nie spowalniać reszty stron.
 export async function loadMathLive(): Promise<void> {
   loading ??= import('mathlive').then(({ MathfieldElement }) => {
@@ -88,6 +96,7 @@ export async function loadMathLive(): Promise<void> {
     for (const type of ['pointerdown', 'mousedown', 'click']) {
       document.addEventListener(type, closeOnOutsideTap, true)
     }
+    document.addEventListener('mount', emptyMenu)
     // W fazie przechwytywania, bo MathLive pokazuje klawiaturę w swojej obsłudze fokusu.
     document.addEventListener(
       'focus',

@@ -119,7 +119,6 @@ watch(
         'answer-input__field--wrong': correct === false,
       }"
       math-virtual-keyboard-policy="auto"
-      :menuItems.prop="[]"
       :placeholder="placeholder"
       :aria-label="label"
       :value.prop="initial"

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { answerKeys, keysFor } from '@/keyboardKeys'
-import { addHideButton, chooseKeys, closeOnOutsideTap } from '@/mathKeyboard'
+import { addHideButton, chooseKeys, closeOnOutsideTap, emptyMenu } from '@/mathKeyboard'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -36,6 +36,16 @@ it('przy przycisku chowa klawiaturę dopiero po kliknięciu, a poza nim od razu'
 
   tap('p', 'pointerdown')
   expect(keyboard.hide).toHaveBeenCalledTimes(2)
+})
+
+it('opróżnia menu pola, gdy pole pojawia się na stronie', () => {
+  document.body.innerHTML = '<math-field></math-field>'
+  document.addEventListener('mount', emptyMenu, { once: true })
+  const field = document.querySelector('math-field')!
+
+  field.dispatchEvent(new Event('mount', { bubbles: true }))
+
+  expect(field).toHaveProperty('menuItems', [])
 })
 
 it('daje polu jego klawiaturę, a bez nazwy klawiaturę egzaminu', () => {
