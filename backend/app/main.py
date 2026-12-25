@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import (
     accounts,
+    activity,
     analysis,
     book_e8,
     briefs,
@@ -35,6 +36,7 @@ app.include_router(panel.router)
 app.include_router(panel_templates.router)
 app.include_router(panel_ai.router)
 app.include_router(panel_accounts.router)
+app.include_router(activity.router)
 app.include_router(briefs.router)
 app.include_router(roles.router)
 app.include_router(accounts.router)

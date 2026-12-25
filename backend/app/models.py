@@ -647,6 +647,17 @@ class TheoryAnswer(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+# Kiedy ktoś korzystał z aplikacji: jeden wiersz na każde 10 minut, w których przyszło od niego
+# jakieś zapytanie. Z sąsiednich wierszy activity.py składa wizyty „od-do”.
+class Visit(Base):
+    __tablename__ = "visit"
+
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
+    )
+    slot: Mapped[datetime] = mapped_column(primary_key=True)
+
+
 # Praca domowa zadana przez korepetytora: jedna rzecz z aplikacji w jednym wierszu. Czy jest
 # zrobiona, liczy homework.py z odpowiedzi ucznia.
 class Homework(Base):

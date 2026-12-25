@@ -1,5 +1,5 @@
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -15,7 +15,7 @@ from app.accounts import (
     record_attempt,
     token_hash,
 )
-from app import briefs, panel_accounts, profile, sheets
+from app import activity, briefs, panel_accounts, profile, sheets
 from app.db import get_session
 from app.models import Account, Exam, Profile, Topic, TutorCode
 
@@ -76,6 +76,17 @@ def students(tutor: Account = Depends(current_tutor), session: Session = Depends
         .order_by(Account.nickname.nulls_last(), Account.email)
     )
     return [{"id": row.id, "label": row.label, "nickname": row.nickname} for row in rows]
+
+
+@router.get("/activity")
+def students_activity(
+    first: date,
+    last: date,
+    tutor: Account = Depends(current_tutor),
+    session: Session = Depends(get_session),
+):
+    mine = session.scalars(select(Account).where(Account.tutor_id == tutor.id)).all()
+    return activity.activity(session, mine, first, last)
 
 
 @router.put("/students/{student_id}/nickname", status_code=204)

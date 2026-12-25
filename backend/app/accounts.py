@@ -11,11 +11,12 @@ from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from pydantic import BaseModel
 from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import mail
 from app.db import get_session
-from app.models import Account, Attempt, LoginSession, PasswordLink, Registration
+from app.models import Account, Attempt, LoginSession, PasswordLink, Registration, Visit
 
 router = APIRouter(prefix="/api/account")
 
@@ -261,6 +262,17 @@ def valid_session(session: Session, token: str | None) -> LoginSession | None:
     return login_session
 
 
+# Zapis najwyżej raz na 10 minut, a nie przy każdym zapytaniu.
+def record_visit(session: Session, account_id: int, now: datetime):
+    slot = now.replace(minute=now.minute // 10 * 10, second=0, microsecond=0)
+    if session.get(Visit, (account_id, slot)) is None:
+        # Strona wysyła kilka zapytań naraz, więc ten sam wiersz mogło już dodać inne z nich.
+        session.execute(
+            insert(Visit).values(account_id=account_id, slot=slot).on_conflict_do_nothing()
+        )
+        session.commit()
+
+
 def current_account(
     response: Response,
     token: str | None = Cookie(default=None, alias=COOKIE),
@@ -275,6 +287,7 @@ def current_account(
         login_session.expires_at = now + SESSION_LENGTH
         session.commit()
         set_session_cookie(response, token)
+    record_visit(session, login_session.account_id, now)
     return session.get(Account, login_session.account_id)
 
 
