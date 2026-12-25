@@ -7,7 +7,10 @@ import { taskNumber, topicTasks, type TopicTasks } from '@/practice'
 import { tutorApi, type TutorSheet } from '@/tutor'
 import { plural, TASK_FORMS } from '@/utils/plural'
 
-const sheets = ref<TutorSheet[]>([])
+// Tyle zadań przyjmuje serwer w jednym arkuszu.
+const MAX_TASKS = 60
+
+const sheets = ref<TutorSheet[] | null>(null)
 const problem = ref('')
 const saving = ref(false)
 
@@ -101,7 +104,7 @@ function examName(id: string): string {
       <h2>Nowy arkusz</h2>
       <label class="tutor-sheets__field">
         Nazwa
-        <input v-model="title" maxlength="120" required />
+        <input v-model.trim="title" maxlength="120" required />
       </label>
       <label class="tutor-sheets__field">
         Egzamin
@@ -140,14 +143,23 @@ function examName(id: string): string {
           </li>
         </ol>
       </template>
-      <button type="submit" class="button" :disabled="!chosen.length || saving">
+      <p v-if="chosen.length > MAX_TASKS" class="tutor-sheets__problem">
+        Arkusz może mieć najwyżej {{ MAX_TASKS }} zadań.
+      </p>
+      <button
+        type="submit"
+        class="button"
+        :disabled="!chosen.length || chosen.length > MAX_TASKS || saving"
+      >
         Zapisz arkusz
       </button>
     </form>
 
     <section class="tutor-sheets__card" aria-labelledby="tutor-sheets-list">
       <h2 id="tutor-sheets-list">Zapisane</h2>
-      <p v-if="!sheets.length" class="tutor-sheets__hint">Nie masz jeszcze żadnego arkusza.</p>
+      <p v-if="sheets && !sheets.length" class="tutor-sheets__hint">
+        Nie masz jeszcze żadnego arkusza.
+      </p>
       <ul class="tutor-sheets__list">
         <li v-for="sheet in sheets" :key="sheet.id">
           <div>

@@ -22,7 +22,7 @@ import { tutorApi, type TutorStudentDetails } from '@/tutor'
 
 const props = defineProps<{ student: TutorStudentDetails }>()
 
-const works = ref<Homework[]>([])
+const works = ref<Homework[] | null>(null)
 const problem = ref('')
 const saving = ref(false)
 // Praca otwarta w formularzu do zmiany; null, gdy zadaje się nową.
@@ -327,8 +327,8 @@ function remove(work: Homework) {
       </div>
     </form>
 
-    <p v-if="!works.length" class="assign__hint">Nic jeszcze nie zadano.</p>
-    <HomeworkList v-else :works="works" for-tutor @edit="edit" @remove="remove" />
+    <p v-if="works && !works.length" class="assign__hint">Nic jeszcze nie zadano.</p>
+    <HomeworkList v-else-if="works" :works="works" for-tutor @edit="edit" @remove="remove" />
   </section>
 </template>
 

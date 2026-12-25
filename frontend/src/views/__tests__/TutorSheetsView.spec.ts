@@ -105,3 +105,35 @@ it('pokazuje, dlaczego arkusza nie można usunąć', async () => {
   expect(view.find('[role="alert"]').text()).toBe('Uczeń już rozwiązywał')
   expect(view.findAll('.tutor-sheets__list li')).toHaveLength(1)
 })
+
+it('nie przyjmuje nazwy z samych spacji ani więcej niż 60 zadań', async () => {
+  vi.mocked(topicTasks).mockResolvedValue({
+    topic: { code: 'logarytmy', name: 'Logarytmy', number: 3 },
+    filters: [],
+    tasks: Array.from({ length: 61 }, (_, index) => task(index + 1, 1)),
+  })
+  const view = await open()
+  await view.findAll('select')[1]!.setValue('logarytmy')
+  await flushPromises()
+  const boxes = view.findAll('input[type="checkbox"]')
+  for (const box of boxes) await box.setValue(true)
+
+  const submit = view.find('button[type="submit"]')
+  expect(submit.attributes('disabled')).toBeDefined()
+  expect(view.text()).toContain('Arkusz może mieć najwyżej 60 zadań.')
+  await boxes[0]!.setValue(false)
+  expect(submit.attributes('disabled')).toBeUndefined()
+
+  const title = view.find<HTMLInputElement>('input[maxlength]')
+  await title.setValue('   ')
+  await title.trigger('change')
+  expect(title.element.value).toBe('')
+})
+
+it('po nieudanym pobraniu nie twierdzi, że nie ma arkuszy', async () => {
+  vi.mocked(tutorApi.ownSheets).mockRejectedValue(new Error('Serwer nie odpowiada.'))
+  const view = await open()
+
+  expect(view.find('[role="alert"]').text()).toBe('Serwer nie odpowiada.')
+  expect(view.text()).not.toContain('Nie masz jeszcze żadnego arkusza.')
+})

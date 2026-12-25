@@ -43,10 +43,12 @@ async function call<T>(path: string, method = 'GET', data?: object): Promise<T> 
     headers: { 'Content-Type': 'application/json' },
   }
   if (data) init.body = JSON.stringify(data)
-  const response = await fetch(`${API_URL}/api/tutor${path}`, init)
-  if (response.status === 204) return undefined as T
-  const body = await response.json().catch(() => null)
-  if (response.ok) return body
+  const response = await fetch(`${API_URL}/api/tutor${path}`, init).catch(() => null)
+  if (response?.status === 204) return undefined as T
+  const body = await response?.json().catch(() => null)
+  if (response?.ok) return body
+  // Przy złym formacie danych, np. dacie z rokiem 20277, detail to obiekty, a nie komunikaty.
+  if (typeof body?.detail?.[0] === 'object') throw new Error('Sprawdź wpisane dane.')
   throw new Error(Array.isArray(body?.detail) ? body.detail.join(' ') : 'Serwer nie odpowiada.')
 }
 

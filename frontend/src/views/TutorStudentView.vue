@@ -53,6 +53,7 @@ onMounted(async () => {
 })
 
 async function saveTopics() {
+  problem.value = ''
   try {
     const result = await tutorApi.saveTopics(studentId, studied.value)
     student.value!.studied_topics = result.studied_topics
@@ -138,8 +139,8 @@ function day(moment: string): string {
         <template v-if="studied.e8">
           <p class="tutor-student__hint">
             Tematy są jak w książce „Teraz egzamin ósmoklasisty” Nowej Ery. Stacja na mapie ucznia
-            jest zrobiona, gdy zaznaczysz wszystkie jej tematy, a do powtórek dochodzą z niej nowe
-            zadania.
+            jest zrobiona, gdy zaznaczone tematy wystarczają do większości jej zadań. Do powtórek
+            dochodzą wtedy z niej nowe zadania.
           </p>
           <BookTopics v-model="studied.e8" @update:model-value="saved = false" />
         </template>

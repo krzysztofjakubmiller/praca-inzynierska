@@ -238,3 +238,11 @@ describe('zmiana zadanej pracy', () => {
     vi.useRealTimers()
   })
 })
+
+it('po nieudanym pobraniu nie twierdzi, że nic nie zadano', async () => {
+  vi.mocked(tutorApi.homework).mockRejectedValue(new Error('Serwer nie odpowiada.'))
+  const view = await open(TUESDAY)
+
+  expect(view.find('[role="alert"]').text()).toBe('Serwer nie odpowiada.')
+  expect(view.text()).not.toContain('Nic jeszcze nie zadano.')
+})

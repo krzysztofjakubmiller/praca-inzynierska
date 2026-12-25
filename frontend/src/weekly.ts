@@ -44,7 +44,11 @@ export interface WeeklySettings {
 }
 
 async function request<T>(path: string, body?: object): Promise<T> {
-  const response = await sendTo(`/api/weekly${path}`, body)
+  const response = await sendTo(`/api/weekly${path}`, body).catch(() => null)
+  // Tę stronę czyta też rodzic, więc bez kodów i angielskich błędów przeglądarki.
+  if (!response || response.status >= 500) {
+    throw new Error('Serwer nie odpowiada. Spróbuj za chwilę.')
+  }
   if (!response.ok) throw await failure(response)
   return response.status === 204 ? (undefined as T) : response.json()
 }

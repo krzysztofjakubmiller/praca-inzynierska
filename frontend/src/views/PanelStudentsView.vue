@@ -89,7 +89,7 @@ function save() {
       <h3>Egzamin ósmoklasisty ({{ studied.e8!.length }})</h3>
       <p>
         Tematy są jak w książce „Teraz egzamin ósmoklasisty” Nowej Ery. Stacja na mapie jest
-        zrobiona, gdy zaznaczone są wszystkie jej tematy.
+        zrobiona, gdy zaznaczone tematy wystarczają do większości jej zadań.
       </p>
       <BookTopics v-model="studied.e8!" @update:model-value="saved = false" />
       <button type="submit" class="button">Zapisz</button>
