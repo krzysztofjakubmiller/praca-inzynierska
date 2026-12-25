@@ -38,13 +38,14 @@ watch(
     failed.value = false
     try {
       const loaded = await loadAnalysis(exam)
+      if (exam !== props.exam) return
       const present = new Set(loaded.tasks.map((task) => task.kind))
       kinds.value = new Set(DEFAULT_KINDS.filter((kind) => present.has(kind)))
       years.value = new Set(loaded.tasks.map((task) => task.year))
       olderWeight.value = loaded.params.older_weight
       analysis.value = loaded
     } catch {
-      failed.value = true
+      if (exam === props.exam) failed.value = true
     }
   },
   { immediate: true },

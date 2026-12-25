@@ -66,22 +66,30 @@ async function togglePair(key: string, title: HTMLElement) {
 const sectionId = (index: number) => `czesc-${index + 1}`
 
 async function load() {
+  const { topic, note } = props
+  // Uczeń mógł w tym czasie otworzyć inną notatkę.
+  const left = () => topic !== props.topic || note !== props.note
   problem.value = ''
   offline.value = false
   current.value = null
   openPairs.value = []
   done.value = []
   try {
-    notes.value = await notesInTopic(props.exam, props.topic)
-    const slug = props.note ?? notes.value[0]?.slug
+    const list = await notesInTopic(props.exam, topic)
+    if (left()) return
+    notes.value = list
+    const slug = note ?? list[0]?.slug
     if (!slug) return
-    if (!props.note) {
+    if (!note) {
       await router.replace({ name: 'theory-note', params: { ...props, note: slug } })
       return
     }
-    current.value = await loadNote(props.exam, props.topic, slug)
-    done.value = current.value.exercises.filter((item) => item.answer).map((item) => item.key)
+    const loaded = await loadNote(props.exam, topic, slug)
+    if (left()) return
+    current.value = loaded
+    done.value = loaded.exercises.filter((item) => item.answer).map((item) => item.key)
   } catch (error) {
+    if (left()) return
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
       return

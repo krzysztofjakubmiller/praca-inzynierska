@@ -29,10 +29,14 @@ interface Group {
 }
 
 async function load() {
+  const { exam } = props
   offline.value = false
+  topics.value = null
   try {
-    topics.value = await notesInExam(props.exam)
+    const loaded = await notesInExam(exam)
+    if (exam === props.exam) topics.value = loaded
   } catch (error) {
+    if (exam !== props.exam) return
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
       return
