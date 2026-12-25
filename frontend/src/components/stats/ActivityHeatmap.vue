@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { monthName, plural, shiftDay, shortDate } from '@/stats/stats'
+import { monthName, shiftDay, shortDate } from '@/stats/stats'
+import { TASK_FORMS, plural } from '@/utils/plural'
 
 const props = defineProps<{
   /** Zadania w kolejnych dniach, ostatni element to dziś. */
@@ -60,8 +61,8 @@ const total = computed(() => props.days.reduce((sum, tasks) => sum + tasks, 0))
 const summary = computed(
   () =>
     `Nauka w ostatnich ${columns.value} tygodniach: ${activeDays.value} ` +
-    `${plural(activeDays.value, 'dzień', 'dni', 'dni')}, ${total.value} ` +
-    `${plural(total.value, 'zadanie', 'zadania', 'zadań')}.`,
+    `${plural(activeDays.value, ['dzień', 'dni', 'dni'])}, ${total.value} ` +
+    `${plural(total.value, TASK_FORMS)}.`,
 )
 </script>
 
@@ -91,7 +92,7 @@ const summary = computed(
     >
       <title>
         {{ shortDate(cell.day) }}: {{ cell.tasks }}
-        {{ plural(cell.tasks, 'zadanie', 'zadania', 'zadań') }}
+        {{ plural(cell.tasks, TASK_FORMS) }}
       </title>
     </rect>
     <rect

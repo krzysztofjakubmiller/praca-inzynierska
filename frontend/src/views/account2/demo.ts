@@ -1,6 +1,7 @@
 import { EXAMS } from '@/config/exams'
 import { DEMO_REVIEW_LIMIT, DEMO_TARGET, demoProgressStats } from '@/stats/demoStats'
-import { currentStreak, daysBetween, longDate, plural, shiftDay } from '@/stats/stats'
+import { currentStreak, daysBetween, longDate, shiftDay } from '@/stats/stats'
+import { plural } from '@/utils/plural'
 import { TICKET_NAMES, formatPrice } from '@/utils/tickets'
 
 // Wymyślony uczeń do wersji konta pod /konto2. Postęp jest ten sam co na stronie demo, więc
@@ -13,13 +14,13 @@ export const TARGET = DEMO_TARGET
 export const LIMIT = DEMO_REVIEW_LIMIT
 
 export const DAYS_LEFT = daysBetween(STATS.today, STATS.examDate)
-export const DAYS_LEFT_TEXT = `${DAYS_LEFT} ${plural(DAYS_LEFT, 'dzień', 'dni', 'dni')}`
+export const DAYS_LEFT_TEXT = `${DAYS_LEFT} ${plural(DAYS_LEFT, ['dzień', 'dni', 'dni'])}`
 export const EXAM_DATE = longDate(STATS.examDate)
 export const STREAK = currentStreak(STATS.days)
-export const STREAK_TEXT = `${STREAK} ${plural(STREAK, 'dzień', 'dni', 'dni')}`
+export const STREAK_TEXT = `${STREAK} ${plural(STREAK, ['dzień', 'dni', 'dni'])}`
 // Powtórek na dziś bywa więcej niż dzienny limit; uczeń dostaje najwyżej tyle, ile wynosi limit.
 export const REVIEWS_TODAY = Math.min(STATS.reviewsAhead[0] ?? 0, LIMIT)
-export const REVIEWS_TODAY_TEXT = `${REVIEWS_TODAY} ${plural(REVIEWS_TODAY, 'powtórka', 'powtórki', 'powtórek')}`
+export const REVIEWS_TODAY_TEXT = `${REVIEWS_TODAY} ${plural(REVIEWS_TODAY, ['powtórka', 'powtórki', 'powtórek'])}`
 export const WEEK_TASKS = STATS.days.slice(-7).reduce((sum, tasks) => sum + tasks, 0)
 export const SCORE = Math.round(STATS.recentScore * 100)
 export const LAST_SHEET = [...STATS.sheets]
@@ -33,7 +34,7 @@ export const TICKET = {
   name: TICKET_NAMES.monthly,
   price: `${formatPrice(EXAM.prices.monthly)} miesięcznie`,
   until: longDate(shiftDay(STATS.today, TICKET_DAYS)),
-  left: `${TICKET_DAYS} ${plural(TICKET_DAYS, 'dzień', 'dni', 'dni')}`,
+  left: `${TICKET_DAYS} ${plural(TICKET_DAYS, ['dzień', 'dni', 'dni'])}`,
 }
 export const PAYMENTS = [7, 37].map((daysAgo) => ({
   date: longDate(shiftDay(STATS.today, -daysAgo)),

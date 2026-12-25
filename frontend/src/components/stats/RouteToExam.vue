@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { EXAMS, type Exam } from '@/config/exams'
-import { daysBetween, longDate, plural, shortDate, type Sheet } from '@/stats/stats'
+import { daysBetween, longDate, shortDate, type Sheet } from '@/stats/stats'
+import { plural } from '@/utils/plural'
 
 const props = defineProps<{
   sheets: readonly Sheet[]
@@ -17,7 +18,7 @@ const examWord = computed(() => (props.examId === 'e8' ? 'Egzamin' : 'Matura'))
 const start = computed(() => `${Number(props.examDate.slice(0, 4)) - 1}-09-01`)
 const length = computed(() => daysBetween(start.value, props.examDate))
 const left = computed(() => Math.max(0, daysBetween(props.today, props.examDate)))
-const leftText = computed(() => `za ${left.value} ${plural(left.value, 'dzień', 'dni', 'dni')}`)
+const leftText = computed(() => `za ${left.value} ${plural(left.value, ['dzień', 'dni', 'dni'])}`)
 const share = (day: string) =>
   Math.min(1, Math.max(0, daysBetween(start.value, day) / length.value))
 

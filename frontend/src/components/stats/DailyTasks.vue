@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { plural, shiftDay, shortDate } from '@/stats/stats'
+import { shiftDay, shortDate } from '@/stats/stats'
+import { TASK_FORMS, plural } from '@/utils/plural'
 
 const props = defineProps<{
   /** Zadania w kolejnych dniach, ostatni element to dziś. */
@@ -62,7 +63,7 @@ const summary = computed(
       <circle v-else class="chart__empty-day" :cx="point.x" :cy="point.y" r="2.4" />
       <title>
         {{ shortDate(point.day) }}: {{ point.tasks }}
-        {{ plural(point.tasks, 'zadanie', 'zadania', 'zadań') }}
+        {{ plural(point.tasks, TASK_FORMS) }}
       </title>
     </g>
     <text

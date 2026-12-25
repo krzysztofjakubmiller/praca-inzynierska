@@ -11,7 +11,6 @@ import {
   daysBetween,
   lineStats,
   longestStreak,
-  plural,
   shiftDay,
   topicStates,
   useStudentStats,
@@ -88,26 +87,6 @@ describe('dates', () => {
 
   it('moves a date by days', () => {
     expect(shiftDay('2026-12-30', 3)).toBe('2027-01-02')
-  })
-})
-
-describe('plural', () => {
-  it.each([
-    [1, 'dzień'],
-    [2, 'dni'],
-    [5, 'dni'],
-  ])('%i %s', (count, word) => {
-    expect(plural(count, 'dzień', 'dni', 'dni')).toBe(word)
-  })
-
-  it.each([
-    [1, 'zadanie'],
-    [3, 'zadania'],
-    [12, 'zadań'],
-    [22, 'zadania'],
-    [25, 'zadań'],
-  ])('%i %s', (count, word) => {
-    expect(plural(count, 'zadanie', 'zadania', 'zadań')).toBe(word)
   })
 })
 

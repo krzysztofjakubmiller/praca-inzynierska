@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import StreakRoute from '@/components/stats/StreakRoute.vue'
-import { currentStreak, longestStreak, plural } from '@/stats/stats'
+import { currentStreak, longestStreak } from '@/stats/stats'
+import { plural } from '@/utils/plural'
 
 const props = defineProps<{
   /** Zadania w kolejnych dniach, ostatni element to dziś. */
@@ -47,7 +48,7 @@ const changeText = computed(() => {
       </div>
       <div>
         <dt>Seria</dt>
-        <dd class="week__value">{{ streak }} {{ plural(streak, 'dzień', 'dni', 'dni') }}</dd>
+        <dd class="week__value">{{ streak }} {{ plural(streak, ['dzień', 'dni', 'dni']) }}</dd>
         <dd class="week__note">najdłuższa: {{ longest }}</dd>
       </div>
     </dl>

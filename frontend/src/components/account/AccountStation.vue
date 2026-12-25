@@ -5,7 +5,8 @@ import AppIcon from '@/components/AppIcon.vue'
 import ArrowIcon from '@/components/landing/ArrowIcon.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import { EXAM_PAGES, type Exam } from '@/config/exams'
-import { daysBetween, longDate, plural } from '@/stats/stats'
+import { daysBetween, longDate } from '@/stats/stats'
+import { plural } from '@/utils/plural'
 import { setTheme, theme } from '@/theme'
 
 // Góra konta jak stacja egzaminu na wizytówce: pole w kolorze egzaminu, jego bryła, dni do
@@ -67,7 +68,7 @@ const travelled = computed(() => {
     <div class="station__body">
       <h1 v-if="examDate" id="station-title" class="station__title">
         <template v-if="left > 0">
-          <span>{{ left }} {{ plural(left, 'dzień', 'dni', 'dni') }}</span
+          <span>{{ left }} {{ plural(left, ['dzień', 'dni', 'dni']) }}</span
           >{{ ' ' }}
           <span>do {{ examWord }}</span>
         </template>
@@ -89,7 +90,7 @@ const travelled = computed(() => {
             Na dziś
             <strong
               >{{ study.reviews }}
-              {{ plural(study.reviews, 'powtórka', 'powtórki', 'powtórek') }}</strong
+              {{ plural(study.reviews, ['powtórka', 'powtórki', 'powtórek']) }}</strong
             >.
           </template>
           <template v-else>Powtórki na dziś są zrobione.</template>

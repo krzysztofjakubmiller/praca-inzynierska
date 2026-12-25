@@ -178,15 +178,6 @@ export function longDate(day: string): string {
   return `${date} ${MONTHS_LONG[month! - 1]} ${year}`
 }
 
-/** Odmiana rzeczownika po liczbie: 1 dzień, 2 dni, 5 dni; 1 zadanie, 3 zadania, 7 zadań. */
-export function plural(count: number, one: string, few: string, many: string): string {
-  if (count === 1) return one
-  const tens = count % 100
-  const units = count % 10
-  if (units >= 2 && units <= 4 && (tens < 12 || tens > 14)) return few
-  return many
-}
-
 /** Oddany arkusz ucznia. */
 export interface SheetScore extends Sheet {
   id: number

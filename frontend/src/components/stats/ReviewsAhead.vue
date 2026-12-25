@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { plural, shiftDay, shortDate } from '@/stats/stats'
+import { shiftDay, shortDate } from '@/stats/stats'
+import { plural } from '@/utils/plural'
 
 const props = defineProps<{
   /** Powtórki na kolejne dni, pierwszy element to dziś razem z zaległymi. */
@@ -44,7 +45,7 @@ const bars = computed(() =>
 const todayText = computed(() => {
   const today = `Dziś ${Math.min(props.reviews[0]!, props.limit)}`
   if (props.overdue === 0) return today
-  return `${today}, w tym ${props.overdue} ${plural(props.overdue, 'zaległa', 'zaległe', 'zaległych')}`
+  return `${today}, w tym ${props.overdue} ${plural(props.overdue, ['zaległa', 'zaległe', 'zaległych'])}`
 })
 
 const summary = computed(
@@ -80,7 +81,7 @@ const summary = computed(
       </template>
       <title>
         {{ bar.index === 0 ? 'Dziś' : shortDate(bar.day) }}: {{ bar.count }}
-        {{ plural(bar.count, 'powtórka', 'powtórki', 'powtórek') }}
+        {{ plural(bar.count, ['powtórka', 'powtórki', 'powtórek']) }}
       </title>
     </g>
     <line class="chart__grid" x1="0" :x2="width" :y1="BOTTOM" :y2="BOTTOM" />

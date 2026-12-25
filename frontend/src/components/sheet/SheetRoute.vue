@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import type { Exam } from '@/config/exams'
 import { signed } from '@/stats/sheetStats'
-import { daysBetween, longDate, plural, type SheetScore } from '@/stats/stats'
+import { daysBetween, longDate, type SheetScore } from '@/stats/stats'
+import { plural } from '@/utils/plural'
 
 // Czas biegnie w dół, a wynik w prawo: im lepszy arkusz, tym dalej na prawo stoi jego stacja.
 const props = defineProps<{
@@ -125,7 +126,7 @@ function labelPlace(point: { x: number; y: number }) {
       </li>
       <li class="route__label" :style="labelPlace(end)">
         <span class="route__name">{{ examId === 'e8' ? 'Egzamin' : 'Matura' }}</span>
-        <span class="route__date">za {{ left }} {{ plural(left, 'dzień', 'dni', 'dni') }}</span>
+        <span class="route__date">za {{ left }} {{ plural(left, ['dzień', 'dni', 'dni']) }}</span>
       </li>
     </ol>
   </div>

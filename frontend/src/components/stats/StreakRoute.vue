@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { currentStreak, longestStreak, plural, shiftDay, shortDate } from '@/stats/stats'
+import { currentStreak, longestStreak, shiftDay, shortDate } from '@/stats/stats'
+import { TASK_FORMS, plural } from '@/utils/plural'
 
 const props = defineProps<{
   /** Zadania w kolejnych dniach, ostatni element to dziś. */
@@ -44,7 +45,7 @@ const activeDays = computed(() => stops.value.filter((stop) => stop.tasks > 0).l
 const summary = computed(
   () =>
     `Ostatnie 4 tygodnie: ${activeDays.value} z 28 dni nauki. Seria ${streak.value} ` +
-    `${plural(streak.value, 'dzień', 'dni', 'dni')}, najdłuższa ${longest.value}.`,
+    `${plural(streak.value, ['dzień', 'dni', 'dni'])}, najdłuższa ${longest.value}.`,
 )
 </script>
 
@@ -70,7 +71,7 @@ const summary = computed(
       <circle v-if="index === 27" class="chart__today" :cx="stop.x" :cy="stop.y" r="10.5" />
       <title>
         {{ shortDate(stop.day) }}: {{ stop.tasks }}
-        {{ plural(stop.tasks, 'zadanie', 'zadania', 'zadań') }}
+        {{ plural(stop.tasks, TASK_FORMS) }}
       </title>
     </g>
   </svg>
