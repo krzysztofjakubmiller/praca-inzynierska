@@ -13,9 +13,50 @@ steps = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["Kąty ostre", "Przyprostokątne", "Przeciwprostokątna"]
-rows = [["30° i 60°", "$a$, $a\\sqrt3$", "$2a$"], ["45° i 45°", "$a$, $a$", "$a\\sqrt2$"]]
+type = "rysunek"
+caption = 'Oba trójkąty dla $a=3$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["45°, 45°, 90°", "30°, 60°, 90°"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [3, 0], C = [0, 3] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$3$' },
+  { from = "A", to = "C", label = '$3$' },
+  { from = "B", to = "C", bold = true, label = '$3\sqrt2$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$45^\circ$' },
+  { vertex = "C", from = "A", to = "B", label = '$45^\circ$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [5.196, 0], C = [0, 3] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$3\sqrt3$' },
+  { from = "A", to = "C", label = '$3$' },
+  { from = "B", to = "C", bold = true, label = '$6$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$30^\circ$' },
+  { vertex = "C", from = "A", to = "B", label = '$60^\circ$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Lewy trójkąt: naprzeciw kątów 45° leżą równe boki, $3$ i $3$. Naprzeciw kąta prostego leży $3\sqrt2$.',
+  'Prawy trójkąt: naprzeciw 30° leży najkrótszy bok, $3$. Naprzeciw 60° leży $3\sqrt3$.',
+  'Naprzeciw kąta prostego leży $6$, czyli dwa razy tyle co najkrótszy bok.',
+]
 
 [[sections]]
 title = "Przykład"

@@ -13,9 +13,62 @@ steps = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["Bryła", "Objętość", "Pole całkowite"]
-rows = [["Sześcian", "$a^3$", "$6a^2$"], ["Prostopadłościan", "$abc$", "$2(ab+bc+ac)$"], ["Ostrosłup", "$P_p H:3$", "Podstawa i trójkąty"]]
+type = "rysunek"
+caption = 'Trzy bryły z wymiarami w centymetrach.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Sześcian", "Prostopadłościan", "Ostrosłup"]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "prostopadloscian"
+a = 2
+b = 2
+h = 2
+names = ["a", "b", "c", "d", "e", "f", "g", "h"]
+edge_labels = [
+  { from = "a", to = "b", label = '$2$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "prostopadloscian"
+a = 5
+b = 2
+h = 3
+names = ["a", "b", "c", "d", "e", "f", "g", "h"]
+edge_labels = [
+  { from = "a", to = "b", label = '$5$' },
+  { from = "b", to = "c", label = '$2$' },
+  { from = "c", to = "g", label = '$3$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "ostroslup"
+n = 4
+a = 6
+h = 4
+names = ["a", "b", "c", "d", "s"]
+points = { o = { midpoint = ["a", "c"] }, m = { midpoint = ["b", "c"] } }
+edge_labels = [
+  { from = "a", to = "b", label = '$6$' },
+]
+segments = [
+  { from = "s", to = "o", dashed = true, label = '$4$' },
+  { from = "s", to = "m", label = '$5$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Sześcian: wszystkie krawędzie mają po $2$. Objętość: $2\cdot2\cdot2=8$ cm³. Ścian jest $6$, każda ma pole $2\cdot2=4$, więc pole powierzchni to $6\cdot4=24$ cm².',
+  'Prostopadłościan, objętość: mnożymy trzy krawędzie, $5\cdot2\cdot3=30$ cm³.',
+  'Prostopadłościan, pole powierzchni: są trzy różne ściany, $5\cdot2=10$, $5\cdot3=15$ i ${2\cdot3=6}$. Każda jest dwa razy: $2\cdot(10+15+6)=2\cdot31=62$ cm².',
+  'Ostrosłup, objętość: podstawa $6\cdot6=36$, wysokość $4$, na końcu dzielimy przez $3$: $36\cdot4:3=48$ cm³.',
+  'Ostrosłup, pole powierzchni: podstawa i cztery trójkąty. Jeden trójkąt ma podstawę $6$ i wysokość $5$, więc pole $6\cdot5:2=15$. Razem ${36+4\cdot15=96}$ cm².',
+]
 
 [[sections]]
 title = "Przykład"

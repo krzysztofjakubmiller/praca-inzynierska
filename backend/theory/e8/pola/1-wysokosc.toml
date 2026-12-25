@@ -14,9 +14,87 @@ steps = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["Figura", "Pole"]
-rows = [["Równoległobok", "$ah$"], ["Trójkąt", "$ah:2$"], ["Trapez", "$(a+b)h:2$"], ["Romb o przekątnych $e,f$", "$ef:2$"]]
+type = "rysunek"
+caption = 'Podstawa ma $6$ cm, a wysokość $4$ cm.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Równoległobok", "Trójkąt"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [8, 4], D = [2, 4], E = [2, 0] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "B", label = '$6$' },
+  { from = "D", to = "E", dashed = true, label = '$4$' },
+]
+angles = [
+  { vertex = "E", from = "B", to = "D", right = true },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [2, 4], D = [2, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$6$' },
+  { from = "C", to = "D", dashed = true, label = '$4$' },
+]
+angles = [
+  { vertex = "D", from = "B", to = "C", right = true },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Równoległobok: $6\cdot4=24$ cm².',
+  'Trójkąt to połowa takiego równoległoboku: $6\cdot4:2=12$ cm².',
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Podstawy trapezu mają $8$ cm i $4$ cm, a wysokość $3$ cm. Przekątne rombu mają $8$ cm i $6$ cm.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Trapez", "Romb"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [8, 0], C = [6, 3], D = [2, 3], E = [2, 0] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "B", label = '$8$' },
+  { from = "D", to = "C", label = '$4$' },
+  { from = "D", to = "E", dashed = true, label = '$3$' },
+]
+angles = [
+  { vertex = "E", from = "B", to = "D", right = true },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [-4, 0], B = [0, -3], C = [4, 0], D = [0, 3], S = [0, 0] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "C", dashed = true },
+  { from = "B", to = "D", dashed = true },
+]
+angles = [
+  { vertex = "S", from = "C", to = "D", right = true },
+]
+dimensions = [
+  { from = [-4, -4], to = [4, -4], label = '$8$' },
+  { from = [5, -3], to = [5, 3], label = '$6$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Trapez: dodajemy podstawy, $8+4=12$. Potem razy wysokość i przez 2: $12\cdot3:2=18$ cm².',
+  'Romb zajmuje połowę prostokąta 8 cm na 6 cm: $8\cdot6:2=24$ cm².',
+]
 
 [[sections]]
 title = "Przykład"

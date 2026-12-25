@@ -18,15 +18,127 @@ title = "Pola figur"
 short = "Pola"
 
 [[sections.blocks]]
-type = "tabela"
-head = ["figura", "pole"]
-rows = [
-  ["trójkąt", '$P=\dfrac12a\cdot h$'],
-  ["trójkąt równoboczny", '$P=\dfrac{a^2\sqrt3}{4}$, wysokość $h=\dfrac{a\sqrt3}{2}$'],
-  ["równoległobok", '$P=a\cdot h$'],
-  ["romb", '$P=\dfrac{d_1\cdot d_2}{2}$'],
-  ["trapez", '$P=\dfrac{(a+b)\cdot h}{2}$'],
-  ["koło", '$P=\pi r^2$, obwód $2\pi r$'],
+type = "rysunek"
+caption = 'Podstawa ma $6$, a wysokość $4$. Wysokość tworzy z podstawą kąt prosty.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Równoległobok", "Trójkąt"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [8, 4], D = [2, 4], E = [2, 0] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "B", label = '$6$' },
+  { from = "D", to = "E", dashed = true, label = '$4$' },
+]
+angles = [
+  { vertex = "E", from = "B", to = "D", right = true },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [2, 4], D = [2, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$6$' },
+  { from = "C", to = "D", dashed = true, label = '$4$' },
+]
+angles = [
+  { vertex = "D", from = "B", to = "C", right = true },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Równoległobok: podstawa razy wysokość, $P=a\cdot h=6\cdot4=24$.',
+  'Trójkąt: to połowa takiego równoległoboku, więc dzielimy przez $2$: $P=\dfrac{a\cdot h}{2}=\dfrac{6\cdot4}{2}=12$.',
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Przekątne rombu mają $8$ i $6$. Podstawy trapezu mają $8$ i $4$, a wysokość $3$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Romb", "Trapez"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [-4, 0], B = [0, -3], C = [4, 0], D = [0, 3], S = [0, 0] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "C", dashed = true },
+  { from = "B", to = "D", dashed = true },
+]
+angles = [
+  { vertex = "S", from = "C", to = "D", right = true },
+]
+dimensions = [
+  { from = [-4, -4], to = [4, -4], label = '$8$' },
+  { from = [5, -3], to = [5, 3], label = '$6$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [8, 0], C = [6, 3], D = [2, 3], E = [2, 0] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "B", label = '$8$' },
+  { from = "D", to = "C", label = '$4$' },
+  { from = "D", to = "E", dashed = true, label = '$3$' },
+]
+angles = [
+  { vertex = "E", from = "B", to = "D", right = true },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Romb: mnożymy przekątne i dzielimy przez $2$, bo romb zajmuje połowę prostokąta $8$ na $6$: $P=\dfrac{d_1\cdot d_2}{2}=\dfrac{8\cdot6}{2}=24$.',
+  'Trapez: dodajemy podstawy, mnożymy przez wysokość i dzielimy przez $2$: $P=\dfrac{(a+b)\cdot h}{2}=\dfrac{(8+4)\cdot3}{2}=18$.',
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Trójkąt równoboczny o boku $6$ i koło o promieniu $3$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Trójkąt równoboczny", "Koło"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [3, 5.196], D = [3, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "C", label = '$6$' },
+  { from = "D", to = "B", label = '$3$' },
+  { from = "C", to = "D", dashed = true, label = '$3\sqrt3$' },
+]
+angles = [
+  { vertex = "D", from = "B", to = "C", right = true },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { O = [0, 0], P = [3, 0] }
+segments = [
+  { from = "O", to = "P", label = '$3$' },
+]
+circles = [
+  { center = "O", radius = 3 },
+]
+dots = ["O"]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Trójkąt równoboczny, wysokość: dzieli bok $6$ na $3$ i $3$. Z Pitagorasa $h^2=6^2-3^2=27$, więc $h=\sqrt{27}=3\sqrt3$. Gotowy wzór: $h=\dfrac{a\sqrt3}{2}$.',
+  'Trójkąt równoboczny, pole: $\dfrac{6\cdot3\sqrt3}{2}=9\sqrt3$. Gotowy wzór daje to samo: $P=\dfrac{a^2\sqrt3}{4}=\dfrac{36\sqrt3}{4}=9\sqrt3$.',
+  'Koło, pole: promień do kwadratu razy $\pi$, $P=\pi r^2=\pi\cdot3^2=9\pi$.',
+  'Koło, obwód: $2\pi r=2\pi\cdot3=6\pi$.',
 ]
 
 [[sections]]

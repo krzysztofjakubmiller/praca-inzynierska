@@ -6,12 +6,104 @@ title = "Okrąg wpisany i opisany"
 short = "Okręgi"
 
 [[sections.blocks]]
-type = "tabela"
-head = ["figura", "okrąg wpisany", "okrąg opisany"]
-rows = [
-  ["trójkąt równoboczny o boku $a$", '$r=\dfrac{a\sqrt3}{6}$, czyli $\dfrac13h$', '$R=\dfrac{a\sqrt3}{3}$, czyli $\dfrac23h$'],
-  ["kwadrat o boku $a$", '$r=\dfrac a2$', '$R=\dfrac{a\sqrt2}{2}$, połowa przekątnej'],
-  ["trójkąt prostokątny", '$r=\dfrac{a+b-c}{2}$', '$R=\dfrac c2$, środek w połowie przeciwprostokątnej'],
+type = "tekst"
+text = 'Okrąg wpisany leży w środku figury i dotyka każdego boku. Jego promień to $r$. Okrąg opisany przechodzi przez wszystkie wierzchołki. Jego promień to $R$.'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Boki mają po $6$. Linia ciągła to okrąg wpisany, przerywana to opisany.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Trójkąt równoboczny", "Kwadrat"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [3, 5.196], D = [3, 0], O = [3, 1.732] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "O", to = "D", label = '$r$' },
+  { from = "O", to = "C", label = '$R$' },
+]
+circles = [
+  { center = "O", radius = 1.732 },
+  { center = "O", radius = 3.464, dashed = true },
+]
+dots = ["O"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [6, 0], C = [6, 6], D = [0, 6], M = [3, 0], O = [3, 3] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "O", to = "M", label = '$r$' },
+  { from = "O", to = "C", label = '$R$' },
+]
+circles = [
+  { center = "O", radius = 3 },
+  { center = "O", radius = 4.243, dashed = true },
+]
+dots = ["O"]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Trójkąt równoboczny: najpierw wysokość, $h=\dfrac{6\sqrt3}{2}=3\sqrt3$. Na niej leży środek obu okręgów.',
+  'Środek dzieli wysokość na trzy równe części: $r$ to jedna, a $R$ to dwie. Dlatego $r=\dfrac13h=\sqrt3$ i $R=\dfrac23h=2\sqrt3$. Gotowe wzory: $r=\dfrac{a\sqrt3}{6}$ i $R=\dfrac{a\sqrt3}{3}$.',
+  'Kwadrat, okrąg wpisany: od środka do boku jest połowa boku, $r=\dfrac a2=\dfrac62=3$.',
+  'Kwadrat, okrąg opisany: od środka do wierzchołka jest połowa przekątnej. Przekątna ma $6\sqrt2$, więc $R=\dfrac{a\sqrt2}{2}=3\sqrt2$.',
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Trójkąt prostokątny o bokach $6$, $8$ i $10$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Okrąg wpisany", "Okrąg opisany"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { C = [0, 0], A = [8, 0], B = [0, 6], D = [2, 0], O = [2, 2] }
+polygons = [{ points = ["C", "A", "B"] }]
+segments = [
+  { from = "C", to = "A", label = '$8$' },
+  { from = "C", to = "B", label = '$6$' },
+  { from = "A", to = "B", label = '$10$' },
+  { from = "O", to = "D", label = '$r$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+]
+circles = [
+  { center = "O", radius = 2 },
+]
+dots = ["O"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { C = [0, 0], A = [8, 0], B = [0, 6], O = [4, 3] }
+polygons = [{ points = ["C", "A", "B"] }]
+segments = [
+  { from = "C", to = "A", label = '$8$' },
+  { from = "C", to = "B", label = '$6$' },
+  { from = "O", to = "A", label = '$R$' },
+  { from = "O", to = "B", label = '$R$' },
+]
+angles = [
+  { vertex = "C", from = "A", to = "B", right = true },
+]
+circles = [
+  { center = "O", radius = 5 },
+]
+dots = ["O"]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Okrąg wpisany: przy kącie prostym oba boki tracą po $r$. Z boku $8$ zostaje $8-r$, a z boku $6$ zostaje $6-r$. Te dwa kawałki razem dają najdłuższy bok: $8-r+6-r=10$.',
+  'Liczymy: $14-2r=10$, więc $2r=4$ i $r=2$. Gotowy wzór: $r=\dfrac{a+b-c}{2}=\dfrac{6+8-10}{2}=2$.',
+  'Okrąg opisany: kąt prosty zawsze opiera się na średnicy, więc najdłuższy bok to średnica. Stąd $R=\dfrac c2=\dfrac{10}{2}=5$. Środek okręgu leży w połowie tego boku.',
 ]
 
 [[sections.blocks]]

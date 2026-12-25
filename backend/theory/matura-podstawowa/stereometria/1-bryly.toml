@@ -5,14 +5,114 @@ lead = 'Prawie każde zadanie z brył kończy się na dwóch wzorach: objętoś�
 title = "Wzory"
 
 [[sections.blocks]]
-type = "tabela"
-head = ["bryła", "objętość", "pole powierzchni"]
-rows = [
-  ["graniastosłup", '$V=P_p\cdot H$', '$P=2P_p+P_b$'],
-  ["ostrosłup", '$V=\dfrac13P_p\cdot H$', '$P=P_p+P_b$'],
-  ["walec", '$V=\pi r^2H$', '$P=2\pi r^2+2\pi rH$'],
-  ["stożek", '$V=\dfrac13\pi r^2H$', '$P=\pi r^2+\pi rl$'],
-  ["kula", '$V=\dfrac43\pi r^3$', '$P=4\pi r^2$'],
+type = "rysunek"
+caption = 'Obie bryły mają w podstawie kwadrat o boku $6$ i wysokość $4$. Pogrubiona wysokość ściany ostrosłupa ma $5$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Graniastosłup", "Ostrosłup"]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "graniastoslup"
+n = 4
+a = 6
+h = 4
+names = ["a", "b", "c", "d", "e", "f", "g", "h"]
+edge_labels = [
+  { from = "a", to = "b", label = '$6$' },
+  { from = "b", to = "c", label = '$6$' },
+  { from = "c", to = "g", label = '$4$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "ostroslup"
+n = 4
+a = 6
+h = 4
+names = ["a", "b", "c", "d", "s"]
+points = { o = { midpoint = ["a", "c"] }, m = { midpoint = ["b", "c"] } }
+edge_labels = [
+  { from = "a", to = "b", label = '$6$' },
+]
+segments = [
+  { from = "s", to = "o", dashed = true, label = '$4$' },
+  { from = "s", to = "m", bold = true, label = '$5$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Pole podstawy obu brył: $P_p=6\cdot6=36$.',
+  'Graniastosłup, objętość: pole podstawy razy wysokość, $V=P_p\cdot H=36\cdot4=144$.',
+  'Graniastosłup, pole powierzchni: dwie podstawy i ściany boczne, $P=2P_p+P_b$. Ściany są cztery, każda $6$ na $4$, więc $P_b=4\cdot24=96$. Razem $2\cdot36+96=168$.',
+  'Ostrosłup, objętość: tak samo, ale z $\dfrac13$, $V=\dfrac13P_p\cdot H=\dfrac13\cdot36\cdot4=48$.',
+  'Ostrosłup, pole powierzchni: jedna podstawa i ściany boczne, $P=P_p+P_b$. Ściany to cztery trójkąty, każdy o polu $\dfrac{6\cdot5}{2}=15$, więc $P_b=4\cdot15=60$. Razem ${36+60=96}$.',
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Promień podstawy ma $3$, wysokość $4$. Tworząca stożka ma $5$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Walec", "Stożek"]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "walec"
+r = 3
+h = 4
+names = ["o", "d"]
+points = { p = { base = 0 } }
+segments = [
+  { from = "o", to = "d", dashed = true, label = '$4$' },
+  { from = "o", to = "p", dashed = true, label = '$3$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "stozek"
+r = 3
+h = 4
+names = ["o", "s"]
+points = { p = { base = 0 } }
+segments = [
+  { from = "o", to = "s", dashed = true, label = '$4$' },
+  { from = "o", to = "p", dashed = true, label = '$3$' },
+  { from = "p", to = "s", label = '$5$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Podstawa to koło: $P_p=\pi r^2=\pi\cdot3^2=9\pi$.',
+  'Walec, objętość: podstawa razy wysokość, $V=\pi r^2H=9\pi\cdot4=36\pi$.',
+  'Walec, pole powierzchni: dwa koła i bok. Bok po rozwinięciu to prostokąt: jeden wymiar to obwód koła $2\pi r$, drugi to wysokość. $P=2\pi r^2+2\pi rH=18\pi+24\pi=42\pi$.',
+  'Stożek, objętość: jedna trzecia walca, $V=\dfrac13\pi r^2H=\dfrac13\cdot36\pi=12\pi$.',
+  'Stożek, pole powierzchni: jedno koło i bok, $P=\pi r^2+\pi rl=9\pi+\pi\cdot3\cdot5=9\pi+15\pi=24\pi$.',
+]
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Kula o promieniu $6$.'
+
+[sections.blocks.figure]
+type = "bryla"
+solid = "kula"
+r = 6
+names = ["o"]
+points = { p = { base = 0 } }
+segments = [
+  { from = "o", to = "p", dashed = true, label = '$6$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Objętość: $V=\dfrac43\pi r^3$. Najpierw $6^3=216$, potem $\dfrac43\cdot216=288$, więc $V=288\pi$.',
+  'Pole powierzchni: $P=4\pi r^2=4\pi\cdot36=144\pi$.',
 ]
 
 [[sections.blocks]]
@@ -51,13 +151,12 @@ type = "tekst"
 text = 'Te trzy krawędzie wystarczą do wszystkiego. Pozostałe krawędzie są im równoległe i tak samo długie: prostopadłościan ma $12$ krawędzi, po $4$ każdej długości.'
 
 [[sections.blocks]]
-type = "tabela"
-head = ["co liczę", "wzór"]
-rows = [
-  ["objętość", '$V=abc$'],
-  ["pole powierzchni", '$P_c=2(ab+bc+ca)$'],
-  ["przekątna bryły", '$D=\sqrt{a^2+b^2+c^2}$'],
-  ["suma wszystkich krawędzi", '$4(a+b+c)$'],
+type = "lista"
+items = [
+  'Objętość: mnożymy trzy krawędzie, $V=abc=8\cdot6\cdot10=480$.',
+  'Pole powierzchni: są trzy pary takich samych ścian, więc $P_c=2(ab+bc+ca)$. Liczymy je w przykładzie niżej.',
+  'Suma wszystkich krawędzi: każda długość jest cztery razy, $4(a+b+c)=4(8+6+10)=4\cdot24=96$.',
+  'Przekątna bryły: dodajemy kwadraty trzech krawędzi i wyciągamy pierwiastek, $D=\sqrt{a^2+b^2+c^2}$. Tutaj $\sqrt{64+36+100}=\sqrt{200}=10\sqrt2$.',
 ]
 
 [[sections.blocks]]
@@ -79,12 +178,51 @@ type = "tekst"
 text = 'Graniastosłup prawidłowy jest prosty, a w podstawie ma wielokąt foremny: wszystkie krawędzie podstawy są równe i każda ściana boczna jest taka sama.'
 
 [[sections.blocks]]
-type = "tabela"
-head = ["graniastosłup", "podstawa", "pole podstawy", "ważne odcinki"]
-rows = [
-  ["trójkątny", "trójkąt równoboczny", '$P_p=\dfrac{a^2\sqrt3}{4}$', 'wysokość $h=\dfrac{a\sqrt3}{2}$'],
-  ["czworokątny", "kwadrat", '$P_p=a^2$', 'przekątna $d=a\sqrt2$'],
-  ["sześciokątny", "sześciokąt foremny", '$P_p=6\cdot\dfrac{a^2\sqrt3}{4}$', 'krótsza przekątna $d=a\sqrt3$, dłuższa $D=2a$'],
+type = "rysunek"
+caption = 'Trzy podstawy, każda o boku $4$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Trójkąt równoboczny", "Kwadrat", "Sześciokąt foremny"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [2, 3.464], D = [2, 0] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "C", label = '$4$' },
+  { from = "C", to = "D", dashed = true, label = '$h$' },
+]
+angles = [
+  { vertex = "D", from = "B", to = "C", right = true },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [4, 4], D = [0, 4] }
+polygons = [{ points = ["A", "B", "C", "D"] }]
+segments = [
+  { from = "A", to = "B", label = '$4$' },
+  { from = "A", to = "C", dashed = true, label = '$d$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [-2, -3.464], B = [2, -3.464], C = [4, 0], D = [2, 3.464], E = [-2, 3.464], F = [-4, 0], O = [0, 0] }
+polygons = [{ points = ["A", "B", "C", "D", "E", "F"] }]
+segments = [
+  { from = "A", to = "B", label = '$4$' },
+  { from = "F", to = "C", dashed = true, label = '$D$' },
+  { from = "A", to = "E", dashed = true, label = '$d$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Trójkąt równoboczny (graniastosłup trójkątny): wysokość $h=\dfrac{a\sqrt3}{2}=\dfrac{4\sqrt3}{2}=2\sqrt3$, pole $P_p=\dfrac{a^2\sqrt3}{4}=\dfrac{16\sqrt3}{4}=4\sqrt3$.',
+  'Kwadrat (graniastosłup czworokątny): pole $P_p=a^2=16$, przekątna $d=a\sqrt2=4\sqrt2$.',
+  'Sześciokąt foremny (graniastosłup sześciokątny): to sześć trójkątów równobocznych o boku $4$, więc pole $P_p=6\cdot4\sqrt3=24\sqrt3$.',
+  'Sześciokąt, dłuższa przekątna: dwa boki trójkąta, $D=2a=8$. Krótsza: dwie wysokości trójkąta, $d=a\sqrt3=4\sqrt3$.',
 ]
 
 [[sections.blocks]]
@@ -145,11 +283,11 @@ text = 'Bryła podobna to ta sama bryła powiększona albo pomniejszona: każdą
 
 [[sections.blocks]]
 type = "tabela"
-head = ["wymiar", "co", "mnożę przez"]
+head = ['wymiar', 'co', 'mnożę przez', 'gdy $k=3$']
 rows = [
-  ["1D", "krawędź, bok, obwód, wysokość", '$k$'],
-  ["2D", "pole podstawy, pole powierzchni", '$k^2$'],
-  ["3D", "objętość", '$k^3$'],
+  ['1D', 'krawędź, bok, obwód, wysokość', '$k$', '$3$'],
+  ['2D', 'pole podstawy, pole powierzchni', '$k^2$', '$3^2=9$'],
+  ['3D', 'objętość', '$k^3$', '$3^3=27$'],
 ]
 
 [[sections.blocks]]

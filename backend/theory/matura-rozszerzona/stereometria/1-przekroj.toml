@@ -13,9 +13,50 @@ steps = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["Szukam", "Zależność"]
-rows = [["Pole przekroju", "$rH$"], ["Sinus połowy kąta rozwarcia", "$r/l$"], ["Tangens połowy kąta rozwarcia", "$r/H$"]]
+type = "rysunek"
+caption = 'Stożek o promieniu $8$, wysokości $6$ i tworzącej $10$. Obok połowa przekroju osiowego.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["Przekrój osiowy", "Połowa przekroju"]
+
+[[sections.blocks.figure.figures]]
+type = "bryla"
+solid = "stozek"
+r = 8
+h = 6
+names = ["o", "s"]
+points = { l = { base = 180 }, p = { base = 0 } }
+segments = [
+  { from = "o", to = "s", dashed = true, label = '$6$' },
+  { from = "o", to = "p", dashed = true, label = '$8$' },
+  { from = "p", to = "s", label = '$10$' },
+  { from = "l", to = "o", dashed = true },
+]
+polygons = [{ points = ["l", "p", "s"], fill = true }]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [8, 0], C = [0, 6] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$8$' },
+  { from = "A", to = "C", label = '$6$' },
+  { from = "B", to = "C", bold = true, label = '$10$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "C", from = "A", to = "B", label = '$\alpha$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Pole przekroju: podstawa trójkąta to $2\cdot8=16$, wysokość $6$, więc $\dfrac{16\cdot6}{2}=48$. To samo daje $r\cdot H=8\cdot6=48$.',
+  'Kąt $\alpha$ na górze to połowa kąta rozwarcia. Naprzeciw niego leży promień $8$, przy nim wysokość $6$, a tworząca $10$ to przeciwprostokątna.',
+  'Sinus połowy kąta rozwarcia: $\dfrac rl=\dfrac{8}{10}=\dfrac45$.',
+  'Tangens połowy kąta rozwarcia: $\dfrac rH=\dfrac86=\dfrac43$.',
+]
 
 [[sections]]
 title = "Przykład"

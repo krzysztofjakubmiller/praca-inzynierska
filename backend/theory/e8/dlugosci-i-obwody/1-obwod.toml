@@ -13,9 +13,29 @@ steps = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["Szukam", "Liczenie"]
-rows = [["Przeciwprostokątna", "$\\sqrt{a^2+b^2}$"], ["Przyprostokątna", "$\\sqrt{c^2-a^2}$"], ["Obwód trójkąta", "$a+b+c$"]]
+type = "rysunek"
+caption = 'Trójkąt prostokątny o bokach $3$, $4$ i $5$.'
+
+[sections.blocks.figure]
+type = "figura"
+points = { A = [0, 0], B = [4, 0], C = [0, 3] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$4$' },
+  { from = "A", to = "C", label = '$3$' },
+  { from = "B", to = "C", bold = true, label = '$5$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Szukamy najdłuższego boku: dodajemy kwadraty krótszych, $3^2+4^2=9+16=25$. $5\cdot5=25$, więc ten bok ma $5$.',
+  'Szukamy krótszego boku, np. $4$: od kwadratu najdłuższego odejmujemy kwadrat drugiego krótszego, $5^2-3^2=25-9=16$. $4\cdot4=16$, więc ten bok ma $4$.',
+  'Obwód: $3+4+5=12$.',
+]
 
 [[sections]]
 title = "Przykład"

@@ -14,9 +14,9 @@ points = { A = [0, 0], B = [4, 3], C = [4, 0] }
 names = ["A", "B", "C"]
 polygons = [{ points = ["A", "B", "C"] }]
 segments = [
-  { from = "A", to = "C", label = '$a$' },
-  { from = "C", to = "B", label = '$b$' },
-  { from = "A", to = "B", label = '$c$' },
+  { from = "A", to = "C", label = '$4$' },
+  { from = "C", to = "B", label = '$3$' },
+  { from = "A", to = "B", label = '$5$' },
 ]
 angles = [
   { vertex = "C", from = "A", to = "B", right = true },
@@ -24,12 +24,13 @@ angles = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["funkcja", "wzór", "słowami"]
-rows = [
-  ['$\sin\alpha$', '$\dfrac{b}{c}$', "naprzeciw przez przeciwprostokątną"],
-  ['$\cos\alpha$', '$\dfrac{a}{c}$', "przy kącie przez przeciwprostokątną"],
-  ['$\operatorname{tg}\alpha$', '$\dfrac{b}{a}$', "naprzeciw przez przy kącie"],
+type = "lista"
+items = [
+  'Kąt $\alpha$ stoi przy wierzchołku $A$. Bok naprzeciw niego to $BC$, ma długość $3$.',
+  'Bok przy kącie $\alpha$ to $AC$, ma długość $4$. Najdłuższy bok, $AB=5$, leży naprzeciw kąta prostego. To przeciwprostokątna.',
+  'Sinus: bok naprzeciw kąta dzielimy przez przeciwprostokątną, $\sin\alpha=\dfrac35$.',
+  'Cosinus: bok przy kącie dzielimy przez przeciwprostokątną, $\cos\alpha=\dfrac45$.',
+  'Tangens: bok naprzeciw kąta dzielimy przez bok przy kącie, $\operatorname{tg}\alpha=\dfrac34$.',
 ]
 
 [[sections]]
@@ -37,12 +38,55 @@ title = "Szczególne trójkąty"
 short = "Trójkąty"
 
 [[sections.blocks]]
-type = "tabela"
-head = ["trójkąt", "boki", "skąd"]
-rows = [
-  ['$45^\circ, 45^\circ, 90^\circ$', '$a$, $a$, $a\sqrt2$', "połowa kwadratu, przeciwprostokątna to przekątna"],
-  ['$30^\circ, 60^\circ, 90^\circ$', '$a$, $a\sqrt3$, $2a$', "połowa trójkąta równobocznego"],
+type = "rysunek"
+caption = 'Po lewej połowa kwadratu o boku $2$, po prawej połowa trójkąta równobocznego o boku $4$.'
+
+[sections.blocks.figure]
+type = "obok"
+captions = ["45°, 45°, 90°", "30°, 60°, 90°"]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [2, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$2$' },
+  { from = "A", to = "C", label = '$2$' },
+  { from = "B", to = "C", bold = true, label = '$2\sqrt2$' },
 ]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$45^\circ$' },
+  { vertex = "C", from = "A", to = "B", label = '$45^\circ$' },
+]
+
+[[sections.blocks.figure.figures]]
+type = "figura"
+points = { A = [0, 0], B = [3.46, 0], C = [0, 2] }
+polygons = [{ points = ["A", "B", "C"] }]
+segments = [
+  { from = "A", to = "B", label = '$2\sqrt3$' },
+  { from = "A", to = "C", label = '$2$' },
+  { from = "B", to = "C", bold = true, label = '$4$' },
+]
+angles = [
+  { vertex = "A", from = "B", to = "C", right = true },
+  { vertex = "B", from = "A", to = "C", label = '$30^\circ$' },
+  { vertex = "C", from = "A", to = "B", label = '$60^\circ$' },
+]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Połowa kwadratu: dwa boki mają po $2$. Najdłuższy to przekątna kwadratu. Z Pitagorasa jej kwadrat to $2^2+2^2=8$, więc ma $\sqrt8=2\sqrt2$.',
+  'Połowa trójkąta równobocznego: najdłuższy bok to cały bok trójkąta, $4$. Naprzeciw $30^\circ$ leży połowa boku, $2$.',
+  'Naprzeciw $60^\circ$ leży wysokość. Z Pitagorasa jej kwadrat to $4^2-2^2=12$, więc ma $\sqrt{12}=2\sqrt3$.',
+  'W trójkątach innej wielkości jest tak samo. Gdy najkrótszy bok ma $a$, boki to $a$, $a$, $a\sqrt2$ albo $a$, $a\sqrt3$, $2a$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Z tych rysunków bierze się tabela. Np. $\sin30^\circ$: naprzeciw $30^\circ$ leży $2$, przeciwprostokątna to $4$, więc $\sin30^\circ=\dfrac24=\dfrac12$.'
 
 [[sections.blocks]]
 type = "tabela"

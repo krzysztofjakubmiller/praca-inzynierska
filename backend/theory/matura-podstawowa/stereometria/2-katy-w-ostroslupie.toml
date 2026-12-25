@@ -30,16 +30,16 @@ angles = [
 
 [[sections.blocks]]
 type = "rysunek"
-caption = 'Ten sam trójkąt wyjęty z bryły. Kąt $\alpha$ leży przy podstawie, nie przy wierzchołku $S$.'
+caption = 'Ten sam trójkąt wyjęty z bryły, gdy $a=6$ i $H=4$. Kąt $\alpha$ leży przy podstawie, nie przy wierzchołku $S$.'
 
 [sections.blocks.figure]
 type = "figura"
 points = { O = [0, 0], M = [3, 0], S = [0, 4] }
 polygons = [{ points = ["O", "M", "S"] }]
 segments = [
-  { from = "O", to = "S", label = '$H$' },
-  { from = "O", to = "M", label = '$\frac{a}{2}$' },
-  { from = "M", to = "S", bold = true, label = '$h$' },
+  { from = "O", to = "S", label = '$4$' },
+  { from = "O", to = "M", label = '$3$' },
+  { from = "M", to = "S", bold = true, label = '$5$' },
 ]
 angles = [
   { vertex = "O", from = "M", to = "S", right = true },
@@ -47,13 +47,13 @@ angles = [
 ]
 
 [[sections.blocks]]
-type = "tabela"
-head = ["co mam", "z czego liczę"]
-rows = [
-  ['$H$ i $\dfrac{a}{2}$', '$\operatorname{tg}\alpha=\dfrac{H}{\frac{a}{2}}$'],
-  ['$\dfrac{a}{2}$ i $h$', '$\cos\alpha=\dfrac{\frac{a}{2}}{h}$'],
-  ['$H$ i $h$', '$\sin\alpha=\dfrac{H}{h}$'],
-  ["dwa boki bez kąta", '$H^2+\left(\dfrac{a}{2}\right)^2=h^2$'],
+type = "lista"
+items = [
+  'Dolny bok to połowa krawędzi podstawy: $\dfrac a2=\dfrac62=3$. Naprzeciw kąta $\alpha$ leży wysokość $H=4$.',
+  'Wysokość ściany z Pitagorasa: $h^2=H^2+\left(\dfrac a2\right)^2=16+9=25$, więc $h=5$.',
+  'Znamy $H$ i $\dfrac a2$: bok naprzeciw kąta i bok przy kącie dają tangens, ${\operatorname{tg}\alpha=H:\dfrac a2=4:3=\dfrac43}$.',
+  'Znamy $H$ i $h$: bok naprzeciw kąta i przeciwprostokątna dają sinus, ${\sin\alpha=H:h=4:5=\dfrac45}$.',
+  'Znamy $\dfrac a2$ i $h$: bok przy kącie i przeciwprostokątna dają cosinus, ${\cos\alpha=\dfrac a2:h=3:5=\dfrac35}$.',
 ]
 
 [[sections]]
@@ -62,7 +62,7 @@ short = "Krawędź"
 
 [[sections.blocks]]
 type = "rysunek"
-caption = 'Trójkąt $SOC$: wysokość $H$, połowa przekątnej podstawy $\dfrac{a\sqrt2}{2}$ i krawędź boczna $k$.'
+caption = 'Trójkąt $SOC$: wysokość $H$, połowa przekątnej podstawy $x=\dfrac{a\sqrt2}{2}$ i krawędź boczna $k$.'
 
 [sections.blocks.figure]
 type = "bryla"
@@ -74,7 +74,7 @@ names = ["A", "B", "C", "D", "S"]
 points = { O = { midpoint = ["A", "C"] } }
 segments = [
   { from = "S", to = "O", dashed = true, label = '$H$' },
-  { from = "O", to = "C", dashed = true, label = '$\frac{a\sqrt2}{2}$' },
+  { from = "O", to = "C", dashed = true, label = '$x$' },
   { from = "S", to = "C", bold = true, label = '$k$' },
 ]
 polygons = [{ points = ["S", "O", "C"], fill = true }]
@@ -85,16 +85,16 @@ angles = [
 
 [[sections.blocks]]
 type = "rysunek"
-caption = 'Trójkąt z krawędzią boczną. Dolny bok jest dłuższy niż przy ścianie, bo sięga do wierzchołka podstawy.'
+caption = 'Ten sam trójkąt, gdy $a=6$ i $H=4$. Dolny bok jest dłuższy niż przy ścianie, bo sięga do wierzchołka podstawy.'
 
 [sections.blocks.figure]
 type = "figura"
 points = { O = [0, 0], C = [4.2, 0], S = [0, 4] }
 polygons = [{ points = ["O", "C", "S"] }]
 segments = [
-  { from = "O", to = "S", label = '$H$' },
-  { from = "O", to = "C", label = '$\frac{a\sqrt2}{2}$' },
-  { from = "C", to = "S", bold = true, label = '$k$' },
+  { from = "O", to = "S", label = '$4$' },
+  { from = "O", to = "C", label = '$3\sqrt2$' },
+  { from = "C", to = "S", bold = true, label = '$\sqrt{34}$' },
 ]
 angles = [
   { vertex = "O", from = "C", to = "S", right = true },
@@ -102,8 +102,12 @@ angles = [
 ]
 
 [[sections.blocks]]
-type = "tekst"
-text = 'Liczysz tak samo jak przy ścianie, tylko zamiast $\dfrac{a}{2}$ jest $\dfrac{a\sqrt2}{2}$, a zamiast $h$ jest $k$: $\operatorname{tg}\alpha=\dfrac{H}{\frac{a\sqrt2}{2}}$, $\cos\alpha=\dfrac{\frac{a\sqrt2}{2}}{k}$, $H^2+\left(\dfrac{a\sqrt2}{2}\right)^2=k^2$.'
+type = "lista"
+items = [
+  'Przekątna kwadratu o boku $6$ to $6\sqrt2$. Dolny bok to jej połowa: $x=\dfrac{a\sqrt2}{2}=3\sqrt2$.',
+  'Krawędź boczna z Pitagorasa: $k^2=H^2+x^2=16+18=34$, bo ${(3\sqrt2)^2=9\cdot2=18}$. Stąd $k=\sqrt{34}$.',
+  'Dalej tak samo jak przy ścianie: ${\operatorname{tg}\alpha=H:x}$, ${\sin\alpha=H:k}$, ${\cos\alpha=x:k}$.',
+]
 
 [[sections]]
 title = "Jak odróżnić te dwa kąty"
@@ -111,10 +115,10 @@ short = "Różnica"
 
 [[sections.blocks]]
 type = "tabela"
-head = ["kąt nachylenia", "przeciwprostokątna", "dolny bok (podstawa czworokątna)"]
+head = ['kąt nachylenia', 'przeciwprostokątna', 'dolny bok, gdy podstawa to kwadrat o boku $a=6$']
 rows = [
-  ["ściany bocznej", 'wysokość ściany $h$', '$\dfrac{a}{2}$, do środka krawędzi'],
-  ["krawędzi bocznej", 'krawędź boczna $k$', '$\dfrac{a\sqrt2}{2}$, połowa przekątnej'],
+  ['ściany bocznej', 'wysokość ściany $h$', '$\dfrac{a}{2}=3$, do środka krawędzi'],
+  ['krawędzi bocznej', 'krawędź boczna $k$', '$\dfrac{a\sqrt2}{2}=3\sqrt2$, połowa przekątnej'],
 ]
 
 [[sections.blocks]]
