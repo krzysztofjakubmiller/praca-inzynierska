@@ -15,6 +15,8 @@ const props = defineProps<{
   map: TopicMap
   progress?: MapProgress<string>
   selected?: string
+  /** Stacje wybranego miesiąca po kolei: dostają numery, a reszta listy blednie. */
+  planned?: readonly string[]
   /** Wysokość tego, co przykrywa dół listy; lista przewija się tak, żeby karta była nad tym. */
   bottomInset?: number
 }>()
@@ -34,6 +36,7 @@ function stop(station: string, repeat: boolean) {
     id: station,
     repeat,
     name: nameOf(station),
+    number: (props.planned?.indexOf(station) ?? -1) + 1,
     difficulty,
     share: progressShare(topic),
     meta: `${DIFFICULTY_NAMES[difficulty]} · ${TOPIC_STATE_NAMES[topicState(topic)]}`,
@@ -115,7 +118,10 @@ defineExpose({ focusStation })
             v-for="item in group.stops"
             :key="item.id"
             class="topic-list__stop"
-            :class="{ 'topic-list__stop--repeat': item.repeat }"
+            :class="{
+              'topic-list__stop--repeat': item.repeat,
+              'topic-list__stop--faded': planned?.length && !item.number && item.id !== selected,
+            }"
           >
             <span
               class="topic-list__marker"
@@ -140,6 +146,10 @@ defineExpose({ focusStation })
             >
               <div class="topic-card__head">
                 <h3 class="topic-card__title">
+                  <span v-if="item.number" class="topic-card__number">
+                    <span class="topic-list__hidden">numer w planie miesiąca </span
+                    >{{ item.number }}
+                  </span>
                   <button type="button" class="topic-card__open" @click="emit('select', item.id)">
                     {{ item.name }}
                   </button>
@@ -292,6 +302,10 @@ defineExpose({ focusStation })
   height: calc(100% + var(--gap));
 }
 
+.topic-list__stop--faded > * {
+  opacity: 0.5;
+}
+
 .topic-list__marker {
   position: absolute;
   top: var(--marker-y);
@@ -377,6 +391,17 @@ defineExpose({ focusStation })
   font-size: 1.0625rem;
   font-weight: 650;
   line-height: 1.25;
+}
+
+.topic-card__number {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-right: 0.4em;
+  border-radius: 999px;
+  background: var(--map-plan);
+  color: #111;
+  font-weight: 800;
+  text-align: center;
 }
 
 .topic-card__open {

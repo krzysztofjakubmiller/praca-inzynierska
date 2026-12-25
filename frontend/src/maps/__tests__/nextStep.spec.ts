@@ -55,4 +55,14 @@ describe('nextStep', () => {
       stationId: 'ulamki',
     })
   })
+
+  it('goes on with the plan when no topic is started or the last one is finished', () => {
+    const next = (value: MapProgress<string>) => nextStep(BASIC_MAP, value, false, 'procenty')
+    const planned = { kind: 'continue', stationId: 'procenty' }
+    expect(next(progress([]))).toEqual(planned)
+    const last = progress([0], 'topic-0')
+    expect(next(last)).toEqual({ kind: 'continue', stationId: 'topic-0' })
+    last.topics['topic-0']!.done = 20
+    expect(next(last)).toEqual(planned)
+  })
 })

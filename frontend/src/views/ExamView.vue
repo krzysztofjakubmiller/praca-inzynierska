@@ -6,6 +6,7 @@ import NextStepButton from '@/components/exam/NextStepButton.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import MapLegend from '@/components/map/MapLegend.vue'
 import MetroMap from '@/components/map/MetroMap.vue'
+import MonthBar from '@/components/map/MonthBar.vue'
 import PassengerSymbol from '@/components/map/PassengerSymbol.vue'
 import StationPanel from '@/components/map/StationPanel.vue'
 import TopicList from '@/components/map/TopicList.vue'
@@ -15,6 +16,7 @@ import NewsDot from '@/components/NewsDot.vue'
 import ServerProblem from '@/components/ServerProblem.vue'
 import { EXAMS } from '@/config/exams'
 import { examPercent } from '@/maps/progress'
+import { studyPlan } from '@/maps/studyPlan'
 import type { MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
 import { profile, refreshProfile } from '@/profile'
@@ -31,6 +33,23 @@ const ownProgress = ref<MapProgress<string> | null>(null)
 const shownProgress = computed(() => ownProgress.value ?? props.progress)
 const offline = ref(false)
 const percent = computed(() => examPercent(shownProgress.value))
+
+// Data egzaminu jest w profilu, więc plan widzi tylko zalogowany uczeń.
+const plan = computed(() => {
+  const examDate = profile.value?.exam_dates[props.map.examId]
+  return examDate && ownProgress.value
+    ? studyPlan(props.map, ownProgress.value, new Date(), examDate)
+    : undefined
+})
+// Na początku wybrany jest pierwszy miesiąc planu; null, gdy uczeń go odznaczył.
+const pickedMonth = ref<string | null>()
+const month = computed(() =>
+  pickedMonth.value === undefined ? plan.value?.months[0]?.key : (pickedMonth.value ?? undefined),
+)
+const planned = computed(
+  () => plan.value?.months.find((item) => item.key === month.value)?.stations ?? [],
+)
+const nextPlanned = computed(() => plan.value?.months[0]?.stations[0])
 
 // Po szybkiej zmianie egzaminu odpowiedź dla poprzedniego może przyjść jako ostatnia, więc przepada.
 let request = 0
@@ -113,6 +132,7 @@ watch(
   () => {
     selected.value = undefined
     legendOpen.value = false
+    pickedMonth.value = undefined
   },
 )
 
@@ -167,7 +187,7 @@ function closeOutside(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="exam-page">
+  <div class="exam-page" :class="{ 'exam-page--plan': plan, 'exam-page--hurry': plan?.hurry }">
     <svg class="exam-page__sprite" aria-hidden="true">
       <defs>
         <PassengerSymbol />
@@ -210,7 +230,12 @@ function closeOutside(event: MouseEvent) {
         >
           Legenda
         </button>
-        <NextStepButton v-if="beside && !desktop" :map="map" :progress="shownProgress" />
+        <NextStepButton
+          v-if="beside && !desktop"
+          :map="map"
+          :progress="shownProgress"
+          :planned="nextPlanned"
+        />
         <button
           type="button"
           class="icon-button exam-page__theme"
@@ -242,6 +267,8 @@ function closeOutside(event: MouseEvent) {
       </div>
       <strong>{{ percent }}%</strong>
     </div>
+
+    <MonthBar v-if="plan" :plan="plan" :selected="month" @select="pickedMonth = $event ?? null" />
 
     <div class="exam-page__body">
       <aside v-if="desktop" class="exam-side" :class="{ 'exam-side--collapsed': collapsed }">
@@ -282,7 +309,12 @@ function closeOutside(event: MouseEvent) {
           >
             <AppIcon name="chevron-left" />
           </button>
-          <NextStepButton class="exam-side__next" :map="map" :progress="shownProgress" />
+          <NextStepButton
+            class="exam-side__next"
+            :map="map"
+            :progress="shownProgress"
+            :planned="nextPlanned"
+          />
           <ExamMenu :last-station="shownProgress.lastStation" />
         </div>
       </aside>
@@ -308,6 +340,7 @@ function closeOutside(event: MouseEvent) {
           :map="map"
           :progress="shownProgress"
           :selected="selected"
+          :planned="planned"
           :bottom-inset="bottomInset"
           @select="select"
         >
@@ -321,6 +354,7 @@ function closeOutside(event: MouseEvent) {
           :map="map"
           :progress="shownProgress"
           :selected="selected"
+          :planned="planned"
           :bottom-inset="bottomInset"
           @select="select"
         >
@@ -338,6 +372,7 @@ function closeOutside(event: MouseEvent) {
       class="exam-page__next"
       :map="map"
       :progress="shownProgress"
+      :planned="nextPlanned"
     />
 
     <dialog
@@ -366,7 +401,16 @@ function closeOutside(event: MouseEvent) {
 <style scoped>
 .exam-page {
   --bar-h: calc(2 * var(--header-h));
-  --page-top: calc(var(--bar-h) + 2rem);
+  --plan-h: 0rem;
+  --page-top: calc(var(--bar-h) + 2rem + var(--plan-h));
+}
+
+.exam-page--plan {
+  --plan-h: 3.5rem;
+}
+
+.exam-page--hurry {
+  --plan-h: 4.875rem;
 }
 
 .exam-page__top {

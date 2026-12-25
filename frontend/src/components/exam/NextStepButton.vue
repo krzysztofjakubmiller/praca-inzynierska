@@ -9,11 +9,13 @@ import { shortCount } from '@/utils/shortCount'
 const props = defineProps<{
   map: TopicMap
   progress?: MapProgress<string>
+  /** Pierwsza stacja z planu nauki. */
+  planned?: string
 }>()
 
 const text = computed(() => {
   const exam = props.map.examId
-  const step = nextStep(props.map, props.progress, !savedDiagnostic(exam).finished)
+  const step = nextStep(props.map, props.progress, !savedDiagnostic(exam).finished, props.planned)
   if (step.kind === 'diagnostic') {
     const label = 'Arkusz diagnostyczny'
     return { label, spoken: label, to: { name: 'diagnostic', params: { exam } } }
@@ -26,7 +28,7 @@ const text = computed(() => {
     }
   }
   const station = props.map.graph.stations[step.stationId]!
-  const verb = props.progress?.lastStation ? 'Kontynuuj' : 'Zacznij'
+  const verb = props.progress?.lastStation === step.stationId ? 'Kontynuuj' : 'Zacznij'
   return {
     label: `${verb} · ${station.shortName ?? station.name}`,
     spoken: `${verb} temat ${station.name}`,

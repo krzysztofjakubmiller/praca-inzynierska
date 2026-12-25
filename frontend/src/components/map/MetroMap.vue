@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useTemplateRef,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import MapSketch from './MapSketch.vue'
 import { drawMap, type MapDrawing } from '@/maps/drawing'
 import type { Orientation } from '@/maps/geometry'
@@ -26,6 +18,8 @@ const props = defineProps<{
   orientation?: Orientation
   /** Stacja, której panel jest otwarty. */
   selected?: string
+  /** Stacje wybranego miesiąca po kolei: dostają numery, a reszta mapy blednie. */
+  planned?: readonly string[]
   /** Wysokość panelu przykrywającego dół mapy; mapa przewija się tak, żeby stacja była nad nim. */
   bottomInset?: number
 }>()
@@ -86,6 +80,12 @@ watch(drawing, (current) => {
   }
 })
 
+/** Numer stacji w planie miesiąca, od 1; zero, gdy jej tam nie ma. */
+const plannedNumber = (id: string) => (props.planned?.indexOf(id) ?? -1) + 1
+
+// Większa stacja mieści numer.
+const PLANNED_SCALE = 1.4
+
 function describe(id: string): string {
   const station = props.map.graph.stations[id]!
   const topic = props.progress?.topics[id]
@@ -94,6 +94,8 @@ function describe(id: string): string {
     `temat ${DIFFICULTY_NAMES[station.difficulty]}`,
     `zrobione ${Math.round(progressShare(topic) * 100)}%`,
   ]
+  const number = plannedNumber(id)
+  if (number) parts.push(`numer ${number} w planie miesiąca`)
   if (topic?.due) parts.push(`${topic.due} ${plural(topic.due, TASK_FORMS)} do powtórki`)
   if (props.progress?.lastStation === id) parts.push('ostatnio robiony')
   return parts.join(', ')
@@ -107,10 +109,19 @@ const stations = computed(() => {
   const hit = 22 / current.fit
   return [...current.stations]
     .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    .map((station) => ({ ...station, number: plannedNumber(station.id) }))
     .map((station) => ({
       id: station.id,
       at: station.at,
-      path: stationPath(station.difficulty, station.at, station.radius),
+      number: station.number,
+      // Trójkąt jest u góry wąski, więc numer jest mniejszy i niżej.
+      numberSize: station.radius * (station.difficulty === 1 ? 1.1 : 1.35),
+      numberY: station.at.y + (station.difficulty === 1 ? station.radius * 0.25 : 0),
+      path: stationPath(
+        station.difficulty,
+        station.at,
+        station.radius * (station.number ? PLANNED_SCALE : 1),
+      ),
       share: progressShare(props.progress?.topics[station.id]),
       label: describe(station.id),
       hit: Math.max(hit, station.radius * 1.6),
@@ -218,7 +229,11 @@ defineExpose({ drawing, focusStation })
 </script>
 
 <template>
-  <div ref="frame" class="metro-map" :class="{ 'metro-map--paper': map.sketches?.length }">
+  <div
+    ref="frame"
+    class="metro-map"
+    :class="{ 'metro-map--paper': map.sketches?.length, 'metro-map--plan': planned?.length }"
+  >
     <slot name="before" />
     <svg
       v-if="drawing"
@@ -257,7 +272,10 @@ defineExpose({ drawing, focusStation })
           v-for="station in stations"
           :key="station.id"
           class="metro-map__station"
-          :class="{ 'metro-map__station--selected': station.id === selected }"
+          :class="{
+            'metro-map__station--selected': station.id === selected,
+            'metro-map__station--planned': station.number,
+          }"
           :data-station="station.id"
           role="button"
           tabindex="0"
@@ -283,12 +301,22 @@ defineExpose({ drawing, focusStation })
             pathLength="1"
             :stroke-dasharray="`${station.share} 1`"
           />
+          <text
+            v-if="station.number"
+            class="metro-map__number"
+            :x="station.at.x"
+            :y="station.numberY"
+            :font-size="station.numberSize"
+          >
+            {{ station.number }}
+          </text>
         </g>
       </g>
       <g class="metro-map__labels" :font-size="drawing.fontSize" aria-hidden="true">
         <text
           v-for="label in drawing.labels"
           :key="label.id"
+          :class="{ 'metro-map__label--planned': plannedNumber(label.id) }"
           :text-anchor="anchor(label)"
           @click.stop="emit('select', label.id)"
         >
@@ -427,6 +455,36 @@ defineExpose({ drawing, focusStation })
   stroke: var(--map-progress);
   /* Przerywana kreska nie ma narożnika w punkcie startu; zaokrąglony początek domyka wierzchołek. */
   stroke-linecap: round;
+}
+
+.metro-map__station--planned .metro-map__outline {
+  fill: var(--map-plan);
+}
+
+.metro-map__number {
+  fill: #111;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.metro-map--plan .metro-map__sketches {
+  opacity: 0.25;
+}
+
+.metro-map--plan .metro-map__lines {
+  opacity: 0.35;
+}
+
+.metro-map--plan
+  .metro-map__station:not(
+    .metro-map__station--planned,
+    .metro-map__station--selected,
+    :focus-visible
+  ),
+.metro-map--plan .metro-map__labels text:not(.metro-map__label--planned) {
+  opacity: 0.45;
 }
 
 .metro-map__labels {

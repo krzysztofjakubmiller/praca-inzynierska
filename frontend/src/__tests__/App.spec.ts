@@ -95,7 +95,7 @@ describe('App', () => {
   ])('opens the app of a student with tickets for %j', async (exams, name) => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ exams }), { status: 200 })),
+      vi.fn(async () => new Response(JSON.stringify({ exams, exam_dates: {} }), { status: 200 })),
     )
     profile.value = null
     lastExam.value = 'matura-podstawowa'
@@ -109,7 +109,10 @@ describe('App', () => {
     document.head.innerHTML = '<link rel="icon" href="/favicon.svg">'
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!
 
-    profile.value = { exams: ['matura-rozszerzona'] } as Profile
+    profile.value = {
+      exams: ['matura-rozszerzona'],
+      exam_dates: { 'matura-rozszerzona': '2027-05-11' },
+    } as Profile
     await renderAt('/matura-rozszerzona')
     expect(icon.getAttribute('href')).toBe('/favicon-matura-rozszerzona.svg')
 

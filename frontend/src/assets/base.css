@@ -26,6 +26,7 @@
   --map-outline: #8a8d88;
   --map-progress: var(--ink);
   --map-last: #ec6d3d;
+  --map-plan: #ffd95a;
   /* Tor wykresu i nieprzejechany odcinek trasy: tusz z przezroczystością, więc pasuje do obu motywów. */
   --track: color-mix(in srgb, var(--ink) 13%, transparent);
 

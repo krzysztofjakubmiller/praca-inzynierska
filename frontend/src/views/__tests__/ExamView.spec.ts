@@ -51,6 +51,8 @@ afterEach(() => {
   setMapView('map')
   localStorage.clear()
   progressReply = NOT_LOGGED_IN
+  examDates = {} as Profile['exam_dates']
+  vi.useRealTimers()
 })
 
 interface ExamProps {
@@ -70,6 +72,7 @@ const EXTENDED: ExamProps = {
 // Domyślnie nikt nie jest zalogowany, więc mapa pokazuje przykładowy postęp.
 const NOT_LOGGED_IN = { status: 401, body: { detail: ['Nie zalogowano.'] } as object }
 let progressReply = NOT_LOGGED_IN
+let examDates = {} as Profile['exam_dates']
 
 async function render(desktop: boolean, props = BASIC) {
   const { status, body } = progressReply
@@ -83,7 +86,7 @@ async function render(desktop: boolean, props = BASIC) {
     removeEventListener() {},
   }))
   // Router wpuszcza na strony egzaminu tylko zalogowanego ucznia z biletem.
-  profile.value = { exams: ['matura-podstawowa'] } as Profile
+  profile.value = { exams: ['matura-podstawowa'], exam_dates: examDates } as Profile
   await router.push('/matura-podstawowa')
   wrapper = mount(ExamView, {
     props,
@@ -247,6 +250,56 @@ describe('ExamView for a logged-in student', () => {
     const later = await render(true)
     await flushPromises()
     expect(later.find('.next-step').text()).toBe('Zacznij · Logarytmy')
+  })
+})
+
+describe('ExamView study plan', () => {
+  const months = (page: VueWrapper) => page.findAll('.month-bar button')
+  const planned = (page: VueWrapper) =>
+    page.findComponent({ name: 'TopicList' }).props('planned') as string[]
+
+  async function renderPlan() {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1) })
+    examDates = { 'matura-podstawowa': '2027-05-05' } as Profile['exam_dates']
+    const topic = { total: 4, points: 10, done: 0, due: 0, recent: { attempts: 0, correct: 0 } }
+    progressReply = {
+      status: 200,
+      body: {
+        topics: Object.fromEntries(BASIC_MAP.graph.studyOrder.map((id) => [id, topic])),
+        last_station: null,
+      },
+    }
+    saveDiagnostic('matura-podstawowa', { answers: [], finished: true })
+    setMapView('list')
+    const page = await render(true)
+    await flushPromises()
+    return page
+  }
+
+  it('marks the stations of the first month and of the one chosen later', async () => {
+    const page = await renderPlan()
+    expect(months(page).map((month) => month.attributes('aria-label'))).toEqual([
+      'styczeń 2027, 7 stacji',
+      'luty 2027, 8 stacji',
+      'marzec 2027, 7 stacji',
+      'kwiecień 2027, powtórki',
+      'maj 2027, powtórki',
+    ])
+    expect(planned(page)[0]).toBe('procenty')
+    expect(page.findAll('.topic-card__number')).toHaveLength(7)
+    expect(page.find('.next-step').text()).toBe('Zacznij · Procenty')
+
+    await months(page)[1]!.trigger('click')
+    expect(months(page)[1]!.attributes('aria-pressed')).toBe('true')
+    expect(planned(page)).toHaveLength(8)
+    expect(planned(page)).not.toContain('procenty')
+  })
+
+  it('shows the whole map after clicking the chosen month again', async () => {
+    const page = await renderPlan()
+    await months(page)[0]!.trigger('click')
+    expect(planned(page)).toEqual([])
+    expect(page.find('.topic-list__stop--faded').exists()).toBe(false)
   })
 })
 
