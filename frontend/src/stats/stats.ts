@@ -186,7 +186,7 @@ export function plural(count: number, one: string, few: string, many: string): s
   return many
 }
 
-// Arkuszy i prognozy jeszcze nie ma w aplikacji, więc uczeń ich nie dostaje. Reszta wykresów
+// Wyników arkuszy i prognozy jeszcze nie ma na wykresach ucznia. Reszta wykresów
 // liczy się z jego rozwiązań: dni nauki i powtórki z backendu, linie i tematy z postępu na mapie.
 async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | null> {
   const [loaded, progress] = await Promise.all([loadStats(examId), loadProgress(examId)])
