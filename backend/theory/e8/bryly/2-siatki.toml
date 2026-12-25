@@ -1,0 +1,311 @@
+title = 'Siatki brył'
+lead = 'Siatka to bryła rozcięta i rozłożona na płasko, jak rozłożone pudełko. Na rysunkach linie przerywane to zagięcia.'
+
+[[sections]]
+title = 'Jak czytać siatkę'
+short = 'Czytanie'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Siatka prostopadłościanu o krawędziach $4$, $2$ i $3$.'
+[sections.blocks.figure]
+type = 'figura'
+points = { l0 = [0, 0], r0 = [4, 0], l1 = [0, 2], r1 = [4, 2], l2 = [0, 5], r2 = [4, 5], l3 = [0, 7], r3 = [4, 7], l4 = [0, 10], r4 = [4, 10], u0 = [-3, 0], u1 = [-3, 2], w0 = [7, 0], w1 = [7, 2] }
+segments = [{ from = 'l0', to = 'r0', label = '$4$' }, { from = 'l4', to = 'r4' }, { from = 'l1', to = 'r1', dashed = true }, { from = 'l2', to = 'r2', dashed = true }, { from = 'l3', to = 'r3', dashed = true }, { from = 'l0', to = 'l1', dashed = true }, { from = 'r0', to = 'r1', dashed = true }, { from = 'l1', to = 'l2' }, { from = 'l2', to = 'l3' }, { from = 'l3', to = 'l4' }, { from = 'r1', to = 'r2', label = '$3$' }, { from = 'r2', to = 'r3' }, { from = 'r3', to = 'r4' }, { from = 'u0', to = 'l0' }, { from = 'u0', to = 'u1' }, { from = 'u1', to = 'l1' }, { from = 'r0', to = 'w0' }, { from = 'w0', to = 'w1', label = '$2$' }, { from = 'w1', to = 'r1' }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Każda ściana bryły jest na siatce jeden raz. Prostopadłościan ma ich $6$, po dwie takie same.',
+  'Ściany sklejone zagięciem mają tam wspólną krawędź, więc ta krawędź ma tę samą długość w obu ścianach.',
+  'Pole powierzchni bryły to pole całej siatki.',
+  'Prostopadłościan ma $12$ krawędzi: po $4$ każdej długości. Suma to ${4\cdot4+4\cdot2+4\cdot3=36}$.',
+]
+
+[[sections]]
+title = 'Pasek ścian bocznych'
+short = 'Pasek'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Siatka graniastosłupa prawidłowego czworokątnego: pasek o długości $12$ i dwie podstawy.'
+[sections.blocks.figure]
+type = 'figura'
+points = { d0 = [0, 0], g0 = [0, 5], d1 = [3, 0], g1 = [3, 5], d2 = [6, 0], g2 = [6, 5], d3 = [9, 0], g3 = [9, 5], d4 = [12, 0], g4 = [12, 5], q1 = [3, 8], q2 = [6, 8], z1 = [3, -3], z2 = [6, -3] }
+segments = [{ from = 'd0', to = 'd1', dashed = false }, { from = 'g0', to = 'g1', dashed = false }, { from = 'd1', to = 'g1', dashed = true }, { from = 'd1', to = 'd2', dashed = true }, { from = 'g1', to = 'g2', dashed = true }, { from = 'd2', to = 'g2', dashed = true }, { from = 'd2', to = 'd3', dashed = false }, { from = 'g2', to = 'g3', dashed = false }, { from = 'd3', to = 'g3', dashed = true }, { from = 'd3', to = 'd4', dashed = false }, { from = 'g3', to = 'g4', dashed = false }, { from = 'd0', to = 'g0' }, { from = 'd4', to = 'g4', label = '$5$' }, { from = 'g1', to = 'q1' }, { from = 'q1', to = 'q2' }, { from = 'q2', to = 'g2' }, { from = 'd1', to = 'z1' }, { from = 'z1', to = 'z2' }, { from = 'z2', to = 'd2' }]
+dimensions = [{ from = [0, -4], to = [12, -4], label = '$12$' }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'W podstawie jest kwadrat. Pasek składa się z czterech takich samych ścian, a jego długość to obwód podstawy.',
+  'Krawędź podstawy to więc $12:4=3$.',
+  'Wysokość paska to wysokość graniastosłupa: $5$.',
+]
+
+[[sections]]
+title = 'Naprzeciw siebie'
+short = 'Naprzeciw'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Siatka kostki z ponumerowanymi ścianami.'
+[sections.blocks.figure]
+type = 'figura'
+points = { p1_0 = [1, 0], p2_0 = [2, 0], p1_1 = [1, 1], p2_1 = [2, 1], p1_2 = [1, 2], p2_2 = [2, 2], p1_3 = [1, 3], p2_3 = [2, 3], p1_4 = [1, 4], p2_4 = [2, 4], p0_2 = [0, 2], p0_3 = [0, 3], p3_2 = [3, 2], p3_3 = [3, 3] }
+segments = [{ from = 'p1_0', to = 'p2_0' }, { from = 'p1_1', to = 'p2_1', dashed = true }, { from = 'p1_0', to = 'p1_1' }, { from = 'p2_0', to = 'p2_1' }, { from = 'p1_2', to = 'p2_2', dashed = true }, { from = 'p1_1', to = 'p1_2' }, { from = 'p2_1', to = 'p2_2' }, { from = 'p1_3', to = 'p2_3', dashed = true }, { from = 'p1_2', to = 'p1_3', dashed = true }, { from = 'p2_2', to = 'p2_3', dashed = true }, { from = 'p1_4', to = 'p2_4' }, { from = 'p1_3', to = 'p1_4' }, { from = 'p2_3', to = 'p2_4' }, { from = 'p0_2', to = 'p1_2' }, { from = 'p0_3', to = 'p1_3' }, { from = 'p0_2', to = 'p0_3' }, { from = 'p2_2', to = 'p3_2' }, { from = 'p2_3', to = 'p3_3' }, { from = 'p3_2', to = 'p3_3' }]
+texts = [{ text = '$1$', at = [1.5, 0.5] }, { text = '$2$', at = [1.5, 1.5] }, { text = '$3$', at = [1.5, 2.5] }, { text = '$4$', at = [1.5, 3.5] }, { text = '$5$', at = [0.5, 2.5] }, { text = '$6$', at = [2.5, 2.5] }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Ściany w jednym pasku leżą naprzeciw siebie co druga: $1$ i $3$ oraz $2$ i $4$.',
+  'Dwie pozostałe, $5$ i $6$, są po obu stronach paska, więc też leżą naprzeciw siebie.',
+  'Ściany leżące naprzeciw siebie nigdy się nie stykają. Na rysunku kostki nie widać ich obu naraz.',
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Obwód siatki to tylko linia dookoła, bez zagięć. Każda siatka sześcianu ma dookoła $14$ krawędzi.',
+  'Gdy w rogach kartonu wycinamy kwadraty, każdy bok skraca się dwa razy, z obu stron.',
+]
+
+[[exercises]]
+title = 'Suma krawędzi z siatki'
+content = 'Na rysunku jest siatka prostopadłościanu. Oblicz sumę długości wszystkich jego krawędzi.'
+kind = "liczba"
+answer = '$52$'
+steps = [
+  'Z siatki odczytujemy trzy różne krawędzie: $6$, $3$ i $4$.',
+  'Prostopadłościan ma po $4$ krawędzie każdej długości.',
+  '$4\cdot6=24$, $4\cdot3=12$, $4\cdot4=16$.',
+  'Razem: $24+12+16=52$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'figura'
+points = { l0 = [0, 0], r0 = [6, 0], l1 = [0, 3], r1 = [6, 3], l2 = [0, 7], r2 = [6, 7], l3 = [0, 10], r3 = [6, 10], l4 = [0, 14], r4 = [6, 14], u0 = [-4, 0], u1 = [-4, 3], w0 = [10, 0], w1 = [10, 3] }
+segments = [{ from = 'l0', to = 'r0', label = '$6$' }, { from = 'l4', to = 'r4' }, { from = 'l1', to = 'r1', dashed = true }, { from = 'l2', to = 'r2', dashed = true }, { from = 'l3', to = 'r3', dashed = true }, { from = 'l0', to = 'l1', dashed = true }, { from = 'r0', to = 'r1', dashed = true }, { from = 'l1', to = 'l2' }, { from = 'l2', to = 'l3' }, { from = 'l3', to = 'l4' }, { from = 'r1', to = 'r2', label = '$4$' }, { from = 'r2', to = 'r3' }, { from = 'r3', to = 'r4' }, { from = 'u0', to = 'l0' }, { from = 'u0', to = 'u1' }, { from = 'u1', to = 'l1' }, { from = 'r0', to = 'w0' }, { from = 'w0', to = 'w1', label = '$3$' }, { from = 'w1', to = 'r1' }]
+
+[exercises.example]
+task = 'Na rysunku jest siatka prostopadłościanu. Oblicz sumę długości wszystkich jego krawędzi.'
+steps = [
+  'Z siatki odczytujemy trzy różne krawędzie: $5$, $2$ i $3$.',
+  'Prostopadłościan ma po $4$ krawędzie każdej długości.',
+  '$4\cdot5=20$, $4\cdot2=8$, $4\cdot3=12$.',
+  'Razem: $20+8+12=40$.',
+]
+answer = '$40$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { l0 = [0, 0], r0 = [5, 0], l1 = [0, 2], r1 = [5, 2], l2 = [0, 5], r2 = [5, 5], l3 = [0, 7], r3 = [5, 7], l4 = [0, 10], r4 = [5, 10], u0 = [-3, 0], u1 = [-3, 2], w0 = [8, 0], w1 = [8, 2] }
+segments = [{ from = 'l0', to = 'r0', label = '$5$' }, { from = 'l4', to = 'r4' }, { from = 'l1', to = 'r1', dashed = true }, { from = 'l2', to = 'r2', dashed = true }, { from = 'l3', to = 'r3', dashed = true }, { from = 'l0', to = 'l1', dashed = true }, { from = 'r0', to = 'r1', dashed = true }, { from = 'l1', to = 'l2' }, { from = 'l2', to = 'l3' }, { from = 'l3', to = 'l4' }, { from = 'r1', to = 'r2', label = '$3$' }, { from = 'r2', to = 'r3' }, { from = 'r3', to = 'r4' }, { from = 'u0', to = 'l0' }, { from = 'u0', to = 'u1' }, { from = 'u1', to = 'l1' }, { from = 'r0', to = 'w0' }, { from = 'w0', to = 'w1', label = '$2$' }, { from = 'w1', to = 'r1' }]
+
+[[exercises]]
+title = 'Obwód siatki sześcianu'
+content = 'Obwód siatki sześcianu z rysunku jest równy $56$ cm. Oblicz pole powierzchni całkowitej tego sześcianu w cm$^2$.'
+kind = "liczba"
+answer = '$96$'
+steps = [
+  'Liczymy odcinki dookoła siatki, bez linii przerywanych. Jest ich $14$ i wszystkie są krawędziami sześcianu.',
+  'Jedna krawędź: $56:14=4$ cm.',
+  'Pole jednej ściany: $4\cdot4=16$ cm$^2$.',
+  'Ścian jest $6$: $6\cdot16=96$ cm$^2$.',
+]
+trap = true
+
+[exercises.figure]
+type = 'figura'
+points = { p0_0 = [0, 0], p1_0 = [1, 0], p0_1 = [0, 1], p1_1 = [1, 1], p2_0 = [2, 0], p2_1 = [2, 1], p3_0 = [3, 0], p3_1 = [3, 1], p4_0 = [4, 0], p4_1 = [4, 1], p0_2 = [0, 2], p1_2 = [1, 2], p2_m1 = [2, -1], p3_m1 = [3, -1] }
+segments = [{ from = 'p0_0', to = 'p1_0' }, { from = 'p0_1', to = 'p1_1', dashed = true }, { from = 'p0_0', to = 'p0_1' }, { from = 'p1_0', to = 'p1_1', dashed = true }, { from = 'p1_0', to = 'p2_0' }, { from = 'p1_1', to = 'p2_1' }, { from = 'p2_0', to = 'p2_1', dashed = true }, { from = 'p2_0', to = 'p3_0', dashed = true }, { from = 'p2_1', to = 'p3_1' }, { from = 'p3_0', to = 'p3_1', dashed = true }, { from = 'p3_0', to = 'p4_0' }, { from = 'p3_1', to = 'p4_1' }, { from = 'p4_0', to = 'p4_1' }, { from = 'p0_2', to = 'p1_2' }, { from = 'p0_1', to = 'p0_2' }, { from = 'p1_1', to = 'p1_2' }, { from = 'p2_m1', to = 'p3_m1' }, { from = 'p2_m1', to = 'p2_0' }, { from = 'p3_m1', to = 'p3_0' }]
+
+[exercises.example]
+task = 'Obwód siatki sześcianu z rysunku jest równy $42$ cm. Oblicz pole powierzchni całkowitej tego sześcianu w cm$^2$.'
+steps = [
+  'Liczymy odcinki dookoła siatki, bez linii przerywanych. Jest ich $14$ i wszystkie są krawędziami sześcianu.',
+  'Jedna krawędź: $42:14=3$ cm.',
+  'Pole jednej ściany: $3\cdot3=9$ cm$^2$.',
+  'Ścian jest $6$: $6\cdot9=54$ cm$^2$.',
+]
+answer = '$54$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { p1_0 = [1, 0], p2_0 = [2, 0], p1_1 = [1, 1], p2_1 = [2, 1], p1_2 = [1, 2], p2_2 = [2, 2], p1_3 = [1, 3], p2_3 = [2, 3], p1_4 = [1, 4], p2_4 = [2, 4], p0_2 = [0, 2], p0_3 = [0, 3], p3_2 = [3, 2], p3_3 = [3, 3] }
+segments = [{ from = 'p1_0', to = 'p2_0' }, { from = 'p1_1', to = 'p2_1', dashed = true }, { from = 'p1_0', to = 'p1_1' }, { from = 'p2_0', to = 'p2_1' }, { from = 'p1_2', to = 'p2_2', dashed = true }, { from = 'p1_1', to = 'p1_2' }, { from = 'p2_1', to = 'p2_2' }, { from = 'p1_3', to = 'p2_3', dashed = true }, { from = 'p1_2', to = 'p1_3', dashed = true }, { from = 'p2_2', to = 'p2_3', dashed = true }, { from = 'p1_4', to = 'p2_4' }, { from = 'p1_3', to = 'p1_4' }, { from = 'p2_3', to = 'p2_4' }, { from = 'p0_2', to = 'p1_2' }, { from = 'p0_3', to = 'p1_3' }, { from = 'p0_2', to = 'p0_3' }, { from = 'p2_2', to = 'p3_2' }, { from = 'p2_3', to = 'p3_3' }, { from = 'p3_2', to = 'p3_3' }]
+
+[[exercises]]
+title = 'Objętość z paska'
+content = 'Na rysunku jest siatka graniastosłupa prawidłowego czworokątnego. Oblicz jego objętość.'
+kind = "liczba"
+answer = '$175$'
+steps = [
+  'Pasek ma długość $20$ i składa się z $4$ takich samych ścian, więc krawędź podstawy to $20:4=5$.',
+  'Pole podstawy: $5\cdot5=25$.',
+  'Wysokość graniastosłupa to wysokość paska: $7$.',
+  'Objętość to pole podstawy razy wysokość: $25\cdot7=175$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'figura'
+points = { d0 = [0, 0], g0 = [0, 7], d1 = [5, 0], g1 = [5, 7], d2 = [10, 0], g2 = [10, 7], d3 = [15, 0], g3 = [15, 7], d4 = [20, 0], g4 = [20, 7], q1 = [5, 12], q2 = [10, 12], z1 = [5, -5], z2 = [10, -5] }
+segments = [{ from = 'd0', to = 'd1', dashed = false }, { from = 'g0', to = 'g1', dashed = false }, { from = 'd1', to = 'g1', dashed = true }, { from = 'd1', to = 'd2', dashed = true }, { from = 'g1', to = 'g2', dashed = true }, { from = 'd2', to = 'g2', dashed = true }, { from = 'd2', to = 'd3', dashed = false }, { from = 'g2', to = 'g3', dashed = false }, { from = 'd3', to = 'g3', dashed = true }, { from = 'd3', to = 'd4', dashed = false }, { from = 'g3', to = 'g4', dashed = false }, { from = 'd0', to = 'g0' }, { from = 'd4', to = 'g4', label = '$7$' }, { from = 'g1', to = 'q1' }, { from = 'q1', to = 'q2' }, { from = 'q2', to = 'g2' }, { from = 'd1', to = 'z1' }, { from = 'z1', to = 'z2' }, { from = 'z2', to = 'd2' }]
+dimensions = [{ from = [0, -6], to = [20, -6], label = '$20$' }]
+
+[exercises.example]
+task = 'Na rysunku jest siatka graniastosłupa prawidłowego czworokątnego. Oblicz jego objętość.'
+steps = [
+  'Pasek ma długość $16$ i składa się z $4$ takich samych ścian, więc krawędź podstawy to $16:4=4$.',
+  'Pole podstawy: $4\cdot4=16$.',
+  'Wysokość graniastosłupa to wysokość paska: $6$.',
+  'Objętość to pole podstawy razy wysokość: $16\cdot6=96$.',
+]
+answer = '$96$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { d0 = [0, 0], g0 = [0, 6], d1 = [4, 0], g1 = [4, 6], d2 = [8, 0], g2 = [8, 6], d3 = [12, 0], g3 = [12, 6], d4 = [16, 0], g4 = [16, 6], q1 = [4, 10], q2 = [8, 10], z1 = [4, -4], z2 = [8, -4] }
+segments = [{ from = 'd0', to = 'd1', dashed = false }, { from = 'g0', to = 'g1', dashed = false }, { from = 'd1', to = 'g1', dashed = true }, { from = 'd1', to = 'd2', dashed = true }, { from = 'g1', to = 'g2', dashed = true }, { from = 'd2', to = 'g2', dashed = true }, { from = 'd2', to = 'd3', dashed = false }, { from = 'g2', to = 'g3', dashed = false }, { from = 'd3', to = 'g3', dashed = true }, { from = 'd3', to = 'd4', dashed = false }, { from = 'g3', to = 'g4', dashed = false }, { from = 'd0', to = 'g0' }, { from = 'd4', to = 'g4', label = '$6$' }, { from = 'g1', to = 'q1' }, { from = 'q1', to = 'q2' }, { from = 'q2', to = 'g2' }, { from = 'd1', to = 'z1' }, { from = 'z1', to = 'z2' }, { from = 'z2', to = 'd2' }]
+dimensions = [{ from = [0, -5], to = [16, -5], label = '$16$' }]
+
+[[exercises]]
+title = 'Graniastosłup trójkątny'
+content = 'Na rysunku jest siatka graniastosłupa prostego, którego podstawą jest trójkąt prostokątny o bokach $6$, $8$ i $10$. Wysokość graniastosłupa to $5$. Oblicz jego pole powierzchni całkowitej.'
+kind = "liczba"
+answer = '$168$'
+steps = [
+  'Kąt prosty jest między krótszymi bokami, więc pole podstawy to $\frac{6\cdot8}{2}=24$.',
+  'Podstawy są dwie: $2\cdot24=48$.',
+  'Ściany boczne tworzą pasek o długości $6+8+10=24$ i wysokości $5$: $24\cdot5=120$.',
+  'Razem: $48+120=168$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'figura'
+points = { d0 = [0, 0], g0 = [0, 5], d1 = [6, 0], g1 = [6, 5], d2 = [16, 0], g2 = [16, 5], d3 = [24, 0], g3 = [24, 5], t = [9.6, 9.8], b = [9.6, -4.8] }
+segments = [{ from = 'd0', to = 'd1', label = '$6$', dashed = false }, { from = 'g0', to = 'g1', dashed = false }, { from = 'd1', to = 'g1', dashed = true }, { from = 'd1', to = 'd2', dashed = true }, { from = 'g1', to = 'g2', dashed = true }, { from = 'd2', to = 'g2', dashed = true }, { from = 'd2', to = 'd3', label = '$8$', dashed = false }, { from = 'g2', to = 'g3', dashed = false }, { from = 'd0', to = 'g0' }, { from = 'd3', to = 'g3', label = '$5$' }, { from = 'g1', to = 't' }, { from = 't', to = 'g2' }, { from = 'd1', to = 'b' }, { from = 'b', to = 'd2' }]
+
+[exercises.example]
+task = 'Na rysunku jest siatka graniastosłupa prostego, którego podstawą jest trójkąt prostokątny o bokach $3$, $4$ i $5$. Wysokość graniastosłupa to $7$. Oblicz jego pole powierzchni całkowitej.'
+steps = [
+  'Kąt prosty jest między krótszymi bokami, więc pole podstawy to $\frac{3\cdot4}{2}=6$.',
+  'Podstawy są dwie: $2\cdot6=12$.',
+  'Ściany boczne tworzą pasek o długości $3+4+5=12$ i wysokości $7$: $12\cdot7=84$.',
+  'Razem: $12+84=96$.',
+]
+answer = '$96$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { d0 = [0, 0], g0 = [0, 7], d1 = [3, 0], g1 = [3, 7], d2 = [8, 0], g2 = [8, 7], d3 = [12, 0], g3 = [12, 7], t = [4.8, 9.4], b = [4.8, -2.4] }
+segments = [{ from = 'd0', to = 'd1', label = '$3$', dashed = false }, { from = 'g0', to = 'g1', dashed = false }, { from = 'd1', to = 'g1', dashed = true }, { from = 'd1', to = 'd2', dashed = true }, { from = 'g1', to = 'g2', dashed = true }, { from = 'd2', to = 'g2', dashed = true }, { from = 'd2', to = 'd3', label = '$4$', dashed = false }, { from = 'g2', to = 'g3', dashed = false }, { from = 'd0', to = 'g0' }, { from = 'd3', to = 'g3', label = '$7$' }, { from = 'g1', to = 't' }, { from = 't', to = 'g2' }, { from = 'd1', to = 'b' }, { from = 'b', to = 'd2' }]
+
+[[exercises]]
+title = 'Fragment siatki ostrosłupa'
+content = 'Na rysunku jest fragment siatki ostrosłupa prawidłowego czworokątnego: podstawa i dwie ściany boczne. Oblicz sumę długości wszystkich krawędzi tego ostrosłupa.'
+kind = "liczba"
+answer = '$60$'
+steps = [
+  'Podstawa to kwadrat o boku $8$, więc ma $4$ krawędzie po $8$: $4\cdot8=32$.',
+  'Z każdego wierzchołka podstawy wychodzi do góry jedna krawędź boczna. Są $4$, każda ma $7$: $4\cdot7=28$.',
+  'Razem: $32+28=60$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'figura'
+points = { A = [0, 0], B = [8, 0], C = [8, 8], D = [0, 8], T = [4.0, 13.745], U = [13.745, 4.0] }
+segments = [{ from = 'A', to = 'B', label = '$8$' }, { from = 'B', to = 'C', dashed = true }, { from = 'C', to = 'D', dashed = true }, { from = 'D', to = 'A' }, { from = 'D', to = 'T', label = '$7$' }, { from = 'T', to = 'C' }, { from = 'C', to = 'U' }, { from = 'U', to = 'B' }]
+
+[exercises.example]
+task = 'Na rysunku jest fragment siatki ostrosłupa prawidłowego czworokątnego: podstawa i dwie ściany boczne. Oblicz sumę długości wszystkich krawędzi tego ostrosłupa.'
+steps = [
+  'Podstawa to kwadrat o boku $6$, więc ma $4$ krawędzie po $6$: $4\cdot6=24$.',
+  'Z każdego wierzchołka podstawy wychodzi do góry jedna krawędź boczna. Są $4$, każda ma $5$: $4\cdot5=20$.',
+  'Razem: $24+20=44$.',
+]
+answer = '$44$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { A = [0, 0], B = [6, 0], C = [6, 6], D = [0, 6], T = [3.0, 10.0], U = [10.0, 3.0] }
+segments = [{ from = 'A', to = 'B', label = '$6$' }, { from = 'B', to = 'C', dashed = true }, { from = 'C', to = 'D', dashed = true }, { from = 'D', to = 'A' }, { from = 'D', to = 'T', label = '$5$' }, { from = 'T', to = 'C' }, { from = 'C', to = 'U' }, { from = 'U', to = 'B' }]
+
+[[exercises]]
+title = 'Pudełko z kartonu'
+content = 'Z prostokątnego kartonu o wymiarach $14$ cm i $9$ cm wycięto w rogach kwadraty o boku $2$ cm. Z reszty złożono pudełko bez pokrywki. Oblicz jego objętość w cm$^3$.'
+kind = "liczba"
+answer = '$100$'
+steps = [
+  'Dłuższy bok skraca się z obu stron o $2$ cm: $14-2-2=10$.',
+  'Krótszy bok tak samo: $9-2-2=5$. Dno ma więc wymiary $10$ i $5$.',
+  'Boki zagina się do góry na wysokość wyciętego kwadratu, czyli $2$ cm.',
+  'Objętość: $10\cdot5\cdot2=100$ cm$^3$.',
+]
+trap = true
+
+[exercises.figure]
+type = 'figura'
+points = { k0 = [2, 0], k1 = [12, 0], k2 = [12, 2], k3 = [14, 2], k4 = [14, 7], k5 = [12, 7], k6 = [12, 9], k7 = [2, 9], k8 = [2, 7], k9 = [0, 7], k10 = [0, 2], k11 = [2, 2] }
+polygons = [{ points = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9', 'k10', 'k11'] }]
+segments = [{ from = 'k11', to = 'k2', dashed = true }, { from = 'k2', to = 'k5', dashed = true }, { from = 'k5', to = 'k8', dashed = true }, { from = 'k8', to = 'k11', dashed = true }, { from = 'k6', to = 'k5', label = '$2$' }]
+dimensions = [{ from = [0, -1], to = [14, -1], label = '$14$' }, { from = [-1, 0], to = [-1, 9], label = '$9$' }]
+
+[exercises.example]
+task = 'Z prostokątnego kartonu o wymiarach $10$ cm i $8$ cm wycięto w rogach kwadraty o boku $2$ cm. Z reszty złożono pudełko bez pokrywki. Oblicz jego objętość w cm$^3$.'
+steps = [
+  'Dłuższy bok skraca się z obu stron o $2$ cm: $10-2-2=6$.',
+  'Krótszy bok tak samo: $8-2-2=4$. Dno ma więc wymiary $6$ i $4$.',
+  'Boki zagina się do góry na wysokość wyciętego kwadratu, czyli $2$ cm.',
+  'Objętość: $6\cdot4\cdot2=48$ cm$^3$.',
+]
+answer = '$48$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { k0 = [2, 0], k1 = [8, 0], k2 = [8, 2], k3 = [10, 2], k4 = [10, 6], k5 = [8, 6], k6 = [8, 8], k7 = [2, 8], k8 = [2, 6], k9 = [0, 6], k10 = [0, 2], k11 = [2, 2] }
+polygons = [{ points = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9', 'k10', 'k11'] }]
+segments = [{ from = 'k11', to = 'k2', dashed = true }, { from = 'k2', to = 'k5', dashed = true }, { from = 'k5', to = 'k8', dashed = true }, { from = 'k8', to = 'k11', dashed = true }, { from = 'k6', to = 'k5', label = '$2$' }]
+dimensions = [{ from = [0, -1], to = [10, -1], label = '$10$' }, { from = [-1, 0], to = [-1, 8], label = '$8$' }]
+
+[[exercises]]
+title = 'Ściana naprzeciwko'
+content = 'Z siatki na rysunku sklejono kostkę. Jaki numer ma ściana leżąca naprzeciw ściany z numerem $5$?'
+kind = "liczba"
+answer = '$3$'
+steps = [
+  'Ściany $3$, $1$, $5$, $2$ leżą w jednym pasku.',
+  'W pasku naprzeciw siebie leży co druga ściana: pierwsza z trzecią i druga z czwartą.',
+  '$5$ stoi na trzecim miejscu, a na pierwszym jest $3$. Naprzeciw $5$ leży więc $3$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'figura'
+points = { p0_0 = [0, 0], p1_0 = [1, 0], p0_1 = [0, 1], p1_1 = [1, 1], p2_0 = [2, 0], p2_1 = [2, 1], p3_0 = [3, 0], p3_1 = [3, 1], p4_0 = [4, 0], p4_1 = [4, 1], p0_2 = [0, 2], p1_2 = [1, 2], p2_m1 = [2, -1], p3_m1 = [3, -1] }
+segments = [{ from = 'p0_0', to = 'p1_0' }, { from = 'p0_1', to = 'p1_1', dashed = true }, { from = 'p0_0', to = 'p0_1' }, { from = 'p1_0', to = 'p1_1', dashed = true }, { from = 'p1_0', to = 'p2_0' }, { from = 'p1_1', to = 'p2_1' }, { from = 'p2_0', to = 'p2_1', dashed = true }, { from = 'p2_0', to = 'p3_0', dashed = true }, { from = 'p2_1', to = 'p3_1' }, { from = 'p3_0', to = 'p3_1', dashed = true }, { from = 'p3_0', to = 'p4_0' }, { from = 'p3_1', to = 'p4_1' }, { from = 'p4_0', to = 'p4_1' }, { from = 'p0_2', to = 'p1_2' }, { from = 'p0_1', to = 'p0_2' }, { from = 'p1_1', to = 'p1_2' }, { from = 'p2_m1', to = 'p3_m1' }, { from = 'p2_m1', to = 'p2_0' }, { from = 'p3_m1', to = 'p3_0' }]
+texts = [{ text = '$3$', at = [0.5, 0.5] }, { text = '$1$', at = [1.5, 0.5] }, { text = '$5$', at = [2.5, 0.5] }, { text = '$2$', at = [3.5, 0.5] }, { text = '$6$', at = [0.5, 1.5] }, { text = '$4$', at = [2.5, -0.5] }]
+
+[exercises.example]
+task = 'Z siatki na rysunku sklejono kostkę. Jaki numer ma ściana leżąca naprzeciw ściany z numerem $4$?'
+steps = [
+  'Ściany $6$, $4$, $1$, $2$ leżą w jednym pasku, licząc od dołu.',
+  'W pasku naprzeciw siebie leży co druga ściana: pierwsza z trzecią i druga z czwartą.',
+  '$4$ stoi na drugim miejscu, a na czwartym jest $2$. Naprzeciw $4$ leży więc $2$.',
+]
+answer = '$2$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { p1_0 = [1, 0], p2_0 = [2, 0], p1_1 = [1, 1], p2_1 = [2, 1], p1_2 = [1, 2], p2_2 = [2, 2], p1_3 = [1, 3], p2_3 = [2, 3], p1_4 = [1, 4], p2_4 = [2, 4], p0_2 = [0, 2], p0_3 = [0, 3], p3_2 = [3, 2], p3_3 = [3, 3] }
+segments = [{ from = 'p1_0', to = 'p2_0' }, { from = 'p1_1', to = 'p2_1', dashed = true }, { from = 'p1_0', to = 'p1_1' }, { from = 'p2_0', to = 'p2_1' }, { from = 'p1_2', to = 'p2_2', dashed = true }, { from = 'p1_1', to = 'p1_2' }, { from = 'p2_1', to = 'p2_2' }, { from = 'p1_3', to = 'p2_3', dashed = true }, { from = 'p1_2', to = 'p1_3', dashed = true }, { from = 'p2_2', to = 'p2_3', dashed = true }, { from = 'p1_4', to = 'p2_4' }, { from = 'p1_3', to = 'p1_4' }, { from = 'p2_3', to = 'p2_4' }, { from = 'p0_2', to = 'p1_2' }, { from = 'p0_3', to = 'p1_3' }, { from = 'p0_2', to = 'p0_3' }, { from = 'p2_2', to = 'p3_2' }, { from = 'p2_3', to = 'p3_3' }, { from = 'p3_2', to = 'p3_3' }]
+texts = [{ text = '$6$', at = [1.5, 0.5] }, { text = '$4$', at = [1.5, 1.5] }, { text = '$1$', at = [1.5, 2.5] }, { text = '$2$', at = [1.5, 3.5] }, { text = '$3$', at = [0.5, 2.5] }, { text = '$5$', at = [2.5, 2.5] }]

@@ -1,0 +1,166 @@
+title = 'Długość okręgu i cięciwa'
+lead = 'Okrąg to sama linia, tak jak obręcz. Jego długość liczymy z promienia.'
+
+[[sections]]
+title = 'Promień, średnica, długość'
+short = 'Długość'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Promień ma $3$, a średnica $6$.'
+[sections.blocks.figure]
+type = 'figura'
+points = { S = [0, 0], A = [-3, 0], B = [3, 0], C = [0, 3] }
+names = ['S']
+segments = [{ from = 'A', to = 'B', label = '$6$' }, { from = 'S', to = 'C', label = '$3$', bold = true }]
+circles = [{ center = 'S', radius = 3 }]
+dots = ['S']
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Promień $r$ to odcinek od środka do okręgu. Średnica przechodzi przez środek i składa się z dwóch promieni: $2\cdot3=6$.',
+  'Każdy okrąg jest dłuższy od swojej średnicy tyle samo razy: trochę ponad $3$ razy. Tę liczbę oznaczamy $\pi$, a $\pi\approx3{,}14$.',
+  'Długość okręgu to więc średnica razy $\pi$, czyli $2\pi r$. Tutaj wychodzi $6\pi$.',
+  'Zostawiamy $\pi$ w wyniku, chyba że w zadaniu podano przybliżenie.',
+]
+
+[[sections]]
+title = 'Cięciwa'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Cięciwa $AB$ ma długość $8$, a promień $5$.'
+[sections.blocks.figure]
+type = 'figura'
+points = { S = [0, 0], A = [-4.0, -3.0], B = [4.0, -3.0], M = [0, -3.0] }
+names = ['S', 'A', 'B']
+segments = [{ from = 'S', to = 'A', label = '$5$' }, { from = 'A', to = 'M', label = '$4$' }, { from = 'M', to = 'B', label = '$4$' }, { from = 'S', to = 'M', label = '$x$', dashed = true }]
+circles = [{ center = 'S', radius = 5 }]
+dots = ['S']
+angles = [{ vertex = 'M', from = 'S', to = 'B', right = true }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Cięciwa łączy dwa punkty okręgu. Odcinki $SA$ i $SB$ to promienie, więc są równe.',
+  'Trójkąt $ASB$ ma dwa równe boki, dlatego wysokość z punktu $S$ dzieli cięciwę na połowy: $8:2=4$.',
+  'Powstaje trójkąt prostokątny. Z twierdzenia Pitagorasa: ${x^2+4^2=5^2}$, czyli ${x^2=25-16=9}$ i $x=3$.',
+  'To jest odległość środka okręgu od cięciwy.',
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Sprawdzamy, czy w zadaniu podano promień, czy średnicę. Średnica $20$ to promień $10$.',
+  'Długość okręgu to $2\pi r$, a pole koła to $\pi r^2$. Długość jest w cm, a pole w cm$^2$, więc kwadrat jest we wzorze na pole.',
+]
+
+[[exercises]]
+title = 'Długość okręgu'
+content = 'Okrąg ma promień $7$ cm. Jego długość to $\ldots\pi$ cm. Jaka liczba stoi przed $\pi$?'
+kind = "liczba"
+answer = '$14$'
+steps = [
+  'Długość okręgu to $2\pi r$.',
+  'Wstawiamy $r=7$: $2\cdot7\cdot\pi$.',
+  'Mnożymy liczby: $2\cdot7=14$, więc długość to $14\pi$ cm.',
+]
+trap = false
+
+[exercises.example]
+task = 'Okrąg ma promień $4$ cm. Jego długość to $\ldots\pi$ cm. Jaka liczba stoi przed $\pi$?'
+steps = [
+  'Długość okręgu to $2\pi r$.',
+  'Wstawiamy $r=4$: $2\cdot4\cdot\pi$.',
+  'Mnożymy liczby: $2\cdot4=8$, więc długość to $8\pi$ cm.',
+]
+answer = '$8$'
+
+[[exercises]]
+title = 'Promień z długości'
+content = 'Okrąg ma długość $26\pi$ cm. Ile centymetrów ma promień?'
+kind = "liczba"
+answer = '$13$'
+steps = [
+  'Długość okręgu to $2\pi r$, więc $2\pi r=26\pi$.',
+  'Dzielimy obie strony przez $\pi$: $2r=26$.',
+  'Dzielimy przez $2$: $r=13$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Okrąg ma długość $18\pi$ cm. Ile centymetrów ma promień?'
+steps = [
+  'Długość okręgu to $2\pi r$, więc $2\pi r=18\pi$.',
+  'Dzielimy obie strony przez $\pi$: $2r=18$.',
+  'Dzielimy przez $2$: $r=9$.',
+]
+answer = '$9$'
+
+[[exercises]]
+title = 'Trójkąt z cięciwą'
+content = 'Średnica okręgu o środku $S$ ma $14$ cm, a cięciwa $AB$ ma $9$ cm. Oblicz obwód trójkąta $ASB$ w centymetrach.'
+kind = "liczba"
+answer = '$23$'
+steps = [
+  'Boki $SA$ i $SB$ to promienie. Promień to połowa średnicy: $14:2=7$.',
+  'Trójkąt ma więc boki $7$, $7$ i $9$.',
+  'Obwód: $7+7+9=23$ cm.',
+]
+trap = true
+
+[exercises.example]
+task = 'Średnica okręgu o środku $S$ ma $10$ cm, a cięciwa $AB$ ma $6$ cm. Oblicz obwód trójkąta $ASB$ w centymetrach.'
+steps = [
+  'Boki $SA$ i $SB$ to promienie. Promień to połowa średnicy: $10:2=5$.',
+  'Trójkąt ma więc boki $5$, $5$ i $6$.',
+  'Obwód: $5+5+6=16$ cm.',
+]
+answer = '$16$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { S = [0, 0], A = [-3.0, -4.0], B = [3.0, -4.0], M = [0, -4.0] }
+names = ['S', 'A', 'B']
+segments = [{ from = 'S', to = 'A', label = '$5$' }, { from = 'S', to = 'B', label = '$5$' }, { from = 'A', to = 'B', label = '$6$' }]
+circles = [{ center = 'S', radius = 5 }]
+dots = ['S']
+
+[[exercises]]
+title = 'Odległość środka od cięciwy'
+content = 'W okręgu o środku $S$ i promieniu $13$ cm narysowano cięciwę o długości $10$ cm. Ile centymetrów ma odległość punktu $S$ od tej cięciwy?'
+kind = "liczba"
+answer = '$12$'
+steps = [
+  'Wysokość z punktu $S$ dzieli cięciwę na połowy: $10:2=5$.',
+  'Trójkąt prostokątny ma przyprostokątne $5$ i $x$, a przeciwprostokątną jest promień $13$.',
+  'Z twierdzenia Pitagorasa: $x^2+5^2=13^2$.',
+  '$x^2=169-25=144$.',
+  '$x=12$, bo $12^2=144$.',
+]
+trap = false
+
+[exercises.example]
+task = 'W okręgu o środku $S$ i promieniu $5$ cm narysowano cięciwę o długości $6$ cm. Ile centymetrów ma odległość punktu $S$ od tej cięciwy?'
+steps = [
+  'Wysokość z punktu $S$ dzieli cięciwę na połowy: $6:2=3$.',
+  'Trójkąt prostokątny ma przyprostokątne $3$ i $x$, a przeciwprostokątną jest promień $5$.',
+  'Z twierdzenia Pitagorasa: $x^2+3^2=5^2$.',
+  '$x^2=25-9=16$.',
+  '$x=4$, bo $4^2=16$.',
+]
+answer = '$4$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { S = [0, 0], A = [-3.0, -4.0], B = [3.0, -4.0], M = [0, -4.0] }
+names = ['S', 'A', 'B']
+segments = [{ from = 'S', to = 'A', label = '$5$' }, { from = 'A', to = 'M', label = '$3$' }, { from = 'M', to = 'B', label = '$3$' }, { from = 'S', to = 'M', label = '$x$', dashed = true }]
+circles = [{ center = 'S', radius = 5 }]
+dots = ['S']
+angles = [{ vertex = 'M', from = 'S', to = 'B', right = true }]

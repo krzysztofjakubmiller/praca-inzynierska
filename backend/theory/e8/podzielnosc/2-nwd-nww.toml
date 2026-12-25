@@ -1,0 +1,169 @@
+title = 'NWD i NWW'
+lead = 'NWD to największa liczba, przez którą dzielą się obie liczby. NWW to najmniejsza liczba, która dzieli się przez obie.'
+
+[[sections]]
+title = 'Największy wspólny dzielnik'
+short = 'NWD'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukamy NWD liczb $18$ i $27$. Wypisujemy dzielniki $18$, czyli liczby, przez które dzieli się $18$: $1, 2, 3, 6, 9, 18$.',
+  'Wypisujemy dzielniki $27$: $1, 3, 9, 27$.',
+  'Wspólne są $1, 3, 9$.',
+  'Największa z nich to $9$, więc NWD to $9$.',
+]
+
+[[sections]]
+title = 'Najmniejsza wspólna wielokrotność'
+short = 'NWW'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Szukamy NWW liczb $15$ i $25$. Wielokrotności większej z nich to $25, 50, 75, 100$ i tak dalej.',
+  'Sprawdzamy po kolei, która dzieli się też przez $15$. $25$ nie, $50$ nie, $75$ tak, bo $75:15=5$.',
+  'NWW to $75$.',
+]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Ta sama liczba jest najmniejszym wspólnym mianownikiem ułamków $\frac1{15}$ i $\frac1{25}$.'
+
+[[sections]]
+title = 'Kiedy coś się spotyka'
+short = 'Co ile'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Gdy jedna rzecz zdarza się co $6$, a druga co $10$, razem zdarzają się co NWW tych liczb, czyli co $30$.'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Linie cięcia co $2$ cm i co $5$ cm pokrywają się co $10$ cm: na $10$, $20$, $30$ cm.',
+  'Gdy obie rzeczy zdarzyły się już przy pierwszej osobie, następne wspólne są przy osobach o numerach $1+30=31$, $31+30=61$ i dalej co $30$.',
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'NWD nie jest większe od żadnej z tych liczb, a NWW nie jest mniejsze od żadnej z nich. Tak najszybciej sprawdzić, czy się nie pomyliły.',
+  'Samo pomnożenie liczb nie zawsze daje NWW: $4\cdot6=24$, a NWW liczb $4$ i $6$ to $12$.',
+  'Na końcu listewki nie ma już linii cięcia.',
+]
+
+[[exercises]]
+title = 'NWD dwóch liczb'
+content = 'Znajdź największy wspólny dzielnik liczb $24$ i $36$.'
+kind = "liczba"
+answer = '$12$'
+steps = [
+  'Dzielniki $24$: $1, 2, 3, 4, 6, 8, 12, 24$.',
+  'Dzielniki $36$: $1, 2, 3, 4, 6, 9, 12, 18, 36$.',
+  'Wspólne: $1, 2, 3, 4, 6, 12$.',
+  'Największy z nich to $12$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Znajdź największy wspólny dzielnik liczb $12$ i $18$.'
+steps = [
+  'Dzielniki $12$: $1, 2, 3, 4, 6, 12$.',
+  'Dzielniki $18$: $1, 2, 3, 6, 9, 18$.',
+  'Wspólne: $1, 2, 3, 6$.',
+  'Największy z nich to $6$.',
+]
+answer = '$6$'
+
+[[exercises]]
+title = 'NWW dwóch liczb'
+content = 'Znajdź najmniejszą wspólną wielokrotność liczb $6$ i $8$.'
+kind = "liczba"
+answer = '$24$'
+steps = [
+  'Wielokrotności większej liczby: $8, 16, 24, 32$.',
+  'Sprawdzamy, która dzieli się przez $6$. $8$ nie, $16$ nie.',
+  '$24:6=4$, więc $24$ się dzieli. To jest NWW.',
+]
+trap = true
+
+[exercises.example]
+task = 'Znajdź najmniejszą wspólną wielokrotność liczb $4$ i $6$.'
+steps = [
+  'Wielokrotności większej liczby: $6, 12, 18, 24$.',
+  'Sprawdzamy, która dzieli się przez $4$. $6$ nie.',
+  '$12:4=3$, więc $12$ się dzieli. To jest NWW.',
+]
+answer = '$12$'
+
+[[exercises]]
+title = 'Najmniejszy wspólny mianownik'
+content = 'Jaki jest najmniejszy wspólny mianownik ułamków $\frac{1}{10}$ i $\frac{1}{15}$?'
+kind = "liczba"
+answer = '$30$'
+steps = [
+  'Wspólny mianownik musi dzielić się przez $10$ i przez $15$. Najmniejszy taki to NWW.',
+  'Wielokrotności $15$: $15, 30, 45$.',
+  '$15$ nie dzieli się przez $10$, a $30:10=3$. Wspólny mianownik to $30$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Jaki jest najmniejszy wspólny mianownik ułamków $\frac{1}{6}$ i $\frac{1}{9}$?'
+steps = [
+  'Wspólny mianownik musi dzielić się przez $6$ i przez $9$. Najmniejszy taki to NWW.',
+  'Wielokrotności $9$: $9, 18, 27$.',
+  '$9$ nie dzieli się przez $6$, a $18:6=3$. Wspólny mianownik to $18$.',
+]
+answer = '$18$'
+
+[[exercises]]
+title = 'Linie cięcia'
+content = 'Na listewce o długości $60$ cm zaznaczono czerwone linie cięcia co $4$ cm i zielone linie cięcia co $6$ cm. Ile razy linia czerwona pokryła się z zieloną?'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Linie pokrywają się tam, gdzie odległość od początku dzieli się przez $4$ i przez $6$, czyli co NWW.',
+  'NWW liczb $4$ i $6$ to $12$.',
+  'Wspólne linie są na $12, 24, 36, 48$ cm.',
+  'Na $60$ cm listewka się kończy, więc tam się już nie tnie. Są $4$ wspólne linie.',
+]
+trap = true
+
+[exercises.example]
+task = 'Na listewce o długości $24$ cm zaznaczono czerwone linie cięcia co $2$ cm i zielone linie cięcia co $3$ cm. Ile razy linia czerwona pokryła się z zieloną?'
+steps = [
+  'Linie pokrywają się tam, gdzie odległość od początku dzieli się przez $2$ i przez $3$, czyli co NWW.',
+  'NWW liczb $2$ i $3$ to $6$.',
+  'Wspólne linie są na $6, 12, 18$ cm.',
+  'Na $24$ cm listewka się kończy, więc tam się już nie tnie. Są $3$ wspólne linie.',
+]
+answer = '$3$'
+
+[[exercises]]
+title = 'Co szósta i co dziewiąta osoba'
+content = 'Pierwsza osoba na festynie dostała i sok, i ciastko. Potem co szósta osoba dostawała sok (siódma, trzynasta i tak dalej), a co dziewiąta ciastko (dziesiąta, dziewiętnasta i tak dalej). Przyszło $100$ osób. Ile z nich dostało i sok, i ciastko?'
+kind = "liczba"
+answer = '$6$'
+steps = [
+  'Obie rzeczy naraz zdarzają się co NWW liczb $6$ i $9$, czyli co $18$ osób.',
+  'Pierwsza taka osoba ma numer $1$, następna $1+18=19$.',
+  'Dodajemy dalej po $18$: $1, 19, 37, 55, 73, 91$.',
+  'Kolejna miałaby numer $109$, a przyszło $100$ osób. Jest więc $6$ takich osób.',
+]
+trap = false
+
+[exercises.example]
+task = 'Pierwsza osoba na festynie dostała i sok, i ciastko. Potem co czwarta osoba dostawała sok (piąta, dziewiąta i tak dalej), a co szósta ciastko (siódma, trzynasta i tak dalej). Przyszło $50$ osób. Ile z nich dostało i sok, i ciastko?'
+steps = [
+  'Obie rzeczy naraz zdarzają się co NWW liczb $4$ i $6$, czyli co $12$ osób.',
+  'Pierwsza taka osoba ma numer $1$, następna $1+12=13$.',
+  'Dodajemy dalej po $12$: $1, 13, 25, 37, 49$.',
+  'Kolejna miałaby numer $61$, a przyszło $50$ osób. Jest więc $5$ takich osób.',
+]
+answer = '$5$'

@@ -1,0 +1,191 @@
+title = 'Potęgi liczby 10 i notacja wykładnicza'
+lead = 'Bardzo duże i bardzo małe liczby zapisujemy krócej: jako liczbę od $1$ do $10$ razy potęga dziesiątki.'
+
+[[sections]]
+title = 'Potęgi liczby 10'
+short = 'Potęgi 10'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  '$10^3=10\cdot10\cdot10=1000$. Wykładnik mówi, ile jest zer po jedynce.',
+  '$10^{-3}=\dfrac{1}{10^3}=\dfrac{1}{1000}=0{,}001$. Minus w wykładniku znaczy: jeden podzielone przez tę potęgę.',
+  'Mnożenie przez $10^3$ przesuwa przecinek o $3$ miejsca w prawo: ${2{,}7\cdot10^3=2700}$.',
+  'Mnożenie przez $10^{-3}$ przesuwa przecinek o $3$ miejsca w lewo: ${2{,}7\cdot10^{-3}=0{,}0027}$.',
+]
+
+[[sections]]
+title = 'Notacja wykładnicza'
+short = 'Zapis'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'To zapis, w którym pierwsza liczba ma przed przecinkiem jedną cyfrę, różną od zera, a dalej stoi potęga dziesiątki, np. $4{,}5\cdot10^6$.'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Stawiamy przecinek za pierwszą cyfrą różną od zera: z $38\,000$ robi się $3{,}8$.',
+  'Liczymy, o ile miejsc trzeba przesunąć przecinek, żeby wrócić do liczby z zadania. Od $3{,}8$ do $38\,000$ to $4$ miejsca w prawo.',
+  'W prawo wykładnik jest dodatni: $38\,000=3{,}8\cdot10^4$.',
+  'W lewo wykładnik jest ujemny: $0{,}038=3{,}8\cdot10^{-2}$, bo od $3{,}8$ do $0{,}038$ są $2$ miejsca w lewo.',
+]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Zapis $45\cdot10^3$ nie jest notacją wykładniczą, bo $45$ ma dwie cyfry przed przecinkiem. Poprawnie: $4{,}5\cdot10^4$.',
+  'Ujemny wykładnik nie daje liczby ujemnej. $10^{-2}$ to $0{,}01$, czyli liczba dodatnia.',
+  'Liczby porównujemy dopiero wtedy, gdy są zapisane tak samo.',
+]
+
+[[exercises]]
+title = 'Duża liczba'
+content = 'Zapisano $730\,000=7{,}3\cdot10^n$. Ile wynosi $n$?'
+kind = "liczba"
+answer = '$5$'
+steps = [
+  'Od $7{,}3$ do $730\,000$ przesuwamy przecinek w prawo.',
+  'Liczymy miejsca: $73$, $730$, $7300$, $73\,000$, $730\,000$. To $5$ miejsc.',
+  'W prawo wykładnik jest dodatni, więc $n=5$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Zapisano $52\,000=5{,}2\cdot10^n$. Ile wynosi $n$?'
+steps = [
+  'Od $5{,}2$ do $52\,000$ przesuwamy przecinek w prawo.',
+  'Liczymy miejsca: $52$, $520$, $5200$, $52\,000$. To $4$ miejsca.',
+  'W prawo wykładnik jest dodatni, więc $n=4$.',
+]
+answer = '$4$'
+
+[[exercises]]
+title = 'Mała liczba'
+content = 'Zapisano $0{,}00062=6{,}2\cdot10^n$. Ile wynosi $n$?'
+kind = "liczba"
+answer = '$-4$'
+steps = [
+  'Od $6{,}2$ do $0{,}00062$ przesuwamy przecinek w lewo.',
+  'Liczymy miejsca: $0{,}62$, $0{,}062$, $0{,}0062$, $0{,}00062$. To $4$ miejsca.',
+  'W lewo wykładnik jest ujemny, więc $n=-4$.',
+]
+trap = true
+
+[exercises.example]
+task = 'Zapisano $0{,}0047=4{,}7\cdot10^n$. Ile wynosi $n$?'
+steps = [
+  'Od $4{,}7$ do $0{,}0047$ przesuwamy przecinek w lewo.',
+  'Liczymy miejsca: $0{,}47$, $0{,}047$, $0{,}0047$. To $3$ miejsca.',
+  'W lewo wykładnik jest ujemny, więc $n=-3$.',
+]
+answer = '$-3$'
+
+[[exercises]]
+title = 'Z potęgi na zwykłą liczbę'
+content = 'Zapisz $5{,}1\cdot10^{-3}$ jako ułamek dziesiętny.'
+kind = "liczba"
+answer = '$0{,}0051$'
+steps = [
+  'Wykładnik to $-3$, więc przesuwamy przecinek o $3$ miejsca w lewo.',
+  'Po kolei: $0{,}51$, potem $0{,}051$, potem $0{,}0051$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Zapisz $3{,}8\cdot10^{-2}$ jako ułamek dziesiętny.'
+steps = [
+  'Wykładnik to $-2$, więc przesuwamy przecinek o $2$ miejsca w lewo.',
+  'Po kolei: $0{,}38$, potem $0{,}038$.',
+]
+answer = '$0{,}038$'
+
+[[exercises]]
+title = 'Poprawienie zapisu'
+content = 'Liczbę $450\cdot10^{-5}$ zapisano w postaci $4{,}5\cdot10^n$. Ile wynosi $n$?'
+kind = "liczba"
+answer = '$-3$'
+steps = [
+  'Najpierw samo $450$: od $4{,}5$ do $450$ są $2$ miejsca w prawo, więc $450=4{,}5\cdot10^2$.',
+  'Wstawiamy: $450\cdot10^{-5}=4{,}5\cdot10^2\cdot10^{-5}$.',
+  'Przy mnożeniu potęg o tej samej podstawie dodajemy wykładniki: $2+(-5)=-3$.',
+  'Wychodzi $4{,}5\cdot10^{-3}$, więc $n=-3$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Liczbę $2300\cdot10^{-5}$ zapisano w postaci $2{,}3\cdot10^n$. Ile wynosi $n$?'
+steps = [
+  'Najpierw samo $2300$: od $2{,}3$ do $2300$ są $3$ miejsca w prawo, więc $2300=2{,}3\cdot10^3$.',
+  'Wstawiamy: $2300\cdot10^{-5}=2{,}3\cdot10^3\cdot10^{-5}$.',
+  'Przy mnożeniu potęg o tej samej podstawie dodajemy wykładniki: $3+(-5)=-2$.',
+  'Wychodzi $2{,}3\cdot10^{-2}$, więc $n=-2$.',
+]
+answer = '$-2$'
+
+[[exercises]]
+title = 'Porównanie liczb'
+content = 'O ile liczba $5{,}2\cdot10^{-3}$ jest większa od liczby $0{,}0014$?'
+kind = "liczba"
+answer = '$0{,}0038$'
+steps = [
+  'Zapisujemy obie liczby tak samo. $5{,}2\cdot10^{-3}$: przecinek o $3$ miejsca w lewo, czyli $0{,}0052$.',
+  'Obie mają teraz cztery cyfry po przecinku: $0{,}0052$ i $0{,}0014$.',
+  'Odejmujemy: $0{,}0052-0{,}0014=0{,}0038$.',
+]
+trap = false
+
+[exercises.example]
+task = 'O ile liczba $6{,}5\cdot10^{-3}$ jest większa od liczby $0{,}0023$?'
+steps = [
+  'Zapisujemy obie liczby tak samo. $6{,}5\cdot10^{-3}$: przecinek o $3$ miejsca w lewo, czyli $0{,}0065$.',
+  'Obie mają teraz cztery cyfry po przecinku: $0{,}0065$ i $0{,}0023$.',
+  'Odejmujemy: $0{,}0065-0{,}0023=0{,}0042$.',
+]
+answer = '$0{,}0042$'
+
+[[exercises]]
+title = 'Potęga dużej liczby'
+content = 'Zapisano $(20\,000)^3=2^3\cdot10^n$. Ile wynosi $n$?'
+kind = "liczba"
+answer = '$12$'
+steps = [
+  '$20\,000$ to $2\cdot10\,000$, a $10\,000$ ma cztery zera, więc $20\,000=2\cdot10^4$.',
+  'Podnosimy do potęgi trzeciej każdy czynnik: $(2\cdot10^4)^3=2^3\cdot(10^4)^3$.',
+  'Przy potędze potęgi mnożymy wykładniki: $4\cdot3=12$, więc $n=12$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Zapisano $(300\,000)^2=3^2\cdot10^n$. Ile wynosi $n$?'
+steps = [
+  '$300\,000$ to $3\cdot100\,000$, a $100\,000$ ma pięć zer, więc $300\,000=3\cdot10^5$.',
+  'Podnosimy do potęgi drugiej każdy czynnik: $(3\cdot10^5)^2=3^2\cdot(10^5)^2$.',
+  'Przy potędze potęgi mnożymy wykładniki: $5\cdot2=10$, więc $n=10$.',
+]
+answer = '$10$'
+
+[[exercises]]
+title = 'Działania na potęgach 10'
+content = 'Zapisano $\frac{10^6\cdot10^9}{10}=10^n$. Ile wynosi $n$?'
+kind = "liczba"
+answer = '$14$'
+steps = [
+  'Licznik: przy mnożeniu dodajemy wykładniki, $6+9=15$, czyli $10^{15}$.',
+  'Mianownik: samo $10$ to $10^1$.',
+  'Przy dzieleniu odejmujemy wykładniki: $15-1=14$, więc $n=14$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Zapisano $\frac{10^8\cdot10^5}{10^3}=10^n$. Ile wynosi $n$?'
+steps = [
+  'Licznik: przy mnożeniu dodajemy wykładniki, $8+5=13$, czyli $10^{13}$.',
+  'Mianownik to $10^3$.',
+  'Przy dzieleniu odejmujemy wykładniki: $13-3=10$, więc $n=10$.',
+]
+answer = '$10$'
