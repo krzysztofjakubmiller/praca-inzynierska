@@ -396,18 +396,22 @@ def exported_task(session: Session, task: Task) -> dict:
 
 
 # Plik w formacie importu, więc zadania sprawdzone lokalnie można wczytać w bazie online.
-# Format ma jeden egzamin, temat i sposób odczytu na cały plik.
+# Format ma jeden egzamin, temat, formułę i sposób odczytu na cały plik.
 @router.post("/export")
 def export_tasks(body: TaskIds, session: Session = Depends(get_session)):
     tasks = sorted(load_tasks(session, body.ids), key=lambda task: task.id)
-    if len({(task.topic_id, task.read_method, task.read_model) for task in tasks}) > 1:
-        raise rejected(["zaznacz zadania z jednego tematu i z jednym sposobem odczytu"])
+    shared = {(task.topic_id, task.read_method, task.read_model, task.formula) for task in tasks}
+    if len(shared) > 1:
+        raise rejected(
+            ["zaznacz zadania z jednego tematu, z jedną formułą i jednym sposobem odczytu"]
+        )
     first = tasks[0]
     return {
         "exam": session.get(Exam, first.exam_id).code,
         "topic": session.get(Topic, first.topic_id).code,
         "read_method": first.read_method,
         "read_model": first.read_model,
+        "formula": first.formula,
         "tasks": [exported_task(session, task) for task in tasks],
     }
 

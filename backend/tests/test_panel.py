@@ -345,6 +345,28 @@ def test_exported_tasks_can_be_imported_again(client):
     assert response.status_code == 200
 
 
+def test_exported_tasks_keep_the_formula(client, session):
+    ids = import_tasks(client, 1, 2)
+    for task_id in ids:
+        session.get(Task, task_id).formula = 2015
+    session.flush()
+
+    exported = client.post("/api/panel/export", json={"ids": ids}).json()
+    for task_id in ids:
+        client.delete(f"/api/panel/tasks/{task_id}")
+    imported = client.post("/api/panel/import", json={"text": json.dumps(exported)}).json()["ids"]
+
+    assert [session.get(Task, task_id).formula for task_id in imported] == [2015, 2015]
+
+
+def test_export_needs_tasks_with_one_formula(client, session):
+    first, second = import_tasks(client, 1, 2)
+    session.get(Task, second).formula = 2015
+    session.flush()
+
+    assert client.post("/api/panel/export", json={"ids": [first, second]}).status_code == 422
+
+
 def test_export_needs_tasks_from_one_topic(client):
     first, second = import_tasks(client, 1, 2)
     client.post("/api/panel/tasks/topic", json={"ids": [second], "topic": "algebra"})
