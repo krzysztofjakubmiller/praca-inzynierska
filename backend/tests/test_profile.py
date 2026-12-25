@@ -292,8 +292,10 @@ def test_owner_marks_studied_topics_before_the_student_saves_a_profile(client, a
     ]
 
 
-def test_studied_topics_are_only_matura_topics(client, account):
-    assert put_studied(client, account, {"e8": ["procenty"]}).status_code == 422
+def test_unknown_topics_are_rejected(client, account):
+    assert put_studied(client, account, {"e8": ["potegi"]}).status_code == 422
+    assert put_studied(client, account, {"e8": ["1.5"]}).status_code == 422
+    assert put_studied(client, account, {"matura-podstawowa": ["1.3"]}).status_code == 422
     assert put_studied(client, account, {"matura-podstawowa": ["nie-ma"]}).status_code == 422
 
 

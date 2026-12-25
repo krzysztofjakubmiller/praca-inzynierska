@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.access import require_admin
 from app.accounts import current_account
+from app.book_e8 import NUMBERS, done_stations
 from app.db import get_session
 from app.models import (
     Account,
@@ -177,7 +178,8 @@ def polish_day(moment):
 # zapisuje w rozwiązaniach, więc po odznaczeniu wraca to, co uczeń naprawdę zrobił sam.
 def studied_topics(session: Session, account_id: int, exam: str) -> list[str]:
     profile = session.get(Profile, account_id)
-    return profile.studied_topics.get(exam, []) if profile else []
+    marked = profile.studied_topics.get(exam, []) if profile else []
+    return done_stations(marked) if exam == "e8" else marked
 
 
 # Zadania z tych tematów, których uczeń jeszcze nie ocenił, więc nie mają karty powtórek.
@@ -374,8 +376,8 @@ def read_stats(
     }
 
 
-# Tematy uczone tylko na maturach: uczeń mógł je przerobić wcześniej z innej książki, więc
-# zaznacza je korepetytor, a nie program na podstawie rozwiązań.
+# Na maturach korepetytor zaznacza przerobione tematy z mapy, a na egzaminie ósmoklasisty numery
+# tematów z książki, z której uczy.
 STUDIED_EXAMS = ("matura-podstawowa", "matura-rozszerzona")
 
 
@@ -408,9 +410,9 @@ def save_studied_topics(
             .join(Topic, Topic.exam_id == Exam.id)
             .where(Exam.code.in_(STUDIED_EXAMS))
         ).all()
-    )
+    ) | {("e8", number) for number in NUMBERS}
     if any((exam, code) not in known for exam, codes in body.topics.items() for code in codes):
-        raise HTTPException(status_code=422, detail=["Nie ma takiego tematu na maturze."])
+        raise HTTPException(status_code=422, detail=["Nie ma takiego tematu."])
     profile = session.get(Profile, account_id)
     if profile is None:
         profile = Profile(account_id=account_id, **default_profile().model_dump())

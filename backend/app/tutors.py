@@ -110,7 +110,7 @@ def student_details(
     student = tutor_student(session, tutor, student_id)
     settings = session.get(Profile, student.id)
     exams = settings.exams if settings else []
-    # Tematy uczone na zajęciach zaznacza się tylko na maturach, jak w panelu.
+    # Na E8 korepetytor zaznacza tematy z książki, a nie z mapy.
     studied_exams = [exam for exam in exams if exam in profile.STUDIED_EXAMS]
     topics = session.execute(
         select(Exam.code, Topic.code, Topic.name)

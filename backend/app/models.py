@@ -376,6 +376,7 @@ class Profile(Base):
     # obejmuje też zasady dla specyficznych trudności.
     learning_difficulties: Mapped[str] = mapped_column(default="brak", server_default="brak")
     # Tematy, które uczeń już przerabiał, według egzaminu, np. {"matura-podstawowa": ["ciagi"]}.
+    # Na E8 są to numery tematów z książki, np. {"e8": ["1.3"]}, zamieniane na stacje w book_e8.py.
     # Zaznacza je korepetytor albo administrator. Dla ucznia są zrobione, a ich zadania wchodzą
     # do powtórek po jednym dziennie z tematu.
     studied_topics: Mapped[dict[str, list[str]]] = mapped_column(JSONB, server_default="{}")

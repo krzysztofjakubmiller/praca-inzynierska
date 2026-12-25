@@ -430,7 +430,7 @@ export interface AccountRoles {
 export interface Student {
   id: number
   label: string
-  /** Kody tematów według egzaminu, np. { 'matura-podstawowa': ['ciagi'] }. */
+  /** Kody tematów według egzaminu, np. { 'matura-podstawowa': ['ciagi'] }, a na E8 numery z książki. */
   studied_topics: Record<string, string[]>
 }
 

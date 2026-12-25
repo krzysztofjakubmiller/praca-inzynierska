@@ -15,7 +15,7 @@ export interface TutorStudentDetails extends TutorStudent {
   /** Stały dzień zajęć, 0 to poniedziałek; null, dopóki korepetytor go nie wpisze. */
   lesson_weekday: number | null
   studied_topics: Record<string, string[]>
-  // Tematy do zaznaczenia według egzaminu, tylko matury ucznia.
+  // Tematy do zaznaczenia według egzaminu, tylko matury ucznia. Na E8 są tematy z książki.
   topics: Record<string, { code: string; name: string }[]>
 }
 

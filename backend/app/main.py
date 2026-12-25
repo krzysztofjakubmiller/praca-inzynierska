@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app import (
     accounts,
     analysis,
+    book_e8,
     briefs,
     diagnostic,
     homework,
@@ -49,6 +50,7 @@ app.include_router(sheet_compositions.router)
 app.include_router(survey.router)
 app.include_router(analysis.router)
 app.include_router(theory.router)
+app.include_router(book_e8.router)
 
 # Na serwerze frontend i API mają różne adresy, więc przeglądarka przyjmie odpowiedzi API tylko
 # dla stron z tej listy. Lokalnie lista jest pusta, bo Vite przekazuje /api pod tym samym adresem.

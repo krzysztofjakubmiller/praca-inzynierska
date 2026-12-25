@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import BookTopics from '@/components/panel/BookTopics.vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import StudentBriefs from '@/components/panel/StudentBriefs.vue'
 import { panelApi, type ExamOptions, type Student } from '@/panel/api'
@@ -10,7 +11,8 @@ const { problems, run } = useProblems()
 const students = ref<Student[]>([])
 const exams = ref<ExamOptions[]>([])
 const studentId = ref<number | null>(null)
-// Zaznaczenia przed zapisem, według egzaminu, jak w profilu ucznia.
+// Zaznaczenia przed zapisem, według egzaminu, jak w profilu ucznia: na maturach kody tematów,
+// na E8 numery tematów z książki.
 const studied = ref<Record<string, string[]>>({})
 const saved = ref(false)
 
@@ -27,7 +29,10 @@ onMounted(() =>
 function choose() {
   saved.value = false
   studied.value = Object.fromEntries(
-    exams.value.map((exam) => [exam.code, [...(student.value!.studied_topics[exam.code] ?? [])]]),
+    [...exams.value.map((exam) => exam.code), 'e8'].map((exam) => [
+      exam,
+      [...(student.value!.studied_topics[exam] ?? [])],
+    ]),
   )
 }
 
@@ -64,8 +69,8 @@ function save() {
     <form v-if="student" class="panel__card" @submit.prevent="save">
       <h2>Tematy uczone</h2>
       <p>
-        Zaznaczony temat jest na mapie ucznia zrobiony w całości, a na arkuszach matury jego zadania
-        mają gwiazdkę. Do powtórek dochodzą z zaznaczonych tematów najwyżej 3 nowe zadania dziennie,
+        Zaznaczony temat jest na mapie ucznia zrobiony w całości, a na arkuszach jego zadania mają
+        gwiazdkę. Do powtórek dochodzą z zaznaczonych tematów najwyżej 3 nowe zadania dziennie,
         każde z innego tematu, poza dziennym limitem ucznia. Po odznaczeniu wraca to, co uczeń
         zrobił sam.
       </p>
@@ -81,6 +86,12 @@ function save() {
           {{ topic.name }}
         </label>
       </fieldset>
+      <h3>Egzamin ósmoklasisty ({{ studied.e8!.length }})</h3>
+      <p>
+        Tematy są jak w książce „Teraz egzamin ósmoklasisty” Nowej Ery. Stacja na mapie jest
+        zrobiona, gdy zaznaczone są wszystkie jej tematy.
+      </p>
+      <BookTopics v-model="studied.e8!" @update:model-value="saved = false" />
       <button type="submit" class="button">Zapisz</button>
       <p v-if="saved" class="panel__notice" role="status">Zapisano.</p>
     </form>

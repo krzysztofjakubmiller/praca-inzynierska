@@ -61,7 +61,7 @@ export interface Sheet {
   missing: number[]
   variant_number?: number | null
   variant_name?: string | null
-  /** studied: temat zaznaczony jako już przerabiany (tylko matury). */
+  /** studied: temat zaznaczony jako już przerabiany. */
   tasks: (PracticeTask & { studied: boolean })[]
 }
 
@@ -71,7 +71,7 @@ export interface SheetResultTask {
   task_id: number
   topic: string
   topic_name: string
-  /** Temat zaznaczony uczniowi jako już przerabiany (tylko matury). */
+  /** Temat zaznaczony uczniowi jako już przerabiany. */
   studied: boolean
   number: number
   subnumber: number | null

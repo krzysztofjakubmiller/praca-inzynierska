@@ -3,11 +3,19 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from app.models import Account, SheetAttempt, SheetVariant, Solution, TaskTemplate, Topic
+from app.models import (
+    Account,
+    SheetAttempt,
+    SheetVariant,
+    Solution,
+    SourceKind,
+    TaskTemplate,
+    Topic,
+)
 from app.variants import variant_of
 # account i client to fikstury: pytest szuka ich w przestrzeni nazw modułu, więc wystarczy import.
 from tests.test_practice import COOKIE, account, client  # noqa: F401
-from tests.test_task import make_task, row_id
+from tests.test_task import exam_id, make_task, row_id
 from tests.test_variants import POWERS, powers_template
 
 KEY_2025 = "maj-2025-5-2023"
@@ -128,6 +136,36 @@ def test_tasks_from_studied_topics_are_marked(client, account, sheet, session):
 
     assert saved.status_code == 200
     assert [task["studied"] for task in data["tasks"]] == [True, False, True]
+
+
+def test_e8_tasks_from_book_topics_are_marked(client, account, session):
+    for number, topic in enumerate(["bryly", "potegi"], start=1):
+        make_task(
+            session,
+            exam_id=exam_id(session, "e8"),
+            topic_id=row_id(session, Topic, "e8", topic),
+            source_kind_id=row_id(session, SourceKind, "e8", "maj"),
+            year=2025,
+            number=number,
+            max_points=12,
+            review_status="sprawdzone",
+        )
+    client.put(
+        f"/api/panel/students/{account.id}/topics",
+        json={"topics": {"e8": ["3.1", "6.1"]}},
+        headers=PANEL,
+    )
+
+    sheet = client.get(f"/api/sheets/e8/{KEY_2025}", headers=COOKIE).json()
+    handed_in = client.post(
+        f"/api/sheets/e8/{KEY_2025}",
+        json={"started_at": datetime.now(UTC).isoformat(), "paused_seconds": 0, "answers": []},
+        headers=COOKIE,
+    ).json()
+    result = client.get(f"/api/sheets/attempts/{handed_in['id']}", headers=COOKIE).json()
+
+    assert [task["studied"] for task in sheet["tasks"]] == [False, True]
+    assert [task["studied"] for task in result["tasks"]] == [False, True]
 
 
 def test_result_marks_tasks_from_studied_topics(client, account, sheet, session):

@@ -18,7 +18,6 @@ from app.models import (
     Account,
     AiRequest,
     Exam,
-    Profile,
     SheetAttempt,
     SheetComposition,
     SheetVariant,
@@ -45,6 +44,7 @@ from app.practice import (
     sent_as,
     task_for_student,
 )
+from app.profile import studied_topics
 from app.sheet_catalog import FULL_POINTS, ExamCode, sheet_key, sheet_minutes
 from app.sheet_compositions import (
     can_open, edition_info, edition_keys, edition_view, load_edition, open_edition, stored_task,
@@ -548,8 +548,7 @@ def get_sheet(
     account: Account = Depends(current_account),
     session: Session = Depends(get_session),
 ):
-    profile = session.get(Profile, account.id)
-    studied = set(profile.studied_topics.get(exam, [])) if profile else set()
+    studied = set(studied_topics(session, account.id, exam))
     saved = sheet_variant(session, exam, key, account)
     if composition := composition_of(key, saved):
         entry, edition, items = open_edition(session, exam, composition, account, saved)
@@ -1009,8 +1008,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
             # Szablon poprawiony po oddaniu arkusza nie zna już tych liczb; zostaje klucz oryginału.
             pass
     max_points = sum(task.max_points for _, task, _ in rows)
-    profile = session.get(Profile, attempt.account_id)
-    studied = set(profile.studied_topics.get(exam, [])) if profile else set()
+    studied = set(studied_topics(session, attempt.account_id, exam))
     # Plan: czas egzaminu rozłożony na zadania według punktów.
     seconds_per_point = attempt.minutes * 60 / max_points
     averages = dict(

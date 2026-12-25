@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import AssignHomework from '@/components/homework/AssignHomework.vue'
 import AccountData from '@/components/panel/AccountData.vue'
+import BookTopics from '@/components/panel/BookTopics.vue'
 import StudentBriefs from '@/components/panel/StudentBriefs.vue'
 import { EXAMS } from '@/config/exams'
 import { profile, type StatsIn } from '@/profile'
@@ -22,7 +23,7 @@ interface ExamOverview {
 const student = ref<TutorStudentDetails | null>(null)
 const exams = ref<ExamOverview[]>([])
 const problem = ref('')
-// Zaznaczenia przed zapisem, według egzaminu.
+// Zaznaczenia przed zapisem, według egzaminu. Na E8 są to numery tematów z książki.
 const studied = ref<Record<string, string[]>>({})
 const saved = ref(false)
 
@@ -36,10 +37,7 @@ onMounted(async () => {
   try {
     student.value = await tutorApi.student(studentId)
     studied.value = Object.fromEntries(
-      Object.keys(student.value.topics).map((exam) => [
-        exam,
-        [...(student.value!.studied_topics[exam] ?? [])],
-      ]),
+      student.value.exams.map((exam) => [exam, [...(student.value!.studied_topics[exam] ?? [])]]),
     )
     exams.value = await Promise.all(
       EXAMS.filter((exam) => student.value!.exams.includes(exam.id)).map(async (exam) => ({
@@ -135,13 +133,17 @@ function day(moment: string): string {
         </ul>
       </section>
 
-      <form
-        v-if="Object.keys(student.topics).length"
-        class="tutor-student__card"
-        @submit.prevent="saveTopics"
-      >
+      <form v-if="student.exams.length" class="tutor-student__card" @submit.prevent="saveTopics">
         <h2>Tematy przerobione na zajęciach</h2>
-        <p class="tutor-student__hint">
+        <template v-if="studied.e8">
+          <p class="tutor-student__hint">
+            Tematy są jak w książce „Teraz egzamin ósmoklasisty” Nowej Ery. Stacja na mapie ucznia
+            jest zrobiona, gdy zaznaczysz wszystkie jej tematy, a do powtórek dochodzą z niej nowe
+            zadania.
+          </p>
+          <BookTopics v-model="studied.e8" @update:model-value="saved = false" />
+        </template>
+        <p v-else class="tutor-student__hint">
           Zaznaczony temat jest na mapie ucznia zrobiony w całości, a do powtórek dochodzą z niego
           nowe zadania.
         </p>
