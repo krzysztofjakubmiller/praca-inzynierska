@@ -1,0 +1,167 @@
+title = 'Skala'
+lead = 'Skala $1:200$ znaczy, że $1$ cm na planie to $200$ cm naprawdę. Plan jest $200$ razy mniejszy.'
+
+[[sections]]
+title = 'Jak to zrobić'
+
+[[sections.blocks]]
+type = "kroki"
+steps = [
+  'Mnożymy długość z planu przez drugą liczbę skali. W skali $1:200$ odcinek $4$ cm to $4\cdot200=800$ cm.',
+  'Zamieniamy na metry. $1$ m to $100$ cm, więc dzielimy przez $100$: $800:100=8$ m.',
+  'W drugą stronę dzielimy. Naprawdę jest $10$ m, czyli $1000$ cm, a na planie $1000:200=5$ cm.',
+  'Gdy pierwsza liczba jest większa, np. $2:1$, rysunek jest większy od oryginału: tutaj $2$ razy.',
+]
+
+[[sections]]
+title = 'Pole w skali'
+short = 'Pole'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Najpierw zamieniamy na prawdziwe każdą długość osobno, a pole liczymy na końcu.'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Na planie w skali $1:100$ pokój to prostokąt $5$ cm na $4$ cm. Oblicz prawdziwe pole pokoju w m$^2$.'
+steps = [
+  '$1$ cm na planie to $100$ cm, czyli $1$ m.',
+  'Pokój ma więc $5$ m na $4$ m.',
+  'Pole: $5\cdot4=20$ m$^2$.',
+]
+answer = '$20$ m$^2$'
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Po pomnożeniu przez skalę wynik jest w centymetrach, a pytają zwykle o metry albo kilometry. $1$ m to $100$ cm, a $1$ km to $100\,000$ cm.',
+  'W skali $2:1$ każdy bok jest $2$ razy dłuższy, ale pole jest $4$ razy większe, bo mnożymy przez $2$ oba boki.',
+]
+
+[[exercises]]
+title = 'Wymiar z planu'
+content = 'Na planie w skali $1:200$ ściana ma $4$ cm. Ile metrów ma ta ściana naprawdę?'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'Skala $1:200$ znaczy, że $1$ cm na planie to $200$ cm naprawdę.',
+  'Ściana na planie ma $4$ cm, więc naprawdę ma $4\cdot200=800$ cm.',
+  'Pytają o metry. $1$ m to $100$ cm, więc dzielimy przez $100$: $800:100=8$ m.',
+]
+trap = false
+
+[exercises.example]
+task = 'Na planie w skali $1:500$ droga ma $6$ cm. Ile metrów ma ta droga naprawdę?'
+steps = [
+  'Skala $1:500$ znaczy, że $1$ cm na planie to $500$ cm naprawdę.',
+  'Droga na planie ma $6$ cm, więc naprawdę ma $6\cdot500=3000$ cm.',
+  'Pytają o metry. $1$ m to $100$ cm, więc dzielimy przez $100$: $3000:100=30$ m.',
+]
+answer = '$30$'
+
+[[exercises]]
+title = 'Odległość na planie miasta'
+content = 'Na planie miasta w skali $1:5000$ odległość między przystankami to $6{,}4$ cm. Ile to metrów w terenie?'
+kind = "liczba"
+answer = '$320$'
+steps = [
+  '$1$ cm na planie to $5000$ cm w terenie, czyli $5000:100=50$ m.',
+  'Mamy $6{,}4$ cm, więc mnożymy: $6{,}4\cdot50$.',
+  '$6\cdot50=300$ i $0{,}4\cdot50=20$, razem $320$ m.',
+]
+trap = false
+
+[exercises.example]
+task = 'Na planie miasta w skali $1:2000$ odległość między przystankami to $7{,}5$ cm. Ile to metrów w terenie?'
+steps = [
+  '$1$ cm na planie to $2000$ cm w terenie, czyli $2000:100=20$ m.',
+  'Mamy $7{,}5$ cm, więc mnożymy: $7{,}5\cdot20$.',
+  '$7\cdot20=140$ i $0{,}5\cdot20=10$, razem $150$ m.',
+]
+answer = '$150$'
+
+[[exercises]]
+title = 'Z terenu na plan'
+content = 'Korytarz ma $12$ m. Ile centymetrów ma na planie w skali $1:300$?'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Plan mierzymy w centymetrach, więc zamieniamy: $12$ m to $12\cdot100=1200$ cm.',
+  'Na planie wszystko jest $300$ razy mniejsze, więc dzielimy: $1200:300=4$ cm.',
+]
+trap = false
+
+[exercises.example]
+task = 'Korytarz ma $10$ m. Ile centymetrów ma na planie w skali $1:200$?'
+steps = [
+  'Plan mierzymy w centymetrach, więc zamieniamy: $10$ m to $10\cdot100=1000$ cm.',
+  'Na planie wszystko jest $200$ razy mniejsze, więc dzielimy: $1000:200=5$ cm.',
+]
+answer = '$5$'
+
+[[exercises]]
+title = 'Jaka to skala'
+content = 'Ulica ma $20$ m, a na planie $4$ cm. Plan wykonano w skali $1:n$. Ile wynosi $n$?'
+kind = "liczba"
+answer = '$500$'
+steps = [
+  'Obie długości muszą być w tych samych jednostkach: $20$ m to $2000$ cm.',
+  '$4$ cm na planie to $2000$ cm naprawdę.',
+  '$1$ cm na planie to $4$ razy mniej: $2000:4=500$ cm. Skala to $1:500$, więc $n=500$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Ulica ma $6$ m, a na planie $3$ cm. Plan wykonano w skali $1:n$. Ile wynosi $n$?'
+steps = [
+  'Obie długości muszą być w tych samych jednostkach: $6$ m to $600$ cm.',
+  '$3$ cm na planie to $600$ cm naprawdę.',
+  '$1$ cm na planie to $3$ razy mniej: $600:3=200$ cm. Skala to $1:200$, więc $n=200$.',
+]
+answer = '$200$'
+
+[[exercises]]
+title = 'Pole pokoju z planu'
+content = 'Na planie w skali $1:50$ podłoga pokoju jest prostokątem $10$ cm na $6$ cm. Oblicz prawdziwe pole podłogi w m$^2$.'
+kind = "liczba"
+answer = '$15$'
+steps = [
+  'Każdy bok zamieniamy osobno. $10\cdot50=500$ cm, czyli $5$ m.',
+  '$6\cdot50=300$ cm, czyli $3$ m.',
+  'Pole: $5\cdot3=15$ m$^2$.',
+]
+trap = true
+
+[exercises.example]
+task = 'Na planie w skali $1:80$ podłoga pokoju jest prostokątem $5$ cm na $2{,}5$ cm. Oblicz prawdziwe pole podłogi w m$^2$.'
+steps = [
+  'Każdy bok zamieniamy osobno. $5\cdot80=400$ cm, czyli $4$ m.',
+  '$2{,}5\cdot80=200$ cm, czyli $2$ m.',
+  'Pole: $4\cdot2=8$ m$^2$.',
+]
+answer = '$8$'
+
+[[exercises]]
+title = 'Rysunek powiększony'
+content = 'Prostokąt o bokach $3$ cm i $5$ cm narysowano w skali $2:1$. Oblicz pole narysowanego prostokąta w cm$^2$.'
+kind = "liczba"
+answer = '$60$'
+steps = [
+  'Skala $2:1$ znaczy, że każdy bok na rysunku jest $2$ razy dłuższy.',
+  'Boki na rysunku: $2\cdot3=6$ cm i $2\cdot5=10$ cm.',
+  'Pole: $6\cdot10=60$ cm$^2$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Prostokąt o bokach $2$ cm i $3$ cm narysowano w skali $2:1$. Oblicz pole narysowanego prostokąta w cm$^2$.'
+steps = [
+  'Skala $2:1$ znaczy, że każdy bok na rysunku jest $2$ razy dłuższy.',
+  'Boki na rysunku: $2\cdot2=4$ cm i $2\cdot3=6$ cm.',
+  'Pole: $4\cdot6=24$ cm$^2$.',
+]
+answer = '$24$'

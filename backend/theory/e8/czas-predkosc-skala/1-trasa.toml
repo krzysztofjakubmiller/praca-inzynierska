@@ -1,5 +1,5 @@
-title = 'Droga, prędkość, czas i skala'
-lead = 'Z mapy liczymy prawdziwą długość drogi. Potem z prędkości liczymy, ile czasu zajmie jej przejście.'
+title = 'Droga, prędkość i czas'
+lead = 'Prędkość $4$ km/h znaczy, że w godzinę przechodzimy $4$ km. Z niej liczymy drogę albo czas.'
 
 [[sections]]
 title = 'Jak to zrobić'
@@ -7,7 +7,6 @@ title = 'Jak to zrobić'
 [[sections.blocks]]
 type = "kroki"
 steps = [
-  'Skala $1:50\,000$ znaczy: $1$ cm na mapie to $50\,000$ cm w terenie, czyli $500$ m.',
   'Droga to prędkość razy czas. Z prędkością $4$ km/h w $2$ godziny przejdziemy $4\cdot2=8$ km.',
   'Czas to droga podzielona przez prędkość. $8$ km z prędkością $4$ km/h to $8:4=2$ godziny.',
   'Przy km/h czas musi być w godzinach. Minuty dzielimy przez $60$: $30$ min to $30:60=0{,}5$ h.',
@@ -23,9 +22,9 @@ title = "Przykład"
 
 [[sections.blocks]]
 type = "przyklad"
-task = 'Na mapie w skali $1:50\,000$ ścieżka ma 6 cm. Idę z prędkością 4 km/h. Ile minut zajmie mi przejście tej ścieżki?'
+task = 'Ścieżka ma 3000 m. Idę z prędkością 4 km/h. Ile minut zajmie mi przejście tej ścieżki?'
 steps = [
-  '$1$ cm na mapie to $500$ m, więc $6$ cm to $6\cdot500=3000$ m, czyli $3$ km.',
+  'Prędkość jest w kilometrach na godzinę, więc drogę też zamieniamy na kilometry: $3000$ m to $3$ km.',
   'Czas to droga podzielona przez prędkość: $3:4=\frac34$ godziny.',
   '$\frac34$ godziny to $\frac34\cdot60=45$ minut.',
 ]
@@ -39,7 +38,7 @@ warning = true
 type = "lista"
 items = [
   '$30$ minut to $0{,}5$ h, a nie $0{,}3$ h.',
-  '$1$ km to $1000$ m, czyli $100\,000$ cm.',
+  'Droga w metrach i prędkość w km/h nie pasują do siebie. Najpierw zamieniamy metry na kilometry: $1$ km to $1000$ m.',
 ]
 
 [[exercises]]
@@ -109,25 +108,25 @@ steps = [
 answer = '$24$'
 
 [[exercises]]
-title = "Wymiar z planu w skali"
-content = 'Na planie w skali $1:200$ ściana ma 4 cm. Ile metrów ma ta ściana naprawdę?'
+title = "Godzina przyjazdu"
+content = 'Pociąg wyjeżdża o 9.50 i jedzie 1 godzinę i 35 minut. Ile minut po godzinie 11.00 dojedzie na miejsce?'
 kind = "liczba"
-answer = "$8$"
+answer = "$25$"
 steps = [
-  'Skala $1:200$ znaczy, że 1 cm na planie to 200 cm naprawdę.',
-  'Ściana na planie ma 4 cm, więc naprawdę ma $4\cdot200=800$ cm.',
-  'Pytają o metry. 1 m to 100 cm, więc dzielimy przez 100: $800:100=8$ m.',
+  'Najpierw dodajemy pełną godzinę: 9.50 i 1 godzina to 10.50.',
+  'Zostało 35 minut. Od 10.50 do 11.00 jest 10 minut.',
+  'Pozostałe minuty: $35-10=25$. Pociąg dojedzie o 11.25, czyli 25 minut po 11.00.',
 ]
 trap = false
 
 [exercises.example]
-task = 'Na planie w skali $1:500$ droga ma 6 cm. Ile metrów ma ta droga naprawdę?'
+task = 'Pociąg wyjeżdża o 8.40 i jedzie 1 godzinę i 30 minut. Ile minut po godzinie 10.00 dojedzie na miejsce?'
 steps = [
-  'Skala $1:500$ znaczy, że 1 cm na planie to 500 cm naprawdę.',
-  'Droga na planie ma 6 cm, więc naprawdę ma $6\cdot500=3000$ cm.',
-  'Pytają o metry. 1 m to 100 cm, więc dzielimy przez 100: $3000:100=30$ m.',
+  'Najpierw dodajemy pełną godzinę: 8.40 i 1 godzina to 9.40.',
+  'Zostało 30 minut. Od 9.40 do 10.00 jest 20 minut.',
+  'Pozostałe minuty: $30-20=10$. Pociąg dojedzie o 10.10, czyli 10 minut po 10.00.',
 ]
-answer = '$30$'
+answer = '$10$'
 
 [[exercises]]
 title = "Czas przejazdu w minutach"
