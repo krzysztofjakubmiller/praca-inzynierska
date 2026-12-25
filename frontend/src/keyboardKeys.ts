@@ -165,12 +165,13 @@ const ANSWER_KEYS = {
     ]),
   ],
   'liczba-z-pi': [card([['(', ')', '^{\\circ}'], ['-', '+', '\\pi'], FRACTION_AND_ROOT, ARROWS])],
+  // Bez plusa i mnożenia, bo da się nimi przepisać działanie z polecenia zamiast je policzyć.
   potegi: [
     card([
-      ['(', ')', SQUARE],
-      ['-', '+', '\\cdot'],
-      [FRACTION, SQUARE_ROOT, ROOT],
-      ['[left]', '[right]', POWER_OF],
+      [{ latex: '-', width: 2 }],
+      [FRACTION, SQUARE_ROOT],
+      [{ latex: POWER_OF, width: 2 }],
+      ['[left]', '[right]'],
     ]),
   ],
   'kilka-liczb': [
