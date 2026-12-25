@@ -32,11 +32,14 @@ interface Stop {
   share: number
 }
 
+// Nazwa z datą i wynikiem musi się zmieścić w jednym wierszu na telefonie.
+const shortened = (name: string) => (name.length > 26 ? `${name.slice(0, 25)}…` : name)
+
 const stops = computed<Stop[]>(() => {
-  const list: Stop[] = props.sheets.map((sheet) => ({
-    key: sheet.date,
+  const list: Stop[] = props.sheets.map((sheet, index) => ({
+    key: `arkusz-${index}`,
     kind: sheet.percent === undefined ? 'planned' : 'done',
-    label: across.value ? sheet.short : sheet.name,
+    label: across.value ? sheet.short : shortened(sheet.name),
     detail: shortDate(sheet.date) + (sheet.percent === undefined ? '' : ` · ${sheet.percent}%`),
     share: share(sheet.date),
   }))
@@ -47,6 +50,19 @@ const stops = computed<Stop[]>(() => {
 // Poziomo podpisy stoją na zmianę nad linią i pod nią, żeby sąsiednie stacje ich nie zasłaniały.
 const ACROSS_LINE = 62
 const acrossX = (value: number) => 24 + value * (props.width - 60)
+// Podpis, który zasłoniłby wcześniejszy po tej samej stronie linii, znika; „dziś” zostaje zawsze.
+const acrossStops = computed(() => {
+  const free = [0, 0]
+  const today = acrossX(share(props.today))
+  return stops.value.map((stop, index) => {
+    const x = acrossX(stop.share)
+    const side = index % 2
+    const isToday = stop.kind === 'today'
+    const labelled = isToday || (x - 30 >= free[side]! && Math.abs(x - today) >= 46)
+    if (labelled) free[side] = x + 30
+    return { ...stop, x, labelled, y: side === 0 ? ACROSS_LINE - 22 : ACROSS_LINE + 32 }
+  })
+})
 const months = computed(() => {
   const names = ['wrz', 'paź', 'lis', 'gru', 'sty', 'lut', 'mar', 'kwi', 'maj']
   const year = Number(start.value.slice(0, 4))
@@ -117,11 +133,11 @@ function examShape(x: number, y: number, size: number): string {
       <line class="chart__grid" :x1="month.x" :x2="month.x" y1="102" y2="108" />
       <text :x="month.x + 3" y="120">{{ month.name }}</text>
     </g>
-    <g v-for="(stop, index) in stops" :key="stop.key">
+    <g v-for="stop in acrossStops" :key="stop.key">
       <circle
         v-if="stop.kind === 'today'"
         class="chart__today"
-        :cx="acrossX(stop.share)"
+        :cx="stop.x"
         :cy="ACROSS_LINE"
         r="10"
       />
@@ -129,14 +145,15 @@ function examShape(x: number, y: number, size: number): string {
         v-else
         class="chart__station"
         :class="{ 'chart__station--planned': stop.kind === 'planned' }"
-        :cx="acrossX(stop.share)"
+        :cx="stop.x"
         :cy="ACROSS_LINE"
         r="6.5"
       />
       <text
+        v-if="stop.labelled"
         :class="stop.kind === 'planned' ? '' : 'chart__strong'"
-        :x="acrossX(stop.share)"
-        :y="index % 2 === 0 ? ACROSS_LINE - 22 : ACROSS_LINE + 32"
+        :x="stop.x"
+        :y="stop.y"
         text-anchor="middle"
       >
         {{ stop.label }}

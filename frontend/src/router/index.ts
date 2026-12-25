@@ -499,6 +499,13 @@ const router = createRouter({
       meta: { title: 'Rozwiązane arkusze' },
     },
     {
+      path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusze-rozwiazane/statystyki',
+      name: 'sheet-stats',
+      component: () => import('@/views/SheetStatsView.vue'),
+      props: true,
+      meta: { title: 'Statystyki arkuszy' },
+    },
+    {
       path: '/:exam(matura-podstawowa|matura-rozszerzona|e8)/arkusz/wynik/:id(\\d+)',
       name: 'sheet-result',
       component: () => import('@/views/SheetResultView.vue'),

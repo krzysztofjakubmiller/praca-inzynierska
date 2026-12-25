@@ -33,6 +33,7 @@ async function open(sheets: SolvedSheet[]) {
       { path: '/:exam/arkusze', name: 'sheets', component: page },
       { path: '/:exam/arkusze-sprawdzajace', name: 'check-sheets', component: page },
       { path: '/:exam/arkusze-rozwiazane', name: 'solved-sheets', component: page },
+      { path: '/:exam/arkusze-rozwiazane/statystyki', name: 'sheet-stats', component: page },
       { path: '/:exam/arkusz/wynik/:id', name: 'sheet-result', component: page },
     ],
   })
@@ -53,6 +54,9 @@ it('prowadzi z listy do podsumowania każdego podejścia', async () => {
     '/matura-rozszerzona/arkusz/wynik/6',
     '/matura-rozszerzona/arkusz/wynik/4',
   ])
+  expect(view.get('.solved__stats').attributes('href')).toBe(
+    '/matura-rozszerzona/arkusze-rozwiazane/statystyki',
+  )
   expect(links[0]!.text()).toContain('60%')
   expect(links[1]!.text()).toContain('Maj 2026, usunięty wariant')
 })

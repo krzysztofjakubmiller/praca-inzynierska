@@ -27,13 +27,28 @@ const shown = computed(() => {
   return next ? [...done, next] : done
 })
 
+const step = computed(
+  () => (props.width - LEFT - 12 - LABEL_HALF) / Math.max(1, shown.value.length - 1),
+)
+
+// Przy wielu arkuszach podpis ma co któraś stacja, licząc od ostatniej.
+const labelEvery = computed(() => Math.ceil((2 * LABEL_HALF) / step.value))
+const labelled = (index: number) => (shown.value.length - 1 - index) % labelEvery.value === 0
+
+// W ciasnym wykresie linia przecinałaby liczby, więc zostają tylko najlepszy i ostatni wynik.
+const best = computed(() => Math.max(...props.sheets.map((sheet) => sheet.percent ?? 0)))
+const lastDoneIndex = computed(
+  () => shown.value.filter((sheet) => sheet.percent !== undefined).length - 1,
+)
+const valued = (sheet: Sheet, index: number) =>
+  labelEvery.value === 1 || sheet.percent === best.value || index === lastDoneIndex.value
+
 const points = computed(() => {
-  const step = (props.width - LEFT - 12 - LABEL_HALF) / Math.max(1, shown.value.length - 1)
   const done = props.sheets.filter((sheet) => sheet.percent !== undefined)
   const lastDone = done[done.length - 1]
   return shown.value.map((sheet, index) => ({
     sheet,
-    x: LEFT + 12 + index * step,
+    x: LEFT + 12 + index * step.value,
     y: y(sheet.percent ?? lastDone?.percent ?? PASS),
     planned: sheet.percent === undefined,
   }))
@@ -80,7 +95,7 @@ const summary = computed(() => {
       :x2="nextLink.to.x"
       :y2="nextLink.to.y"
     />
-    <g v-for="point in points" :key="point.sheet.date">
+    <g v-for="(point, index) in points" :key="index">
       <circle
         class="chart__station"
         :class="{ 'chart__station--planned': point.planned }"
@@ -89,7 +104,7 @@ const summary = computed(() => {
         r="6"
       />
       <text
-        v-if="!point.planned"
+        v-if="!point.planned && valued(point.sheet, index)"
         class="chart__value"
         :x="point.x"
         :y="point.y - 13"
@@ -97,12 +112,14 @@ const summary = computed(() => {
       >
         {{ point.sheet.percent }}%
       </text>
-      <text class="chart__strong" :x="point.x" :y="BOTTOM + 20" text-anchor="middle">
-        {{ point.sheet.short }}
-      </text>
-      <text :x="point.x" :y="BOTTOM + 35" text-anchor="middle">
-        {{ shortDate(point.sheet.date) }}
-      </text>
+      <template v-if="labelled(index)">
+        <text class="chart__strong" :x="point.x" :y="BOTTOM + 20" text-anchor="middle">
+          {{ point.sheet.short }}
+        </text>
+        <text :x="point.x" :y="BOTTOM + 35" text-anchor="middle">
+          {{ shortDate(point.sheet.date) }}
+        </text>
+      </template>
       <title>
         {{ point.sheet.name }}, {{ shortDate(point.sheet.date)
         }}{{ point.planned ? ', zaplanowany' : `: ${point.sheet.percent}%` }}

@@ -6,6 +6,7 @@ import { effectiveness, topicState, type TopicState } from '@/maps/progress'
 import type { Difficulty, LineColor, MapProgress, TopicMap } from '@/maps/types'
 import { loadProgress } from '@/practice'
 import { loadStats, profile } from '@/profile'
+import { listSolvedSheets, sheetTitle, type SolvedSheet } from '@/sheets'
 import { earnedBadges, type BadgeId } from '@/stats/badges'
 
 export interface LineStats {
@@ -186,10 +187,35 @@ export function plural(count: number, one: string, few: string, many: string): s
   return many
 }
 
-// Wyników arkuszy i prognozy jeszcze nie ma na wykresach ucznia. Reszta wykresów
-// liczy się z jego rozwiązań: dni nauki i powtórki z backendu, linie i tematy z postępu na mapie.
+/** Oddany arkusz ucznia. */
+export interface SheetScore extends Sheet {
+  id: number
+  percent: number
+  seconds: number
+}
+
+/** Oddane arkusze od najstarszego; serwer podaje je od najnowszego. */
+export function sheetScores(solved: readonly SolvedSheet[]): SheetScore[] {
+  return solved
+    .map((sheet) => ({
+      id: sheet.id,
+      name: sheetTitle(sheet),
+      short: sheet.title ? 'Spraw.' : `${sheet.source} ${sheet.year % 100}`,
+      date: localToday(new Date(sheet.finished_at)),
+      percent: Math.round((100 * sheet.points) / sheet.max_points),
+      seconds: sheet.used_seconds,
+    }))
+    .reverse()
+}
+
+// Prognozy jeszcze nie ma na wykresach ucznia. Reszta liczy się z jego rozwiązań: dni nauki,
+// powtórki i arkusze z backendu, linie i tematy z postępu na mapie.
 async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | null> {
-  const [loaded, progress] = await Promise.all([loadStats(examId), loadProgress(examId)])
+  const [loaded, progress, solved] = await Promise.all([
+    loadStats(examId),
+    loadProgress(examId),
+    listSolvedSheets(examId),
+  ])
   if (!progress || loaded.recent_score === null) return null
   const map = TOPIC_MAPS.find((item) => item.examId === examId)!
   const taskCounts = Object.fromEntries(
@@ -206,7 +232,7 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
     weakest: weakestTopics(map, progress),
     reviewsAhead: loaded.reviews_ahead,
     overdue: loaded.overdue,
-    sheets: [],
+    sheets: sheetScores(solved),
     badges: earnedBadges(map, progress, loaded.overdue, loaded.badges),
   }
 }

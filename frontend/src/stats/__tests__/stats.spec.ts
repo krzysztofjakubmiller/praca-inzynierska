@@ -149,6 +149,19 @@ describe('student statistics', () => {
         topics: { logarytmy: topic },
         last_station: 'logarytmy',
       },
+      '/api/sheets/matura-podstawowa/rozwiazane': [
+        {
+          id: 5,
+          source: 'Maj',
+          year: 2026,
+          month: 5,
+          formula: 2023,
+          points: 32,
+          max_points: 50,
+          finished_at: '2026-11-08T12:00:00Z',
+          used_seconds: 7200,
+        },
+      ],
     }
     vi.stubGlobal(
       'fetch',
@@ -179,7 +192,7 @@ describe('student statistics', () => {
       recentScore: 0.75,
       reviewsAhead: [2, 1],
       overdue: 1,
-      sheets: [],
+      sheets: [{ name: 'Maj 2026', date: '2026-11-08', percent: 64 }],
     })
     expect(stats.value!.forecast).toBeUndefined()
     expect(stats.value!.states.learning).toBe(1)

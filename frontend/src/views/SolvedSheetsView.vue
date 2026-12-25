@@ -59,6 +59,9 @@ onMounted(load)
         Nie masz jeszcze oddanych arkuszy. Po oddaniu pierwszego znajdziesz tu jego podsumowanie.
       </p>
       <template v-else-if="sheets">
+        <RouterLink class="button solved__stats" :to="{ name: 'sheet-stats', params: { exam } }">
+          Statystyki
+        </RouterLink>
         <p class="solved__hint">
           Wybierz arkusz, aby zobaczyć podsumowanie: wykresy, czasy, klucz odpowiedzi i wydruk.
         </p>
@@ -144,6 +147,10 @@ onMounted(load)
 .solved__hint {
   color: var(--ink-soft);
   font-size: 0.9375rem;
+}
+
+.solved__stats {
+  justify-self: start;
 }
 
 .solved__list {

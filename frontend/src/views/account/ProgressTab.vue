@@ -17,6 +17,12 @@ const { stats, loaded } = useStudentStats(() => props.exam)
 <template>
   <div class="progress-tab">
     <ExamHeading :exam-id="exam" :other-route="both ? 'account-progress' : undefined" :level="2" />
+    <RouterLink
+      class="button button--quiet progress-tab__sheets"
+      :to="{ name: 'sheet-stats', params: { exam } }"
+    >
+      Statystyki arkuszy
+    </RouterLink>
     <ProgressCharts
       v-if="stats"
       :stats="stats"
@@ -31,5 +37,9 @@ const { stats, loaded } = useStudentStats(() => props.exam)
 .progress-tab {
   display: grid;
   gap: 1.5rem;
+}
+
+.progress-tab__sheets {
+  justify-self: start;
 }
 </style>
