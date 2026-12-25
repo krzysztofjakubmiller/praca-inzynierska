@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, String, cast, func, select
 from sqlalchemy.orm import Session
 
 from app.accounts import current_account
@@ -44,6 +44,7 @@ from app.models import (
     Exam,
     Profile,
     ReviewCard,
+    SheetAttempt,
     Solution,
     SourceKind,
     Task,
@@ -152,6 +153,13 @@ def load_task(session: Session, task_id: int) -> Task:
 def answer_key(task: Task) -> str:
     return task.answer
 
+
+# Punkty z poprawką wpisaną na wyniku arkusza, w tym samym pierwszeństwie co task_points
+# w sheets.py: admin, potem uczeń, potem program albo Konduktor.
+MANUAL_POINTS = SheetAttempt.manual_points[cast(Solution.task_id, String)]
+CORRECTED_POINTS = func.coalesce(
+    MANUAL_POINTS["admin"].as_integer(), MANUAL_POINTS["uczen"].as_integer(), Solution.points
+)
 
 # Kolejność zadań w temacie: najnowszy arkusz pierwszy, w jednym arkuszu jak w arkuszu.
 # Pozycja w tej kolejności to numer zadania w temacie. Liczy się go przy odczycie, a nie
@@ -692,6 +700,7 @@ def streamed_answer(
     image: bytes | None = None,
     image_type: str | None = None,
     exercise_key: str | None = None,
+    solution: Solution | None = None,
 ) -> StreamingResponse:
     try:
         first = next(parts)
@@ -705,7 +714,7 @@ def streamed_answer(
                     # Wpis powstaje dopiero z pełną odpowiedzią; urwana nie zostawia śladu.
                     request = save_ai_request(
                         session, account, task, kind, part, image, image_type, text,
-                        exercise_key=exercise_key,
+                        solution=solution, exercise_key=exercise_key,
                     )
                     session.commit()
                     yield sse("done", {"request_id": request.id})
@@ -784,6 +793,9 @@ def ask_about_task(
         latest = session.get(Solution, body.solution_id)
         if latest is None or latest.account_id != account.id or latest.task_id != task_id:
             raise HTTPException(status_code=404, detail=["Nie ma takiego rozwiązania."])
+    # Pytanie bez rozwiązania dopisuje się przy ocenie do następnego. Po ocenie tego rozwiązania
+    # trafiłoby więc do nowej próby i utrudniło jej powtórkę.
+    rated = latest if latest is not None and latest.rating is not None else None
     stored = task_from_solution(session, latest)
     original = task_for_ai(session, task_id, account) if stored is None else stored
     if stored is not None:
@@ -827,7 +839,7 @@ def ask_about_task(
     # Zapisuje się tylko obraz dołączony do tej wiadomości, a nie powtórzony.
     return streamed_answer(
         parts, session, account, task, "pytanie", body.messages[-1].content,
-        attached, body.image_type,
+        attached, body.image_type, solution=rated,
     )
 
 
@@ -976,7 +988,8 @@ def tasks_in_topic(
     ids = [task.id for task, _ in rows]
     last_points: dict[int, int] = {}
     for task_id, points in session.execute(
-        select(Solution.task_id, Solution.points)
+        select(Solution.task_id, CORRECTED_POINTS)
+        .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
         .where(
             Solution.account_id == account.id,
             Solution.task_id.in_(ids),
@@ -1082,9 +1095,15 @@ def rate_solution(
     task = session.get(Task, solution.task_id)
     # „Łatwe” i „średnie” liczą się w powtórkach jak udane i zadanie wraca dopiero po dłuższym
     # czasie. „Średnie” zostaje, gdy zabrakło niewiele, np. jednostki przy dobrym wyniku.
-    if solution.points < task.max_points and body.rating == "latwy":
+    points = session.scalar(
+        select(CORRECTED_POINTS)
+        .select_from(Solution)
+        .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
+        .where(Solution.id == solution.id)
+    )
+    if points < task.max_points and body.rating == "latwy":
         raise HTTPException(status_code=422, detail=["Łatwe może być tylko zadanie z pełnymi punktami."])
-    if solution.points * 2 <= task.max_points and body.rating == "sredni":
+    if points * 2 <= task.max_points and body.rating == "sredni":
         raise HTTPException(
             status_code=422, detail=["Średnie może być tylko zadanie z więcej niż połową punktów."]
         )
@@ -1267,7 +1286,7 @@ def progress(
         select(
             Topic.code,
             Task.id,
-            Solution.points,
+            CORRECTED_POINTS,
             Task.max_points,
             Solution.created_at,
             Solution.variant.is_(None),
@@ -1275,6 +1294,7 @@ def progress(
         .join(Task, Task.id == Solution.task_id)
         .join(Topic, Topic.id == Task.topic_id)
         .join(Exam, Exam.id == Task.exam_id)
+        .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
         .where(
             Solution.account_id == account.id,
             Exam.code == exam,

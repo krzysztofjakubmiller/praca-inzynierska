@@ -1133,6 +1133,31 @@ def test_question_answer_streams_in_parts_and_is_saved_at_the_end(
     assert (request.text, request.reply) == ("Od czego zacząć?", "Zacznij od wyłączenia czynnika.")
 
 
+def test_question_about_a_rated_solution_stays_with_it(
+    client, account, task, session, monkeypatch
+):
+    def fake_answer(task, messages, checked, *image):
+        yield model_reply("Zacznij od wzoru.")
+
+    monkeypatch.setattr(practice, "answer_question", fake_answer)
+    rated = solve(client, task.id, answer="C").json()["id"]
+    rate(client, rated, "latwy")
+    client.post(
+        f"/api/practice/tasks/{task.id}/question",
+        json={
+            "messages": [{"role": "user", "content": "Czemu tak?"}],
+            "checked": True,
+            "solution_id": rated,
+        },
+        headers=COOKIE,
+    )
+    later = solve(client, task.id, answer="C").json()["id"]
+    rate(client, later, "latwy")
+
+    assert session.scalar(select(AiRequest.solution_id)) == rated
+    assert session.get(Solution, later).rating == "latwy"
+
+
 def test_broken_answer_ends_with_an_error_and_saves_nothing(
     client, account, proof, session, monkeypatch
 ):

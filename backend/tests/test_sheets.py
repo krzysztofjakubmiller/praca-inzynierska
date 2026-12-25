@@ -238,6 +238,40 @@ def test_open_task_without_answer_can_get_points(client, account, sheet):
     assert (result["points"], grades(result, 1)) == (2, (0, 2, None, False))
 
 
+# Zadanie bez punktów od programu, z poprawką wpisaną na wyniku arkusza.
+def test_corrected_points_count_on_the_map_and_in_the_rating(client, account, sheet, session):
+    open_task = sheet[1]
+    attempt_id = hand_in(
+        client, [{"task_id": open_task.id, "answers": ["5"], "seconds": 40}]
+    ).json()["id"]
+    solution_id = session.scalar(select(Solution.id))
+    topic = session.get(Topic, open_task.topic_id).code
+
+    def recent():
+        progress = client.get("/api/practice/progress/matura-podstawowa", headers=COOKIE).json()
+        return progress["topics"][topic]["recent"]
+
+    def last_points():
+        tasks = client.get(
+            f"/api/practice/topic/matura-podstawowa/{topic}/tasks", headers=COOKIE
+        ).json()["tasks"]
+        return next(task["points"] for task in tasks if task["id"] == open_task.id)
+
+    assert (recent(), last_points()) == ({"attempts": 1, "correct": 0}, 0)
+
+    set_points(client, attempt_id, open_task.id, 2)
+    assert (recent(), last_points()) == ({"attempts": 1, "correct": 1}, 2)
+
+    set_admin_points(client, attempt_id, open_task.id, 1)
+    assert (recent(), last_points()) == ({"attempts": 1, "correct": 0}, 1)
+
+    set_admin_points(client, attempt_id, open_task.id, None)
+    response = client.post(
+        f"/api/practice/solutions/{solution_id}/rating", json={"rating": "latwy"}, headers=COOKIE
+    )
+    assert response.status_code == 200
+
+
 def test_result_shows_whether_the_tutor_graded(client, account, sheet, session):
     attempt_id = hand_in(
         client, [{"task_id": sheet[1].id, "answers": ["5"], "seconds": 40}]
