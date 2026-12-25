@@ -59,8 +59,8 @@ type = "lista"
 items = [
   'Z jednego punktu wychodzą dwie styczne do okręgu. Odcinki od tego punktu do obu punktów styczności są równe.',
   'Dlatego przy $A$ są dwa odcinki po $3$, przy $B$ dwa po $4$, przy $C$ dwa po $2$, a przy $D$ dwa po $1$.',
-  'Boki leżące naprzeciw siebie: ${|AB|+|CD|=(3+4)+(2+1)=10}$.',
-  'Druga para: ${|BC|+|DA|=(4+2)+(1+3)=10}$. W obu sumach są te same cztery liczby.',
+  'Boki leżące naprzeciw siebie: $|AB|=3+4=7$ i $|CD|=2+1=3$, razem $10$.',
+  'Druga para: $|BC|=4+2=6$ i $|DA|=1+3=4$, też razem $10$. W obu sumach są te same cztery liczby.',
   'Stąd warunek: w czworokącie opisanym na okręgu sumy przeciwległych boków są równe. W drugą stronę: jeśli te sumy są równe, w czworokąt wypukły można wpisać okrąg.',
 ]
 
@@ -74,8 +74,8 @@ task = 'Z punktu $A$ poprowadzono dwie styczne do okręgu, w punktach $P$ i $Q$.
 steps = [
   'Z punktu $B$ wychodzą dwie styczne, w $P$ i w $D$. Odcinki styczne są równe, więc $|BD|=|BP|$.',
   'Z punktu $C$ wychodzą dwie styczne, w $Q$ i w $D$, więc $|CD|=|CQ|$.',
-  'Punkt $D$ leży na $BC$, więc ${|BC|=|BD|+|CD|=|BP|+|CQ|}$.',
-  'Obwód trójkąta to ${|AB|+|BC|+|AC|}$. Zamiast $|BC|$ wstawiamy $|BP|+|CQ|$ i wychodzi ${|AB|+|BP|+|CQ|+|AC|}$.',
+  'Punkt $D$ leży na $BC$, więc ${|BC|=|BD|+|CD|}$. Zamieniamy na równe odcinki: ${|BC|=|BP|+|CQ|}$.',
+  'Obwód trójkąta to ${|AB|+|BC|+|AC|}$. Zamiast $|BC|$ wstawiamy $|BP|+|CQ|$ i wychodzi $|AB|+|BP|+|CQ|+|AC|$.',
   'Punkt $B$ leży na $AP$, więc ${|AB|+|BP|=|AP|}$. Punkt $C$ leży na $AQ$, więc ${|AC|+|CQ|=|AQ|}$.',
   'Obwód to więc $|AP|+|AQ|$. Z punktu $A$ też wychodzą dwie styczne, więc $|AQ|=|AP|$.',
   'Obwód jest równy ${|AP|+|AP|=2\cdot|AP|}$, co należało wykazać.',
@@ -102,7 +102,8 @@ answer = '$125^\circ$'
 steps = [
   'Czworokąt $ABCD$ jest wpisany w okrąg. Kąt $BAD$ leży naprzeciw kąta $BCD$, więc ma $180^\circ-100^\circ=80^\circ$.',
   'W trójkącie $ABD$ znamy już dwa kąty: $80^\circ$ i $45^\circ$.',
-  'Trzeci kąt: $|\sphericalangle ABD|=180^\circ-80^\circ-45^\circ=55^\circ$.',
+  'Kąty trójkąta mają razem $180^\circ$, więc odejmujemy dwa znane: $180^\circ-80^\circ-45^\circ=55^\circ$.',
+  'Trzeci kąt to $|\sphericalangle ABD|=55^\circ$.',
   'Czworokąt $ABDE$ też jest wpisany w ten okrąg. Kąt $DEA$ leży naprzeciw kąta $ABD$.',
   '$|\sphericalangle DEA|=180^\circ-55^\circ=125^\circ$.',
 ]
@@ -122,7 +123,8 @@ task = 'Punkty $A, B, C, D, E$ leżą na okręgu. Kąt $BCD$ ma $120^\circ$, a k
 steps = [
   'Czworokąt $ABCD$ jest wpisany w okrąg. Kąt $BAD$ leży naprzeciw kąta $BCD$, więc ma $180^\circ-120^\circ=60^\circ$.',
   'W trójkącie $ABD$ znamy już dwa kąty: $60^\circ$ i $40^\circ$.',
-  'Trzeci kąt: $|\sphericalangle ABD|=180^\circ-60^\circ-40^\circ=80^\circ$.',
+  'Kąty trójkąta mają razem $180^\circ$, więc odejmujemy dwa znane: $180^\circ-60^\circ-40^\circ=80^\circ$.',
+  'Trzeci kąt to $|\sphericalangle ABD|=80^\circ$.',
   'Czworokąt $ABDE$ też jest wpisany w ten okrąg. Kąt $DEA$ leży naprzeciw kąta $ABD$.',
   '$|\sphericalangle DEA|=180^\circ-80^\circ=100^\circ$.',
 ]
