@@ -249,3 +249,24 @@ describe('ExamView for a logged-in student', () => {
     expect(later.find('.next-step').text()).toBe('Zacznij · Logarytmy')
   })
 })
+
+it('spóźniony postęp poprzedniego egzaminu nie trafia na nową mapę', async () => {
+  const page = await render(true)
+  let answerFirst!: (response: Response) => void
+  const reply = (lastStation: string) =>
+    new Response(JSON.stringify({ topics: {}, last_station: lastStation }))
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+    .mockResolvedValueOnce(reply('logarytmy'))
+  vi.stubGlobal('fetch', fetch)
+
+  await page.setProps(EXTENDED)
+  await page.setProps(BASIC)
+  await flushPromises()
+  answerFirst(reply('wielomiany'))
+  await flushPromises()
+
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(page.findComponent({ name: 'ExamMenu' }).props('lastStation')).toBe('logarytmy')
+})

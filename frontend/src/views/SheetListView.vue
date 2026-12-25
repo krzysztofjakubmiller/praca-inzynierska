@@ -32,14 +32,21 @@ const needsLogin = ref(false)
 // Arkusze zaczęte w tej przeglądarce i jeszcze nieoddane.
 const started = ref<string[]>([])
 
+// Po szybkiej zmianie zakładki lista z poprzedniej może przyjść jako ostatnia, więc przepada.
+let request = 0
+
 async function load() {
+  const mine = ++request
   offline.value = false
   try {
-    sheets.value = await (props.check ? listCheckSheets : listSheets)(props.exam)
+    const listed = await (props.check ? listCheckSheets : listSheets)(props.exam)
+    if (mine !== request) return
+    sheets.value = listed
     started.value = sheets.value
       .filter((sheet) => loadProgress(props.exam, sheet.key))
       .map((sheet) => sheet.key)
   } catch (error) {
+    if (mine !== request) return
     if (error instanceof Rejected && error.status === 401) {
       if (props.check) {
         needsLogin.value = true

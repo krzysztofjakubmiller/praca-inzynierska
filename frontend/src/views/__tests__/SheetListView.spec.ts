@@ -158,3 +158,20 @@ it('zmienia nazwę wariantu, a pusta przywraca domyślną', async () => {
   await flushPromises()
   expect(view.get('details h3').text()).toBe('Sierpień 2024, wariant 1')
 })
+
+it('spóźniona lista poprzedniego egzaminu nie zastępuje nowej', async () => {
+  let answerFirst!: (sheets: (typeof original)[]) => void
+  vi.mocked(listSheets)
+    .mockReset()
+    .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+    .mockResolvedValueOnce([{ ...original, year: 2025 }])
+  const { view } = await open()
+
+  await view.setProps({ exam: 'e8' })
+  await flushPromises()
+  answerFirst([{ ...original, year: 2019 }])
+  await flushPromises()
+
+  expect(view.text()).toContain('2025')
+  expect(view.text()).not.toContain('2019')
+})

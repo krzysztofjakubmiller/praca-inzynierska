@@ -32,14 +32,20 @@ const shownProgress = computed(() => ownProgress.value ?? props.progress)
 const offline = ref(false)
 const percent = computed(() => examPercent(shownProgress.value))
 
+// Po szybkiej zmianie egzaminu odpowiedź dla poprzedniego może przyjść jako ostatnia, więc przepada.
+let request = 0
+
 // Gdy serwer nie odpowie, zalogowany uczeń widzi pustą mapę, a nie cudzy przykładowy postęp,
 // i nad nią komunikat z ponowieniem, żeby nie myślał, że postęp zniknął.
 async function loadOwnProgress() {
+  const mine = ++request
   ownProgress.value = null
   offline.value = false
   try {
-    ownProgress.value = await loadProgress(props.map.examId)
+    const loaded = await loadProgress(props.map.examId)
+    if (mine === request) ownProgress.value = loaded
   } catch {
+    if (mine !== request) return
     ownProgress.value = { topics: {} }
     offline.value = true
   }
