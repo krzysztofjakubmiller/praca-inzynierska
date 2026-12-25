@@ -291,10 +291,16 @@ def conditions_hold(template: Template, values: dict) -> bool:
     return True
 
 
-def with_texts(template: Template, values: dict, text: str) -> str:
+def with_texts(template: Template, values: dict, data):
+    if isinstance(data, dict):
+        return {key: with_texts(template, values, value) for key, value in data.items()}
+    if isinstance(data, list):
+        return [with_texts(template, values, value) for value in data]
+    if not isinstance(data, str):
+        return data
     for name, choice in template.texts.items():
-        text = text.replace(f"[[{name}]]", choice.values[str(to_json(values[choice.by]))])
-    return text
+        data = data.replace(f"[[{name}]]", choice.values[str(to_json(values[choice.by]))])
+    return data
 
 
 def render(template: Template, params: dict) -> dict:
@@ -320,7 +326,9 @@ def render(template: Template, params: dict) -> dict:
         rendered["figures"] = figures_json(figures)
     if template.scoring is not None:
         try:
-            scoring = Scoring.model_validate(fill_json(template.scoring, values))
+            scoring = Scoring.model_validate(
+                fill_json(with_texts(template, values, template.scoring), values)
+            )
         except ValidationError as error:
             raise Unreadable(describe(error.errors()[0], "zasady oceniania")) from error
         rendered["scoring"] = scoring_json(scoring)

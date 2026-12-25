@@ -418,6 +418,40 @@ def test_scoring_rules_get_numbers_of_the_variant():
     )
 
 
+def test_scoring_takes_texts_chosen_by_param_value():
+    template = open_template(
+        rules="1 pkt za podzielenie $[[b]]$ na [[czesci]].",
+        notes="Za podział na inne części niż [[czesci]] jest 0 pkt.",
+        results=[{"expected": "$x=[[x]]$ ([[czesci]])", "kind": "liczba"}],
+    )
+    template["params"]["a"] = {"one_of": [2, 4]}
+    template["texts"] = {"czesci": {"by": "a", "values": {"2": "połowy", "4": "ćwiartki"}}}
+
+    scoring = render(Template.model_validate(template), {"a": 4, "b": 3})["scoring"]
+
+    assert scoring["rules"] == "1 pkt za podzielenie $3$ na ćwiartki."
+    assert scoring["notes"] == "Za podział na inne części niż ćwiartki jest 0 pkt."
+    assert scoring["results"][0]["expected"] == "$x=\\frac{3}{4}$ (ćwiartki)"
+
+
+def test_texts_do_not_change_scoring_that_does_not_use_them():
+    without = open_template(notes="Za samo $[[x]]$ jest 1 pkt.")
+    with_unused = without | {
+        "params": {"a": {"one_of": [2, 4]}, "b": {"from": 1, "to": 9}},
+        "texts": {"czesci": {"by": "a", "values": {"2": "połowy", "4": "ćwiartki"}}},
+    }
+    params = {"a": 4, "b": 3}
+
+    scoring = render(Template.model_validate(without), params)["scoring"]
+
+    assert scoring == {
+        "results": [{"expected": "$x=\\frac{3}{4}$", "kind": "liczba"}],
+        "rules": "1 pkt za przeniesienie $3$ na drugą stronę, 2 pkt za $x=0{,}75$.",
+        "notes": "Za samo $\\frac{3}{4}$ jest 1 pkt.",
+    }
+    assert render(Template.model_validate(with_unused), params)["scoring"] == scoring
+
+
 def test_scoring_must_give_the_original_back():
     rules = "1 pkt za przeniesienie $[[b]]$ na drugą stronę."
     problems = check_template(open_task(), open_template(rules=rules))["problems"]
