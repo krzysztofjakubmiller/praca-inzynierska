@@ -548,6 +548,12 @@ export function dropProgress(exam: string, key: string) {
   localStorage.removeItem(storageKey(exam, key))
 }
 
+export function dropAllProgress() {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith('arkusz:')) localStorage.removeItem(key)
+  }
+}
+
 // Bez send to zwykłe GET.
 async function request<T>(
   path: string,

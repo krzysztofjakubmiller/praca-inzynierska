@@ -133,7 +133,6 @@ async function leave() {
     offline.value = true
     return
   }
-  profile.value = null
   emit('navigate')
   await router.push({ name: 'login' })
 }

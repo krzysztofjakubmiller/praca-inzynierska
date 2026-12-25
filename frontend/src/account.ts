@@ -1,4 +1,6 @@
 import { API_URL } from '@/access'
+import { profile } from '@/profile'
+import { dropAllProgress } from '@/sheets'
 
 export interface Account {
   email: string
@@ -95,17 +97,29 @@ export function changePassword(current: string | null, next: string) {
   return submit('/change-password', { current_password: current, new_password: next })
 }
 
-export function logOutEverywhere() {
-  return submit('/logout-everywhere', {})
+// Na wspólnym komputerze następna osoba nie może zobaczyć profilu ani zaczętego arkusza poprzedniej.
+// Arkusz wraca po zalogowaniu, bo jego odpowiedzi są też na serwerze.
+function forgetStudent() {
+  profile.value = null
+  dropAllProgress()
+}
+
+export async function logOutEverywhere() {
+  const problem = await submit('/logout-everywhere', {})
+  if (!problem) forgetStudent()
+  return problem
 }
 
 // Usunięcie wymaga wpisania adresu konta jako potwierdzenia.
-export function deleteAccount(email: string) {
-  return submit('/delete', { email })
+export async function deleteAccount(email: string) {
+  const problem = await submit('/delete', { email })
+  if (!problem) forgetStudent()
+  return problem
 }
 
 export async function logOut() {
   await send('/logout', { method: 'POST' })
+  forgetStudent()
 }
 
 // null oznacza, że nikt nie jest zalogowany.

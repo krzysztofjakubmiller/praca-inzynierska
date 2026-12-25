@@ -12,6 +12,8 @@ import {
   requestPasswordLink,
   setPassword,
 } from '@/account'
+import { profile, type Profile } from '@/profile'
+import { loadProgress, saveProgress, startProgress } from '@/sheets'
 
 function answer(status: number, body?: unknown) {
   const text = body === undefined ? null : JSON.stringify(body)
@@ -173,5 +175,38 @@ describe('links from emails and account security', () => {
         credentials: 'include',
       }),
     )
+  })
+})
+
+describe('wspólny komputer', () => {
+  function student() {
+    profile.value = { exams: ['e8'] } as unknown as Profile
+    saveProgress('e8', 'maj-2025-5-2023', startProgress([], 0))
+    localStorage.setItem('ostatni-egzamin', 'e8')
+  }
+
+  it.each([
+    ['wylogowanie', () => logOut()],
+    ['wylogowanie ze wszystkich urządzeń', () => logOutEverywhere()],
+    ['usunięcie konta', () => deleteAccount('ola@example.com')],
+  ])('%s zabiera profil i zaczęty arkusz', async (_, leave) => {
+    answer(204)
+    student()
+
+    await leave()
+
+    expect(profile.value).toBeNull()
+    expect(loadProgress('e8', 'maj-2025-5-2023')).toBeNull()
+    expect(localStorage.getItem('ostatni-egzamin')).toBe('e8')
+  })
+
+  it('odrzucone usunięcie konta niczego nie zabiera', async () => {
+    answer(422, { detail: ['Wpisz adres swojego konta, żeby potwierdzić.'] })
+    student()
+
+    await deleteAccount('inny@example.com')
+
+    expect(profile.value).not.toBeNull()
+    expect(loadProgress('e8', 'maj-2025-5-2023')).not.toBeNull()
   })
 })
