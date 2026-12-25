@@ -1,8 +1,8 @@
 import tomllib
 from datetime import datetime
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -28,6 +28,7 @@ from app.practice import (
     decoded_image,
     streamed_answer,
 )
+from app.sheet_catalog import ExamCode
 
 router = APIRouter(prefix="/api/theory")
 
@@ -168,6 +169,9 @@ def read_note(path: Path) -> Note:
 def note_exams(exam: str) -> list[str]:
     if exam == SHARED_EXAM:
         return [SHARED_EXAM]
+    # Egzamin i temat przychodzą z adresu strony, a dalej są nazwami folderów na dysku.
+    if exam not in get_args(ExamCode):
+        raise HTTPException(status_code=404, detail=["Nie ma takiego egzaminu."])
     if exam == "matura-rozszerzona":
         return [SHARED_EXAM, "matura-podstawowa", exam]
     return [SHARED_EXAM, exam]
@@ -176,9 +180,11 @@ def note_exams(exam: str) -> list[str]:
 # Notatki tematu po kolei: (klucz, notatka), gdzie klucz to ścieżka pliku bez numeru. Ta sama
 # notatka ma jeden klucz na wszystkich egzaminach, więc zrobione zadania liczą się wszędzie.
 # Pliki zmieniają się tylko przy wdrożeniu, więc wystarczy przeczytać je raz.
-@cache
+@lru_cache(maxsize=300)
 def topic_notes(exam: str, topic: str) -> list[tuple[str, Note]]:
     notes = []
+    if topic not in exam_topics(exam):
+        return notes
     for folder in [f"{name}/{topic}" for name in note_exams(exam)]:
         paths = sorted(
             (THEORY / folder).glob("*.toml"), key=lambda path: int(path.stem.split("-", 1)[0])

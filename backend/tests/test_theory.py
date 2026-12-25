@@ -123,6 +123,12 @@ def test_unreadable_answer_is_not_saved(client, account, session):
     assert session.scalar(select(TheoryAnswer)) is None
 
 
+@pytest.mark.parametrize("exam", ["brak", "%2E%2E", "..%5Capp"])
+def test_unknown_exam_is_not_found(client, exam):
+    for path in (exam, f"{exam}/funkcja-kwadratowa", f"{exam}/funkcja-kwadratowa/brak"):
+        assert client.get(f"/api/theory/{path}").status_code == 404
+
+
 def test_unknown_exercise_is_not_found(client, account):
     for key in (f"{NOTE}/99", f"{NOTE}/x", "matura-podstawowa/funkcja-kwadratowa/brak/1"):
         response = client.post(
