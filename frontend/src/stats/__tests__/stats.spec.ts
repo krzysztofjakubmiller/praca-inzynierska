@@ -32,6 +32,7 @@ const SMALL_MAP: TopicMap = {
       { id: 'druga', name: 'Druga', color: 2, stations: ['b', 'c'] },
     ],
     start: 'a',
+    studyOrder: ['a', 'b', 'c'],
   },
   layout: { points: { a: { x: 0, y: 0 }, b: { x: 1, y: 0 }, c: { x: 2, y: 0 } } },
 }

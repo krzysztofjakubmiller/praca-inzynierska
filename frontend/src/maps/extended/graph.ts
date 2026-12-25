@@ -157,8 +157,29 @@ const lines: Line<ExtendedStationId>[] = [
   },
 ]
 
+const studyOrder: readonly ExtendedStationId[] = [
+  'funkcja-wykladnicza',
+  'logarytmy',
+  'wartosc-bezwzgledna',
+  'wzory-vieta',
+  'ciagi',
+  'nieskonczonosc-w-ciagach',
+  'granice',
+  'pochodna',
+  'optymalizacja',
+  'trygonometria',
+  'kombinatoryka',
+  'rachunek-prawdopodobienstwa',
+  'geometria-analityczna',
+  'dowody-algebra',
+  'trojkaty-i-czworokaty',
+  'okregi',
+  'stereometria',
+]
+
 export const EXTENDED_GRAPH: MapGraph<ExtendedStationId> = {
   stations,
   lines,
   start: 'trygonometria',
+  studyOrder,
 }

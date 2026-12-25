@@ -31,6 +31,8 @@ export interface MapGraph<Id extends string> {
   lines: readonly Line<Id>[]
   /** Temat proponowany uczniowi, który jeszcze żadnego nie zaczął. */
   start: Id
+  /** Stacje w kolejności nauki: najpierw to, czego potrzebują następne. */
+  studyOrder: readonly Id[]
 }
 
 /**

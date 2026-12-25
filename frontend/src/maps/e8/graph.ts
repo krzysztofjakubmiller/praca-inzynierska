@@ -163,4 +163,32 @@ const lines: Line<E8StationId>[] = [
   },
 ]
 
-export const E8_GRAPH: MapGraph<E8StationId> = { stations, lines, start: 'ulamki' }
+const studyOrder: readonly E8StationId[] = [
+  'ulamki',
+  'os-liczbowa',
+  'podzielnosc',
+  'procenty-i-ceny',
+  'czas-predkosc-skala',
+  'proporcje',
+  'wyrazenia',
+  'rownania-i-zadania-tekstowe',
+  'potegi',
+  'pierwiastki',
+  'katy-i-symetria',
+  'dlugosci-i-obwody',
+  'pola',
+  'uklad-wspolrzednych',
+  'diagramy-i-tabele',
+  'srednia',
+  'bryly',
+  'wzory',
+  'prawdopodobienstwo',
+  'liczenie',
+]
+
+export const E8_GRAPH: MapGraph<E8StationId> = {
+  stations,
+  lines,
+  start: 'ulamki',
+  studyOrder,
+}

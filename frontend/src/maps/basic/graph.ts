@@ -187,4 +187,34 @@ const lines: Line<BasicStationId>[] = [
   },
 ]
 
-export const BASIC_GRAPH: MapGraph<BasicStationId> = { stations, lines, start: 'logarytmy' }
+const studyOrder: readonly BasicStationId[] = [
+  'procenty',
+  'potegi',
+  'logarytmy',
+  'algebra',
+  'wykresy',
+  'statystyka',
+  'inne-funkcje',
+  'wartosc-bezwzgledna',
+  'funkcja-liniowa',
+  'uklad-rownan',
+  'rownania-nierownosci',
+  'funkcja-kwadratowa',
+  'wielomiany',
+  'optymalizacja',
+  'ciagi',
+  'trygonometria',
+  'planimetria',
+  'geometria-analityczna',
+  'kombinatoryka',
+  'rachunek-prawdopodobienstwa',
+  'dowody-algebra',
+  'stereometria',
+]
+
+export const BASIC_GRAPH: MapGraph<BasicStationId> = {
+  stations,
+  lines,
+  start: 'logarytmy',
+  studyOrder,
+}
