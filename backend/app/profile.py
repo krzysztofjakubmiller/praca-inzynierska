@@ -43,10 +43,14 @@ READY_FOR_STUDENT = and_(
 
 # Punkty z poprawką wpisaną na wyniku arkusza, w tym samym pierwszeństwie co task_points
 # w sheets.py: admin, potem uczeń, potem program albo Konduktor.
-MANUAL_POINTS = SheetAttempt.manual_points[cast(Solution.task_id, String)]
-CORRECTED_POINTS = func.coalesce(
-    MANUAL_POINTS["admin"].as_integer(), MANUAL_POINTS["uczen"].as_integer(), Solution.points
-)
+def corrected_points(solution, attempt):
+    manual = attempt.manual_points[cast(solution.task_id, String)]
+    return func.coalesce(
+        manual["admin"].as_integer(), manual["uczen"].as_integer(), solution.points
+    )
+
+
+CORRECTED_POINTS = corrected_points(Solution, SheetAttempt)
 
 EXAMS = ("matura-podstawowa", "matura-rozszerzona", "e8")
 
@@ -278,15 +282,17 @@ def badge_facts(session: Session, account_id: int, exam: str) -> dict[str, bool]
         )
     )
     earlier = aliased(Solution)
+    earlier_attempt = aliased(SheetAttempt)
     recovered = solved.join(
         earlier,
         and_(
             earlier.account_id == account_id,
             earlier.task_id == Solution.task_id,
             earlier.id < Solution.id,
-            earlier.points < Task.max_points,
         ),
-    )
+    ).outerjoin(
+        earlier_attempt, earlier_attempt.id == earlier.sheet_attempt_id
+    ).where(corrected_points(earlier, earlier_attempt) < Task.max_points)
     sheet = select(SheetAttempt.id).where(
         SheetAttempt.account_id == account_id,
         SheetAttempt.exam_id == exam_id,

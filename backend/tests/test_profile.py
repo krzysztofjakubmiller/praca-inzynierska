@@ -279,6 +279,13 @@ def test_stats_and_badges_use_points_corrected_on_a_sheet(client, account, sessi
     assert stats["recent_score"] == 1
     assert stats["badges"]["solved"] is True
 
+    # Zadanie z arkusza było dobre od początku, więc drugie dobre rozwiązanie nie jest poprawą błędu.
+    session.add(
+        Solution(account_id=account.id, task_id=task.id, mode="cwiczenie", points=task.max_points)
+    )
+    session.flush()
+    assert get_stats(client).json()["badges"]["recovered"] is False
+
 
 def test_stats_spread_new_tasks_of_a_studied_topic_one_a_day(client, account, session):
     for number in (1, 2, 3):
