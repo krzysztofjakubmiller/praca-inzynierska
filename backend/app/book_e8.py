@@ -49,7 +49,8 @@ NUMBERS = {number for topics in CHAPTERS.values() for number in topics}
 
 # Tematy z książki, które trzeba przerobić, żeby stacja była zrobiona. Wzory mają też równania,
 # bo w większości zadań wzór trzeba przekształcić, a pola twierdzenie Pitagorasa, bo często bez
-# niego nie ma wysokości. Dowody (8.1) są w zadaniach z wielu stacji, więc nie mają swojej.
+# niego nie ma wysokości. Okręgi (5.4) są tylko w pojedynczych zadaniach, więc nie wstrzymują pól
+# i obwodów. Dowody (8.1) są w zadaniach z wielu stacji, więc nie mają swojej.
 STATIONS = {
     "podzielnosc": ["1.1"],
     "liczenie": ["1.1"],
@@ -64,8 +65,8 @@ STATIONS = {
     "wzory": ["4.1", "4.2"],
     "rownania-i-zadania-tekstowe": ["4.2", "4.3"],
     "katy-i-symetria": ["5.1"],
-    "dlugosci-i-obwody": ["5.2", "5.3", "5.4"],
-    "pola": ["5.2", "5.3", "5.4"],
+    "dlugosci-i-obwody": ["5.2", "5.3"],
+    "pola": ["5.2", "5.3"],
     "uklad-wspolrzednych": ["5.5"],
     "bryly": ["6.1", "6.2"],
     "diagramy-i-tabele": ["7.1"],

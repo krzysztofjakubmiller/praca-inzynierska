@@ -87,7 +87,8 @@ function toggleChapter(chapter: Chapter) {
         </li>
       </ul>
       <p class="book__hint">
-        Temat 8.1 nie odhacza żadnej stacji, bo zadania na dowodzenie są w wielu stacjach.
+        Tematy 5.4 i 8.1 nie odhaczają żadnej stacji. Zadań z okręgami jest na egzaminie bardzo
+        mało, a zadania na dowodzenie są w wielu stacjach.
       </p>
     </div>
   </div>

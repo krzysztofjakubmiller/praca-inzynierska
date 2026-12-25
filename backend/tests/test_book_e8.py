@@ -20,7 +20,10 @@ def test_every_e8_station_can_be_done_from_the_book(session):
 
     assert set(STATIONS) == set(stations)
     assert all(needed and set(needed) <= NUMBERS for needed in STATIONS.values())
-    assert NUMBERS - {number for needed in STATIONS.values() for number in needed} == {"8.1"}
+    assert NUMBERS - {number for needed in STATIONS.values() for number in needed} == {
+        "5.4",
+        "8.1",
+    }
 
 
 def test_station_is_done_only_with_all_its_book_topics(client, session, account):
@@ -32,6 +35,12 @@ def test_station_is_done_only_with_all_its_book_topics(client, session, account)
 
     mark(client, account, ["6.2"])
     assert studied_topics(session, account.id, "e8") == []
+
+
+def test_areas_and_perimeters_do_not_wait_for_circles(client, session, account):
+    mark(client, account, ["5.2", "5.3"])
+
+    assert studied_topics(session, account.id, "e8") == ["dlugosci-i-obwody", "pola"]
 
 
 def test_proofs_are_saved_but_finish_no_station(client, session, account):
