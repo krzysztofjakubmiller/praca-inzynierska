@@ -14,12 +14,16 @@ short = "Odległość"
 
 [[sections.blocks]]
 type = "tabela"
-head = ["zapis", "czytam", "rozwiązanie"]
+head = ['zapis', 'czytam', 'rozwiązanie']
 rows = [
-  ['$|x-a|=r$', 'odległość od $a$ równa $r$', '$x=a-r$ lub $x=a+r$'],
-  ['$|x-a|<r$', 'bliżej niż $r$ od $a$', '$x\in(a-r; a+r)$'],
-  ['$|x-a|>r$', 'dalej niż $r$ od $a$', '$x\in(-\infty; a-r)\cup(a+r; +\infty)$'],
+  ['$|x-5|=2$', 'odległość od $5$ równa $2$', '$x=5-2=3$ lub $x=5+2=7$'],
+  ['$|x-5|<2$', 'bliżej niż $2$ od $5$', '$x\in(3; 7)$'],
+  ['$|x-5|>2$', 'dalej niż $2$ od $5$', '$x\in(-\infty; 3)\cup(7; +\infty)$'],
 ]
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Z literami: $a$ to liczba, od której mierzymy, a $r$ to odległość. W tabeli $a=5$ i $r=2$, a końce to zawsze $a-r$ i $a+r$.'
 
 [[sections.blocks]]
 type = "kroki"

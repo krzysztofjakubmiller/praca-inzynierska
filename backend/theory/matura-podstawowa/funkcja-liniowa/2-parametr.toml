@@ -16,8 +16,13 @@ steps = [
 
 [[sections.blocks]]
 type = "tabela"
-head = ["Warunek", "Co zapisuję"]
-rows = [["Punkt $(p,q)$ na prostej", "$q=ap+b$"], ["Różne równoległe", "$a_1=a_2$ oraz $b_1\\ne b_2$"], ["Prostopadłe", "$a_1a_2=-1$"], ["Wspólne zero funkcji", "Ten sam $x$ daje dwie wartości 0"]]
+head = ['Warunek', 'Co zapisuję', 'Przykład']
+rows = [
+  ['Prosta przechodzi przez punkt', 'współrzędne punktu za $x$ i $y$', '$y=ax+1$ i punkt $(2; 7)$: $7=2a+1$'],
+  ['Różne proste równoległe', '$a_1=a_2$ i $b_1\ne b_2$', '$y=3x+1$ i $y=3x-5$'],
+  ['Proste prostopadłe', '$a_1\cdot a_2=-1$', '$y=2x$ i $y=-\dfrac12x$, bo $2\cdot\left(-\dfrac12\right)=-1$'],
+  ['Wspólne miejsce zerowe', 'ten sam $x$ daje $0$ w obu wzorach', '$y=x-2$ i $y=3x-6$: dla $x=2$ oba dają $0$'],
+]
 
 [[sections]]
 title = "Przykład"

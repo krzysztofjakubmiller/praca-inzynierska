@@ -43,12 +43,12 @@ answer = '$x\in(-\infty; -3]$'
 
 [[sections.blocks]]
 type = "tabela"
-head = ["znak", "przedział", "na osi"]
+head = ['znak', 'przedział', 'na osi']
 rows = [
-  ['$x>a$', '$(a; +\infty)$', 'pusta kropka, w prawo'],
-  ['$x\ge a$', '$[a; +\infty)$', 'pełna kropka, w prawo'],
-  ['$x<a$', '$(-\infty; a)$', 'pusta kropka, w lewo'],
-  ['$x\le a$', '$(-\infty; a]$', 'pełna kropka, w lewo'],
+  ['$x>3$', '$(3; +\infty)$', 'pusta kropka, w prawo'],
+  ['$x\ge3$', '$[3; +\infty)$', 'pełna kropka, w prawo'],
+  ['$x<3$', '$(-\infty; 3)$', 'pusta kropka, w lewo'],
+  ['$x\le3$', '$(-\infty; 3]$', 'pełna kropka, w lewo'],
 ]
 
 [[sections]]

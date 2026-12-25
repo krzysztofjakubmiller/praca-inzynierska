@@ -15,8 +15,12 @@ steps = [
 
 [[sections.blocks]]
 type = "tabela"
-head = ["Podstawiam", "Warunek", "Powrót"]
-rows = [["$t=x^2$", "$t\\ge0$", "$x=\\pm\\sqrt t$"], ["$t=\\lvert x\\rvert$", "$t\\ge0$", "$x=\\pm t$"], ["$t=x^2-x$", "$t\\ge-1/4$", "$x^2-x-t=0$"]]
+head = ['Podstawiam', 'Warunek', 'Powrót', 'Przykład']
+rows = [
+  ['$t=x^2$', '$t\ge0$', '$x=\pm\sqrt t$', '$t=9$: $x=3$ lub $x=-3$'],
+  ['$t=|x|$', '$t\ge0$', '$x=\pm t$', '$t=7$: $x=7$ lub $x=-7$'],
+  ['$t=x^2-x$', '$t\ge-\dfrac14$', '$x^2-x-t=0$', '$t=2$: $x^2-x-2=0$, więc $x=2$ lub $x=-1$'],
+]
 
 [[sections]]
 title = "Przykład"

@@ -14,8 +14,13 @@ steps = [
 
 [[sections.blocks]]
 type = "tabela"
-head = ["Widzę", "Podstawiam"]
-rows = [["$\\sin 2x$", "$2\\sin x\\cos x$"], ["$\\cos 2x$ i sinus", "$1-2\\sin^2x$"], ["$\\cos 2x$ i cosinus", "$2\\cos^2x-1$"], ["$\\cos 2x$ i obie funkcje", "$\\cos^2x-\\sin^2x$"]]
+head = ['Widzę', 'Podstawiam', 'Gdy $\sin x=\dfrac{\sqrt5}{3}$ i $\cos x=\dfrac23$']
+rows = [
+  ['$\sin2x$', '$2\sin x\cos x$', '$2\cdot\dfrac{\sqrt5}{3}\cdot\dfrac23=\dfrac{4\sqrt5}{9}$'],
+  ['$\cos2x$ i sinus', '$1-2\sin^2x$', '$1-2\cdot\dfrac59=-\dfrac19$'],
+  ['$\cos2x$ i cosinus', '$2\cos^2x-1$', '$2\cdot\dfrac49-1=-\dfrac19$'],
+  ['$\cos2x$ i obie funkcje', '$\cos^2x-\sin^2x$', '$\dfrac49-\dfrac59=-\dfrac19$'],
+]
 
 [[sections]]
 title = "Przykład"

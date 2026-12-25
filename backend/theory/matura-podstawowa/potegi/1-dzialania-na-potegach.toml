@@ -23,13 +23,13 @@ title = "Wzory"
 
 [[sections.blocks]]
 type = "tabela"
-head = ["działanie", "wzór", "słowami"]
+head = ['działanie', 'wzór', 'przykład']
 rows = [
-  ["mnożenie", '$a^r\cdot a^s=a^{r+s}$', "ta sama podstawa: wykładniki dodaję"],
-  ["dzielenie", '$a^r : a^s=a^{r-s}$', "ta sama podstawa: wykładniki odejmuję"],
-  ["potęga potęgi", '$(a^r)^s=a^{r\cdot s}$', "wykładniki mnożę"],
-  ["iloczyn", '$(a\cdot b)^r=a^r\cdot b^r$', "potęguję każdy czynnik"],
-  ["iloraz", '$\left(\dfrac ab\right)^r=\dfrac{a^r}{b^r}$', "potęguję licznik i mianownik"],
+  ['mnożenie, ta sama podstawa: wykładniki dodaję', '$a^r\cdot a^s=a^{r+s}$', '$2^3\cdot2^2=2^5=32$'],
+  ['dzielenie, ta sama podstawa: wykładniki odejmuję', '$a^r : a^s=a^{r-s}$', '$5^7:5^5=5^2=25$'],
+  ['potęga potęgi: wykładniki mnożę', '$(a^r)^s=a^{r\cdot s}$', '$(2^3)^2=2^6=64$'],
+  ['iloczyn: potęguję każdy czynnik', '$(a\cdot b)^r=a^r\cdot b^r$', '$(2\cdot10)^3=8\cdot1000=8000$'],
+  ['iloraz: potęguję licznik i mianownik', '$\left(\dfrac ab\right)^r=\dfrac{a^r}{b^r}$', '$\left(\dfrac23\right)^2=\dfrac49$'],
 ]
 
 [[sections]]

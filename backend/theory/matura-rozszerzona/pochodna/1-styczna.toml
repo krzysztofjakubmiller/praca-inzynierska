@@ -14,8 +14,13 @@ steps = [
 
 [[sections.blocks]]
 type = "tabela"
-head = ["Składnik", "Pochodna"]
-rows = [["Stała", "0"], ["$ax$", "$a$"], ["$ax^n$ dla naturalnego $n>1$", "$anx^{n-1}$"], ["$\\sqrt{x}$ dla $x>0$", "$\\frac1{2\\sqrt{x}}$"]]
+head = ['Składnik', 'Pochodna', 'Przykład']
+rows = [
+  ['Stała', '$0$', 'pochodna $7$ to $0$'],
+  ['$ax$', '$a$', 'pochodna $6x$ to $6$'],
+  ['$ax^n$ dla naturalnego $n>1$', '$anx^{n-1}$', 'pochodna $2x^5$ to $10x^4$'],
+  ['$\sqrt x$ dla $x>0$', '$\dfrac{1}{2\sqrt x}$', 'dla $x=9$: $\dfrac{1}{2\cdot3}=\dfrac16$'],
+]
 
 [[sections]]
 title = "Przykład"

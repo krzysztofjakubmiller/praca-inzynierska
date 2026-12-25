@@ -14,8 +14,12 @@ steps = [
 
 [[sections.blocks]]
 type = "tabela"
-head = ["Szukam", "Liczenie"]
-rows = [["$x_1^2+x_2^2$", "$S^2-2P$"], ["$(x_1-x_2)^2$", "$S^2-4P$"], ["$1/x_1+1/x_2$", "$S/P$ dla $P\\ne0$"]]
+head = ['Szukam', 'Liczenie', 'Dla $x^2-5x+6=0$: $S=5$, $P=6$']
+rows = [
+  ['$x_1^2+x_2^2$', '$S^2-2P$', '$25-12=13$'],
+  ['$(x_1-x_2)^2$', '$S^2-4P$', '$25-24=1$'],
+  ['$\dfrac1{x_1}+\dfrac1{x_2}$', '$\dfrac SP$ dla $P\ne0$', '$\dfrac56$'],
+]
 
 [[sections]]
 title = "Przykład"

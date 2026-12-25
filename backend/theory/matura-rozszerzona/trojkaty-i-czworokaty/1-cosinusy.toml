@@ -15,8 +15,12 @@ steps = [
 
 [[sections.blocks]]
 type = "tabela"
-head = ["Kąt", "Cosinus", "$c^2$"]
-rows = [["$60°$", "$1/2$", "$a^2+b^2-ab$"], ["$90°$", "0", "$a^2+b^2$"], ["$120°$", "$-1/2$", "$a^2+b^2+ab$"]]
+head = ['Kąt', 'Cosinus', '$c^2$ dla boków $a=2$ i $b=3$']
+rows = [
+  ['$60^\circ$', '$\dfrac12$', '$4+9-2\cdot2\cdot3\cdot\dfrac12=13-6=7$'],
+  ['$90^\circ$', '$0$', '$4+9-0=13$, zwykły Pitagoras'],
+  ['$120^\circ$', '$-\dfrac12$', '$4+9+2\cdot2\cdot3\cdot\dfrac12=13+6=19$'],
+]
 
 [[sections]]
 title = "Przykład"
