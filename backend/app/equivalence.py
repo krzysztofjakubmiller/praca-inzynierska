@@ -45,17 +45,31 @@ MAX_EXPONENT = 100
 TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application, rationalize)
 # Do podglądu bez rationalize, żeby 5,1 zostało 5,1, a nie \frac{51}{10}.
 TYPED_TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application,)
+
+
+def school_root(value: Expr, degree: Expr) -> Expr:
+    # Inaczej niż sqrt, root liczy się od razu, więc wielkie potęgi trzeba odrzucić już tutaj.
+    value, degree = checked_doit(value), checked_doit(degree)
+    # W szkole pierwiastek trzeciego stopnia z -8 to -2, a SymPy daje liczbę zespoloną.
+    if value.is_negative and degree.is_odd:
+        return -root(-value, degree)
+    return root(value, degree)
+
+
 # Każda litera to zwykła zmienna. Bez tego E, I, N, S, O znaczyłyby w SymPy coś innego.
 NAMES = {letter: Symbol(letter) for letter in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"}
-NAMES |= {"sqrt": sqrt, "root": root, "pi": pi, "oo": oo, "abs": Abs}
+NAMES |= {"sqrt": sqrt, "root": school_root, "pi": pi, "oo": oo, "abs": Abs}
 FUNCTIONS = {"sqrt", "root", "pi", "oo", "abs"}
 # Abs liczy się nawet przy evaluate=False: |-3| dałoby w podglądzie 3, a |m^2-m-2| zmieniłoby
-# kolejność na |2+m-m^2|.
-TYPED_NAMES = NAMES | {"abs": lambda value: Abs(value, evaluate=False)}
+# kolejność na |2+m-m^2|. Tak samo \sqrt[3]{-8} zamieniłoby się w 2\sqrt[3]{-1}.
+TYPED_NAMES = NAMES | {
+    "abs": lambda value: Abs(value, evaluate=False),
+    "root": lambda value, degree: root(value, degree, evaluate=False),
+}
 
 # parse_expr w środku używa eval, więc przepuszcza tylko cyfry, litery, działania i nawiasy.
 # Bez podkreślników i cudzysłowów nie da się dojść do niczego w Pythonie.
-SAFE_TEXT = re.compile(r"[0-9A-Za-z+\-*/().\s]+")
+SAFE_TEXT = re.compile(r"[0-9A-Za-z+\-*/(),.\s]+")
 # Kropka tylko w ułamku dziesiętnym (0.5, .5). Po literze albo nawiasie, albo bez cyfry za nią,
 # wywołałaby metodę wewnątrz eval, np. pi.n(9999999) liczy miliony cyfr pi.
 METHOD_DOT = re.compile(r"(?<=[A-Za-z)\]])\.|\.(?!\d)")
@@ -263,7 +277,8 @@ def plain_text(text: str) -> str:
     for old, new in REPLACEMENTS:
         text = text.replace(old, new)
     text = MIXED_NUMBER.sub(improper_fraction, text)
-    text = latex_to_plain(text).replace("^", "**").replace(",", ".")
+    # Przecinki przed zamianą LaTeX-a, bo root(8, 3) dostaje w niej własny przecinek.
+    text = latex_to_plain(text.replace(",", ".")).replace("^", "**")
     # Odstęp między cyframi to separator tysięcy: "10 000" to dziesięć tysięcy, a nie 10 razy 0.
     text = re.sub(r"(?<=\d)\s+(?=\d)", "", text)
     text = absolute_values(text)
