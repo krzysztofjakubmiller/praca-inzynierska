@@ -88,7 +88,7 @@ def test_reviewed_task_needs_answer(session):
     [
         ({"answer_format": "abcd"}, "task_answer_format_valid"),
         ({"review_status": "gotowe"}, "task_review_status_valid"),
-        ({"read_method": "chatgpt"}, "task_read_method_valid"),
+        ({"read_method": "z-telefonu"}, "task_read_method_valid"),
         ({"month": 13}, "task_month_valid"),
         ({"month": None}, '"month"'),
         ({"max_points": 0}, "task_max_points_positive"),

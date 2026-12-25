@@ -1152,10 +1152,9 @@ def without_skipped(task_ids: list[int], skipped: list[int]) -> list[int]:
 
 # Najpierw zadania na dziś, najdawniej zaległe pierwsze, najwyżej tyle, ile pozwala dzienny limit
 # z profilu. Potem, już poza limitem, kilka nowych zadań z tematów przerobionych z korepetytorem
-# („extra”).
-# Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem tych, które i tak
-# nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny
-# zostaje wspólny dla całego egzaminu.
+# („extra”). Po nich („more”) zadania z najbliższym terminem, bez końca, z pominięciem tych, które
+# i tak nie wrócą przed maturą. Z tematem tylko jego karty, ale limit dzienny zostaje wspólny dla
+# całego egzaminu.
 @router.get("/reviews/{exam}/next")
 def next_review(
     exam: str,
@@ -1211,9 +1210,9 @@ def next_review(
     }
 
 
-# Losowe daje tylko zadania, które uczeń już robił, także z tematów przerobionych
-# z korepetytorem, z wybranych tematów. Najpierw te, którym
-# minął termin powtórki, a gdy takich nie ma, dowolne z jego kart.
+# Losowe daje tylko zadania z wybranych tematów, które uczeń już robił, także z tematów
+# przerobionych z korepetytorem. Najpierw te, którym minął termin powtórki, a gdy takich nie ma,
+# dowolne z jego kart.
 @router.get("/random/{exam}")
 def random_task(
     exam: str,
