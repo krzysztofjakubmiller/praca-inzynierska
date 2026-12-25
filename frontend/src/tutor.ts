@@ -1,7 +1,7 @@
 import { API_URL } from '@/access'
 import type { AccountActivity } from '@/activity'
 import type { Homework, NewHomework } from '@/homework'
-import type { AccountDetails, StudentBriefs } from '@/panel/api'
+import type { StudentBriefs } from '@/panel/api'
 import type { StatsIn } from '@/profile'
 import type { SolvedSheet } from '@/sheets'
 
@@ -84,8 +84,6 @@ export const tutorApi = {
   addSheet: (sheet: { exam: string; title: string; task_ids: number[] }) =>
     call<TutorSheet[]>('/sheets', 'POST', sheet),
   removeSheet: (id: number) => call<TutorSheet[]>(`/sheets/${id}`, 'DELETE'),
-  /** Koszt AI i wszystkie zapisane dane ucznia; tylko dla korepetytora z rolą administratora. */
-  data: (id: number) => call<AccountDetails>(`/students/${id}/data`),
   briefs: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`),
   writeBrief: (id: number) => call<StudentBriefs>(`/students/${id}/briefs`, 'POST'),
   removeBrief: (id: number, briefId: number) =>

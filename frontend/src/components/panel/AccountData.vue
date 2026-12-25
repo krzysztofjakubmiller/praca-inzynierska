@@ -6,20 +6,13 @@ import MathText from '@/components/task/MathText.vue'
 import TutorText from '@/components/task/TutorText.vue'
 import { EXAMS } from '@/config/exams'
 import WeekSummary from '@/components/weekly/WeekSummary.vue'
-import type { AccountDetails, AiRequestRow } from '@/panel/api'
+import { panelApi, type AccountDetails, type AiRequestRow } from '@/panel/api'
 import { AI_KINDS, dollars, when } from '@/panel/format'
 import type { Feedback } from '@/practice'
 import { sheetTitle, taskNumber } from '@/sheets'
 import { weekName } from '@/weekly'
 
-// Wszystkie zapisane dane jednego konta. Panel i strona ucznia u korepetytora pobierają je spod
-// różnych adresów.
-const props = defineProps<{
-  accountId: number
-  load: (id: number) => Promise<AccountDetails>
-  /** Tylko w panelu: próbny mail z podsumowaniem tygodnia do zalogowanego administratora. */
-  sendTrial?: (id: number) => Promise<{ email: string }>
-}>()
+const props = defineProps<{ accountId: number }>()
 
 const FEEDBACK: Record<Feedback, string> = {
   'zgadzam-sie': 'uczeń zgadza się z oceną',
@@ -35,7 +28,7 @@ const sendingTrial = ref(false)
 
 onMounted(async () => {
   try {
-    data.value = await props.load(props.accountId)
+    data.value = await panelApi.accountData(props.accountId)
   } catch (error) {
     problem.value = (error as Error).message
   }
@@ -45,7 +38,7 @@ async function trialMail() {
   sendingTrial.value = true
   trial.value = ''
   try {
-    trial.value = `Wysłano na ${(await props.sendTrial!(props.accountId)).email}.`
+    trial.value = `Wysłano na ${(await panelApi.sendWeeklyTrial(props.accountId)).email}.`
   } catch (error) {
     trial.value = (error as Error).message
   } finally {
@@ -134,7 +127,7 @@ const groups = computed<{ title: string; rows: [string, string | number][] }[]>(
 
     <AiUsage :usage="data" />
 
-    <section v-if="sendTrial" class="data__trial">
+    <section class="data__trial">
       <h3 class="data__title">Cotygodniowy mail</h3>
       <p>Próba z ostatnich siedmiu dni tego konta. Uczeń i rodzic nic nie dostaną.</p>
       <button

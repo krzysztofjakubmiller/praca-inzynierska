@@ -190,18 +190,3 @@ def test_tutor_sees_student_name_with_email(client, session, tutor, student):
     rows = client.get("/api/tutor/students", headers=tutor[1]).json()
 
     assert rows[0]["label"] == "Ola (uczen@example.com)"
-
-
-def test_only_a_tutor_with_admin_role_reads_student_ai_data(client, session, tutor, student):
-    link(client, student, new_code(client, tutor))
-    address = f"/api/tutor/students/{student[0].id}/data"
-
-    assert client.get(address, headers=tutor[1]).status_code == 403
-
-    tutor[0].is_admin = True
-    session.commit()
-    data = client.get(address, headers=tutor[1]).json()
-
-    assert data["summary"]["id"] == student[0].id
-    assert (data["requests"], data["days"]) == ([], [])
-    assert client.get("/api/tutor/students/0/data", headers=tutor[1]).status_code == 404

@@ -81,12 +81,7 @@ function day(moment: string | null) {
           <span>rozwiązania: {{ account.solutions }}</span>
           <span>ostatnio: {{ day(account.last_active) }}</span>
         </summary>
-        <AccountData
-          v-if="opened.includes(account.id)"
-          :account-id="account.id"
-          :load="panelApi.accountData"
-          :send-trial="panelApi.sendWeeklyTrial"
-        />
+        <AccountData v-if="opened.includes(account.id)" :account-id="account.id" />
       </details>
     </section>
   </main>
