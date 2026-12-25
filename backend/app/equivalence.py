@@ -3,6 +3,7 @@ from math import gcd, lcm
 
 from sympy import (
     Abs,
+    Add,
     EmptySet,
     Expr,
     FiniteSet,
@@ -11,6 +12,7 @@ from sympy import (
     Interval,
     Le,
     Lt,
+    Mul,
     Pow,
     Rational,
     S,
@@ -40,6 +42,11 @@ KINDS = ("liczba", "wartosci", "przedzial", "punkt", "punkty", "serie", "rownani
 MAX_LENGTH = 200
 # 9^(9^9) liczyłby się w nieskończoność, a na maturze wykładniki są małe.
 MAX_EXPONENT = 100
+# Największy stopień, liczba cyfr i liczba różnych liter w jednym wyrażeniu. Odpowiedzi na maturze
+# są dużo mniejsze, a dla większych sympy potrafi liczyć minutami.
+MAX_DEGREE = 10
+MAX_DIGITS = 1000
+MAX_LETTERS = 3
 
 # rationalize: 1.2 staje się 6/5, więc porównanie jest dokładne, bez błędów zaokrągleń.
 TRANSFORMATIONS = standard_transformations + (implicit_multiplication_application, rationalize)
@@ -249,14 +256,38 @@ def parse_unevaluated(text: str, names: dict, transformations=TRANSFORMATIONS):
         raise Unreadable from error
 
 
+# Stopień po wymnożeniu nawiasów. Suma pierwiastków też się rozrasta przy potęgowaniu, więc liczy
+# się jak litera.
+def degree(expr) -> float:
+    if isinstance(expr, Symbol):
+        return 1
+    parts = [degree(part) for part in expr.args]
+    if isinstance(expr, Mul):
+        return sum(parts)
+    if isinstance(expr, Pow):
+        exponent = expr.exp.doit()
+        return parts[0] * max(1, abs(complex(exponent))) if exponent.is_number else max(parts)
+    if isinstance(expr, Add) and not expr.doit().is_Rational:
+        return max(1, *parts)
+    return max(parts, default=0)
+
+
+def digits(expr) -> int:
+    return max((len(str(max(abs(n.p), n.q))) for n in expr.atoms(Rational)), default=1)
+
+
 def checked_doit(expr):
     try:
         # Od najgłębszej potęgi, żeby wieża 9^(9^(9^9)) odpadła, zanim cokolwiek się policzy.
         for node in postorder_traversal(expr):
             if isinstance(node, Pow):
                 exponent = node.exp.doit()
-                if exponent.is_number and abs(complex(exponent)) > MAX_EXPONENT:
-                    raise Unreadable
+                if exponent.is_number:
+                    size = abs(complex(exponent))
+                    if size > MAX_EXPONENT or size * digits(node.base.doit()) > MAX_DIGITS:
+                        raise Unreadable
+        if degree(expr) > MAX_DEGREE or len(expr.free_symbols) > MAX_LETTERS:
+            raise Unreadable
         return expr.doit()
     except Unreadable:
         raise
@@ -448,6 +479,11 @@ def read_inequality(text: str):
     if len(variables) != 1:
         raise Unreadable
     variable = variables.pop()
+    # Przedział zapisuje się nierównością liniową, np. x>2 albo |x-1|<3. Trudniejszej uczeń nie
+    # rozwiązał, a sympy mogłoby jej szukać rozwiązania bardzo długo.
+    inner = [side.args[0] if isinstance(side, Abs) else side for side in sides]
+    if not all(side.diff(variable).is_number for side in inner):
+        raise Unreadable
     solution = S.Reals
     for left, operator, right in zip(sides, parts[1::2], sides[1:]):
         relation = RELATIONS[operator](left, right)
