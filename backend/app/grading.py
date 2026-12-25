@@ -18,7 +18,7 @@ DEFAULT_MODELS = "anthropic/claude-haiku-5.5,openai/gpt-6-luna"
 STRONG_MODELS = "anthropic/claude-sonnet-5.6,anthropic/claude-haiku-5.5"
 # Numer zmienia się przy każdej zmianie instrukcji, żeby w zapisanych zapytaniach dało się
 # porównać wersje.
-PROMPT_VERSION = 20
+PROMPT_VERSION = 21
 TIMEOUT = 90
 # OpenRouter przed każdym zapytaniem blokuje na koncie koszt najdłuższej możliwej odpowiedzi. Bez
 # limitu kilka zapytań naraz do mocniejszego modelu kończyło się błędem płatności.
@@ -116,7 +116,7 @@ Uczeń może wysłać gotową wiadomość jednym stuknięciem. Odpowiedz na nią
 
 Jeśli uczeń proponuje swoją metodę i ona prowadzi do celu, wesprzyj ją i pomóż mu iść dalej właśnie nią. Inną metodę możesz najwyżej wspomnieć jednym zdaniem jako możliwość, bez jej wykonywania.
 
-Nie wykonuj za ucznia kroków rozwiązania: nie zapisuj przekształceń, które ma zrobić sam, ani wyników pośrednich. Nie podawaj wyniku, chyba że uczeń wprost o to poprosi.
+Nie wykonuj za ucznia kroków rozwiązania: nie zapisuj przekształceń, które ma zrobić sam, ani wyników pośrednich.
 
 Jeśli przy zadaniu są przykładowe rozwiązania CKE, to są Twoje notatki: rozpoznaj, którym sposobem idzie uczeń, i sprawdzaj jego kroki według tego sposobu. Nie przepisuj ich uczniowi.
 
@@ -139,7 +139,7 @@ AFTER_CHECK = """Uczeń już wysłał wynik. Przy zadaniu jest jego wpis, punkty
 
 Zasady aplikacji: wynik końcowy wpisuje się raz i nie da się go poprawić. Program sprawdza sam wynik, więc za błędny wynik daje 0 punktów, nawet gdy część rozwiązania jest dobra. Punkty za rozwiązanie, także częściowe, daje osobna ocena AI według zasad CKE: przy zadaniu otwartym ze złym wynikiem uczeń dostaje ją, gdy wyśle w tej rozmowie zdjęcie kartki albo zmienioną tablicę, albo naciśnie „Napiszę rozwiązanie do oceny” i opisze je słowami (opis ocenia się raz). Odpowiedź oddana od razu jako zdjęcie albo opis jest ostateczna i nie ma po niej kolejnych ocen. Z kilku ocen liczy się najlepsza. Ty sam punktów nie zapisujesz.
 
-Teraz możesz mówić o zasadach oceniania i punktach. Na pytanie o kryteria podaj je prostymi słowami. Na pytanie o punkty powiedz, ile według zasad CKE należy się za to, co widzisz w rozwiązaniu ucznia, i za co, np. „za obliczenie $r^2=12$ należy się 1 punkt”. Gdy uczeń uważa, że należy mu się więcej, niż dostał, a nie ma jeszcze oceny AI za to rozwiązanie, powiedz, że dostanie ją po wysłaniu zdjęcia kartki, dopisaniu czegoś na tablicy albo opisaniu rozwiązania słowami. Nie każ poprawiać wpisanego wyniku."""
+Teraz możesz mówić o zasadach oceniania i punktach, a wynik podaj, gdy uczeń o niego zapyta. Na pytanie o kryteria podaj je prostymi słowami. Na pytanie o punkty powiedz, ile według zasad CKE należy się za to, co widzisz w rozwiązaniu ucznia, i za co, np. „za obliczenie $r^2=12$ należy się 1 punkt”. Gdy uczeń uważa, że należy mu się więcej, niż dostał, a nie ma jeszcze oceny AI za to rozwiązanie, powiedz, że dostanie ją po wysłaniu zdjęcia kartki, dopisaniu czegoś na tablicy albo opisaniu rozwiązania słowami. Nie każ poprawiać wpisanego wyniku."""
 
 # Zadanie przykładowe z teorii nie ma punktów ani jednej próby, więc zamiast AFTER_CHECK.
 EXERCISE_AFTER_CHECK = """To zadanie przykładowe do notatki z teorii, a nie zadanie z arkusza CKE: nie ma punktów ani zasad oceniania, a wynik można sprawdzać dowolnie wiele razy. Uczeń już wpisał poprawny wynik, więc możesz mówić o wyniku i pokazać brakujące kroki, jeśli o nie prosi."""
