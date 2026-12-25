@@ -7,15 +7,24 @@ import { profile, profileExamId } from '@/profile'
 const KEY = 'ostatni-egzamin'
 
 function saved(): Exam['id'] | null {
-  const id = localStorage.getItem(KEY)
-  return EXAMS.find((exam) => exam.id === id)?.id ?? null
+  try {
+    const id = localStorage.getItem(KEY)
+    return EXAMS.find((exam) => exam.id === id)?.id ?? null
+  } catch {
+    // Przeglądarka z zablokowaną pamięcią: aplikacja działa, tylko nie pamięta egzaminu.
+    return null
+  }
 }
 
 export const lastExam = ref(saved())
 
 export function rememberExam(id: Exam['id']) {
   lastExam.value = id
-  localStorage.setItem(KEY, id)
+  try {
+    localStorage.setItem(KEY, id)
+  } catch {
+    // Bez zapisu.
+  }
 }
 
 /**
