@@ -201,7 +201,7 @@ answer = '$x=10$ szt.'
 title = "Zapisz i oblicz"
 task = 'Zapisz proporcję, jednostka pod jednostką, a potem oblicz.'
 items = [
-  { content = '$5$ l farby wystarcza na $40$ m². Ile litrów potrzeba na $100$ m²?', solution = '$\begin{array}{rcr}5\text{ l}&-&40\text{ m²}\\[2pt]x\text{ l}&-&100\text{ m²}\end{array}$ $40x=500$, więc $x=12{,}5$ l.' },
+  { content = '$5$ l farby wystarcza na $40$ m². Ile litrów potrzeba na $100$ m²?', solution = '$\begin{array}{rcr}5\text{ l}&-&40\text{ m}^2\\[2pt]x\text{ l}&-&100\text{ m}^2\end{array}$ $40x=500$, więc $x=12{,}5$ l.' },
   { content = '$8$ stron czytam w $20$ min. Ile stron przeczytam w $50$ min?', solution = '$\begin{array}{rcr}8\text{ str.}&-&20\text{ min}\\[2pt]x\text{ str.}&-&50\text{ min}\end{array}$ $20x=400$, więc $x=20$ stron.' },
   { content = 'Na mapie $1$ cm to $5$ km. Ile centymetrów na mapie ma trasa $12$ km?', solution = '$\begin{array}{rcr}1\text{ cm}&-&5\text{ km}\\[2pt]x\text{ cm}&-&12\text{ km}\end{array}$ $5x=12$, więc $x=2{,}4$ cm.' },
   { content = 'Z $6$ kg śliwek wychodzi $4$ kg powideł. Ile śliwek trzeba na $10$ kg powideł?', solution = 'Śliwki pod śliwkami: $\begin{array}{rcr}6\text{ kg}&-&4\text{ kg}\\[2pt]x\text{ kg}&-&10\text{ kg}\end{array}$ $4x=60$, więc $x=15$ kg.' },
