@@ -1,6 +1,6 @@
 import type { Line, MapGraph, Station } from '../types'
 
-// Trudności są na razie przykładowe.
+// Trudności są ustalone po przejrzeniu wszystkich zadań stacji.
 const stations = {
   liczenie: {
     name: 'Liczenie',
@@ -10,7 +10,7 @@ const stations = {
   },
   podzielnosc: {
     name: 'Podzielność',
-    difficulty: 0,
+    difficulty: 1,
     description: 'Cechy podzielności, wspólne dzielniki i wielokrotności oraz dzielenie z resztą.',
   },
   ulamki: {
@@ -87,7 +87,7 @@ const stations = {
   prawdopodobienstwo: {
     name: 'Prawdopodobieństwo',
     narrowName: 'Prawdop.',
-    difficulty: 2,
+    difficulty: 1,
     description:
       'Losujesz kule, losy i liczby. Liczysz, jaka część wszystkich wyników pasuje do zdarzenia.',
   },
@@ -105,7 +105,7 @@ const stations = {
   },
   pola: {
     name: 'Pola',
-    difficulty: 1,
+    difficulty: 2,
     description: 'Pola trójkątów, czworokątów i koła, także figur złożonych z kilku części.',
   },
   bryly: {

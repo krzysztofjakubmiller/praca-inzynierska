@@ -47,15 +47,16 @@ CHAPTERS = {
 }
 NUMBERS = {number for topics in CHAPTERS.values() for number in topics}
 
-# Tematy z książki, które trzeba przerobić, żeby stacja była zrobiona. Wzory mają też równania,
-# bo w większości zadań wzór trzeba przekształcić, a pola twierdzenie Pitagorasa, bo często bez
-# niego nie ma wysokości. Okręgi (5.4) są tylko w pojedynczych zadaniach, więc nie wstrzymują pól
+# Tematy z książki, po których uczeń umie zrobić co najmniej 75% zadań stacji (szacunek z treści
+# zadań). Ułamki mają też działania na liczbach, bo w wielu zadaniach są liczby ujemne, wzory
+# równania, bo często wzór trzeba przekształcić, a pola twierdzenie Pitagorasa, bo bez niego nieraz
+# nie ma wysokości. Okręgi (5.4) są tylko w pojedynczych zadaniach, więc nie wstrzymują pól
 # i obwodów. Dowody (8.1) są w zadaniach z wielu stacji, więc nie mają swojej.
 STATIONS = {
     "podzielnosc": ["1.1"],
     "liczenie": ["1.1"],
     "os-liczbowa": ["1.2"],
-    "ulamki": ["1.3"],
+    "ulamki": ["1.2", "1.3"],
     "czas-predkosc-skala": ["1.4"],
     "proporcje": ["1.4"],
     "procenty-i-ceny": ["2.1", "2.2"],
