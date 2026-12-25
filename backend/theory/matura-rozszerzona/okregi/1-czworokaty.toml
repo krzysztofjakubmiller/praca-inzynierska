@@ -1,0 +1,268 @@
+title = 'Czworokąty i okręgi'
+lead = 'Dwa warunki, od których zaczyna się większość zadań: jeden o kątach, drugi o bokach.'
+
+[[sections]]
+title = 'Kąty na okręgu'
+short = 'Kąty'
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Kąt środkowy ma wierzchołek w środku okręgu. Ma tyle stopni, ile łuk, na którym jest oparty.',
+  'Kąt wpisany ma wierzchołek na okręgu. Jest dwa razy mniejszy od kąta środkowego opartego na tym samym łuku. Łuk $140^\circ$ daje kąt wpisany $70^\circ$.',
+  'Wszystkie kąty wpisane oparte na tym samym łuku są więc równe.',
+  'Kąt oparty na średnicy ma $90^\circ$, bo średnica odcina łuk $180^\circ$, a połowa to $90^\circ$. Działa to też w drugą stronę: bok naprzeciw kąta prostego jest średnicą.',
+]
+
+[[sections]]
+title = 'Czworokąt wpisany w okrąg'
+short = 'Wpisany'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Wszystkie wierzchołki leżą na okręgu. Naprzeciw siebie leżą kąty $70^\circ$ i $110^\circ$.'
+[sections.blocks.figure]
+type = 'figura'
+points = { A = [-3.759, -1.368], B = [3.064, -2.571], C = [3.464, 2.0], D = [-0.695, 3.939], O = [0, 0] }
+names = ['A', 'B', 'C', 'D']
+polygons = [{ points = ['A', 'B', 'C', 'D'] }]
+circles = [{ center = 'O', radius = 4 }]
+angles = [{ vertex = 'A', from = 'B', to = 'D', label = '$70^\circ$', fill = true }, { vertex = 'C', from = 'D', to = 'B', label = '$110^\circ$', fill = true }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Kąt $A$ opiera się na łuku $BCD$, a kąt $C$ na łuku $BAD$.',
+  'Te dwa łuki razem tworzą cały okrąg, czyli $360^\circ$.',
+  'Każdy z kątów to połowa swojego łuku, więc razem mają połowę z $360^\circ$, czyli $180^\circ$. Tutaj ${70^\circ+110^\circ=180^\circ}$.',
+  'Tak samo jest z kątami $B$ i $D$.',
+  'W drugą stronę: jeśli przeciwległe kąty czworokąta dają razem $180^\circ$, to na tym czworokącie można opisać okrąg.',
+]
+
+[[sections]]
+title = 'Czworokąt opisany na okręgu'
+short = 'Opisany'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Okrąg dotyka wszystkich boków. Kropki to punkty styczności.'
+[sections.blocks.figure]
+type = 'figura'
+points = { K = [-0.0, -2.236], B = [4.0, -2.236], L = [1.905, 1.171], C = [0.857, 2.875], M = [-0.952, 2.023], D = [-1.857, 1.597], N = [-2.143, 0.639], A = [-3.0, -2.236], O = [0, 0] }
+names = ['A', 'B', 'C', 'D']
+segments = [{ from = 'A', to = 'K', label = '$3$' }, { from = 'K', to = 'B', label = '$4$' }, { from = 'B', to = 'L', label = '$4$' }, { from = 'L', to = 'C', label = '$2$' }, { from = 'C', to = 'M', label = '$2$' }, { from = 'M', to = 'D', label = '$1$' }, { from = 'D', to = 'N', label = '$1$' }, { from = 'N', to = 'A', label = '$3$' }]
+circles = [{ center = 'O', radius = 2.236 }]
+dots = ['K', 'L', 'M', 'N']
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Z jednego punktu wychodzą dwie styczne do okręgu. Odcinki od tego punktu do obu punktów styczności są równe.',
+  'Dlatego przy $A$ są dwa odcinki po $3$, przy $B$ dwa po $4$, przy $C$ dwa po $2$, a przy $D$ dwa po $1$.',
+  'Boki leżące naprzeciw siebie: ${|AB|+|CD|=(3+4)+(2+1)=10}$.',
+  'Druga para: ${|BC|+|DA|=(4+2)+(1+3)=10}$. W obu sumach są te same cztery liczby.',
+  'Stąd warunek: w czworokącie opisanym na okręgu sumy przeciwległych boków są równe. W drugą stronę: jeśli te sumy są równe, w czworokąt wypukły można wpisać okrąg.',
+]
+
+[[sections]]
+title = 'Dowód z odcinkami stycznymi'
+short = 'Dowód'
+
+[[sections.blocks]]
+type = "przyklad"
+task = 'Z punktu $A$ poprowadzono dwie styczne do okręgu, w punktach $P$ i $Q$. Punkt $B$ leży na odcinku $AP$, a punkt $C$ na odcinku $AQ$. Odcinek $BC$ jest styczny do tego okręgu w punkcie $D$. Wykaż, że obwód trójkąta $ABC$ jest równy $2\cdot|AP|$.'
+steps = [
+  'Z punktu $B$ wychodzą dwie styczne, w $P$ i w $D$. Odcinki styczne są równe, więc $|BD|=|BP|$.',
+  'Z punktu $C$ wychodzą dwie styczne, w $Q$ i w $D$, więc $|CD|=|CQ|$.',
+  'Punkt $D$ leży na $BC$, więc ${|BC|=|BD|+|CD|=|BP|+|CQ|}$.',
+  'Obwód trójkąta to ${|AB|+|BC|+|AC|}$. Zamiast $|BC|$ wstawiamy $|BP|+|CQ|$ i wychodzi ${|AB|+|BP|+|CQ|+|AC|}$.',
+  'Punkt $B$ leży na $AP$, więc ${|AB|+|BP|=|AP|}$. Punkt $C$ leży na $AQ$, więc ${|AC|+|CQ|=|AQ|}$.',
+  'Obwód to więc $|AP|+|AQ|$. Z punktu $A$ też wychodzą dwie styczne, więc $|AQ|=|AP|$.',
+  'Obwód jest równy ${|AP|+|AP|=2\cdot|AP|}$, co należało wykazać.',
+]
+answer = 'obwód $=2\cdot|AP|$'
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Wpisany w okrąg: wierzchołki leżą na okręgu, korzystamy z kątów. Opisany na okręgu: boki dotykają okręgu, korzystamy z boków.',
+  'Sumujemy boki leżące naprzeciw siebie, a nie sąsiednie.',
+  'Kąt wpisany to połowa łuku, na którym się opiera, czyli tego, który leży po drugiej stronie, bez wierzchołka kąta.',
+]
+
+[[exercises]]
+title = 'Kąty w pięciokącie na okręgu'
+content = 'Punkty $A, B, C, D, E$ leżą na okręgu. Kąt $BCD$ ma $100^\circ$, a kąt $BDA$ ma $45^\circ$. Ile stopni ma kąt $DEA$?'
+kind = "liczba"
+answer = '$125^\circ$'
+steps = [
+  'Czworokąt $ABCD$ jest wpisany w okrąg. Kąt $BAD$ leży naprzeciw kąta $BCD$, więc ma $180^\circ-100^\circ=80^\circ$.',
+  'W trójkącie $ABD$ znamy już dwa kąty: $80^\circ$ i $45^\circ$.',
+  'Trzeci kąt: $|\sphericalangle ABD|=180^\circ-80^\circ-45^\circ=55^\circ$.',
+  'Czworokąt $ABDE$ też jest wpisany w ten okrąg. Kąt $DEA$ leży naprzeciw kąta $ABD$.',
+  '$|\sphericalangle DEA|=180^\circ-55^\circ=125^\circ$.',
+]
+trap = false
+
+[exercises.figure]
+type = 'figura'
+points = { A = [-3.277, -2.294], B = [2.294, -3.277], C = [3.825, 1.169], D = [-1.035, 3.864], E = [-3.759, 1.368], O = [0, 0] }
+names = ['A', 'B', 'C', 'D', 'E']
+polygons = [{ points = ['A', 'B', 'C', 'D', 'E'] }]
+segments = [{ from = 'B', to = 'D' }, { from = 'A', to = 'D' }]
+circles = [{ center = 'O', radius = 4 }]
+angles = [{ vertex = 'C', from = 'D', to = 'B', label = '$100^\circ$', fill = true }, { vertex = 'D', from = 'A', to = 'B', label = '$45^\circ$' }, { vertex = 'E', from = 'D', to = 'A', label = '$?$', fill = true }]
+
+[exercises.example]
+task = 'Punkty $A, B, C, D, E$ leżą na okręgu. Kąt $BCD$ ma $120^\circ$, a kąt $BDA$ ma $40^\circ$. Ile stopni ma kąt $DEA$?'
+steps = [
+  'Czworokąt $ABCD$ jest wpisany w okrąg. Kąt $BAD$ leży naprzeciw kąta $BCD$, więc ma $180^\circ-120^\circ=60^\circ$.',
+  'W trójkącie $ABD$ znamy już dwa kąty: $60^\circ$ i $40^\circ$.',
+  'Trzeci kąt: $|\sphericalangle ABD|=180^\circ-60^\circ-40^\circ=80^\circ$.',
+  'Czworokąt $ABDE$ też jest wpisany w ten okrąg. Kąt $DEA$ leży naprzeciw kąta $ABD$.',
+  '$|\sphericalangle DEA|=180^\circ-80^\circ=100^\circ$.',
+]
+answer = '$100^\circ$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { A = [-3.277, -2.294], B = [1.69, -3.625], C = [3.927, -0.763], D = [2.294, 3.277], E = [-2.828, 2.828], O = [0, 0] }
+names = ['A', 'B', 'C', 'D', 'E']
+polygons = [{ points = ['A', 'B', 'C', 'D', 'E'] }]
+segments = [{ from = 'B', to = 'D' }, { from = 'A', to = 'D' }]
+circles = [{ center = 'O', radius = 4 }]
+angles = [{ vertex = 'C', from = 'D', to = 'B', label = '$120^\circ$', fill = true }, { vertex = 'D', from = 'A', to = 'B', label = '$40^\circ$' }, { vertex = 'E', from = 'D', to = 'A', label = '$?$', fill = true }]
+
+[[exercises]]
+title = 'Kąt prosty w czworokącie wpisanym'
+content = 'Czworokąt $ABCD$ jest wpisany w okrąg. Boki $AB$ i $BC$ są prostopadłe, $|AB|=2$, $|BC|=9$ i $|AD|=7$. Oblicz $|CD|$.'
+kind = "liczba"
+answer = '$6$'
+steps = [
+  'Kąt $B$ jest prosty. Kąt $D$ leży naprzeciw niego, więc ma $180^\circ-90^\circ=90^\circ$.',
+  'Przekątna $AC$ dzieli czworokąt na dwa trójkąty prostokątne, $ABC$ i $ADC$. W obu jest przeciwprostokątną.',
+  'Z trójkąta $ABC$: $|AC|^2=2^2+9^2=4+81=85$.',
+  'Z trójkąta $ADC$: $7^2+|CD|^2=85$.',
+  'Odejmujemy $49$: $|CD|^2=36$, więc $|CD|=6$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Czworokąt $ABCD$ jest wpisany w okrąg. Boki $AB$ i $BC$ są prostopadłe, $|AB|=1$, $|BC|=8$ i $|AD|=4$. Oblicz $|CD|$.'
+steps = [
+  'Kąt $B$ jest prosty. Kąt $D$ leży naprzeciw niego, więc ma $180^\circ-90^\circ=90^\circ$.',
+  'Przekątna $AC$ dzieli czworokąt na dwa trójkąty prostokątne, $ABC$ i $ADC$. W obu jest przeciwprostokątną.',
+  'Z trójkąta $ABC$: $|AC|^2=1^2+8^2=1+64=65$.',
+  'Z trójkąta $ADC$: $4^2+|CD|^2=65$.',
+  'Odejmujemy $16$: $|CD|^2=49$, więc $|CD|=7$.',
+]
+answer = '$7$'
+
+[[exercises]]
+title = 'Boki czworokąta opisanego'
+content = 'W czworokąt $ABCD$ wpisano okrąg. Boki mają długości $|AB|=9$, $|BC|=6$ i $|CD|=5$. Oblicz $|DA|$.'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'W czworokąt wpisano okrąg, więc sumy przeciwległych boków są równe: $|AB|+|CD|=|BC|+|DA|$.',
+  'Wstawiamy liczby: $9+5=6+|DA|$.',
+  '$14=6+|DA|$, więc $|DA|=14-6=8$.',
+]
+trap = false
+
+[exercises.example]
+task = 'W czworokąt $ABCD$ wpisano okrąg. Boki mają długości $|AB|=7$, $|BC|=5$ i $|CD|=4$. Oblicz $|DA|$.'
+steps = [
+  'W czworokąt wpisano okrąg, więc sumy przeciwległych boków są równe: $|AB|+|CD|=|BC|+|DA|$.',
+  'Wstawiamy liczby: $7+4=5+|DA|$.',
+  '$11=5+|DA|$, więc $|DA|=11-5=6$.',
+]
+answer = '$6$'
+
+[[exercises]]
+title = 'Trapez z wpisanym okręgiem'
+content = 'Trapez równoramienny ma podstawy $18$ i $8$. W ten trapez można wpisać okrąg. Oblicz pole trapezu.'
+kind = "liczba"
+answer = '$156$'
+steps = [
+  'Można wpisać okrąg, więc suma ramion jest równa sumie podstaw: $18+8=26$.',
+  'Ramiona są równe, więc każde ma $26:2=13$.',
+  'Wysokość odcina przy dłuższej podstawie odcinek $\frac{18-8}{2}=5$.',
+  'Trójkąt prostokątny z bokami $5$, $h$ i ramieniem $13$: $h^2=13^2-5^2=169-25=144$, więc $h=12$.',
+  'Pole: $P=\frac{(18+8)\cdot12}{2}=\frac{26\cdot12}{2}=13\cdot12=156$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Trapez równoramienny ma podstawy $8$ i $2$. W ten trapez można wpisać okrąg. Oblicz pole trapezu.'
+steps = [
+  'Można wpisać okrąg, więc suma ramion jest równa sumie podstaw: $8+2=10$.',
+  'Ramiona są równe, więc każde ma $10:2=5$.',
+  'Wysokość odcina przy dłuższej podstawie odcinek $\frac{8-2}{2}=3$.',
+  'Trójkąt prostokątny z bokami $3$, $h$ i ramieniem $5$: $h^2=5^2-3^2=25-9=16$, więc $h=4$.',
+  'Pole: $P=\frac{(8+2)\cdot4}{2}=\frac{10\cdot4}{2}=20$.',
+]
+answer = '$20$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { A = [0, 0], B = [8, 0], C = [5.0, 4], D = [3.0, 4], E = [3.0, 0], O = [4.0, 2.0] }
+names = ['A', 'B', 'C', 'D']
+polygons = [{ points = ['A', 'B', 'C', 'D'] }]
+segments = [{ from = 'A', to = 'B', label = '$8$' }, { from = 'C', to = 'D', label = '$2$' }, { from = 'D', to = 'E', label = '$h$', dashed = true }]
+circles = [{ center = 'O', radius = 2.0 }]
+angles = [{ vertex = 'E', from = 'D', to = 'B', right = true }]
+
+[[exercises]]
+title = 'Odcinek styczny w trójkącie'
+content = 'W trójkąt $ABC$ o bokach $|AB|=9$, $|BC|=8$ i $|AC|=7$ wpisano okrąg. Oblicz odległość wierzchołka $A$ od punktu styczności okręgu z bokiem $AB$.'
+kind = "liczba"
+answer = '$4$'
+steps = [
+  'Szukany odcinek oznaczamy $x$. Drugi odcinek styczny z punktu $A$, na boku $AC$, też ma długość $x$.',
+  'Na boku $AB$ zostaje $9-x$. Tyle samo ma drugi odcinek styczny z punktu $B$, na boku $BC$.',
+  'Na boku $AC$ zostaje $7-x$. Tyle samo ma drugi odcinek styczny z punktu $C$, na boku $BC$.',
+  'Bok $BC$ składa się z tych dwóch odcinków: $(9-x)+(7-x)=8$.',
+  '$16-2x=8$, więc $2x=8$ i $x=4$.',
+]
+trap = false
+
+[exercises.example]
+task = 'W trójkąt $ABC$ o bokach $|AB|=7$, $|BC|=6$ i $|AC|=5$ wpisano okrąg. Oblicz odległość wierzchołka $A$ od punktu styczności okręgu z bokiem $AB$.'
+steps = [
+  'Szukany odcinek oznaczamy $x$. Drugi odcinek styczny z punktu $A$, na boku $AC$, też ma długość $x$.',
+  'Na boku $AB$ zostaje $7-x$. Tyle samo ma drugi odcinek styczny z punktu $B$, na boku $BC$.',
+  'Na boku $AC$ zostaje $5-x$. Tyle samo ma drugi odcinek styczny z punktu $C$, na boku $BC$.',
+  'Bok $BC$ składa się z tych dwóch odcinków: $(7-x)+(5-x)=6$.',
+  '$12-2x=6$, więc $2x=6$ i $x=3$.',
+]
+answer = '$3$'
+
+[[exercises]]
+title = 'Okrąg wpisany w trójkąt prostokątny'
+content = 'Przeciwprostokątna trójkąta prostokątnego ma długość $13$, a promień okręgu wpisanego w ten trójkąt jest równy $2$. Oblicz sumę przyprostokątnych.'
+kind = "liczba"
+answer = '$17$'
+steps = [
+  'Przyprostokątne oznaczamy $a$ i $b$. Przy kącie prostym promienie poprowadzone do boków tworzą kwadrat o boku $2$, więc odcinki styczne mają tam długość $2$.',
+  'Na przyprostokątnych zostają odcinki $a-2$ i $b-2$.',
+  'Drugie odcinki styczne z tych samych wierzchołków leżą na przeciwprostokątnej i mają te same długości: $(a-2)+(b-2)=13$.',
+  '$a+b-4=13$, więc $a+b=17$.',
+  'Sprawdzamy: przyprostokątne $5$ i $12$ dają razem $17$, a $5^2+12^2=169=13^2$. Zgadza się.',
+]
+trap = false
+
+[exercises.example]
+task = 'Przeciwprostokątna trójkąta prostokątnego ma długość $5$, a promień okręgu wpisanego w ten trójkąt jest równy $1$. Oblicz sumę przyprostokątnych.'
+steps = [
+  'Przyprostokątne oznaczamy $a$ i $b$. Przy kącie prostym promienie poprowadzone do boków tworzą kwadrat o boku $1$, więc odcinki styczne mają tam długość $1$.',
+  'Na przyprostokątnych zostają odcinki $a-1$ i $b-1$.',
+  'Drugie odcinki styczne z tych samych wierzchołków leżą na przeciwprostokątnej i mają te same długości: $(a-1)+(b-1)=5$.',
+  '$a+b-2=5$, więc $a+b=7$.',
+  'Sprawdzamy: przyprostokątne $3$ i $4$ dają razem $7$, a $3^2+4^2=25=5^2$. Zgadza się.',
+]
+answer = '$7$'

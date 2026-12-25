@@ -1,0 +1,241 @@
+title = 'Twierdzenie sinusów i cosinusów w okręgu'
+lead = 'Twierdzenie sinusów łączy bok, kąt naprzeciw niego i promień okręgu opisanego.'
+
+[[sections]]
+title = 'Twierdzenie sinusów'
+short = 'Sinusy'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Bok $BC$ ma długość $5$, a kąt $A$ naprzeciw niego ma $30^\circ$. Odcinek $BD$ jest średnicą.'
+[sections.blocks.figure]
+type = 'figura'
+points = { B = [-2.5, -4.33], C = [2.5, -4.33], A = [-2.868, 4.096], D = [2.5, 4.33], O = [0, 0] }
+names = ['A', 'B', 'C', 'D', 'O']
+polygons = [{ points = ['A', 'B', 'C'] }]
+segments = [{ from = 'B', to = 'C', label = '$5$', bold = true }, { from = 'B', to = 'D', dashed = true }, { from = 'D', to = 'C', dashed = true }]
+circles = [{ center = 'O', radius = 5 }]
+dots = ['O']
+angles = [{ vertex = 'A', from = 'B', to = 'C', label = '$30^\circ$', fill = true }, { vertex = 'D', from = 'B', to = 'C', label = '$30^\circ$', fill = true }, { vertex = 'C', from = 'D', to = 'B', right = true }]
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'Kąt $A$ można przesunąć po okręgu do punktu $D$. Opiera się na tym samym łuku, więc nadal ma $30^\circ$.',
+  'Odcinek $BD$ jest średnicą, więc kąt $BCD$ jest prosty.',
+  'W trójkącie prostokątnym $BCD$ sinus kąta $30^\circ$ to bok naprzeciw przez przeciwprostokątną: ${\sin30^\circ=5:|BD|}$.',
+  'Stąd ${|BD|=5:\sin30^\circ=5:\frac12=10}$. Średnica to $2R$, więc $R=5$.',
+  'Tak samo jest dla każdego boku trójkąta. To twierdzenie sinusów: $\dfrac{a}{\sin\alpha}=\dfrac{b}{\sin\beta}=\dfrac{c}{\sin\gamma}=2R$. Każdy bok dzielimy przez sinus kąta, który leży naprzeciw niego.',
+]
+
+[[sections]]
+title = 'Kąty, które dają razem 180°'
+short = '180°'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'W czworokącie wpisanym w okrąg przeciwległe kąty dają razem $180^\circ$. Ich sinusy są równe, a cosinusy różnią się tylko znakiem.'
+
+[[sections.blocks]]
+type = "tabela"
+head = ['Kąty', 'Sinus', 'Cosinus']
+rows = [
+  ['$60^\circ$ i $120^\circ$', 'oba $\frac{\sqrt3}{2}$', '$\frac12$ i $-\frac12$'],
+  ['$45^\circ$ i $135^\circ$', 'oba $\frac{\sqrt2}{2}$', '$\frac{\sqrt2}{2}$ i $-\frac{\sqrt2}{2}$'],
+  ['$\alpha$ i $180^\circ-\alpha$', 'oba $\sin\alpha$', '$\cos\alpha$ i $-\cos\alpha$'],
+]
+
+[[sections]]
+title = 'Wspólna przekątna'
+short = 'Przekątna'
+
+[[sections.blocks]]
+type = "tekst"
+text = 'Przekątna dzieli czworokąt na dwa trójkąty i jest bokiem każdego z nich. Liczymy ją z jednego trójkąta, a używamy w drugim. Potrzebne jest twierdzenie cosinusów: ${c^2=a^2+b^2-2ab\cos\gamma}$, gdzie kąt $\gamma$ leży między bokami $a$ i $b$.'
+
+[[sections.blocks]]
+type = "rysunek"
+caption = 'Przekątna $BD$ jest bokiem trójkąta $ABD$ i trójkąta $BCD$. Kąt $C$ ma $180^\circ-60^\circ=120^\circ$. Ten czworokąt jest rozwiązany niżej, w przykładzie „Bok czworokąta wpisanego”.'
+[sections.blocks.figure]
+type = 'figura'
+points = { A = [-3.798, -1.382], B = [-1.799, -3.619], C = [1.192, -3.862], D = [4.034, 0.252], O = [0, 0] }
+names = ['A', 'B', 'C', 'D']
+segments = [{ from = 'A', to = 'B', label = '$3$' }, { from = 'B', to = 'C', label = '$3$' }, { from = 'C', to = 'D', label = '$x$' }, { from = 'D', to = 'A', label = '$8$' }, { from = 'B', to = 'D', dashed = true }]
+circles = [{ center = 'O', radius = 4.041 }]
+angles = [{ vertex = 'A', from = 'B', to = 'D', label = '$60^\circ$', fill = true }]
+
+[[sections]]
+title = 'Pułapki'
+warning = true
+
+[[sections.blocks]]
+type = "lista"
+items = [
+  'W twierdzeniu sinusów wychodzi $2R$, czyli średnica. Żeby mieć promień, dzielimy jeszcze przez $2$.',
+  'Sinus $\frac12$ ma kąt $30^\circ$, ale też $150^\circ$. Sprawdzamy w treści, czy kąt jest ostry. Kąt naprzeciw boku, który nie jest najdłuższy, zawsze jest ostry.',
+  'Dla kąta $120^\circ$ cosinus jest ujemny, więc w twierdzeniu cosinusów minus zmienia się w plus.',
+]
+
+[[exercises]]
+title = 'Promień okręgu opisanego'
+content = 'W trójkącie bok długości $8\sqrt3$ leży naprzeciw kąta $60^\circ$. Oblicz promień okręgu opisanego na tym trójkącie.'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'Znamy bok i kąt naprzeciw niego, więc używamy twierdzenia sinusów: $2R=\frac{a}{\sin\alpha}$.',
+  'Wstawiamy $a=8\sqrt3$ i $\sin60^\circ=\frac{\sqrt3}{2}$: $2R=8\sqrt3:\frac{\sqrt3}{2}$.',
+  'Dzielenie przez ułamek to mnożenie przez odwrotność: $2R=8\sqrt3\cdot\frac{2}{\sqrt3}$.',
+  '$\sqrt3$ się skraca: $2R=8\cdot2=16$.',
+  'Dzielimy przez $2$: $R=8$.',
+]
+trap = true
+
+[exercises.example]
+task = 'W trójkącie bok długości $6\sqrt3$ leży naprzeciw kąta $60^\circ$. Oblicz promień okręgu opisanego na tym trójkącie.'
+steps = [
+  'Znamy bok i kąt naprzeciw niego, więc używamy twierdzenia sinusów: $2R=\frac{a}{\sin\alpha}$.',
+  'Wstawiamy $a=6\sqrt3$ i $\sin60^\circ=\frac{\sqrt3}{2}$: $2R=6\sqrt3:\frac{\sqrt3}{2}$.',
+  'Dzielenie przez ułamek to mnożenie przez odwrotność: $2R=6\sqrt3\cdot\frac{2}{\sqrt3}$.',
+  '$\sqrt3$ się skraca: $2R=6\cdot2=12$.',
+  'Dzielimy przez $2$: $R=6$.',
+]
+answer = '$6$'
+
+[[exercises]]
+title = 'Kąt z promienia'
+content = 'W okrąg o promieniu $4$ wpisano trójkąt $ABC$. Bok $AB$ ma długość $4\sqrt3$ i nie jest najdłuższym bokiem. Ile stopni ma kąt $ACB$?'
+kind = "liczba"
+answer = '$60^\circ$'
+steps = [
+  'Kąt $ACB$ leży naprzeciw boku $AB$, więc $\frac{|AB|}{\sin\gamma}=2R$.',
+  'Wstawiamy liczby: $\frac{4\sqrt3}{\sin\gamma}=8$.',
+  'Mnożymy obie strony przez $\sin\gamma$ i dzielimy przez $8$: $\sin\gamma=\frac{4\sqrt3}{8}=\frac{\sqrt3}{2}$.',
+  'Taki sinus mają kąty $60^\circ$ i $120^\circ$.',
+  'Bok $AB$ nie jest najdłuższy, więc kąt naprzeciw niego nie jest największy i musi być ostry: $60^\circ$.',
+]
+trap = false
+
+[exercises.example]
+task = 'W okrąg o promieniu $5$ wpisano trójkąt $ABC$. Bok $AB$ ma długość $5$ i nie jest najdłuższym bokiem. Ile stopni ma kąt $ACB$?'
+steps = [
+  'Kąt $ACB$ leży naprzeciw boku $AB$, więc $\frac{|AB|}{\sin\gamma}=2R$.',
+  'Wstawiamy liczby: $\frac{5}{\sin\gamma}=10$.',
+  'Mnożymy obie strony przez $\sin\gamma$ i dzielimy przez $10$: $\sin\gamma=\frac{5}{10}=\frac12$.',
+  'Taki sinus mają kąty $30^\circ$ i $150^\circ$.',
+  'Bok $AB$ nie jest najdłuższy, więc kąt naprzeciw niego nie jest największy i musi być ostry: $30^\circ$.',
+]
+answer = '$30^\circ$'
+
+[[exercises]]
+title = 'Bok z równania kwadratowego'
+content = 'W trójkącie $ABC$ kąt $A$ ma $60^\circ$, $|AB|=7$ i $|BC|=13$. Oblicz $|AC|$.'
+kind = "liczba"
+answer = '$15$'
+steps = [
+  'Kąt $A$ leży między bokami $AB$ i $AC$, a naprzeciw niego jest $BC$. Oznaczamy $|AC|=x$.',
+  'Twierdzenie cosinusów: $13^2=7^2+x^2-2\cdot7\cdot x\cdot\cos60^\circ$.',
+  '$\cos60^\circ=\frac12$, więc $2\cdot7\cdot x\cdot\frac12=7x$. Zostaje $169=49+x^2-7x$.',
+  'Przenosimy wszystko na jedną stronę: $x^2-7x-120=0$.',
+  '$\Delta=(-7)^2-4\cdot1\cdot(-120)=49+480=529$, $\sqrt\Delta=23$.',
+  '$x=\frac{7-23}{2}=-8$ albo $x=\frac{7+23}{2}=15$. Długość jest dodatnia, więc $x=15$.',
+]
+trap = false
+
+[exercises.example]
+task = 'W trójkącie $ABC$ kąt $A$ ma $60^\circ$, $|AB|=3$ i $|BC|=7$. Oblicz $|AC|$.'
+steps = [
+  'Kąt $A$ leży między bokami $AB$ i $AC$, a naprzeciw niego jest $BC$. Oznaczamy $|AC|=x$.',
+  'Twierdzenie cosinusów: $7^2=3^2+x^2-2\cdot3\cdot x\cdot\cos60^\circ$.',
+  '$\cos60^\circ=\frac12$, więc $2\cdot3\cdot x\cdot\frac12=3x$. Zostaje $49=9+x^2-3x$.',
+  'Przenosimy wszystko na jedną stronę: $x^2-3x-40=0$.',
+  '$\Delta=(-3)^2-4\cdot1\cdot(-40)=9+160=169$, $\sqrt\Delta=13$.',
+  '$x=\frac{3-13}{2}=-5$ albo $x=\frac{3+13}{2}=8$. Długość jest dodatnia, więc $x=8$.',
+]
+answer = '$8$'
+
+[[exercises]]
+title = 'Bok czworokąta wpisanego'
+content = 'Czworokąt $ABCD$ jest wpisany w okrąg. Kąt $BAD$ ma $60^\circ$, $|AB|=8$, $|AD|=15$ i $|BC|=7$. Oblicz $|CD|$.'
+kind = "liczba"
+answer = '$8$'
+steps = [
+  'Najpierw przekątna $BD$ z trójkąta $ABD$: $|BD|^2=8^2+15^2-2\cdot8\cdot15\cdot\frac12$.',
+  'Liczymy: $64+225-120=169$, więc $|BD|=13$.',
+  'Kąt $BCD$ leży naprzeciw kąta $BAD$, więc ma $180^\circ-60^\circ=120^\circ$, a $\cos120^\circ=-\frac12$.',
+  'Trójkąt $BCD$, oznaczamy $|CD|=x$: $169=7^2+x^2-2\cdot7\cdot x\cdot\left(-\frac12\right)$.',
+  'Minus razy minus daje plus: $169=49+x^2+7x$, czyli $x^2+7x-120=0$.',
+  '$\Delta=7^2-4\cdot1\cdot(-120)=49+480=529$, $\sqrt\Delta=23$.',
+  '$x=\frac{-7-23}{2}=-15$ albo $x=\frac{-7+23}{2}=8$. Długość jest dodatnia, więc $x=8$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Czworokąt $ABCD$ jest wpisany w okrąg. Kąt $BAD$ ma $60^\circ$, $|AB|=3$, $|AD|=8$ i $|BC|=3$. Oblicz $|CD|$.'
+steps = [
+  'Najpierw przekątna $BD$ z trójkąta $ABD$: $|BD|^2=3^2+8^2-2\cdot3\cdot8\cdot\frac12$.',
+  'Liczymy: $9+64-24=49$, więc $|BD|=7$.',
+  'Kąt $BCD$ leży naprzeciw kąta $BAD$, więc ma $180^\circ-60^\circ=120^\circ$, a $\cos120^\circ=-\frac12$.',
+  'Trójkąt $BCD$, oznaczamy $|CD|=x$: $49=3^2+x^2-2\cdot3\cdot x\cdot\left(-\frac12\right)$.',
+  'Minus razy minus daje plus: $49=9+x^2+3x$, czyli $x^2+3x-40=0$.',
+  '$\Delta=3^2-4\cdot1\cdot(-40)=9+160=169$, $\sqrt\Delta=13$.',
+  '$x=\frac{-3-13}{2}=-8$ albo $x=\frac{-3+13}{2}=5$. Długość jest dodatnia, więc $x=5$.',
+]
+answer = '$5$'
+
+[exercises.example.figure]
+type = 'figura'
+points = { A = [-3.798, -1.382], B = [-1.799, -3.619], C = [1.192, -3.862], D = [4.034, 0.252], O = [0, 0] }
+names = ['A', 'B', 'C', 'D']
+segments = [{ from = 'A', to = 'B', label = '$3$' }, { from = 'B', to = 'C', label = '$3$' }, { from = 'C', to = 'D', label = '$x$' }, { from = 'D', to = 'A', label = '$8$' }, { from = 'B', to = 'D', dashed = true }]
+circles = [{ center = 'O', radius = 4.041 }]
+angles = [{ vertex = 'A', from = 'B', to = 'D', label = '$60^\circ$', fill = true }]
+
+[[exercises]]
+title = 'Cosinus z czterech boków'
+content = 'Czworokąt $ABCD$ o bokach $|AB|=5$, $|BC|=1$, $|CD|=4$ i $|DA|=4$ jest wpisany w okrąg. Oblicz cosinus kąta $BAD$.'
+kind = "liczba"
+answer = '$\frac12$'
+steps = [
+  'Kąt $BAD$ oznaczamy $\alpha$. Kąt $BCD$ leży naprzeciw, więc jego cosinus to $-\cos\alpha$.',
+  'Z trójkąta $ABD$: $|BD|^2=5^2+4^2-2\cdot5\cdot4\cos\alpha=41-40\cos\alpha$.',
+  'Z trójkąta $BCD$: $|BD|^2=1^2+4^2+2\cdot1\cdot4\cos\alpha=17+8\cos\alpha$. Jest plus, bo cosinus jest przeciwny.',
+  'To ta sama przekątna, więc $41-40\cos\alpha=17+8\cos\alpha$.',
+  'Przenosimy: $24=48\cos\alpha$.',
+  '$\cos\alpha=\frac{24}{48}=\frac12$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Czworokąt $ABCD$ o bokach $|AB|=2$, $|BC|=1$, $|CD|=2$ i $|DA|=4$ jest wpisany w okrąg. Oblicz cosinus kąta $BAD$.'
+steps = [
+  'Kąt $BAD$ oznaczamy $\alpha$. Kąt $BCD$ leży naprzeciw, więc jego cosinus to $-\cos\alpha$.',
+  'Z trójkąta $ABD$: $|BD|^2=2^2+4^2-2\cdot2\cdot4\cos\alpha=20-16\cos\alpha$.',
+  'Z trójkąta $BCD$: $|BD|^2=1^2+2^2+2\cdot1\cdot2\cos\alpha=5+4\cos\alpha$. Jest plus, bo cosinus jest przeciwny.',
+  'To ta sama przekątna, więc $20-16\cos\alpha=5+4\cos\alpha$.',
+  'Przenosimy: $15=20\cos\alpha$.',
+  '$\cos\alpha=\frac{15}{20}=\frac34$.',
+]
+answer = '$\frac34$'
+
+[[exercises]]
+title = 'Promienie w trójkątach podobnych'
+content = 'Przekątne trapezu $ABCD$ przecinają się w punkcie $P$. Podstawy mają długości $|AB|=10$ i $|CD|=4$. Promień okręgu opisanego na trójkącie $CPD$ jest równy $6$. Oblicz promień okręgu opisanego na trójkącie $APB$.'
+kind = "liczba"
+answer = '$15$'
+steps = [
+  'Podstawy trapezu są równoległe, więc kąty $PAB$ i $PCD$ są równe (naprzemianległe). Tak samo kąty $PBA$ i $PDC$.',
+  'Trójkąty $APB$ i $CPD$ mają takie same kąty, więc są podobne.',
+  'Skala to stosunek podstaw: $k=\frac{10}{4}=\frac52$.',
+  'W trójkątach podobnych promienie okręgów opisanych też są w tej skali: $R=6\cdot\frac52=15$.',
+]
+trap = false
+
+[exercises.example]
+task = 'Przekątne trapezu $ABCD$ przecinają się w punkcie $P$. Podstawy mają długości $|AB|=9$ i $|CD|=6$. Promień okręgu opisanego na trójkącie $CPD$ jest równy $4$. Oblicz promień okręgu opisanego na trójkącie $APB$.'
+steps = [
+  'Podstawy trapezu są równoległe, więc kąty $PAB$ i $PCD$ są równe (naprzemianległe). Tak samo kąty $PBA$ i $PDC$.',
+  'Trójkąty $APB$ i $CPD$ mają takie same kąty, więc są podobne.',
+  'Skala to stosunek podstaw: $k=\frac96=\frac32$.',
+  'W trójkątach podobnych promienie okręgów opisanych też są w tej skali: $R=4\cdot\frac32=6$.',
+]
+answer = '$6$'
