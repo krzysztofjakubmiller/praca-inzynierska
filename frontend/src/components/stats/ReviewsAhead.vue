@@ -44,8 +44,10 @@ const bars = computed(() =>
 
 const todayText = computed(() => {
   const today = `Dziś ${Math.min(props.reviews[0]!, props.limit)}`
-  if (props.overdue === 0) return today
-  return `${today}, w tym ${props.overdue} ${plural(props.overdue, ['zaległa', 'zaległe', 'zaległych'])}`
+  // Zaległe idą pierwsze, ale też tylko do limitu.
+  const overdue = Math.min(props.overdue, props.limit)
+  if (overdue === 0) return today
+  return `${today}, w tym ${overdue} ${plural(overdue, ['zaległa', 'zaległe', 'zaległych'])}`
 })
 
 const summary = computed(
