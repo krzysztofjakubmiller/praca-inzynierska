@@ -5,10 +5,12 @@ import SolvedTasks from '@/components/panel/SolvedTasks.vue'
 import MathText from '@/components/task/MathText.vue'
 import TutorText from '@/components/task/TutorText.vue'
 import { EXAMS } from '@/config/exams'
+import WeekSummary from '@/components/weekly/WeekSummary.vue'
 import type { AccountDetails, AiRequestRow } from '@/panel/api'
 import { AI_KINDS, dollars, when } from '@/panel/format'
 import type { Feedback } from '@/practice'
 import { sheetTitle, taskNumber } from '@/sheets'
+import { weekName } from '@/weekly'
 
 // Wszystkie zapisane dane jednego konta. Panel i strona ucznia u korepetytora pobierają je spod
 // różnych adresów.
@@ -115,6 +117,14 @@ const groups = computed<{ title: string; rows: [string, string | number][] }[]>(
     </div>
 
     <AiUsage :usage="data" />
+
+    <details v-if="data.weeks.length">
+      <summary class="data__more">Podsumowania tygodni ({{ data.weeks.length }})</summary>
+      <details v-for="week in data.weeks" :key="week.last_day">
+        <summary class="data__more">{{ weekName(week) }}</summary>
+        <WeekSummary :report="week" />
+      </details>
+    </details>
 
     <details v-if="data.requests.length">
       <summary class="data__more">Zapytania do AI z treścią ({{ data.requests.length }})</summary>

@@ -97,6 +97,7 @@ const DETAILS: AccountDetails = {
     },
   ],
   solutions: [],
+  weeks: [],
 }
 
 afterEach(() => {

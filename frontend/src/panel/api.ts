@@ -2,6 +2,7 @@ import { API_URL, authorization, forgetPassword } from '@/access'
 import type { Figures } from '@/figures'
 import type { Feedback, Rating, ResultKind } from '@/practice'
 import type { Sheet, SheetResult } from '@/sheets'
+import type { WeekReport } from '@/weekly'
 import router from '@/router'
 
 export type ReviewStatus = 'do-sprawdzenia' | 'sprawdzone'
@@ -417,6 +418,7 @@ export interface AccountDetails extends AiUsage {
   summary: AccountSummary
   requests: AiRequestRow[]
   solutions: SolvedTask[]
+  weeks: WeekReport[]
 }
 
 export interface AccountRoles {
