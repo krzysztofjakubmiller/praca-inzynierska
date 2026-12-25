@@ -56,7 +56,7 @@ onMounted(load)
       </p>
       <template v-else-if="scores">
         <p v-if="scores.length > 1" class="sheet-stats__change">{{ changeSentence(scores) }}</p>
-        <SheetNumbers :scores="scores" :target="target" :eighth-grade="exam === 'e8'" />
+        <SheetNumbers :scores="scores" />
         <StatCard
           v-if="profile"
           v-slot="{ width }"

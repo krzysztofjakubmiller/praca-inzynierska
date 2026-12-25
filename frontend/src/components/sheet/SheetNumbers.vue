@@ -1,16 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import SheetResults from '@/components/stats/SheetResults.vue'
-import StatCard from '@/components/stats/StatCard.vue'
 import { formatTime } from '@/sheets'
 import { average } from '@/stats/sheetStats'
 import type { SheetScore } from '@/stats/stats'
 
-const props = defineProps<{
-  scores: readonly SheetScore[]
-  target: number | null
-  eighthGrade: boolean
-}>()
+const props = defineProps<{ scores: readonly SheetScore[] }>()
 
 const numbers = computed(() => {
   const percents = props.scores.map((score) => score.percent)
@@ -27,27 +21,18 @@ const numbers = computed(() => {
 </script>
 
 <template>
-  <div class="numbers">
-    <dl class="numbers__list">
-      <div v-for="item in numbers" :key="item.label" class="numbers__item">
-        <dt>{{ item.label }}</dt>
-        <dd>{{ item.value }}</dd>
-      </div>
-    </dl>
-    <StatCard v-slot="{ width }" title="Wyniki po kolei">
-      <SheetResults :sheets="scores" :target="target" :hide-pass="eighthGrade" :width="width" />
-    </StatCard>
-  </div>
+  <dl class="numbers">
+    <div v-for="item in numbers" :key="item.label" class="numbers__item">
+      <dt>{{ item.label }}</dt>
+      <dd>{{ item.value }}</dd>
+    </div>
+  </dl>
 </template>
 
 <style scoped>
-.numbers,
-.numbers__list {
+.numbers {
   display: grid;
   gap: 0.75rem;
-}
-
-.numbers__list {
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   margin: 0;
 }
