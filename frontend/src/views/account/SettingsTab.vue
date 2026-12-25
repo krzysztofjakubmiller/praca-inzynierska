@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import WeeklyMailSettings from '@/components/account/WeeklyMailSettings.vue'
 import TutorLink from '@/components/account/TutorLink.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
 import {
@@ -303,6 +304,11 @@ function saveTarget() {
     <section class="settings__group" aria-labelledby="settings-tutor">
       <h2 id="settings-tutor" class="settings__heading">Korepetytor</h2>
       <TutorLink />
+    </section>
+
+    <section class="settings__group" aria-labelledby="settings-weekly">
+      <h2 id="settings-weekly" class="settings__heading">Mail co tydzień</h2>
+      <WeeklyMailSettings />
     </section>
   </div>
 </template>

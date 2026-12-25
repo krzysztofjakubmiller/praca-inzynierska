@@ -130,7 +130,7 @@ export function deadlineText(work: Homework, now: Date): string {
   return days > 0 ? `Zostało: ${count}` : `Po terminie: ${count}`
 }
 
-export function homeworkTitle(work: Homework): string {
+export function homeworkTitle(work: Pick<Homework, 'sheet' | 'title'>): string {
   if (work.sheet) return sheetTitle(work.sheet)
   return work.title ?? 'Tego nie ma już w aplikacji'
 }

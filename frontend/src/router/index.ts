@@ -148,6 +148,20 @@ const router = createRouter({
       meta: { title: 'Potwierdzenie adresu', public: true },
     },
     {
+      path: '/tydzien/potwierdz',
+      name: 'weekly-confirm',
+      component: () => import('@/views/WeeklyConfirmView.vue'),
+      meta: { title: 'Potwierdzenie adresu', public: true },
+    },
+    {
+      // Podsumowanie tygodnia z maila; otwiera je klucz z linku, bez logowania.
+      path: '/tydzien/:reportKey',
+      name: 'weekly-report',
+      component: () => import('@/views/WeeklyReportView.vue'),
+      props: true,
+      meta: { title: 'Tydzień z matematyką', public: true },
+    },
+    {
       path: '/nie-pamietam-hasla',
       name: 'password-link',
       component: () => import('@/views/PasswordLinkView.vue'),
