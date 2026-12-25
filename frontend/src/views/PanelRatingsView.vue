@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import { panelApi, type DifficultyRating } from '@/panel/api'
-import { useProblems } from '@/panel/format'
+import { useProblems, when } from '@/panel/format'
 import type { Rating } from '@/practice'
 import '@/assets/panel.css'
 
@@ -26,10 +26,6 @@ watch(
     }),
   { immediate: true },
 )
-
-function when(moment: string) {
-  return new Date(moment).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
-}
 </script>
 
 <template>

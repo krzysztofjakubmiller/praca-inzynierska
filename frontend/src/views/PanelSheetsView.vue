@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import { panelApi, type SheetAttempt } from '@/panel/api'
-import { useProblems } from '@/panel/format'
+import { useProblems, when } from '@/panel/format'
 import { formatTime, sheetTitle } from '@/sheets'
 import '@/assets/panel.css'
 
@@ -20,10 +20,6 @@ onMounted(() =>
     attempts.value = await panelApi.sheetAttempts()
   }),
 )
-
-function when(moment: string) {
-  return new Date(moment).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
-}
 </script>
 
 <template>

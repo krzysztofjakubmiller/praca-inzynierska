@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import PanelTabs from '@/components/panel/PanelTabs.vue'
 import { LIKERT, PAGES, ROLES } from '@/landing2/survey'
 import { panelApi, type SurveyResults } from '@/panel/api'
-import { useProblems } from '@/panel/format'
+import { useProblems, when } from '@/panel/format'
 import '@/assets/panel.css'
 
 // Punkty za miejsca na podium: pierwsze, drugie, trzecie.
@@ -108,10 +108,6 @@ function download() {
   link.download = 'ankieta-wizytowek.json'
   link.click()
   URL.revokeObjectURL(link.href)
-}
-
-function when(moment: string) {
-  return new Date(moment).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
 }
 </script>
 

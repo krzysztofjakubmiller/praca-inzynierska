@@ -4,7 +4,7 @@ import MathText from '@/components/task/MathText.vue'
 import TaskFigure from '@/components/figures/TaskFigure.vue'
 import { coordinatePlaneSpan, numberLineRange } from '@/figures'
 import { panelApi, type TemplateComment, type TemplatePreview } from '@/panel/api'
-import { useProblems } from '@/panel/format'
+import { useProblems, when } from '@/panel/format'
 
 // Oryginał i warianty obok siebie, tak jak zobaczy je uczeń, z uwagami właściciela pod spodem.
 const props = defineProps<{
@@ -53,10 +53,6 @@ function markDone(comment: TemplateComment, done: boolean) {
   return run(async () => {
     emit('comments', await panelApi.markTemplateComment(comment.id, done))
   })
-}
-
-function when(date: string): string {
-  return new Date(date).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
 }
 
 function figuresOf(item: TemplatePreview) {
