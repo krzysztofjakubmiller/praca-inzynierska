@@ -12,8 +12,7 @@ export interface TutorStudent {
 
 export interface TutorStudentDetails extends TutorStudent {
   exams: string[]
-  /** Stały termin zajęć; null, dopóki korepetytor go nie wpisze. */
-  /** Stały dzień zajęć; 0 to poniedziałek. */
+  /** Stały dzień zajęć, 0 to poniedziałek; null, dopóki korepetytor go nie wpisze. */
   lesson_weekday: number | null
   studied_topics: Record<string, string[]>
   // Tematy do zaznaczenia według egzaminu, tylko matury ucznia.

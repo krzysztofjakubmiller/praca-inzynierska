@@ -376,8 +376,8 @@ class Profile(Base):
     # obejmuje też zasady dla specyficznych trudności.
     learning_difficulties: Mapped[str] = mapped_column(default="brak", server_default="brak")
     # Tematy, które uczeń już przerabiał, według egzaminu, np. {"matura-podstawowa": ["ciagi"]}.
-    # Zaznacza je właściciel w panelu. Dla ucznia są zrobione, a ich zadania wchodzą do powtórek
-    # po jednym dziennie z tematu.
+    # Zaznacza je korepetytor albo administrator. Dla ucznia są zrobione, a ich zadania wchodzą
+    # do powtórek po jednym dziennie z tematu.
     studied_topics: Mapped[dict[str, list[str]]] = mapped_column(JSONB, server_default="{}")
 
 
@@ -431,8 +431,7 @@ class Solution(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
-# Jedno rozwiązanie całego arkusza z zegarem. Arkusz to zadania z jednego źródła, więc
-# podejście zapisuje źródło, a zadania i punkty są w rozwiązaniach z sheet_attempt_id.
+# Arkusz sprawdzający ułożony w panelu z zadań z kilku arkuszy.
 class SheetComposition(Base):
     __tablename__ = "sheet_composition"
 
@@ -468,6 +467,8 @@ class SheetVariant(Base):
     deleted_at: Mapped[datetime | None]
 
 
+# Jedno rozwiązanie całego arkusza z zegarem. Arkusz to zadania z jednego źródła, więc
+# podejście zapisuje źródło, a zadania i punkty są w rozwiązaniach z sheet_attempt_id.
 class SheetAttempt(Base):
     __tablename__ = "sheet_attempt"
     __table_args__ = (

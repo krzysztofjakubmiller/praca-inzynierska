@@ -375,7 +375,7 @@ def read_stats(
 
 
 # Tematy uczone tylko na maturach: uczeń mógł je przerobić wcześniej z innej książki, więc
-# zaznacza je właściciel, a nie program na podstawie rozwiązań.
+# zaznacza je korepetytor, a nie program na podstawie rozwiązań.
 STUDIED_EXAMS = ("matura-podstawowa", "matura-rozszerzona")
 
 
