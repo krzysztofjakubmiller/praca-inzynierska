@@ -92,7 +92,7 @@ async function logOutAndGoToLogin() {
         v-if="stats.forecast"
         v-slot="{ width }"
         title="Prognoza wyniku"
-        :note="`Szacunek na dzień ${eighthGrade ? 'egzaminu' : 'matury'}, liczony z powtórek i wag działów.`"
+        :note="`Szacunek na dzień ${eighthGrade ? 'egzaminu' : 'matury'}, liczony z twoich zadań i wag tematów.`"
       >
         <ForecastRange
           :forecast="stats.forecast"
@@ -101,6 +101,9 @@ async function logOutAndGoToLogin() {
           :hide-pass="eighthGrade"
           :width="width"
         />
+      </StatCard>
+      <StatCard v-else-if="stats.forecastMissing" title="Prognoza wyniku">
+        <p>{{ stats.forecastMissing }}</p>
       </StatCard>
       <StatCard title="Linie mapy">
         <LineProgress :lines="stats.lines" />

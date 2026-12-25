@@ -9,6 +9,7 @@ import { demoProgressStats } from '@/stats/demoStats'
 import {
   currentStreak,
   daysBetween,
+  examForecast,
   lineStats,
   longestStreak,
   shiftDay,
@@ -111,6 +112,45 @@ describe('demo statistics', () => {
   })
 })
 
+describe('prognoza wyniku', () => {
+  const topic = (points: number, attempts: number, correct: number) => ({
+    total: 10,
+    points,
+    done: attempts,
+    due: 0,
+    recent: { attempts, correct },
+  })
+
+  it('liczy przedział z wag, skuteczności i marginesu', () => {
+    // 30·0,8 + 20·0,5 + 10·0,9 + 20·0,6 = 55 punktów; ruszone tematy ważą 80; margines 50/√36.
+    const topics = {
+      funkcje: topic(30, 10, 8),
+      planimetria: topic(20, 6, 3),
+      ciągi: topic(10, 10, 9),
+      równania: topic(20, 10, 6),
+      stereometria: topic(20, 0, 0),
+    }
+    expect(examForecast({ topics })).toEqual({ forecast: { low: 47, high: 77 } })
+  })
+
+  it('nie wychodzi poza 0 i 100%', () => {
+    expect(examForecast({ topics: { a: topic(10, 25, 25) } }).forecast).toEqual({
+      low: 90,
+      high: 100,
+    })
+    expect(examForecast({ topics: { a: topic(10, 25, 0) } }).forecast).toEqual({ low: 0, high: 10 })
+  })
+
+  it('przy małej liczbie zadań albo tematów mówi, czego brakuje', () => {
+    expect(examForecast({ topics: { a: topic(10, 13, 9) } })).toEqual({
+      forecastMissing: 'Zrób jeszcze 12 zadań, żeby zobaczyć prognozę.',
+    })
+    const narrow = examForecast({ topics: { a: topic(20, 30, 20), b: topic(80, 0, 0) } })
+    expect(narrow.forecast).toBeUndefined()
+    expect(narrow.forecastMissing).toContain('dają 20% punktów')
+  })
+})
+
 describe('student statistics', () => {
   const topic = { total: 10, done: 4, due: 2, recent: { attempts: 6, correct: 3 } }
 
@@ -174,6 +214,7 @@ describe('student statistics', () => {
       sheets: [{ name: 'Maj 2026', date: '2026-11-08', percent: 64 }],
     })
     expect(stats.value!.forecast).toBeUndefined()
+    expect(stats.value!.forecastMissing).toBe('Zrób jeszcze 19 zadań, żeby zobaczyć prognozę.')
     expect(stats.value!.states.learning).toBe(1)
   })
 

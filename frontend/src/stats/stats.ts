@@ -8,6 +8,7 @@ import { loadProgress } from '@/practice'
 import { loadStats, profile } from '@/profile'
 import { listSolvedSheets, sheetTitle, type SolvedSheet } from '@/sheets'
 import { earnedBadges, type BadgeId } from '@/stats/badges'
+import { TASK_FORMS, plural } from '@/utils/plural'
 
 export interface LineStats {
   name: string
@@ -53,8 +54,10 @@ export interface ProgressStats {
   overdue: number
   /** Arkusze po kolei, zrobione i zaplanowane, razem z próbną maturą. */
   sheets: Sheet[]
-  /** Prognoza wyniku matury jako przedział w procentach; bez arkuszy nie ma z czego jej liczyć. */
+  /** Prognoza wyniku egzaminu jako przedział w procentach. */
   forecast?: { low: number; high: number }
+  /** Czego brakuje do prognozy, gdy zadań jest za mało. */
+  forecastMissing?: string
   /** Zdobyte odznaki. */
   badges: BadgeId[]
 }
@@ -199,8 +202,52 @@ export function sheetScores(solved: readonly SolvedSheet[]): SheetScore[] {
     .reverse()
 }
 
-// Prognozy jeszcze nie ma na wykresach ucznia. Reszta liczy się z jego rozwiązań: dni nauki,
-// powtórki i arkusze z backendu, linie i tematy z postępu na mapie.
+const FORECAST_TASKS = 25
+const FORECAST_SHARE = 0.5
+
+/**
+ * Prognoza: waga tematu na egzaminie razy skuteczność ucznia w tym temacie, zsumowane po tematach.
+ * Dół zakłada, że tematy nieruszone dadzą 0 punktów, a góra, że pójdą tak jak średnio te już
+ * robione. Margines 0,5/√n to największy błąd standardowy odsetka dobrych odpowiedzi z n zadań.
+ */
+export function examForecast(
+  progress: MapProgress<string>,
+): Pick<ProgressStats, 'forecast' | 'forecastMissing'> {
+  let all = 0
+  let tried = 0
+  let earned = 0
+  let tasks = 0
+  for (const topic of Object.values(progress.topics)) {
+    const points = topic?.points ?? 0
+    const score = effectiveness(topic)
+    all += points
+    if (!topic || score === undefined) continue
+    tried += points
+    earned += points * score
+    tasks += topic.recent.attempts
+  }
+  if (tasks < FORECAST_TASKS) {
+    const left = FORECAST_TASKS - tasks
+    const word = plural(left, TASK_FORMS)
+    return { forecastMissing: `Zrób jeszcze ${left} ${word}, żeby zobaczyć prognozę.` }
+  }
+  if (tried < all * FORECAST_SHARE) {
+    const share = Math.round((100 * tried) / all)
+    return {
+      forecastMissing: `Zrób zadania z nowych tematów, żeby zobaczyć prognozę. Te, które już ćwiczysz, dają ${share}% punktów, a potrzeba co najmniej połowy.`,
+    }
+  }
+  const margin = 0.5 / Math.sqrt(tasks)
+  return {
+    forecast: {
+      low: Math.round(100 * Math.max(0, earned / all - margin)),
+      high: Math.round(100 * Math.min(1, earned / tried + margin)),
+    },
+  }
+}
+
+// Wykresy liczą się z rozwiązań ucznia: dni nauki, powtórki i arkusze z backendu, a linie, tematy
+// i prognoza z postępu na mapie.
 async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | null> {
   const [loaded, progress, solved] = await Promise.all([
     loadStats(examId),
@@ -224,6 +271,7 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
     reviewsAhead: loaded.reviews_ahead,
     overdue: loaded.overdue,
     sheets: sheetScores(solved),
+    ...examForecast(progress),
     badges: earnedBadges(map, progress, loaded.overdue, loaded.badges),
   }
 }

@@ -156,7 +156,7 @@ const examOf = computed(() => (eighthGrade.value ? 'egzaminu' : 'matury'))
           v-if="stats.forecast"
           v-slot="{ width }"
           title="Prognoza wyniku"
-          :note="`Szacunek na dzień ${examOf}, liczony z powtórek i wag działów.`"
+          :note="`Szacunek na dzień ${examOf}, liczony z twoich zadań i wag tematów.`"
           :level="3"
         >
           <ForecastRange
@@ -166,6 +166,9 @@ const examOf = computed(() => (eighthGrade.value ? 'egzaminu' : 'matury'))
             :hide-pass="eighthGrade"
             :width="width"
           />
+        </StatCard>
+        <StatCard v-else-if="stats.forecastMissing" title="Prognoza wyniku" :level="3">
+          <p>{{ stats.forecastMissing }}</p>
         </StatCard>
         <StatCard
           v-slot="{ width }"
