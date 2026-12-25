@@ -204,6 +204,8 @@ export function sheetScores(solved: readonly SolvedSheet[]): SheetScore[] {
 
 const FORECAST_TASKS = 25
 const FORECAST_SHARE = 0.5
+// Tyle ostatnich zadań z tematu liczy backend, więc kolejne z niego nie przybliżają do prognozy.
+const RECENT_TASKS = 20
 
 /**
  * Prognoza: waga tematu na egzaminie razy skuteczność ucznia w tym temacie, zsumowane po tematach.
@@ -217,6 +219,7 @@ export function examForecast(
   let tried = 0
   let earned = 0
   let tasks = 0
+  let full = false
   for (const topic of Object.values(progress.topics)) {
     const points = topic?.points ?? 0
     const score = effectiveness(topic)
@@ -225,14 +228,17 @@ export function examForecast(
     tried += points
     earned += points * score
     tasks += topic.recent.attempts
+    if (topic.recent.attempts >= RECENT_TASKS) full = true
   }
   if (tasks < FORECAST_TASKS) {
     const left = FORECAST_TASKS - tasks
     const word = plural(left, TASK_FORMS)
-    return { forecastMissing: `Zrób jeszcze ${left} ${word}, żeby zobaczyć prognozę.` }
+    const where = full ? ' z innych tematów' : ''
+    return { forecastMissing: `Zrób jeszcze ${left} ${word}${where}, żeby zobaczyć prognozę.` }
   }
   if (tried < all * FORECAST_SHARE) {
-    const share = Math.round((100 * tried) / all)
+    // W dół, żeby 49,8% nie wyszło jako połowa, której według tego zdania brakuje.
+    const share = Math.floor((100 * tried) / all)
     return {
       forecastMissing: `Zrób zadania z nowych tematów, żeby zobaczyć prognozę. Te, które już ćwiczysz, dają ${share}% punktów, a potrzeba co najmniej połowy.`,
     }
@@ -254,7 +260,8 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
     loadProgress(examId),
     listSolvedSheets(examId),
   ])
-  if (!progress || loaded.recent_score === null) return null
+  if (!progress) throw new Error('nie udało się wczytać postępu')
+  if (loaded.recent_score === null) return null
   const map = TOPIC_MAPS.find((item) => item.examId === examId)!
   const taskCounts = Object.fromEntries(
     Object.entries(progress.topics).map(([id, topic]) => [id, topic?.total ?? 0]),
@@ -278,21 +285,30 @@ async function loadStudentStats(examId: Exam['id']): Promise<ProgressStats | nul
 
 /**
  * Statystyki zalogowanego ucznia dla wybranego egzaminu. stats zostaje null, gdy uczeń nie zrobił
- * jeszcze żadnego zadania; loaded mówi, czy odpowiedź już przyszła.
+ * jeszcze żadnego zadania; loaded mówi, czy odpowiedź już przyszła, a offline, że serwer jej nie dał.
  */
 export function useStudentStats(examId: () => Exam['id']) {
   const stats: Ref<ProgressStats | null> = ref(null)
   const loaded = ref(false)
-  watch(
-    [examId, () => profile.value?.exam_year],
-    async ([exam, year]) => {
-      if (year === undefined) return
-      stats.value = await loadStudentStats(exam).catch(() => null)
+  const offline = ref(false)
+  async function load() {
+    if (!profile.value) return
+    const exam = examId()
+    offline.value = false
+    try {
+      const found = await loadStudentStats(exam)
+      if (exam !== examId()) return
+      stats.value = found
       loaded.value = true
-    },
-    { immediate: true },
-  )
-  return { stats, loaded }
+    } catch {
+      if (exam !== examId()) return
+      stats.value = null
+      loaded.value = false
+      offline.value = true
+    }
+  }
+  watch([examId, () => profile.value?.exam_year], load, { immediate: true })
+  return { stats, loaded, offline, load }
 }
 
 /**

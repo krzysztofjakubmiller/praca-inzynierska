@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import NoDataYet from '@/components/profile/NoDataYet.vue'
+import ServerProblem from '@/components/ServerProblem.vue'
 import ExamHeading from '@/components/stats/ExamHeading.vue'
 import ProgressCharts from '@/components/stats/ProgressCharts.vue'
 import type { Exam } from '@/config/exams'
@@ -11,7 +12,7 @@ const props = defineProps<{ exam: Exam['id'] }>()
 
 // Link do postępu drugiej matury widzi tylko uczeń, który ma bilety na obie.
 const both = computed(() => myExams.value.length > 1)
-const { stats, loaded } = useStudentStats(() => props.exam)
+const { stats, loaded, offline, load } = useStudentStats(() => props.exam)
 </script>
 
 <template>
@@ -29,6 +30,7 @@ const { stats, loaded } = useStudentStats(() => props.exam)
       :target="profile?.target_percent ?? null"
       :limit="profile?.daily_review_limit ?? 20"
     />
+    <ServerProblem v-else-if="offline" @retry="load" />
     <NoDataYet v-else-if="loaded" :exam-id="exam" />
   </div>
 </template>

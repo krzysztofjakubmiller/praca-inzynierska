@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { accountLabel, changeName, logOut, type Account } from '@/account'
 import AccountSecurity from '@/components/account/AccountSecurity.vue'
 import NoDataYet from '@/components/profile/NoDataYet.vue'
+import ServerProblem from '@/components/ServerProblem.vue'
 import ForecastRange from '@/components/stats/ForecastRange.vue'
 import LineProgress from '@/components/stats/LineProgress.vue'
 import StatCard from '@/components/stats/StatCard.vue'
@@ -31,7 +32,7 @@ async function saveName() {
 }
 
 // Dni do egzaminu są w polu na górze konta, które pobiera też statystyki dla tej zakładki.
-const { stats, loaded } = inject(ACCOUNT_STATS)!
+const { stats, loaded, offline, load } = inject(ACCOUNT_STATS)!
 const lastSheet = computed(() => {
   const done = stats.value?.sheets.filter((sheet) => sheet.percent !== undefined) ?? []
   return done[done.length - 1]?.percent
@@ -115,6 +116,7 @@ async function logOutAndGoToLogin() {
         Cały postęp
       </RouterLink>
     </div>
+    <ServerProblem v-else-if="offline" @retry="load" />
     <NoDataYet v-else-if="loaded" :exam-id="accountExamId" />
   </div>
 </template>

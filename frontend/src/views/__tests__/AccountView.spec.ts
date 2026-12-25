@@ -23,6 +23,13 @@ const PROFILE = {
   daily_review_limit: 20,
 }
 
+// Konto, na którym nie ma jeszcze żadnego rozwiązania.
+const NO_TASKS: Answers = {
+  '/api/profile/stats/matura-podstawowa': [200, { recent_score: null }],
+  '/api/practice/progress/matura-podstawowa': [200, { topics: {}, last_station: null }],
+  '/api/sheets/matura-podstawowa/rozwiazane': [200, []],
+}
+
 let wrapper: VueWrapper | undefined
 
 // Odpowiedzi backendu według adresu; zapisany profil wraca z tym, co przyszło w zapytaniu.
@@ -97,7 +104,7 @@ describe('account page', () => {
     const page = await renderAt('/konto')
     expect(page.text()).toContain('Serwer nie odpowiada')
 
-    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE], ...NO_TASKS })
     await button(page, 'Spróbuj ponownie').trigger('click')
     await flushPromises()
 
@@ -125,7 +132,7 @@ describe('account page', () => {
   })
 
   it('offers the example progress before the first tasks', async () => {
-    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE], ...NO_TASKS })
 
     const page = await renderAt('/konto')
 
