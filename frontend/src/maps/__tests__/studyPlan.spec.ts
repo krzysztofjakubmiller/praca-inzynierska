@@ -146,3 +146,43 @@ describe('studyPlan', () => {
     expect(studyPlan(E8_MAP, { topics: {} }, new Date(2027, 0, 1), '2027-05-11')).toBeUndefined()
   })
 })
+
+describe('studyPlan with only the easiest stations', () => {
+  const easyOrder = BASIC_MAP.graph.easyOrder!
+  const today = new Date(2027, 0, 1)
+  const planOf = (done: Record<string, number>, day = today, map: TopicMap = BASIC_MAP) => {
+    const topics = Object.fromEntries(
+      map.graph.studyOrder.map((id) => [
+        id,
+        { total: 40, points: 10, done: done[id] ?? 0, due: 0, recent },
+      ]),
+    )
+    return studyPlan(map, { topics }, day, '2027-05-05', true)!
+  }
+  const stations = (plan: ReturnType<typeof planOf>) => plan.months.flatMap((m) => m.stations)
+
+  it('keeps their order, also when there is little time', () => {
+    expect(planOf({}).easy).toBe(true)
+    expect(stations(planOf({}))).toEqual(easyOrder)
+    const april = planOf({}, new Date(2027, 3, 1))
+    expect(stations(april)).toEqual(easyOrder)
+    expect(april.hurry).toBe(false)
+  })
+
+  it('goes to the next station after 15 tasks', () => {
+    expect(stations(planOf({ wykresy: 14 }))[0]).toBe('wykresy')
+    expect(stations(planOf({ wykresy: 15 }))).toEqual(easyOrder.slice(1))
+  })
+
+  it('goes back to the whole plan when they are finished', () => {
+    const plan = planOf(Object.fromEntries(easyOrder.map((id) => [id, 15])))
+    expect(plan.easy).toBe(false)
+    expect(stations(plan)).toEqual(BASIC_MAP.graph.studyOrder)
+  })
+
+  it('changes nothing on a map without such a list', () => {
+    const plan = planOf({}, today, EXTENDED_MAP)
+    expect(plan.easy).toBe(false)
+    expect(stations(plan)).toEqual(EXTENDED_MAP.graph.studyOrder)
+  })
+})

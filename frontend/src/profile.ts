@@ -14,6 +14,8 @@ export interface ProfileSettings {
   dark_shade: 'grey' | 'black' | 'navy'
   daily_reviews: DailyReviews
   learning_difficulties: LearningDifficulties
+  /** „Byle zdać”: mapa matury podstawowej prowadzi najpierw przez najłatwiejsze tematy. */
+  just_pass: boolean
 }
 
 export interface Profile extends ProfileSettings {
@@ -116,6 +118,7 @@ function settingsOf(current: Profile): ProfileSettings {
     dark_shade: current.dark_shade,
     daily_reviews: current.daily_reviews,
     learning_difficulties: current.learning_difficulties,
+    just_pass: current.just_pass,
   }
 }
 

@@ -52,6 +52,7 @@ afterEach(() => {
   localStorage.clear()
   progressReply = NOT_LOGGED_IN
   examDates = {} as Profile['exam_dates']
+  justPass = false
   vi.useRealTimers()
 })
 
@@ -73,6 +74,7 @@ const EXTENDED: ExamProps = {
 const NOT_LOGGED_IN = { status: 401, body: { detail: ['Nie zalogowano.'] } as object }
 let progressReply = NOT_LOGGED_IN
 let examDates = {} as Profile['exam_dates']
+let justPass = false
 
 async function render(desktop: boolean, props = BASIC) {
   const { status, body } = progressReply
@@ -86,7 +88,11 @@ async function render(desktop: boolean, props = BASIC) {
     removeEventListener() {},
   }))
   // Router wpuszcza na strony egzaminu tylko zalogowanego ucznia z biletem.
-  profile.value = { exams: ['matura-podstawowa'], exam_dates: examDates } as Profile
+  profile.value = {
+    exams: ['matura-podstawowa'],
+    exam_dates: examDates,
+    just_pass: justPass,
+  } as Profile
   await router.push('/matura-podstawowa')
   wrapper = mount(ExamView, {
     props,
@@ -300,6 +306,19 @@ describe('ExamView study plan', () => {
     await months(page)[0]!.trigger('click')
     expect(planned(page)).toEqual([])
     expect(page.find('.topic-list__stop--faded').exists()).toBe(false)
+  })
+
+  it('marks all the easiest stations at once with „Byle zdać”', async () => {
+    justPass = true
+    const page = await renderPlan()
+    expect(planned(page)).toEqual(BASIC_MAP.graph.easyOrder)
+    expect(page.find('.month-bar').text()).toContain('Byle zdać: najpierw najłatwiejsze tematy')
+    expect(page.find('.next-step').text()).toBe('Zacznij · Wykresy')
+
+    await months(page)[0]!.trigger('click')
+    expect(planned(page).length).toBeLessThan(BASIC_MAP.graph.easyOrder!.length)
+    await months(page)[0]!.trigger('click')
+    expect(planned(page)).toEqual(BASIC_MAP.graph.easyOrder)
   })
 })
 

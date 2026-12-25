@@ -33,6 +33,8 @@ export interface MapGraph<Id extends string> {
   start: Id
   /** Stacje w kolejności nauki: najpierw to, czego potrzebują następne. */
   studyOrder: readonly Id[]
+  /** Najłatwiejsze stacje na „Byle zdać”, od tych, które dają najwięcej punktów za mało nauki. */
+  easyOrder?: readonly Id[]
 }
 
 /**

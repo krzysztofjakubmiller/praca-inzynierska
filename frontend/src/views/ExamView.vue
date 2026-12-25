@@ -38,16 +38,25 @@ const percent = computed(() => examPercent(shownProgress.value))
 const plan = computed(() => {
   const examDate = profile.value?.exam_dates[props.map.examId]
   return examDate && ownProgress.value
-    ? studyPlan(props.map, ownProgress.value, new Date(), examDate)
+    ? studyPlan(props.map, ownProgress.value, new Date(), examDate, profile.value?.just_pass)
     : undefined
 })
+// Przy „Byle zdać” bez wybranego miesiąca wyróżnione są od razu wszystkie stacje planu.
+const easyStations = computed(() =>
+  plan.value?.easy ? plan.value.months.flatMap((item) => item.stations) : undefined,
+)
 // Na początku wybrany jest pierwszy miesiąc planu; null, gdy uczeń go odznaczył.
 const pickedMonth = ref<string | null>()
 const month = computed(() =>
-  pickedMonth.value === undefined ? plan.value?.months[0]?.key : (pickedMonth.value ?? undefined),
+  pickedMonth.value === undefined && !easyStations.value
+    ? plan.value?.months[0]?.key
+    : (pickedMonth.value ?? undefined),
 )
 const planned = computed(
-  () => plan.value?.months.find((item) => item.key === month.value)?.stations ?? [],
+  () =>
+    plan.value?.months.find((item) => item.key === month.value)?.stations ??
+    easyStations.value ??
+    [],
 )
 const nextPlanned = computed(() => plan.value?.months[0]?.stations[0])
 
@@ -187,7 +196,7 @@ function closeOutside(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="exam-page" :class="{ 'exam-page--plan': plan, 'exam-page--hurry': plan?.hurry }">
+  <div class="exam-page" :class="{ 'exam-page--plan': plan, 'exam-page--hurry': plan?.hurry || plan?.easy }">
     <svg class="exam-page__sprite" aria-hidden="true">
       <defs>
         <PassengerSymbol />
@@ -235,6 +244,7 @@ function closeOutside(event: MouseEvent) {
           :map="map"
           :progress="shownProgress"
           :planned="nextPlanned"
+          :only="easyStations"
         />
         <button
           type="button"
@@ -314,6 +324,7 @@ function closeOutside(event: MouseEvent) {
             :map="map"
             :progress="shownProgress"
             :planned="nextPlanned"
+            :only="easyStations"
           />
           <ExamMenu :last-station="shownProgress.lastStation" />
         </div>
@@ -373,6 +384,7 @@ function closeOutside(event: MouseEvent) {
       :map="map"
       :progress="shownProgress"
       :planned="nextPlanned"
+      :only="easyStations"
     />
 
     <dialog

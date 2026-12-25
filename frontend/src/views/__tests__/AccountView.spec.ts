@@ -112,6 +112,20 @@ describe('account page', () => {
     expect(page.text()).toContain('Zalogowano jako ola@example.com')
   })
 
+  it('saves „Byle zdać” and shows it only with the basic matura', async () => {
+    backend({ '/api/account': [200, ACCOUNT], '/api/profile': [200, PROFILE] })
+    const page = await renderAt('/konto/ustawienia')
+    const row = () => page.findAll('label').find((item) => item.text() === 'Byle zdać')
+
+    await row()!.find('input').trigger('change')
+    await flushPromises()
+    expect(profile.value?.just_pass).toBe(true)
+
+    profile.value = { ...profile.value!, exams: ['matura-rozszerzona'] }
+    await flushPromises()
+    expect(row()).toBeUndefined()
+  })
+
   it('shows the account even when the profile does not load', async () => {
     backend({ '/api/account': [200, ACCOUNT] })
 

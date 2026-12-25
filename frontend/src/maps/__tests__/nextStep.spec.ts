@@ -65,4 +65,11 @@ describe('nextStep', () => {
     last.topics['topic-0']!.done = 20
     expect(next(last)).toEqual(planned)
   })
+
+  it('leaves a started topic only when it is outside the easy ones', () => {
+    const next = (only: string[]) =>
+      nextStep(BASIC_MAP, progress([0], 'topic-0'), false, 'wykresy', only)
+    expect(next(['wykresy', 'ciagi'])).toEqual({ kind: 'continue', stationId: 'wykresy' })
+    expect(next(['wykresy', 'topic-0'])).toEqual({ kind: 'continue', stationId: 'topic-0' })
+  })
 })

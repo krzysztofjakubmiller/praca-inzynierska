@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import WeeklyMailSettings from '@/components/account/WeeklyMailSettings.vue'
 import TutorLink from '@/components/account/TutorLink.vue'
 import StationMarker from '@/components/landing/StationMarker.vue'
+import { BASIC_MAP } from '@/maps'
+import { EASY_TASKS } from '@/maps/studyPlan'
 import {
   myExams,
   profile,
@@ -14,6 +16,9 @@ import {
 import { setDarkShade, setTheme, type DarkShade, type Theme } from '@/theme'
 
 type Field = keyof ProfileSettings
+
+const takesBasic = computed(() => myExams.value.some((exam) => exam.id === BASIC_MAP.examId))
+const easyCount = BASIC_MAP.graph.easyOrder?.length
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Jasny' },
@@ -172,6 +177,27 @@ function saveTarget() {
             <p v-if="saved === 'target_percent'" class="settings__saved" role="status">Zapisano</p>
             <p v-if="problems.target_percent" class="settings__problem" role="alert">
               {{ problems.target_percent }}
+            </p>
+          </div>
+
+          <div v-if="takesBasic" class="settings__field">
+            <label class="settings__switch">
+              <input
+                type="checkbox"
+                :checked="profile.just_pass"
+                aria-describedby="just-pass-hint"
+                @change="save('just_pass', { just_pass: !profile.just_pass })"
+              />
+              Byle zdać
+            </label>
+            <p id="just-pass-hint" class="settings__hint">
+              Mapa matury podstawowej pokazuje najpierw {{ easyCount }} najłatwiejszych tematów. W
+              ostatnich arkuszach dały ponad połowę punktów. Po {{ EASY_TASKS }} zadaniach z tematu
+              mapa prowadzi do następnego.
+            </p>
+            <p v-if="saved === 'just_pass'" class="settings__saved" role="status">Zapisano</p>
+            <p v-if="problems.just_pass" class="settings__problem" role="alert">
+              {{ problems.just_pass }}
             </p>
           </div>
         </div>
@@ -607,6 +633,20 @@ function saveTarget() {
   font-size: 1.25rem;
   font-weight: 700;
   translate: 0 -50%;
+}
+
+.settings__switch {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+
+.settings__switch input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--ink);
 }
 
 .settings__hint {

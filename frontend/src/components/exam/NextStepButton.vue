@@ -11,11 +11,14 @@ const props = defineProps<{
   progress?: MapProgress<string>
   /** Pierwsza stacja z planu nauki. */
   planned?: string
+  /** Stacje „Byle zdać”; zaczęty temat spoza nich ustępuje pierwszej stacji planu. */
+  only?: readonly string[]
 }>()
 
 const text = computed(() => {
   const exam = props.map.examId
-  const step = nextStep(props.map, props.progress, !savedDiagnostic(exam).finished, props.planned)
+  const diagnosticWaits = !savedDiagnostic(exam).finished
+  const step = nextStep(props.map, props.progress, diagnosticWaits, props.planned, props.only)
   if (step.kind === 'diagnostic') {
     const label = 'Arkusz diagnostyczny'
     return { label, spoken: label, to: { name: 'diagnostic', params: { exam } } }

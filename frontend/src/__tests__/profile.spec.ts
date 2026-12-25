@@ -9,6 +9,7 @@ const SETTINGS: ProfileSettings = {
   dark_shade: 'black',
   daily_reviews: 'duzo',
   learning_difficulties: 'brak',
+  just_pass: false,
 }
 
 const PROFILE = {

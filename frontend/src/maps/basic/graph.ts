@@ -212,9 +212,25 @@ const studyOrder: readonly BasicStationId[] = [
   'stereometria',
 ]
 
+// W każdym pełnym arkuszu od grudnia 2024 do grudnia 2026 te tematy dały co najmniej 28 z 50 punktów.
+const easyOrder: readonly BasicStationId[] = [
+  'wykresy',
+  'statystyka',
+  'ciagi',
+  'algebra',
+  'rownania-nierownosci',
+  'funkcja-liniowa',
+  'geometria-analityczna',
+  'wartosc-bezwzgledna',
+  'inne-funkcje',
+  'trygonometria',
+  'planimetria',
+]
+
 export const BASIC_GRAPH: MapGraph<BasicStationId> = {
   stations,
   lines,
   start: 'logarytmy',
   studyOrder,
+  easyOrder,
 }

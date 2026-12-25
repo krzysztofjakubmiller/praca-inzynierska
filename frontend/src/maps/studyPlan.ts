@@ -1,5 +1,5 @@
 import { progressShare } from './progress'
-import type { MapProgress, TopicMap } from './types'
+import type { MapProgress, TopicMap, TopicProgress } from './types'
 
 export interface PlanMonth {
   /** Rok i miesiąc, np. 2027-01. */
@@ -12,7 +12,12 @@ export interface StudyPlan {
   months: PlanMonth[]
   /** Mało czasu: stacje idą od tych, które dają najwięcej punktów, a nie w kolejności nauki. */
   hurry: boolean
+  /** „Byle zdać”: w planie są tylko najłatwiejsze stacje. */
+  easy: boolean
 }
+
+/** Po tylu zadaniach z tematu „Byle zdać” prowadzi do następnego. */
+export const EASY_TASKS = 15
 
 // Końcówka miesiąca krótsza niż tyle dni nie dostaje własnych stacji.
 const MIN_DAYS = 10
@@ -74,16 +79,24 @@ function split(stations: { id: string; left: number }[], months: Month[]): strin
   })
 }
 
+function easyShare(topic: TopicProgress | undefined): number {
+  // Temat bez zadań nie ma czego dać do zrobienia, więc nie zatrzymuje planu.
+  if (!topic?.total) return 1
+  return Math.min(1, topic.done / Math.min(topic.total, EASY_TASKS))
+}
+
 /**
  * Rozkłada niezrobione stacje na miesiące do egzaminu, po równo punktami. Miesiąc egzaminu
  * i miesiąc przed nim zostają na powtórki, chyba że bez nich nauki byłoby za dużo naraz.
  * Zawsze liczy od dziś, więc zrobiona stacja wypada, a zaległa przechodzi dalej.
+ * Z justPass plan ma tylko najłatwiejsze stacje, a gdy uczeń je skończy, wraca do wszystkich.
  */
 export function studyPlan(
   map: TopicMap,
   progress: MapProgress<string>,
   today: Date,
   examDate: string,
+  justPass = false,
 ): StudyPlan | undefined {
   const [year, month, day] = examDate.split('-').map(Number) as [number, number, number]
   const months = monthsUntil(today, new Date(year, month - 1, day))
@@ -92,10 +105,13 @@ export function studyPlan(
   if (months.length > 2 && lastDays < MIN_DAYS) months.shift()
   if (!months.length || !sum(months.map((item) => item.size))) return undefined
 
-  const stations = map.graph.studyOrder.map((id) => {
+  const easyStations = (justPass && map.graph.easyOrder) || []
+  const easy = easyStations.some((id) => easyShare(progress.topics[id]) < 1)
+  const stations = (easy ? easyStations : map.graph.studyOrder).map((id) => {
     const topic = progress.topics[id]
     const points = topic?.points ?? topic?.total ?? 0
-    return { id, points, left: points * (1 - progressShare(topic)) }
+    const share = easy ? easyShare(topic) : progressShare(topic)
+    return { id, points, left: points * (1 - share) }
   })
   const all = sum(stations.map((station) => station.points))
   const waiting = stations.filter((station) => station.left > 0)
@@ -107,13 +123,15 @@ export function studyPlan(
   const normal = Math.max(0, months.length - 2)
   let count = normal
   while (count < months.length && tooMuch(count)) count += 1
-  const hurry = count > normal
+  // Najłatwiejsze stacje są już ułożone od najbardziej opłacalnych, więc zostają w tej kolejności.
+  const hurry = count > normal && !easy
   if (hurry) waiting.sort((a, b) => b.points - a.points)
-  else count = Math.min(count, Math.ceil(left / (MIN_MONTH_SHARE * all)))
+  else if (count <= normal) count = Math.min(count, Math.ceil(left / (MIN_MONTH_SHARE * all)))
 
   const parts = split(waiting, months.slice(0, Math.min(count, waiting.length)))
   return {
     months: months.map(({ key }, index) => ({ key, stations: parts[index] ?? [] })),
     hurry,
+    easy,
   }
 }
