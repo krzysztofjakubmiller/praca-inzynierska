@@ -31,16 +31,6 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
   {
     title: 'Dziś',
     items: [
-      { label: 'Powtórki', to: { name: 'reviews', params: { exam: exam.value } } },
-      ...(profile.value?.has_tutor
-        ? [
-            {
-              label: 'Praca domowa',
-              to: { name: 'homework', params: { exam: exam.value } },
-              isNew: profile.value.new_homework,
-            },
-          ]
-        : []),
       ...(props.lastStation
         ? [
             {
@@ -52,37 +42,52 @@ const groups = computed<{ title: string; items: MenuItem[] }[]>(() => [
             },
           ]
         : []),
+      ...(profile.value?.has_tutor
+        ? [
+            {
+              label: 'Praca domowa',
+              to: { name: 'homework', params: { exam: exam.value } },
+              isNew: profile.value.new_homework,
+            },
+          ]
+        : []),
+      { label: 'Powtórki', to: { name: 'reviews', params: { exam: exam.value } } },
     ],
   },
   {
     title: 'Nauka',
     items: [
-      { label: 'Tryb losowy', to: { name: 'random-task', params: { exam: exam.value } } },
       { label: 'Notatki', to: { name: 'notes', params: { exam: exam.value } } },
-      {
-        label: 'Wykresy i prognoza',
-        to: { name: 'account-progress', params: { exam: exam.value } },
-      },
+      { label: 'Losowe zadanie', to: { name: 'random-task', params: { exam: exam.value } } },
+      { label: 'Co bywa na egzaminie', to: { name: 'analysis', params: { exam: exam.value } } },
     ],
   },
   {
     title: 'Arkusze',
     items: [
-      { label: 'Arkusze CKE', to: { name: 'sheets', params: { exam: exam.value } } },
-      {
-        label: 'Arkusze sprawdzające',
-        to: { name: 'check-sheets', params: { exam: exam.value } },
-      },
-      {
-        label: 'Rozwiązane arkusze',
-        to: { name: 'solved-sheets', params: { exam: exam.value } },
-      },
       {
         label: 'Arkusz diagnostyczny',
         to: { name: 'diagnostic', params: { exam: exam.value } },
         isNew: isNew('diagnostic'),
       },
-      { label: 'Analiza arkuszy', to: { name: 'analysis', params: { exam: exam.value } } },
+      {
+        label: 'Arkusze sprawdzające',
+        to: { name: 'check-sheets', params: { exam: exam.value } },
+      },
+      { label: 'Arkusze CKE', to: { name: 'sheets', params: { exam: exam.value } } },
+    ],
+  },
+  {
+    title: 'Moje wyniki',
+    items: [
+      {
+        label: 'Postęp i prognoza',
+        to: { name: 'account-progress', params: { exam: exam.value } },
+      },
+      {
+        label: 'Rozwiązane arkusze',
+        to: { name: 'solved-sheets', params: { exam: exam.value } },
+      },
     ],
   },
   ...(myExams.value.length > 1

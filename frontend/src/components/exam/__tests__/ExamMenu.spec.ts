@@ -30,8 +30,27 @@ describe('ExamMenu', () => {
       'Dziś',
       'Nauka',
       'Arkusze',
+      'Moje wyniki',
       'Egzaminy',
       'Konto',
+    ])
+  })
+
+  it('puts what to do today first and the results after the sheets', async () => {
+    profile.value = { exams: ['matura-podstawowa'], has_tutor: true } as Profile
+    const labels = (await render('potegi')).findAll('a').map((link) => link.text())
+    expect(labels.slice(0, 11)).toEqual([
+      'Kontynuuj',
+      'Praca domowa',
+      'Powtórki',
+      'Notatki',
+      'Losowe zadanie',
+      'Co bywa na egzaminie',
+      'Arkusz diagnostyczny',
+      'Arkusze sprawdzające',
+      'Arkusze CKE',
+      'Postęp i prognoza',
+      'Rozwiązane arkusze',
     ])
   })
 
@@ -54,7 +73,9 @@ describe('ExamMenu', () => {
   })
 
   it('opens the sheet analysis of the current exam and never of an exam without a ticket', async () => {
-    const link = (await render()).findAll('a').find((item) => item.text() === 'Analiza arkuszy')!
+    const link = (await render())
+      .findAll('a')
+      .find((item) => item.text() === 'Co bywa na egzaminie')!
     expect(link.attributes('href')).toBe('/analiza/matura-podstawowa')
 
     await router.push('/analiza/e8')
@@ -108,7 +129,7 @@ describe('ExamMenu', () => {
     const links = (await render()).findAll('a')
     const href = (label: string) => links.find((item) => item.text() === label)?.attributes('href')
     expect(href('Powtórki')).toBe('/matura-podstawowa/powtorki')
-    expect(href('Tryb losowy')).toBe('/matura-podstawowa/losowe')
+    expect(href('Losowe zadanie')).toBe('/matura-podstawowa/losowe')
   })
 
   it('continues the last topic, and only when there is one', async () => {
