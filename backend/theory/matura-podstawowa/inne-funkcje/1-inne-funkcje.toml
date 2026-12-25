@@ -99,7 +99,9 @@ content = 'Wykres funkcji $f(x)=\dfrac{a}{x}$ przechodzi przez punkt $(3; 4)$. O
 kind = "liczba"
 answer = '$12$'
 steps = [
-  '$4=\dfrac{a}{3}$',
+  'Punkt leży na wykresie, więc jego współrzędne pasują do wzoru. Pierwsza to $x=3$, druga to $f(x)=4$.',
+  'Wstawiamy: $4=\dfrac{a}{3}$.',
+  'Mnożymy obie strony przez $3$: ${4\cdot3}=a$.',
   '$a=12$',
 ]
 
@@ -120,8 +122,10 @@ kind = "liczba"
 answer = '$3$'
 trap = true
 steps = [
-  '$a^2=9$, więc $a=3$ albo $a=-3$.',
-  'Podstawa funkcji wykładniczej jest dodatnia, więc $a=3$.',
+  'Wstawiamy punkt do wzoru. Pierwsza współrzędna to $x=2$, druga to $f(x)=9$: $a^2=9$.',
+  'Do kwadratu $9$ dają dwie liczby: $3$ i $-3$.',
+  'W funkcji wykładniczej liczba $a$ musi być dodatnia, więc $-3$ odpada.',
+  '$a=3$',
 ]
 
 [exercises.example]
@@ -140,8 +144,9 @@ content = 'Funkcja ma wzór $f(x)=2^x$. Oblicz $f(-2)$.'
 kind = "liczba"
 answer = '$\dfrac14$'
 steps = [
-  '$2^{-2}=\dfrac{1}{2^2}$',
-  '$\dfrac14$',
+  'Wstawiamy $x=-2$: $f(-2)=2^{-2}$.',
+  'Minus w wykładniku nie zmienia znaku liczby. Oznacza jeden przez tę samą potęgę z plusem: $2^{-2}=\dfrac{1}{2^2}$.',
+  'Liczymy dół: $2^2=4$. Wynik to $\dfrac14$.',
 ]
 
 [exercises.example]
@@ -159,8 +164,10 @@ content = 'Trzy koparki wykopią rów w $8$ godzin. W ile godzin wykopie ten sam
 kind = "liczba"
 answer = '$4$'
 steps = [
-  'Proporcjonalność odwrotna: $3\cdot8=6\cdot t$.',
-  '$t=4$',
+  'Im więcej koparek, tym krócej to trwa. To proporcjonalność odwrotna.',
+  'Liczymy całą pracę: $3$ koparki razy $8$ godzin to ${3\cdot8}=24$ godziny pracy jednej koparki.',
+  'Tę samą pracę dzielimy na $6$ koparek: $\dfrac{24}{6}=4$.',
+  'Sprawdzamy: koparek jest $2$ razy więcej, a czas jest $2$ razy krótszy, zgadza się. Wykopią rów w $4$ godziny.',
 ]
 
 [exercises.example]
@@ -179,8 +186,10 @@ content = 'Podaj zbiór wartości funkcji $f(x)=3^x$.'
 kind = "przedzial"
 answer = '$(0; +\infty)$'
 steps = [
-  'Potęga liczby dodatniej jest zawsze dodatnia i może być dowolnie mała albo duża.',
-  '$(0; +\infty)$',
+  'Zbiór wartości to wszystkie $y$, które funkcja może dać. Sprawdzamy kilka: $3^2=9$, $3^1=3$, $3^0=1$, $3^{-1}=\dfrac13$, $3^{-2}=\dfrac19$.',
+  'Dla dużych $x$ wartości rosną bez końca, więc drugi koniec przedziału to $+\infty$.',
+  'Dla coraz mniejszych $x$ wartości są coraz bliżej zera, ale zawsze dodatnie.',
+  'Zera funkcja nigdy nie daje, dlatego przy $0$ jest nawias okrągły: $(0; +\infty)$.',
 ]
 
 [exercises.example]

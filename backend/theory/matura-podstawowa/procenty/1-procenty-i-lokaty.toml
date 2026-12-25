@@ -92,8 +92,10 @@ content = 'Kurtka kosztowała $240$ zł. Cenę obniżono o $15\%$. Ile złotych 
 kind = "liczba"
 answer = '$204$'
 steps = [
-  'Mnożnik $0{,}85$.',
-  '$240\cdot0{,}85=204$',
+  'Cała stara cena to $100\%$. Po obniżce zostaje $100\%-15\%=85\%$.',
+  'Zamieniamy procent na ułamek, czyli dzielimy przez $100$: $85\%=0{,}85$.',
+  'Liczymy $85\%$ starej ceny: ${240\cdot0{,}85}=204$.',
+  'Sprawdzamy: $10\%$ z $240$ to $24$, a $5\%$ to $12$. Razem obniżka to $36$, a $240-36=204$, zgadza się.',
 ]
 
 [exercises.example]
@@ -113,8 +115,12 @@ kind = "liczba"
 answer = '$24$'
 trap = true
 steps = [
-  '$x\cdot1{,}25=30$, idę od końca: $x=30:1{,}25$.',
-  '$x=24$. Odjęcie $25\%$ od $30$ dałoby błędne $22{,}5$.',
+  'Starą cenę nazywamy $x$. To ona jest całością, czyli $100\%$.',
+  'Po podwyżce jest $100\%+25\%=125\%$ starej ceny, czyli $1{,}25x$.',
+  'Nowa cena to $30$ zł: $1{,}25x=30$.',
+  'Dzielimy przez $1{,}25$: $x=30:1{,}25=3000:125=24$.',
+  'Sprawdzamy: $25\%$ z $24$ to $6$, a $24+6=30$, zgadza się.',
+  'Uwaga, nie wolno odjąć $25\%$ od $30$, bo podwyżkę liczono od starej ceny. Bilet kosztował $24$ zł.',
 ]
 
 [exercises.example]
@@ -135,8 +141,11 @@ content = 'Cenę podniesiono o $10\%$, a potem nową cenę obniżono o $10\%$. O
 kind = "liczba"
 answer = '$1$'
 steps = [
-  '$1{,}1\cdot0{,}9=0{,}99$',
-  'Nowa cena to $99\%$ starej, czyli o $1\%$ niższa.',
+  'Nie znamy ceny, więc bierzemy najłatwiejszą liczbę: $100$ zł.',
+  'Podwyżka o $10\%$: $10\%$ ze $100$ to $10$, więc jest $110$ zł.',
+  'Obniżkę liczymy już od $110$ zł: ${110\cdot0{,}1}=11$.',
+  'Odejmujemy: $110-11=99$ zł.',
+  'Było $100$ zł, jest $99$ zł. Ubyła $1$ złotówka ze $100$, czyli $1\%$.',
 ]
 
 [exercises.example]
@@ -156,8 +165,10 @@ content = 'Wpłacamy $5000$ zł na lokatę $4\%$ w skali roku. Odsetki są dolic
 kind = "liczba"
 answer = '$5408$'
 steps = [
-  '$5000\cdot1{,}04^2=5000\cdot1{,}0816$',
-  '$5408$',
+  'Po każdym roku mamy $100\%+4\%=104\%$ tego, co było, czyli mnożymy przez $1{,}04$.',
+  'Po pierwszym roku: ${5000\cdot1{,}04}=5200$ zł.',
+  'W drugim roku odsetki liczą się już od $5200$ zł: ${5200\cdot1{,}04}=5408$ zł.',
+  'To samo jednym wzorem: ${5000\cdot1{,}04^2}={5000\cdot1{,}0816}=5408$.',
 ]
 
 [exercises.example]
@@ -176,8 +187,10 @@ content = 'Oblicz $40\%$ liczby $70$.'
 kind = "liczba"
 answer = '$28$'
 steps = [
-  '$40\%$ to $0{,}4$.',
-  '$0{,}4\cdot70=28$',
+  'Procent to jedna setna, więc $40\%=\dfrac{40}{100}=0{,}4$.',
+  '„Procent liczby” oznacza mnożenie: ${0{,}4\cdot70}$.',
+  '${4\cdot7}=28$, więc ${0{,}4\cdot70}=28$.',
+  'Sprawdzamy inaczej: $10\%$ z $70$ to $7$, a $40\%$ to cztery razy więcej, czyli $28$.',
 ]
 
 [exercises.example]

@@ -90,9 +90,11 @@ content = 'Oblicz $\sqrt{50}+\sqrt{8}$.'
 kind = "liczba"
 answer = '$7\sqrt2$'
 steps = [
-  '$\sqrt{50}=\sqrt{25\cdot2}=5\sqrt2$.',
-  '$\sqrt8=\sqrt{4\cdot2}=2\sqrt2$.',
-  '$5\sqrt2+2\sqrt2=7\sqrt2$',
+  'Pierwiastki z różnych liczb nie dodają się od razu. Najpierw wyciągamy z nich to, co się da.',
+  'W $50$ szukamy kwadratu, np. $4$, $9$, $16$, $25$. Pasuje $25$: $50={25\cdot2}$.',
+  'Rozbijamy: $\sqrt{50}={\sqrt{25}\cdot\sqrt2}=5\sqrt2$.',
+  'W $8$ pasuje $4$: $\sqrt8={\sqrt4\cdot\sqrt2}=2\sqrt2$.',
+  'Teraz oba mają $\sqrt2$, więc dodajemy liczby z przodu: $5\sqrt2+2\sqrt2=7\sqrt2$.',
 ]
 
 [exercises.example]
@@ -112,8 +114,10 @@ content = 'Zapisz $\dfrac{10}{\sqrt5}$ bez pierwiastka w mianowniku.'
 kind = "liczba"
 answer = '$2\sqrt5$'
 steps = [
-  'Mnożę licznik i mianownik przez $\sqrt5$: $\dfrac{10\sqrt5}{5}$.',
-  'Skracam: $2\sqrt5$.',
+  'Mnożymy górę i dół przez ten sam pierwiastek: $\dfrac{10\cdot\sqrt5}{\sqrt5\cdot\sqrt5}$. Wartość się nie zmienia, bo to mnożenie przez $1$.',
+  'Na dole pierwiastek razy ten sam pierwiastek daje liczbę ze środka: ${\sqrt5\cdot\sqrt5}=5$.',
+  'Mamy $\dfrac{10\sqrt5}{5}$.',
+  'Skracamy $10$ z $5$: $2\sqrt5$.',
 ]
 
 [exercises.example]
@@ -133,8 +137,10 @@ kind = "liczba"
 answer = '$18$'
 trap = true
 steps = [
-  'Do kwadratu idzie i $3$, i $\sqrt2$: $9\cdot2$.',
-  '$18$',
+  'W nawiasie jest mnożenie ${3\cdot\sqrt2}$, więc do kwadratu idzie i trójka, i pierwiastek: ${3^2\cdot(\sqrt2)^2}$.',
+  '$3^2=9$',
+  'Kwadrat i pierwiastek się znoszą: ${(\sqrt2)^2}=2$.',
+  'Mnożymy: ${9\cdot2}=18$.',
 ]
 
 [exercises.example]
@@ -153,8 +159,9 @@ content = 'Oblicz $\sqrt{12}\cdot\sqrt3$.'
 kind = "liczba"
 answer = '$6$'
 steps = [
-  '$\sqrt{12\cdot3}=\sqrt{36}$.',
-  '$6$',
+  'Przy mnożeniu pierwiastków liczby możemy wpisać pod jeden pierwiastek: $\sqrt{12\cdot3}$.',
+  'Mnożymy w środku: $\sqrt{36}$.',
+  '${6\cdot6}=36$, więc $\sqrt{36}=6$.',
 ]
 
 [exercises.example]
@@ -172,9 +179,11 @@ content = 'Zapisz $\dfrac{2}{\sqrt3+1}$ bez pierwiastka w mianowniku.'
 kind = "liczba"
 answer = '$\sqrt3-1$'
 steps = [
-  'Mnożę licznik i mianownik przez $\sqrt3-1$.',
-  'Mianownik: $(\sqrt3)^2-1^2=2$. Licznik: $2(\sqrt3-1)$.',
-  '$\dfrac{2(\sqrt3-1)}{2}=\sqrt3-1$',
+  'Na dole jest suma, więc samo $\sqrt3$ nie wystarczy. Mnożymy górę i dół przez to samo wyrażenie z przeciwnym znakiem w środku: $\sqrt3-1$.',
+  'Mamy $\dfrac{2(\sqrt3-1)}{(\sqrt3+1)(\sqrt3-1)}$.',
+  'Dół liczymy ze wzoru ${(a+b)}{(a-b)}=a^2-b^2$: ${(\sqrt3)^2}-1^2=3-1=2$. Pierwiastek zniknął.',
+  'Mamy $\dfrac{2(\sqrt3-1)}{2}$.',
+  'Dwójka mnoży na górze cały nawias, więc skracamy ją z dwójką na dole: $\sqrt3-1$.',
 ]
 
 [exercises.example]

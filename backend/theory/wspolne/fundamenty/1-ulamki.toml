@@ -115,9 +115,11 @@ content = 'Oblicz $\dfrac23+\dfrac14$.'
 kind = "liczba"
 answer = '$\dfrac{11}{12}$'
 steps = [
-  'Wspólny mianownik: $12$.',
-  '$\dfrac23=\dfrac{8}{12}$, $\dfrac14=\dfrac{3}{12}$.',
-  '$\dfrac{8}{12}+\dfrac{3}{12}=\dfrac{11}{12}$',
+  'Doły są różne, więc przed dodaniem musimy zrobić takie same.',
+  'Szukamy liczby, która dzieli się przez $3$ i przez $4$. To $12$.',
+  'Pierwszy ułamek: $3$ mnożymy przez $4$, żeby dostać $12$. Górę mnożymy przez to samo: $\dfrac23=\dfrac{2\cdot4}{3\cdot4}=\dfrac{8}{12}$.',
+  'Drugi ułamek: $4$ mnożymy przez $3$, więc górę też: $\dfrac14=\dfrac{1\cdot3}{4\cdot3}=\dfrac{3}{12}$.',
+  'Dodajemy same góry, a dół przepisujemy: $\dfrac{8}{12}+\dfrac{3}{12}=\dfrac{11}{12}$.',
 ]
 
 [exercises.example]
@@ -137,9 +139,10 @@ content = 'Oblicz $\dfrac56-\dfrac38$.'
 kind = "liczba"
 answer = '$\dfrac{11}{24}$'
 steps = [
-  'Przez $6$ i przez $8$ dzieli się $24$.',
-  '$\dfrac56=\dfrac{20}{24}$, $\dfrac38=\dfrac{9}{24}$.',
-  '$\dfrac{20}{24}-\dfrac{9}{24}=\dfrac{11}{24}$',
+  'Szukamy liczby, która dzieli się przez $6$ i przez $8$. Bierzemy kolejne wielokrotności ósemki: $8$ i $16$ nie dzielą się przez $6$, a $24$ tak.',
+  'Pierwszy ułamek: $6\cdot4=24$, więc górę też mnożymy przez $4$: $\dfrac56=\dfrac{20}{24}$.',
+  'Drugi ułamek: $8\cdot3=24$, więc górę też mnożymy przez $3$: $\dfrac38=\dfrac{9}{24}$.',
+  'Odejmujemy same góry, a dół przepisujemy: $\dfrac{20}{24}-\dfrac{9}{24}=\dfrac{11}{24}$.',
 ]
 
 [exercises.example]
@@ -158,9 +161,11 @@ content = 'Oblicz $\dfrac{9}{14}\cdot\dfrac{7}{12}$.'
 kind = "liczba"
 answer = '$\dfrac38$'
 steps = [
-  'To mnożenie, więc mogę skracać na skos.',
-  '$9$ i $12$ dzielę przez $3$: zostaje $3$ i $4$. $7$ i $14$ dzielę przez $7$: zostaje $1$ i $2$.',
-  '$\dfrac{3}{2}\cdot\dfrac{1}{4}=\dfrac38$',
+  'To mnożenie, więc wspólny mianownik nie jest potrzebny, a skracać wolno też na skos.',
+  'Na skos stoją $9$ i $12$. Obie liczby dzielą się przez $3$: $9:3=3$ i $12:3=4$.',
+  'Na skos stoją też $7$ i $14$. Obie dzielą się przez $7$: $7:7=1$ i $14:7=2$.',
+  'Po skróceniu zostaje $\dfrac{3}{2}\cdot\dfrac{1}{4}$.',
+  'Mnożymy górę przez górę i dół przez dół: $\dfrac{3\cdot1}{2\cdot4}=\dfrac38$.',
 ]
 
 [exercises.example]
@@ -180,9 +185,11 @@ content = 'Oblicz $\dfrac{8}{15}:\dfrac{4}{5}$.'
 kind = "liczba"
 answer = '$\dfrac23$'
 steps = [
-  'Odwracam drugi ułamek: $\dfrac{8}{15}\cdot\dfrac{5}{4}$.',
-  'Skracam na skos: $8$ z $4$ i $5$ z $15$.',
-  '$\dfrac{2}{3}\cdot\dfrac{1}{1}=\dfrac23$',
+  'Dzielenie zamieniamy na mnożenie: pierwszy ułamek przepisujemy, a drugi odwracamy. Mamy $\dfrac{8}{15}\cdot\dfrac{5}{4}$.',
+  'Teraz to mnożenie, więc wolno skracać na skos.',
+  '$8$ i $4$ dzielimy przez $4$: zostaje $2$ i $1$.',
+  '$5$ i $15$ dzielimy przez $5$: zostaje $1$ i $3$.',
+  'Mnożymy to, co zostało: $\dfrac{2}{3}\cdot\dfrac{1}{1}=\dfrac23$.',
 ]
 
 [exercises.example]
@@ -202,9 +209,11 @@ content = 'Oblicz $1\dfrac13+\dfrac12\cdot\dfrac43$.'
 kind = "liczba"
 answer = '$2$'
 steps = [
-  'Najpierw mnożenie: $\dfrac12\cdot\dfrac43=\dfrac46=\dfrac23$.',
-  '$1\dfrac13=\dfrac43$',
-  '$\dfrac43+\dfrac23=\dfrac63=2$',
+  'Jest dodawanie i mnożenie. Najpierw robimy mnożenie.',
+  'W $\dfrac12\cdot\dfrac43$ skracamy na skos $2$ i $4$ przez $2$: zostaje $\dfrac11\cdot\dfrac23=\dfrac23$.',
+  'Liczbę mieszaną zamieniamy na ułamek. Jedna całość to $\dfrac33$, więc $1\dfrac13$ to $\dfrac33+\dfrac13=\dfrac43$.',
+  'Doły są takie same, więc dodajemy góry: $\dfrac43+\dfrac23=\dfrac63$.',
+  'Skracamy przez $3$: $\dfrac63=2$.',
 ]
 
 [exercises.example]
@@ -225,10 +234,11 @@ kind = "liczba"
 answer = '$\dfrac{59}{72}$'
 trap = true
 steps = [
-  'Kusi, żeby skrócić $4$ z $8$ i $3$ z $9$. To dodawanie, więc na skos nie wolno.',
-  'Wspólny mianownik: $72$.',
-  '$\dfrac49=\dfrac{32}{72}$, $\dfrac38=\dfrac{27}{72}$.',
-  '$\dfrac{32}{72}+\dfrac{27}{72}=\dfrac{59}{72}$',
+  'Na skos stoją $4$ i $8$ oraz $3$ i $9$, więc kusi, żeby skrócić. To dodawanie, więc na skos nie wolno.',
+  'Szukamy wspólnego mianownika. $9$ i $8$ nie mają wspólnych dzielników, więc mnożymy je: $9\cdot8=72$.',
+  'Pierwszy ułamek mnożymy przez $8$, górę i dół: $\dfrac49=\dfrac{32}{72}$.',
+  'Drugi ułamek mnożymy przez $9$, górę i dół: $\dfrac38=\dfrac{27}{72}$.',
+  'Dodajemy góry: $\dfrac{32}{72}+\dfrac{27}{72}=\dfrac{59}{72}$.',
 ]
 
 [exercises.example]

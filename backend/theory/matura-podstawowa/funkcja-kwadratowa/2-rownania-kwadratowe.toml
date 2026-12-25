@@ -71,9 +71,10 @@ content = 'Rozwiąż równanie $x^2-5x+6=0$.'
 kind = "wartosci"
 answer = '$x=2$, $x=3$'
 steps = [
-  '$a=1$, $b=-5$, $c=6$.',
-  '$\Delta=25-24=1$, $\sqrt{\Delta}=1$.',
-  '$x_1=\dfrac{5-1}{2}=2$, $x_2=\dfrac{5+1}{2}=3$.',
+  'Wypisujemy liczby: $a=1$, $b=-5$, $c=6$.',
+  'Liczymy deltę: ${\Delta=b^2-4ac}={(-5)^2-4\cdot1\cdot6}={25-24}=1$, $\sqrt{\Delta}=1$.',
+  '$x_1=\dfrac{-b-\sqrt{\Delta}}{2a}=\dfrac{5-1}{2}=2$',
+  '$x_2=\dfrac{-b+\sqrt{\Delta}}{2a}=\dfrac{5+1}{2}=3$',
 ]
 
 [exercises.example]
@@ -92,8 +93,9 @@ content = 'Rozwiąż równanie $3x^2-12x=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=4$'
 steps = [
-  'Nie ma $c$: $3x(x-4)=0$.',
-  '$x=0$ albo $x-4=0$, czyli $x=4$.',
+  'Nie ma liczby $c$, więc delta jest niepotrzebna. Wyciągamy $3x$ przed nawias: ${3x(x-4)}=0$.',
+  'Iloczyn jest równy zero, gdy jedna z części jest zerem: $3x=0$ albo $x-4=0$.',
+  'Pierwsza część daje $x=0$, a druga $x=4$.',
 ]
 
 [exercises.example]
@@ -111,8 +113,9 @@ content = 'Rozwiąż równanie $2x^2-18=0$.'
 kind = "wartosci"
 answer = '$x=-3$, $x=3$'
 steps = [
-  'Nie ma $b$: $2x^2=18$, więc $x^2=9$.',
-  '$x=3$ albo $x=-3$.',
+  'Nie ma samego $x$, więc delta jest niepotrzebna. Przenosimy liczbę na prawo i zmieniamy znak: $2x^2=18$.',
+  'Dzielimy przez $2$: $x^2=9$.',
+  'Do kwadratu $9$ dają dwie liczby, więc $x=3$ albo $x=-3$.',
 ]
 
 [exercises.example]
@@ -130,8 +133,9 @@ content = 'Rozwiąż równanie $x^2+6x+9=0$.'
 kind = "wartosci"
 answer = '$x=-3$'
 steps = [
-  '$\Delta=36-36=0$, więc jedno rozwiązanie.',
-  '$x=\dfrac{-6}{2}=-3$. Można też zauważyć wzór $(x+3)^2=0$.',
+  'Wypisujemy liczby: $a=1$, $b=6$, $c=9$.',
+  '${\Delta=b^2-4ac}={6^2-4\cdot1\cdot9}={36-36}=0$. Delta równa zero to jedno rozwiązanie.',
+  '$x=\dfrac{-b}{2a}=\dfrac{-6}{2}=-3$',
 ]
 
 [exercises.example]
@@ -150,8 +154,10 @@ kind = "wartosci"
 answer = '$x=0$, $x=5$'
 trap = true
 steps = [
-  'Nie dzielę przez $x$. Przenoszę na lewo: $x^2-5x=0$.',
-  '$x(x-5)=0$, więc $x=0$ albo $x=5$.',
+  'Nie dzielimy przez $x$, bo zgubimy rozwiązanie $x=0$.',
+  'Przenosimy wszystko na lewo: $x^2-5x=0$.',
+  'Wyciągamy $x$ przed nawias: ${x(x-5)}=0$.',
+  'Iloczyn jest zerem, gdy jedna z części jest zerem: $x=0$ albo $x-5=0$, czyli $x=5$.',
 ]
 
 [exercises.example]

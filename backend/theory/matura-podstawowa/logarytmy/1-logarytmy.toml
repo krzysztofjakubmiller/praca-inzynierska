@@ -61,8 +61,9 @@ content = 'Oblicz $\log_5 125$.'
 kind = "liczba"
 answer = '$3$'
 steps = [
-  '$125=5^3$.',
-  '$\log_5 125=3$',
+  'Logarytm to pytanie: do jakiej potęgi podnieść małą liczbę z dołu, żeby wyszła duża? Tu: $5$ do jakiej potęgi daje $125$?',
+  'Sprawdzamy po kolei: $5^1=5$, $5^2=25$, $5^3=125$.',
+  'Trzeba podnieść do potęgi $3$, więc $\log_5 125=3$.',
 ]
 
 [exercises.example]
@@ -80,8 +81,10 @@ content = 'Oblicz $\log_2\dfrac{1}{16}$.'
 kind = "liczba"
 answer = '$-4$'
 steps = [
-  '$\dfrac1{16}=\dfrac1{2^4}=2^{-4}$.',
-  '$\log_2 2^{-4}=-4$',
+  'Pytamy: $2$ do jakiej potęgi daje $\dfrac1{16}$?',
+  'Zapisujemy $16$ jako potęgę dwójki: ${2\cdot2\cdot2\cdot2}=16$, więc $16=2^4$.',
+  'Mamy $\dfrac{1}{2^4}$. Jeden przez potęgę to ta sama potęga z minusem w wykładniku: $\dfrac1{2^4}=2^{-4}$.',
+  'Trzeba podnieść do potęgi $-4$, więc $\log_2\dfrac1{16}=-4$.',
 ]
 
 [exercises.example]
@@ -100,8 +103,10 @@ content = 'Oblicz $\log_3 54-\log_3 2$.'
 kind = "liczba"
 answer = '$3$'
 steps = [
-  'Odejmowanie: dzielę środki. $\log_3\dfrac{54}{2}=\log_3 27$.',
-  '$27=3^3$, więc wynik to $3$.',
+  'Oba logarytmy mają na dole tę samą liczbę $3$, więc możemy je połączyć.',
+  'Przy odejmowaniu logarytmów dzielimy liczby w środku: $\log_3\dfrac{54}{2}$.',
+  'Dzielimy: $\log_3 27$.',
+  '$3$ do jakiej potęgi daje $27$? $3^3=27$, więc wynik to $3$.',
 ]
 
 [exercises.example]
@@ -121,8 +126,10 @@ kind = "liczba"
 answer = '$2$'
 trap = true
 steps = [
-  'Dodawanie: mnożę środki, a nie dodaję. $\log_4 16$.',
-  '$16=4^2$, więc $2$.',
+  'Oba logarytmy mają na dole tę samą liczbę $4$, więc możemy je połączyć.',
+  'Przy dodawaniu logarytmów mnożymy liczby w środku, a nie dodajemy: $\log_4{(8\cdot2)}$.',
+  'Mnożymy: $\log_4 16$.',
+  '$4$ do jakiej potęgi daje $16$? $4^2=16$, więc wynik to $2$.',
 ]
 
 [exercises.example]
@@ -141,8 +148,10 @@ content = 'Oblicz $2\log_{10} 5+\log_{10} 4$.'
 kind = "liczba"
 answer = '$2$'
 steps = [
-  'Liczba przed logarytmem idzie do potęgi: $2\log_{10}5=\log_{10}25$.',
-  '$\log_{10}25+\log_{10}4=\log_{10}100=2$',
+  'Najpierw pozbywamy się dwójki przed logarytmem. Liczba przed logarytmem idzie do potęgi liczby w środku: $2\log_{10} 5=\log_{10} 5^2$.',
+  'Liczymy potęgę: $\log_{10} 25$.',
+  'Mamy $\log_{10} 25+\log_{10} 4$. Przy dodawaniu mnożymy środki: $\log_{10}{(25\cdot4)}=\log_{10} 100$.',
+  '$10^2=100$, więc wynik to $2$.',
 ]
 
 [exercises.example]

@@ -69,8 +69,12 @@ content = 'Zapisz bez nawiasów: $(x-4)^2$.'
 kind = "wyrazenie"
 answer = '$x^2-8x+16$'
 steps = [
-  '$a=x$, $b=4$: $x^2-2\cdot x\cdot4+4^2$.',
-  '$x^2-8x+16$',
+  'W nawiasie jest minus, więc bierzemy wzór ${(a-b)^2}=a^2-2ab+b^2$.',
+  'Porównujemy nawias ze wzorem: $a=x$, $b=4$.',
+  'Wstawiamy: $x^2-{2\cdot x\cdot4}+4^2$.',
+  'Liczymy środek: ${2\cdot x\cdot4}=8x$.',
+  'Liczymy koniec: $4^2={4\cdot4}=16$.',
+  'Składamy razem: $x^2-8x+16$.',
 ]
 
 [exercises.example]
@@ -91,8 +95,13 @@ content = 'Oblicz $(2\sqrt2+1)^2$.'
 kind = "liczba"
 answer = '$9+4\sqrt2$'
 steps = [
-  '$(2\sqrt2)^2=8$, $2\cdot2\sqrt2\cdot1=4\sqrt2$, $1^2=1$.',
-  '$8+4\sqrt2+1=9+4\sqrt2$',
+  'W nawiasie jest plus, więc bierzemy wzór ${(a+b)^2}=a^2+2ab+b^2$. Tu $a=2\sqrt2$, $b=1$.',
+  'Liczymy $a^2$. Do kwadratu idzie i dwójka, i pierwiastek: ${(2\sqrt2)^2}={2^2\cdot(\sqrt2)^2}$.',
+  '${(\sqrt2)^2}=2$, bo kwadrat i pierwiastek się znoszą. Mamy ${4\cdot2}=8$.',
+  'Liczymy $2ab$: ${2\cdot2\sqrt2\cdot1}$. Mnożymy liczby przed pierwiastkiem: ${2\cdot2\cdot1}=4$. Wychodzi $4\sqrt2$.',
+  'Liczymy $b^2$: $1^2=1$.',
+  'Składamy razem: $8+4\sqrt2+1$.',
+  'Dodajemy liczby bez pierwiastka: $8+1=9$. Do $4\sqrt2$ ich nie dodajemy, bo tam jest pierwiastek. Wynik to $9+4\sqrt2$.',
 ]
 
 [exercises.example]
@@ -114,8 +123,12 @@ content = 'Rozwiąż równanie $x^2-49=0$. Użyj wzoru na różnicę kwadratów.
 kind = "wartosci"
 answer = '$x=-7$, $x=7$'
 steps = [
-  'Różnica kwadratów: $x^2-7^2=(x-7)(x+7)$.',
-  '$(x-7)(x+7)=0$, więc $x=7$ albo $x=-7$.',
+  'Wzór to $a^2-b^2={(a-b)}{(a+b)}$, więc $49$ też zapisujemy jako kwadrat: $49=7^2$.',
+  'Mamy $x^2-7^2=0$, czyli $a=x$, $b=7$.',
+  'Wstawiamy do wzoru: ${(x-7)}{(x+7)}=0$.',
+  'Mnożenie daje zero tylko wtedy, gdy jeden z nawiasów jest zerem.',
+  'Pierwszy nawias: $x-7=0$, więc $x=7$.',
+  'Drugi nawias: $x+7=0$, więc $x=-7$.',
 ]
 
 [exercises.example]
@@ -137,9 +150,12 @@ kind = "wyrazenie"
 answer = '$20x$'
 trap = true
 steps = [
-  '$(x+5)^2=x^2+10x+25$.',
-  '$(x-5)^2=x^2-10x+25$, a przed nim minus zmienia wszystkie znaki: $-x^2+10x-25$.',
-  '$x^2+10x+25-x^2+10x-25=20x$',
+  'Pierwszy nawias ze wzoru na kwadrat sumy: ${(x+5)^2}=x^2+{2\cdot x\cdot5}+5^2=x^2+10x+25$.',
+  'Drugi nawias ze wzoru na kwadrat różnicy: ${(x-5)^2}=x^2-{2\cdot x\cdot5}+5^2=x^2-10x+25$.',
+  'Wstawiamy oba. Drugi zostaje w nawiasie, bo stoi przed nim minus: $x^2+10x+25-{(x^2-10x+25)}$.',
+  'Minus przed nawiasem zmienia każdy znak w środku: $x^2+10x+25-x^2+10x-25$.',
+  '$x^2-x^2=0$ i $25-25=0$, więc znikają.',
+  'Zostaje $10x+10x=20x$.',
 ]
 
 [exercises.example]
@@ -160,8 +176,10 @@ content = 'Oblicz $(\sqrt5-\sqrt3)(\sqrt5+\sqrt3)$.'
 kind = "liczba"
 answer = '$2$'
 steps = [
-  'To $(a-b)(a+b)=a^2-b^2$.',
-  '$5-3=2$',
+  'Nawiasy różnią się tylko znakiem w środku, więc bierzemy wzór ${(a-b)}{(a+b)}=a^2-b^2$.',
+  'Tu $a=\sqrt5$, $b=\sqrt3$. Wstawiamy: ${(\sqrt5)^2}-{(\sqrt3)^2}$.',
+  'Kwadrat i pierwiastek się znoszą: ${(\sqrt5)^2}=5$ i ${(\sqrt3)^2}=3$.',
+  'Odejmujemy: $5-3=2$.',
 ]
 
 [exercises.example]

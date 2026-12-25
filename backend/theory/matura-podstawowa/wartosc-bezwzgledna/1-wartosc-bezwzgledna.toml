@@ -58,8 +58,11 @@ content = 'Rozwiąż równanie $|x-4|=6$.'
 kind = "wartosci"
 answer = '$x=-2$, $x=10$'
 steps = [
-  'Odległość od $4$ równa $6$.',
-  '$4-6=-2$ i $4+6=10$.',
+  '$|x-4|$ to odległość liczby $x$ od $4$ na osi. Szukamy liczb, które leżą w odległości $6$ od $4$.',
+  'Są dwie takie liczby, po jednej z każdej strony.',
+  'Idziemy o $6$ w lewo: $4-6=-2$.',
+  'Idziemy o $6$ w prawo: $4+6=10$.',
+  'Sprawdzamy: $|-2-4|=|-6|=6$ i $|10-4|=|6|=6$, zgadza się. Rozwiązania to $x=-2$ i $x=10$.',
 ]
 
 [exercises.example]
@@ -79,8 +82,10 @@ content = 'Rozwiąż nierówność $|x-2|<5$.'
 kind = "przedzial"
 answer = '$x\in(-3; 7)$'
 steps = [
-  'Bliżej niż $5$ od $2$.',
-  'Od $-3$ do $7$, bez końców.',
+  '$|x-2|$ to odległość liczby $x$ od $2$. Szukamy liczb, które leżą bliżej niż $5$ od dwójki.',
+  'Zaznaczamy końce: o $5$ w lewo jest $2-5=-3$, a o $5$ w prawo jest $2+5=7$.',
+  '„Bliżej” znaczy między nimi, więc bierzemy środek: od $-3$ do $7$.',
+  'Same końce leżą dokładnie w odległości $5$, a ma być mniej. Dlatego nawiasy są okrągłe: $x\in(-3; 7)$.',
 ]
 
 [exercises.example]
@@ -100,8 +105,11 @@ kind = "przedzial"
 answer = '$x\in(-\infty; -5]\cup[-1; +\infty)$'
 trap = true
 steps = [
-  '$|x+3|=|x-(-3)|$: odległość od $-3$, a nie od $3$.',
-  'Co najmniej $2$: na lewo od $-5$ i na prawo od $-1$, z końcami.',
+  'W wartości bezwzględnej ma stać minus, więc zapisujemy $x+3={x-(-3)}$. To odległość od $-3$, a nie od $3$.',
+  'Szukamy liczb, które leżą co najmniej $2$ od $-3$.',
+  'Zaznaczamy końce: $-3-2=-5$ i $-3+2=-1$.',
+  '„Co najmniej” znaczy tyle samo albo dalej, więc bierzemy to, co na zewnątrz: na lewo od $-5$ i na prawo od $-1$.',
+  'Same końce leżą dokładnie w odległości $2$, więc pasują. Dlatego przy nich są nawiasy kwadratowe: $x\in(-\infty; -5]\cup[-1; +\infty)$.',
 ]
 
 [exercises.example]
@@ -121,8 +129,11 @@ content = 'Oblicz $|3-\sqrt{10}|$.'
 kind = "liczba"
 answer = '$\sqrt{10}-3$'
 steps = [
-  '$\sqrt{10}>3$, bo $3=\sqrt9$, więc $3-\sqrt{10}<0$.',
-  'Liczba ujemna: zmieniam znak, $\sqrt{10}-3$.',
+  'Najpierw sprawdzamy, czy w środku jest liczba dodatnia, czy ujemna.',
+  'Zapisujemy $3$ jako pierwiastek: $3=\sqrt9$. $\sqrt{10}$ jest większe od $\sqrt9$, więc $\sqrt{10} > 3$.',
+  'Od mniejszej liczby odejmujemy większą, więc $3-\sqrt{10}$ jest ujemne.',
+  'Wartość bezwzględna z liczby ujemnej zmienia jej znak: $-{(3-\sqrt{10})}$.',
+  'Minus zmienia oba znaki w nawiasie: $-3+\sqrt{10}$, czyli $\sqrt{10}-3$.',
 ]
 
 [exercises.example]
@@ -142,8 +153,10 @@ content = 'Rozwiąż równanie $|2x-6|=0$.'
 kind = "wartosci"
 answer = '$x=3$'
 steps = [
-  'Wartość bezwzględna jest zerem tylko dla zera: $2x-6=0$.',
-  '$x=3$',
+  'Wartość bezwzględna to odległość od zera. Jest zerem tylko wtedy, gdy w środku stoi zero.',
+  'Dlatego jest tylko jeden przypadek: $2x-6=0$.',
+  'Przenosimy $6$ na prawo i zmieniamy znak: $2x=6$.',
+  'Dzielimy przez $2$: $x=3$.',
 ]
 
 [exercises.example]

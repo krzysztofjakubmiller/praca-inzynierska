@@ -68,8 +68,11 @@ content = 'Prosta jest równoległa do prostej $y=-2x+5$ i przechodzi przez punk
 kind = "rownanie"
 answer = '$y=-2x+6$'
 steps = [
-  'Równoległa: $a=-2$.',
-  '$4=-2+b$, więc $b=6$.',
+  'Proste równoległe są tak samo nachylone, więc mają takie samo $a$. Tu $a=-2$.',
+  'Mamy już $y=-2x+b$. Brakuje $b$.',
+  'Punkt $(1; 4)$ leży na prostej, więc wstawiamy $x=1$ i $y=4$: $4={-2\cdot1}+b$.',
+  'Mnożymy: $4=-2+b$.',
+  'Przenosimy $-2$ na lewo i zmieniamy znak: $b=4+2=6$. Wzór to $y=-2x+6$.',
 ]
 
 [exercises.example]
@@ -90,8 +93,11 @@ kind = "rownanie"
 answer = '$y=-2x+7$'
 trap = true
 steps = [
-  'Odwracam i zmieniam znak: $a=-2$.',
-  '$3=-4+b$, więc $b=7$.',
+  'Dla prostych prostopadłych liczby przy $x$ pomnożone przez siebie dają $-1$: ${\dfrac12\cdot a}=-1$.',
+  'Mnożymy obie strony przez $2$: $a=-2$.',
+  'Mamy już $y=-2x+b$. Wstawiamy punkt, czyli $x=2$ i $y=3$: $3={-2\cdot2}+b$.',
+  'Mnożymy: $3=-4+b$.',
+  'Przenosimy $-4$ na lewo i zmieniamy znak: $b=3+4=7$. Wzór to $y=-2x+7$.',
 ]
 
 [exercises.example]
@@ -110,7 +116,9 @@ content = 'Punkt $(-3; 4)$ odbijamy symetrycznie względem osi $x$. Podaj wspó�
 kind = "punkt"
 answer = '$(-3; -4)$'
 steps = [
-  'Względem osi $x$ zmieniam znak $y$.',
+  'Oś $x$ leży poziomo i działa jak lustro. Punkt jest $4$ kratki nad nią.',
+  'Po odbiciu jest $4$ kratki pod nią, więc druga współrzędna zmienia się z $4$ na $-4$.',
+  'W bok punkt się nie rusza, więc pierwsza współrzędna zostaje: $-3$. Nowy punkt to $(-3; -4)$.',
 ]
 
 [exercises.example]
@@ -128,8 +136,11 @@ content = 'W jakim punkcie przecinają się proste $y=3x-1$ i $y=x+5$?'
 kind = "punkt"
 answer = '$(3; 8)$'
 steps = [
-  '$3x-1=x+5$, więc $x=3$.',
-  '$y=3+5=8$',
+  'W punkcie przecięcia obie proste mają to samo $x$ i to samo $y$. Dlatego przyrównujemy prawe strony: $3x-1=x+5$.',
+  'Przenosimy $x$ na lewo i $-1$ na prawo, zmieniamy znaki: $3x-x=5+1$.',
+  'Liczymy: $2x=6$, więc $x=3$.',
+  'Wstawiamy $x=3$ do prostszego wzoru: $y=3+5=8$.',
+  'Sprawdzamy w drugim: ${3\cdot3}-1=9-1=8$, zgadza się. Punkt to $(3; 8)$.',
 ]
 
 [exercises.example]
@@ -149,8 +160,10 @@ content = 'Proste $y=(m+1)x+2$ i $y=4x-3$ są równoległe. Oblicz $m$.'
 kind = "wartosci"
 answer = '$m=3$'
 steps = [
-  'Równe współczynniki: $m+1=4$.',
-  '$m=3$',
+  'Proste równoległe mają taką samą liczbę przy $x$.',
+  'W pierwszej to cały nawias $m+1$, a w drugiej $4$.',
+  'Zapisujemy: $m+1=4$.',
+  'Przenosimy $1$ na prawo i zmieniamy znak: $m=4-1$, czyli $m=3$.',
 ]
 
 [exercises.example]

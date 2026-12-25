@@ -75,9 +75,12 @@ content = 'Oblicz $\dfrac{3^7\cdot 9}{27^2}$.'
 kind = "liczba"
 answer = '$27$'
 steps = [
-  '$9=3^2$, $27^2=(3^3)^2=3^6$.',
-  '$\dfrac{3^7\cdot3^2}{3^6}=\dfrac{3^9}{3^6}=3^3$.',
-  '$3^3=27$',
+  'Żeby skracać potęgi, trzeba mieć wszędzie tę samą podstawę. Zamieniamy na trójki, bo $9=3^2$ i $27=3^3$.',
+  'Na dole mamy potęgę potęgi, więc mnożymy wykładniki: $27^2={(3^3)^2}=3^{3\cdot2}=3^6$.',
+  'Wstawiamy: $\dfrac{3^7\cdot3^2}{3^6}$.',
+  'Przy mnożeniu potęg dodajemy wykładniki: $3^{7+2}=3^9$.',
+  'Przy dzieleniu potęg odejmujemy wykładniki: $\dfrac{3^9}{3^6}=3^{9-6}=3^3$.',
+  'Liczymy: $3^3={3\cdot3\cdot3}=27$.',
 ]
 
 [exercises.example]
@@ -98,8 +101,9 @@ content = 'Oblicz $\left(\dfrac25\right)^{-2}$.'
 kind = "liczba"
 answer = '$\dfrac{25}{4}$'
 steps = [
-  'Potęga ujemna odwraca ułamek: $\left(\dfrac52\right)^2$.',
-  '$\dfrac{25}{4}$',
+  'Minus w wykładniku odwraca ułamek, a wykładnik robi się dodatni: ${\left(\dfrac52\right)^{2}}$.',
+  'Do kwadratu podnosimy osobno górę i dół: $\dfrac{5^2}{2^2}$.',
+  'Liczymy: $\dfrac{25}{4}$.',
 ]
 
 [exercises.example]
@@ -117,8 +121,9 @@ content = 'Oblicz $16^{\frac34}$.'
 kind = "liczba"
 answer = '$8$'
 steps = [
-  'Mianownik $4$ to pierwiastek czwartego stopnia: $\sqrt[4]{16}=2$.',
-  'Licznik $3$ to potęga: $2^3=8$.',
+  'W wykładniku jest ułamek. Dół ułamka to stopień pierwiastka, a góra to potęga: $16^{\frac34}={(\sqrt[4]{16})^3}$.',
+  'Najpierw pierwiastek. Szukamy liczby, która pomnożona przez siebie cztery razy daje $16$: ${2\cdot2\cdot2\cdot2}=16$, więc $\sqrt[4]{16}=2$.',
+  'Teraz potęga: $2^3={2\cdot2\cdot2}=8$.',
 ]
 
 [exercises.example]
@@ -137,8 +142,10 @@ kind = "liczba"
 answer = '$2^{31}$'
 trap = true
 steps = [
-  'Przy dodawaniu wykładników nie dodaję. To dwa razy to samo: $2\cdot2^{30}$.',
-  '$2^1\cdot2^{30}=2^{31}$',
+  'Przy dodawaniu nie wolno dodać wykładników. Tak robimy tylko przy mnożeniu.',
+  'Dodajemy dwa razy to samo, więc to $2$ razy ta liczba: ${2\cdot2^{30}}$.',
+  'Samo $2$ to $2^1$: ${2^1\cdot2^{30}}$.',
+  'Teraz jest mnożenie, więc dodajemy wykładniki: $2^{1+30}=2^{31}$.',
 ]
 
 [exercises.example]
@@ -157,8 +164,9 @@ content = 'Oblicz $(-3)^2-3^2$.'
 kind = "liczba"
 answer = '$0$'
 steps = [
-  '$(-3)^2=9$, bo minus jest w nawiasie.',
-  '$3^2=9$, więc $9-9=0$.',
+  'W pierwszej potędze minus jest w nawiasie, więc też idzie do kwadratu: ${(-3)\cdot(-3)}=9$.',
+  'W drugiej potędze do kwadratu idzie samo $3$: ${3\cdot3}=9$. Minus przed nią to zwykłe odejmowanie.',
+  'Odejmujemy: $9-9=0$.',
 ]
 
 [exercises.example]

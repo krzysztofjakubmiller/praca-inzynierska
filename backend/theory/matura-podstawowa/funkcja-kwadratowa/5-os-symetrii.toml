@@ -65,7 +65,12 @@ title = "Wierzchołek z miejsc zerowych"
 content = 'Funkcja kwadratowa ma miejsca zerowe $-2$ i $8$. Ile wynosi pierwsza współrzędna wierzchołka jej wykresu?'
 kind = "liczba"
 answer = '$3$'
-steps = ['Wierzchołek leży w połowie: $\dfrac{-2+8}{2}=3$.']
+steps = [
+  'Lewa i prawa połowa paraboli są takie same, więc wierzchołek leży dokładnie w połowie między miejscami zerowymi.',
+  'Połowę liczymy jak średnią: dodajemy i dzielimy przez $2$. $p=\dfrac{-2+8}{2}$',
+  'Liczymy: $p=\dfrac62=3$.',
+  'Sprawdzamy: od $-2$ do $3$ jest $5$ i od $3$ do $8$ jest $5$, zgadza się. Odpowiedź to $3$.',
+]
 
 [exercises.example]
 task = 'Funkcja kwadratowa ma miejsca zerowe $-3$ i $7$. Ile wynosi pierwsza współrzędna wierzchołka jej wykresu?'
@@ -82,7 +87,12 @@ title = "Drugie miejsce zerowe"
 content = 'Wierzchołek paraboli ma pierwszą współrzędną $-1$. Jedno miejsce zerowe to $4$. Podaj drugie miejsce zerowe.'
 kind = "liczba"
 answer = '$-6$'
-steps = ['Od $-1$ do $4$ jest $5$.', '$-1-5=-6$']
+steps = [
+  'Przez wierzchołek przechodzi oś symetrii: $x=-1$. Oba miejsca zerowe leżą od niej tak samo daleko.',
+  'Od osi do znanego miejsca zerowego jest ${4-(-1)}=4+1=5$. Leży ono po prawej stronie.',
+  'Drugie leży o $5$ na lewo od osi: $-1-5=-6$.',
+  'Sprawdzamy: $\dfrac{-6+4}{2}=\dfrac{-2}{2}=-1$, zgadza się.',
+]
 
 [exercises.example]
 task = 'Wierzchołek paraboli ma pierwszą współrzędną $2$. Jedno miejsce zerowe to $6$. Podaj drugie miejsce zerowe.'
@@ -99,7 +109,12 @@ title = "Oś z dwóch równych wartości"
 content = 'Funkcja kwadratowa ma taką samą wartość dla $x=2$ i dla $x=10$. Jej oś symetrii to prosta $x=p$. Ile wynosi $p$?'
 kind = "liczba"
 answer = '$6$'
-steps = ['Równe wartości, więc oś jest w połowie: $\dfrac{2+10}{2}=6$.']
+steps = [
+  'Taka sama wartość znaczy, że oba punkty paraboli są na tej samej wysokości.',
+  'Leżą więc po dwóch stronach osi symetrii, tak samo daleko od niej.',
+  'Oś jest w połowie między nimi: $p=\dfrac{2+10}{2}$.',
+  'Liczymy: $p=\dfrac{12}{2}=6$.',
+]
 
 [exercises.example]
 task = 'Funkcja kwadratowa ma taką samą wartość dla $x=1$ i dla $x=9$. Jej oś symetrii to prosta $x=p$. Ile wynosi $p$?'
@@ -117,8 +132,10 @@ content = 'Oś symetrii wykresu funkcji kwadratowej $f$ to prosta $x=5$. Wiadomo
 kind = "liczba"
 answer = '$7$'
 steps = [
-  'Od $1$ do $5$ jest $4$, od $5$ do $9$ też $4$.',
-  'Punkty są symetryczne, więc wartości są równe: $f(9)=f(1)=7$.',
+  'Sprawdzamy, jak daleko od osi leży $1$: $5-1=4$.',
+  'Sprawdzamy, jak daleko od osi leży $9$: $9-5=4$.',
+  'Odległości są równe, więc punkty są po dwóch stronach osi na tej samej wysokości.',
+  'Dlatego wartości są takie same: $f(9)=f(1)=7$.',
 ]
 
 [exercises.example]
@@ -138,8 +155,11 @@ kind = "liczba"
 answer = '$-7$'
 trap = true
 steps = [
-  'Oś to $x=-2$, a nie oś $y$, więc odpowiedź to nie $-3$.',
-  'Od $-2$ do $3$ jest $5$, a $-2-5=-7$.',
+  'Największa wartość jest w wierzchołku, więc oś symetrii to prosta $x=-2$.',
+  'Od osi do znanego miejsca zerowego jest ${3-(-2)}=3+2=5$. Leży ono po prawej stronie.',
+  'Drugie leży o $5$ na lewo od osi: $-2-5=-7$.',
+  'Uwaga, nie $-3$. Tak byłoby tylko wtedy, gdyby osią symetrii była oś $y$.',
+  'Sprawdzamy: $\dfrac{-7+3}{2}=\dfrac{-4}{2}=-2$, zgadza się.',
 ]
 
 [exercises.example]

@@ -60,8 +60,10 @@ content = 'Kwadrat ma bok $6$. Oblicz promień okręgu opisanego na tym kwadraci
 kind = "liczba"
 answer = '$3\sqrt2$'
 steps = [
-  'Przekątna kwadratu: $6\sqrt2$.',
-  'Promień to połowa przekątnej: $3\sqrt2$.',
+  'Okrąg opisany przechodzi przez wszystkie wierzchołki kwadratu. Jego średnica to przekątna kwadratu.',
+  'Przekątna kwadratu o boku $a$ to $a\sqrt2$, więc tu ma $6\sqrt2$.',
+  'Promień to połowa średnicy: $R=\dfrac{6\sqrt2}{2}$.',
+  'Dzielimy $6$ przez $2$: $R=3\sqrt2$.',
 ]
 
 [exercises.example]
@@ -80,8 +82,11 @@ content = 'Trójkąt równoboczny ma bok $6$. Oblicz promień okręgu wpisanego 
 kind = "liczba"
 answer = '$\sqrt3$'
 steps = [
-  'Wysokość: $h=\dfrac{6\sqrt3}{2}=3\sqrt3$.',
-  '$r=\dfrac13h=\sqrt3$',
+  'Najpierw wysokość trójkąta równobocznego: $h=\dfrac{a\sqrt3}{2}$.',
+  'Wstawiamy $a=6$: $h=\dfrac{6\sqrt3}{2}=3\sqrt3$.',
+  'Środek okręgu dzieli wysokość na dwie części: $\dfrac23h$ do wierzchołka i $\dfrac13h$ do boku.',
+  'Okrąg wpisany dotyka boków, więc jego promień to ta krótsza część: $r=\dfrac13h$.',
+  'Liczymy: $r={\dfrac13\cdot3\sqrt3}=\sqrt3$.',
 ]
 
 [exercises.example]
@@ -101,8 +106,10 @@ content = 'Trójkąt prostokątny ma przyprostokątne $6$ i $8$. Oblicz promień
 kind = "liczba"
 answer = '$5$'
 steps = [
-  'Przeciwprostokątna: $\sqrt{36+64}=10$.',
-  '$R=\dfrac{10}{2}=5$',
+  'W trójkącie prostokątnym przeciwprostokątna jest średnicą okręgu opisanego.',
+  'Liczymy ją z twierdzenia Pitagorasa: $6^2+8^2=c^2$.',
+  '$36+64=100$, więc $c=\sqrt{100}=10$.',
+  'Promień to połowa średnicy: $R=\dfrac{10}{2}=5$.',
 ]
 
 [exercises.example]
@@ -122,8 +129,10 @@ kind = "liczba"
 answer = '$28$'
 trap = true
 steps = [
-  'Pola zmieniają się $k^2$ razy: $2^2=4$.',
-  '$7\cdot4=28$, a nie $14$.',
+  'Skala $k=2$ znaczy, że każdy bok jest $2$ razy dłuższy.',
+  'W polu mnożymy dwie długości, np. podstawę i wysokość. Obie urosły $2$ razy, więc pole urosło ${2\cdot2}=4$ razy.',
+  'Dlatego pola zmieniają się $k^2$ razy, a nie $k$ razy: $k^2=2^2=4$.',
+  'Mnożymy: ${7\cdot4}=28$.',
 ]
 
 [exercises.example]
@@ -142,8 +151,10 @@ content = 'Trójkąt ma boki $4$, $6$ i $8$. Drugi trójkąt jest do niego podob
 kind = "liczba"
 answer = '$12$'
 steps = [
-  'Skala: $k=\dfrac64=\dfrac32$.',
-  '$8\cdot\dfrac32=12$',
+  'W trójkątach podobnych najkrótszy bok odpowiada najkrótszemu, a najdłuższy najdłuższemu.',
+  'Skala mówi, ile razy urosły boki. Dzielimy nowy najkrótszy bok przez stary: $k=\dfrac64$.',
+  'Skracamy przez $2$: $k=\dfrac32$.',
+  'Mnożymy przez skalę najdłuższy bok: ${8\cdot\dfrac32}=\dfrac{24}{2}=12$.',
 ]
 
 [exercises.example]

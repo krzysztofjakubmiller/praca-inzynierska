@@ -88,8 +88,11 @@ content = 'Podaj miejsce zerowe funkcji $f(x)=-4x+6$.'
 kind = "wartosci"
 answer = '$x=\dfrac32$'
 steps = [
-  '$-4x+6=0$, więc $-4x=-6$.',
-  '$x=\dfrac{-6}{-4}=\dfrac32$',
+  'Miejsce zerowe to $x$, dla którego wychodzi zero: $-4x+6=0$.',
+  'Przenosimy $6$ na prawo i zmieniamy znak: $-4x=-6$.',
+  'Dzielimy przez $-4$: $x=\dfrac{-6}{-4}$.',
+  'Minus przez minus daje plus: $x=\dfrac{6}{4}$.',
+  'Skracamy przez $2$: $x=\dfrac32$.',
 ]
 
 [exercises.example]
@@ -109,8 +112,12 @@ content = 'Prosta przechodzi przez punkty $(0; 4)$ i $(2; 0)$. Zapisz jej wzór 
 kind = "rownanie"
 answer = '$y=-2x+4$'
 steps = [
-  '$a=\dfrac{0-4}{2-0}=-2$.',
-  'Punkt $(0; 4)$ leży na osi $y$, więc od razu $b=4$.',
+  'Najpierw $a$. Wzór to $a=\dfrac{y_2-y_1}{x_2-x_1}$, czyli różnica igreków przez różnicę iksów.',
+  'Pierwszy punkt to $x_1=0$, $y_1=4$, a drugi to $x_2=2$, $y_2=0$.',
+  'Wstawiamy: $a=\dfrac{0-4}{2-0}=\dfrac{-4}{2}=-2$.',
+  'Teraz $b$. To miejsce, w którym prosta przecina oś $y$. Punkt $(0; 4)$ leży na tej osi, więc $b=4$.',
+  'Zapisujemy wzór: $y=-2x+4$.',
+  'Sprawdzamy drugi punkt: ${-2\cdot2}+4=0$, zgadza się.',
 ]
 
 [exercises.example]
@@ -131,8 +138,11 @@ content = 'Prosta jest równoległa do prostej $y=3x-1$ i przechodzi przez punkt
 kind = "rownanie"
 answer = '$y=3x+2$'
 steps = [
-  'Równoległa, więc $a=3$.',
-  '$5=3\cdot1+b$, więc $b=2$.',
+  'Proste równoległe są tak samo nachylone, więc mają takie samo $a$. Tu $a=3$.',
+  'Mamy już $y=3x+b$. Brakuje $b$.',
+  'Punkt $(1; 5)$ leży na prostej, więc wstawiamy $x=1$ i $y=5$: $5={3\cdot1}+b$.',
+  'Mnożymy: $5=3+b$.',
+  'Przenosimy $3$ na lewo i zmieniamy znak: $b=5-3=2$. Wzór to $y=3x+2$.',
 ]
 
 [exercises.example]
@@ -153,8 +163,11 @@ kind = "rownanie"
 answer = '$y=\dfrac12x-1$'
 trap = true
 steps = [
-  'Prostopadła: odwracam i zmieniam znak $-2$, więc $a=\dfrac12$.',
-  '$1=\dfrac12\cdot4+b$, czyli $1=2+b$, więc $b=-1$.',
+  'Dla prostych prostopadłych liczby przy $x$ pomnożone przez siebie dają $-1$: ${-2\cdot a}=-1$.',
+  'Dzielimy przez $-2$: $a=\dfrac{-1}{-2}=\dfrac12$.',
+  'Mamy już $y=\dfrac12x+b$. Wstawiamy punkt, czyli $x=4$ i $y=1$: $1={\dfrac12\cdot4}+b$.',
+  'Mnożymy: ${\dfrac12\cdot4}=\dfrac42=2$. Mamy $1=2+b$.',
+  'Przenosimy $2$ na lewo i zmieniamy znak: $b=1-2=-1$. Wzór to $y=\dfrac12x-1$.',
 ]
 
 [exercises.example]
@@ -174,8 +187,11 @@ content = 'Dla jakich $m$ funkcja $f(x)=(m-3)x+2$ jest malejąca? Zapisz odpowie
 kind = "przedzial"
 answer = '$m\in(-\infty; 3)$'
 steps = [
-  'Funkcja maleje, gdy $a<0$: $m-3<0$.',
-  '$m<3$',
+  'Funkcja liniowa maleje, gdy liczba przy $x$ jest ujemna.',
+  'Liczba przy $x$ to cały nawias $m-3$, więc $m-3 < 0$.',
+  'Przenosimy $3$ na prawo i zmieniamy znak: $m < 3$.',
+  'To wszystkie liczby na lewo od $3$, czyli od $-\infty$ do $3$.',
+  'Samo $3$ nie pasuje, bo jest znak $<$. Dlatego przy $3$ jest nawias okrągły: $m\in(-\infty; 3)$.',
 ]
 
 [exercises.example]

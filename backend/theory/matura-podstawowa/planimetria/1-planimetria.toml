@@ -69,7 +69,9 @@ content = 'Dwa kąty trójkąta mają $48^\circ$ i $67^\circ$. Ile stopni ma trz
 kind = "liczba"
 answer = '$65$'
 steps = [
-  '$180-48-67=65$',
+  'W każdym trójkącie trzy kąty mają razem $180^\circ$.',
+  'Dodajemy dwa znane: $48+67=115$.',
+  'Reszta to trzeci kąt: $180-115=65$.',
 ]
 
 [exercises.example]
@@ -88,8 +90,11 @@ kind = "liczba"
 answer = '$12$'
 trap = true
 steps = [
-  'Szukam przyprostokątnej, więc odejmuję: $b^2=169-25=144$.',
-  '$b=12$',
+  'Twierdzenie Pitagorasa: $a^2+b^2=c^2$. Bok $c$ to przeciwprostokątna, czyli najdłuższy bok, naprzeciw kąta prostego.',
+  'Wstawiamy $a=5$ i $c=13$: $5^2+b^2=13^2$.',
+  'Liczymy kwadraty: $25+b^2=169$.',
+  'Przenosimy $25$ na prawo i zmieniamy znak: $b^2=169-25=144$.',
+  '${12\cdot12}=144$, więc $b=12$. Długość jest dodatnia, dlatego nie bierzemy $-12$.',
 ]
 
 [exercises.example]
@@ -109,8 +114,10 @@ content = 'Oblicz pole trójkąta równobocznego o boku $6$.'
 kind = "liczba"
 answer = '$9\sqrt3$'
 steps = [
-  '$P=\dfrac{36\sqrt3}{4}$',
-  '$9\sqrt3$',
+  'Wzór na pole trójkąta równobocznego: $P=\dfrac{a^2\sqrt3}{4}$, gdzie $a$ to bok.',
+  'Wstawiamy $a=6$: $P=\dfrac{6^2\sqrt3}{4}$.',
+  'Liczymy kwadrat: $P=\dfrac{36\sqrt3}{4}$.',
+  'Dzielimy $36$ przez $4$: $P=9\sqrt3$.',
 ]
 
 [exercises.example]
@@ -129,8 +136,9 @@ content = 'Kąt środkowy i kąt wpisany są oparte na tym samym łuku. Kąt śr
 kind = "liczba"
 answer = '$55$'
 steps = [
-  'Kąt wpisany to połowa środkowego.',
-  '$\dfrac{110}{2}=55$',
+  'Kąt środkowy ma wierzchołek w środku okręgu, a kąt wpisany na okręgu.',
+  'Gdy oba są oparte na tym samym łuku, wpisany jest dwa razy mniejszy od środkowego.',
+  'Dzielimy: $110:2=55$.',
 ]
 
 [exercises.example]
@@ -148,8 +156,11 @@ content = 'Romb ma przekątne $6$ i $8$. Oblicz długość jego boku.'
 kind = "liczba"
 answer = '$5$'
 steps = [
-  'Przekątne rombu przecinają się pod kątem prostym i dzielą na połowy: $3$ i $4$.',
-  'Bok to przeciwprostokątna: $\sqrt{9+16}=5$.',
+  'Przekątne rombu przecinają się w połowie i pod kątem prostym. Dzielą romb na cztery takie same trójkąty prostokątne.',
+  'Przyprostokątne takiego trójkąta to połowy przekątnych: $6:2=3$ i $8:2=4$.',
+  'Bok rombu to przeciwprostokątna. Z twierdzenia Pitagorasa: $3^2+4^2=a^2$.',
+  'Liczymy: $9+16=25$, więc $a^2=25$.',
+  '${5\cdot5}=25$, więc $a=5$.',
 ]
 
 [exercises.example]

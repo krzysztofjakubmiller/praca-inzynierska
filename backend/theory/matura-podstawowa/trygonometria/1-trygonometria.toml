@@ -92,8 +92,11 @@ content = 'Trójkąt prostokątny ma przyprostokątne $6$ i $8$. Oblicz sinus k�
 kind = "liczba"
 answer = '$\dfrac35$'
 steps = [
-  'Przeciwprostokątna: $\sqrt{36+64}=10$.',
-  '$\sin\alpha=\dfrac{6}{10}=\dfrac35$',
+  'Sinus to bok naprzeciw kąta podzielony przez przeciwprostokątną.',
+  'Przeciwprostokątnej nie znamy, więc liczymy ją z twierdzenia Pitagorasa: $6^2+8^2=c^2$.',
+  '$36+64=100$, więc $c=\sqrt{100}=10$.',
+  'Naprzeciw kąta leży $6$: $\sin\alpha=\dfrac{6}{10}$.',
+  'Skracamy przez $2$: $\sin\alpha=\dfrac35$.',
 ]
 
 [exercises.example]
@@ -112,8 +115,12 @@ content = 'Kąt $\alpha$ jest ostry i $\cos\alpha=\dfrac{5}{13}$. Oblicz $\sin\a
 kind = "liczba"
 answer = '$\dfrac{12}{13}$'
 steps = [
-  '$\sin^2\alpha=1-\dfrac{25}{169}=\dfrac{144}{169}$.',
-  'Kąt ostry: $\sin\alpha=\dfrac{12}{13}$.',
+  'Sinus i cosinus tego samego kąta łączy wzór: $\sin^2\alpha+\cos^2\alpha=1$.',
+  'Wstawiamy cosinus: $\sin^2\alpha+{\left(\dfrac{5}{13}\right)^2}=1$.',
+  'Do kwadratu idzie góra i dół: $\sin^2\alpha+\dfrac{25}{169}=1$.',
+  'Przenosimy ułamek na prawo: $\sin^2\alpha=1-\dfrac{25}{169}$.',
+  'Jedynkę zapisujemy jako $\dfrac{169}{169}$: $\sin^2\alpha=\dfrac{169-25}{169}=\dfrac{144}{169}$.',
+  'Pierwiastek z góry i z dołu: $\sin\alpha=\dfrac{12}{13}$. Kąt jest ostry, więc sinus jest dodatni.',
 ]
 
 [exercises.example]
@@ -134,8 +141,9 @@ content = 'W trójkącie prostokątnym przeciwprostokątna ma długość $10$, a
 kind = "liczba"
 answer = '$5$'
 steps = [
-  'Naprzeciw $30^\circ$ leży najkrótszy bok $a$, przeciwprostokątna to $2a$.',
-  '$2a=10$, więc $a=5$.',
+  'Bok naprzeciw kąta i przeciwprostokątną łączy sinus: $\sin30^\circ=\dfrac{a}{10}$.',
+  'Z tabeli $\sin30^\circ=\dfrac12$, więc $\dfrac{a}{10}=\dfrac12$.',
+  'Mnożymy obie strony przez $10$: $a=\dfrac{10}{2}=5$.',
 ]
 
 [exercises.example]
@@ -154,8 +162,9 @@ content = 'Trójkąt prostokątny ma dwie przyprostokątne o długości $4$. Obl
 kind = "liczba"
 answer = '$4\sqrt2$'
 steps = [
-  'Trójkąt $45^\circ, 45^\circ, 90^\circ$: boki $a$, $a$, $a\sqrt2$.',
-  '$4\sqrt2$',
+  'Twierdzenie Pitagorasa: $c^2=4^2+4^2$.',
+  'Liczymy: $c^2=16+16={2\cdot16}$.',
+  'Wyciągamy pierwiastek: $c=\sqrt{16\cdot2}={\sqrt{16}\cdot\sqrt2}=4\sqrt2$.',
 ]
 
 [exercises.example]
@@ -175,8 +184,10 @@ kind = "liczba"
 answer = '$\dfrac43$'
 trap = true
 steps = [
-  'Tangens: naprzeciw przez przy kącie.',
-  'Naprzeciw jest $4$, przy kącie $3$: $\dfrac43$, a nie $\dfrac34$.',
+  'Tangens to bok naprzeciw kąta podzielony przez przyprostokątną, która leży przy tym kącie.',
+  'Naprzeciw kąta leży $4$.',
+  'Przy kącie leży druga przyprostokątna, czyli $3$.',
+  'Dzielimy: $\operatorname{tg}\alpha=\dfrac43$, a nie $\dfrac34$. Przeciwprostokątna nie jest potrzebna.',
 ]
 
 [exercises.example]

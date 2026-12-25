@@ -192,8 +192,10 @@ content = 'Graniastosłup prawidłowy czworokątny ma krawędź podstawy $3$ i w
 kind = "liczba"
 answer = '$90$'
 steps = [
-  'Podstawa to kwadrat: $P_p=9$.',
-  '$V=9\cdot10=90$',
+  'Prawidłowy czworokątny znaczy, że w podstawie jest kwadrat.',
+  'Pole podstawy to pole kwadratu o boku $3$: $P_p={3\cdot3}=9$.',
+  'Objętość graniastosłupa to pole podstawy razy wysokość: $V=P_p\cdot H$.',
+  'Wstawiamy: $V={9\cdot10}=90$.',
 ]
 
 [exercises.example]
@@ -213,8 +215,10 @@ kind = "liczba"
 answer = '$60$'
 trap = true
 steps = [
-  '$P_p=36$.',
-  'Ostrosłup ma $\dfrac13$: $V=\dfrac13\cdot36\cdot5=60$.',
+  'Pole podstawy: $P_p={6\cdot6}=36$.',
+  'Ostrosłup ma czubek, więc mieści się w nim tylko jedna trzecia graniastosłupa: $V=\dfrac13\cdot P_p\cdot H$.',
+  'Wstawiamy: $V={\dfrac13\cdot36\cdot5}$.',
+  'Najpierw jedna trzecia z $36$ to $12$, potem ${12\cdot5}=60$.',
 ]
 
 [exercises.example]
@@ -233,8 +237,9 @@ content = 'Walec ma średnicę podstawy $8$ i wysokość $5$. Oblicz jego objęt
 kind = "liczba"
 answer = '$80\pi$'
 steps = [
-  'Średnica $8$, więc $r=4$.',
-  '$V=\pi\cdot16\cdot5=80\pi$',
+  'We wzorze jest promień, a mamy średnicę. Promień to jej połowa: $r=8:2=4$.',
+  'W podstawie jest koło, więc $P_p=\pi r^2={\pi\cdot4^2}=16\pi$.',
+  'Objętość to pole podstawy razy wysokość: $V={16\pi\cdot5}=80\pi$.',
 ]
 
 [exercises.example]
@@ -252,8 +257,11 @@ content = 'Stożek ma promień podstawy $3$ i wysokość $4$. Oblicz długość 
 kind = "liczba"
 answer = '$5$'
 steps = [
-  'Wysokość, promień i tworząca tworzą trójkąt prostokątny.',
-  '$l=\sqrt{9+16}=5$',
+  'Tworząca to odcinek od czubka stożka do brzegu podstawy.',
+  'Wysokość stoi prosto na podstawie, więc razem z promieniem i tworzącą daje trójkąt prostokątny. Tworząca to przeciwprostokątna.',
+  'Twierdzenie Pitagorasa: $l^2=r^2+H^2=3^2+4^2$.',
+  'Liczymy: $l^2=9+16=25$.',
+  '$l=\sqrt{25}=5$',
 ]
 
 [exercises.example]
@@ -273,8 +281,10 @@ content = 'Kula ma promień $3$. Oblicz jej pole powierzchni.'
 kind = "liczba"
 answer = '$36\pi$'
 steps = [
-  '$P=4\pi r^2=4\pi\cdot9$',
-  '$36\pi$',
+  'Wzór na pole powierzchni kuli: $P=4\pi r^2$.',
+  'Wstawiamy $r=3$: $P={4\pi\cdot3^2}$.',
+  'Najpierw potęga: $3^2=9$.',
+  'Mnożymy: ${4\cdot9}=36$, więc $P=36\pi$.',
 ]
 
 [exercises.example]
@@ -294,8 +304,9 @@ kind = "liczba"
 answer = '$48$'
 trap = true
 steps = [
-  'Prostopadłościan ma $12$ krawędzi, po $4$ każdej długości.',
-  '$4\cdot(3+4+5)=4\cdot12=48$',
+  'Prostopadłościan ma $12$ krawędzi. Każda z trzech długości powtarza się $4$ razy.',
+  'Dodajemy trzy różne krawędzie: $3+4+5=12$.',
+  'Mnożymy przez $4$: ${4\cdot12}=48$.',
 ]
 
 [exercises.example]
@@ -313,8 +324,9 @@ content = 'Sześciokąt foremny ma bok $5$. Oblicz długość jego dłuższej pr
 kind = "liczba"
 answer = '$10$'
 steps = [
-  'Dłuższa przekątna przechodzi przez środek sześciokąta.',
-  '$D=2a=10$',
+  'Sześciokąt foremny składa się z sześciu trójkątów równobocznych, które stykają się w środku. Ich boki mają tyle samo co bok sześciokąta, czyli $5$.',
+  'Dłuższa przekątna przechodzi przez środek, więc składa się z dwóch takich boków.',
+  'Dodajemy: $5+5=10$.',
 ]
 
 [exercises.example]
@@ -332,8 +344,10 @@ content = 'Dwie bryły są podobne w skali $k=3$. Mniejsza ma objętość $5$. O
 kind = "liczba"
 answer = '$135$'
 steps = [
-  'Objętość to 3D: $k^3=27$.',
-  '$V=5\cdot27=135$',
+  'Skala $k=3$ znaczy, że każda długość jest $3$ razy większa.',
+  'W objętości mnożymy trzy długości: długość, szerokość i wysokość. Każda urosła $3$ razy.',
+  'Objętość rośnie więc $k^3$ razy: $3^3={3\cdot3\cdot3}=27$.',
+  'Mnożymy: ${5\cdot27}=135$.',
 ]
 
 [exercises.example]
@@ -353,9 +367,12 @@ kind = "liczba"
 answer = '$27$'
 trap = true
 steps = [
-  'Pola to 2D: $k^2=\dfrac{54}{6}=9$, więc $k=3$, a nie $9$.',
-  'Objętość to 3D: $k^3=27$.',
-  '$V=1\cdot27=27$',
+  'Dwa sześciany zawsze są podobne. Szukamy skali $k$.',
+  'Pola znamy oba, a pola zmieniają się $k^2$ razy: $k^2=\dfrac{54}{6}=9$.',
+  'Do kwadratu $9$ daje $3$, więc $k=3$. Skala to $3$, a nie $9$.',
+  'Objętości zmieniają się $k^3$ razy: $3^3=27$.',
+  'Mnożymy objętość mniejszego: ${1\cdot27}=27$.',
+  'Sprawdzamy: sześcian o krawędzi $3$ ma pole ${6\cdot9}=54$ i objętość ${3\cdot3\cdot3}=27$, zgadza się.',
 ]
 
 [exercises.example]

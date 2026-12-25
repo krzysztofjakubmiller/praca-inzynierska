@@ -43,8 +43,12 @@ content = 'Dwie liczby mają sumę $12$. Mnożymy je przez siebie. Jaki najwięk
 kind = "liczba"
 answer = '$36$'
 steps = [
-  'Liczby $x$ i $12-x$, iloczyn $f(x)=x(12-x)=-x^2+12x$.',
-  '$p=6$, $f(6)=36$.',
+  'Pierwszą liczbę nazywamy $x$. Razem mają $12$, więc druga to $12-x$.',
+  'Zapisujemy wynik mnożenia: $f(x)={x(12-x)}$.',
+  'Opuszczamy nawias i ustawiamy od $x^2$: $f(x)=-x^2+12x$.',
+  'Przy $x^2$ stoi $a=-1$, więc parabola jest smutna i ma najwyższy punkt w wierzchołku.',
+  '$p=\dfrac{-b}{2a}$, gdzie $a=-1$, $b=12$: $p=\dfrac{-12}{-2}=6$.',
+  'Pierwsza liczba to $6$, druga to $12-6=6$. Mnożymy: ${6\cdot6}=36$.',
 ]
 
 [exercises.example]
@@ -66,9 +70,13 @@ kind = "liczba"
 answer = '$200$'
 trap = true
 steps = [
-  'Dwa boki prostopadłe do ściany po $x$, bok równoległy $40-2x$.',
-  '$P(x)=x(40-2x)=-2x^2+40x$, $p=\dfrac{-40}{-4}=10$.',
-  '$P(10)=10\cdot20=200$',
+  'Dwa boki odchodzą od ściany. Są równe, więc każdy nazywamy $x$. Razem zużyją $2x$ metrów płotu.',
+  'Na trzeci bok, równoległy do ściany, zostaje $40-2x$.',
+  'Pole to bok razy bok: $P(x)={x(40-2x)}$.',
+  'Opuszczamy nawias i ustawiamy od $x^2$: $P(x)=-2x^2+40x$.',
+  'Przy $x^2$ stoi $a=-2$, więc parabola jest smutna i ma najwyższy punkt w wierzchołku.',
+  '$p=\dfrac{-b}{2a}$, gdzie $a=-2$, $b=40$: $p=\dfrac{-40}{-4}=10$.',
+  'Boki to $10$ i $40-{2\cdot10}=20$. Pole: ${10\cdot20}=200$.',
 ]
 
 [exercises.example]
@@ -90,8 +98,11 @@ content = 'Koszt produkcji opisuje funkcja $f(x)=x^2-8x+20$. Dla jakiego $x$ kos
 kind = "liczba"
 answer = '$4$'
 steps = [
-  '$a=1>0$, więc najmniejsza wartość w wierzchołku.',
-  '$p=\dfrac{8}{2}=4$',
+  'To funkcja kwadratowa: $a=1$, $b=-8$, $c=20$.',
+  '$a > 0$, więc parabola jest uśmiechnięta i ma najniższy punkt w wierzchołku.',
+  'Pytają o $x$, więc liczymy pierwszą współrzędną wierzchołka: $p=\dfrac{-b}{2a}$.',
+  '$-b={-(-8)}=8$, a ${2a}={2\cdot1}=2$. Mamy $p=\dfrac{8}{2}=4$.',
+  'Najmniejszy koszt jest więc dla $x=4$. Samego kosztu nie liczymy, bo o niego nie pytają.',
 ]
 
 [exercises.example]
@@ -111,8 +122,11 @@ content = 'Jedna liczba jest o $6$ większa od drugiej. Mnożymy je przez siebie
 kind = "liczba"
 answer = '$-9$'
 steps = [
-  'Liczby $x$ i $x-6$, iloczyn $f(x)=x^2-6x$.',
-  '$a>0$, minimum w $p=3$: $f(3)=9-18=-9$.',
+  'Większą liczbę nazywamy $x$. Druga jest o $6$ mniejsza, czyli $x-6$.',
+  'Zapisujemy wynik mnożenia: $f(x)={x(x-6)}=x^2-6x$.',
+  'Przy $x^2$ stoi $a=1$, więc parabola jest uśmiechnięta i ma najniższy punkt w wierzchołku.',
+  '$p=\dfrac{-b}{2a}$, gdzie $a=1$, $b=-6$: $p=\dfrac{6}{2}=3$.',
+  'Większa liczba to $3$, a mniejsza $3-6=-3$. Mnożymy: ${3\cdot(-3)}=-9$.',
 ]
 
 [exercises.example]

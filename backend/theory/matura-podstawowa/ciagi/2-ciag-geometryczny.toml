@@ -55,8 +55,10 @@ content = 'Ciąg geometryczny ma $a_1=5$ i $q=2$. Oblicz $a_6$.'
 kind = "liczba"
 answer = '$160$'
 steps = [
-  '$a_6=5\cdot2^5$',
-  '$5\cdot32=160$',
+  'Od pierwszego do szóstego wyrazu mnożymy przez $q$ dokładnie $6-1=5$ razy.',
+  'Bierzemy wzór $a_n=a_1\cdot q^{n-1}$ i wstawiamy $n=6$: $a_6=5\cdot2^5$.',
+  'Najpierw potęga: $2^5={2\cdot2\cdot2\cdot2\cdot2}=32$.',
+  'Mnożymy: ${5\cdot32}=160$.',
 ]
 
 [exercises.example]
@@ -76,7 +78,10 @@ content = 'Oblicz iloraz $q$ ciągu geometrycznego $48, 24, 12, 6, \ldots$'
 kind = "liczba"
 answer = '$\dfrac12$'
 steps = [
-  '$q=\dfrac{24}{48}=\dfrac12$',
+  'Iloraz mówi, przez ile mnożymy. Dostajemy go, dzieląc wyraz przez poprzedni.',
+  'Bierzemy drugi i pierwszy: $q=\dfrac{24}{48}$.',
+  'Skracamy górę i dół przez $24$: $q=\dfrac12$.',
+  'Sprawdzamy na następnych wyrazach: ${24\cdot\dfrac12}=12$ i ${12\cdot\dfrac12}=6$, zgadza się.',
 ]
 
 [exercises.example]
@@ -95,8 +100,11 @@ content = 'Liczby $4$, $x$, $25$ to trzy kolejne wyrazy ciągu geometrycznego. W
 kind = "wartosci"
 answer = '$x=10$'
 steps = [
-  'Środkowy do kwadratu to iloczyn sąsiednich: $x^2=4\cdot25=100$.',
-  'Wyrazy są dodatnie, więc $x=10$.',
+  'W ciągu geometrycznym środkowy wyraz podniesiony do kwadratu to iloczyn sąsiednich.',
+  'Zapisujemy to: $x^2={4\cdot25}$, czyli $x^2=100$.',
+  'Do kwadratu $100$ dają dwie liczby: $10$ i $-10$.',
+  'Wyrazy są dodatnie, więc bierzemy $x=10$.',
+  'Sprawdzamy: $4, 10, 25$. Dzielimy sąsiednie: $\dfrac{10}{4}=\dfrac52$ i $\dfrac{25}{10}=\dfrac52$. Tyle samo, więc $x=10$ pasuje.',
 ]
 
 [exercises.example]
@@ -116,8 +124,13 @@ content = 'Oblicz sumę pierwszych pięciu wyrazów ciągu geometrycznego $1, 3,
 kind = "liczba"
 answer = '$121$'
 steps = [
-  '$a_1=1$, $q=3$.',
-  '$S_5=1\cdot\dfrac{1-3^5}{1-3}=\dfrac{-242}{-2}=121$',
+  'Pierwszy wyraz to $a_1=1$. Iloraz to $q=\dfrac31=3$.',
+  'Wzór na sumę: $S_n=a_1\cdot\dfrac{1-q^n}{1-q}$.',
+  'Wstawiamy $n=5$: $S_5=1\cdot\dfrac{1-3^5}{1-3}$.',
+  'Liczymy potęgę: $3^5={3\cdot3\cdot3\cdot3\cdot3}=243$.',
+  'Góra to $1-243=-242$, a dół to $1-3=-2$.',
+  '$\dfrac{-242}{-2}=121$, bo minus przez minus daje plus.',
+  'Sprawdzamy: $1+3+9+27+81=121$, zgadza się.',
 ]
 
 [exercises.example]
@@ -140,8 +153,12 @@ kind = "wartosci"
 answer = '$q=-3$, $q=3$'
 trap = true
 steps = [
-  '$a_3=a_1q^2$, więc $2q^2=18$, $q^2=9$.',
-  'Dwa rozwiązania: $q=3$ albo $q=-3$.',
+  'Od pierwszego do trzeciego wyrazu mnożymy przez $q$ dwa razy: $a_3=a_1\cdot q^2$.',
+  'Wstawiamy liczby: $18=2\cdot q^2$.',
+  'Dzielimy przez $2$: $q^2=9$.',
+  'Do kwadratu $9$ dają dwie liczby: $3$ i $-3$.',
+  'Sprawdzamy $q=3$: $2, 6, 18$, zgadza się.',
+  'Sprawdzamy $q=-3$: $2, -6, 18$, też się zgadza. W zadaniu nie napisano, że wyrazy są dodatnie, więc podajemy obie liczby: $q=-3$, $q=3$.',
 ]
 
 [exercises.example]

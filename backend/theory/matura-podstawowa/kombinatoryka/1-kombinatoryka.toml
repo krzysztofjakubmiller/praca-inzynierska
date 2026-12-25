@@ -56,8 +56,10 @@ kind = "liczba"
 answer = '$90$'
 trap = true
 steps = [
-  'Pierwsza cyfra bez zera: $9$, druga dowolna: $10$.',
-  '$9\cdot10=90$',
+  'Rysujemy dwie kratki, po jednej na cyfrę. W każdej piszemy, ile cyfr może w niej stać.',
+  'Pierwsza cyfra nie może być zerem, bo liczba $07$ nie jest dwucyfrowa. Zostają cyfry od $1$ do $9$, czyli $9$ możliwości.',
+  'Druga cyfra jest dowolna, od $0$ do $9$: $10$ możliwości.',
+  'Mnożymy kratki: ${9\cdot10}=90$.',
 ]
 
 [exercises.example]
@@ -77,8 +79,11 @@ content = 'Ile jest parzystych liczb trzycyfrowych? Cyfry mogą się powtarzać.
 kind = "liczba"
 answer = '$450$'
 steps = [
-  'Pierwsza: $9$, druga: $10$, ostatnia parzysta: $5$.',
-  '$9\cdot10\cdot5=450$',
+  'Rysujemy trzy kratki, po jednej na cyfrę.',
+  'Pierwsza cyfra nie może być zerem: $9$ możliwości.',
+  'Druga jest dowolna: $10$ możliwości.',
+  'Liczba jest parzysta, gdy jej ostatnia cyfra jest parzysta: $0$, $2$, $4$, $6$ albo $8$. To $5$ możliwości.',
+  'Mnożymy kratki: ${9\cdot10\cdot5}=450$.',
 ]
 
 [exercises.example]
@@ -98,8 +103,10 @@ content = 'Na ile sposobów można ustawić $5$ osób w kolejce?'
 kind = "liczba"
 answer = '$120$'
 steps = [
-  '$5!=1\cdot2\cdot3\cdot4\cdot5$',
-  '$120$',
+  'Rysujemy pięć kratek, po jednej na miejsce w kolejce.',
+  'Na pierwszym miejscu może stanąć każda z $5$ osób.',
+  'Ta osoba już stoi, więc na drugie miejsce zostają $4$ osoby, na trzecie $3$, na czwarte $2$, a na ostatnie $1$.',
+  'Mnożymy kratki: ${5\cdot4\cdot3\cdot2\cdot1}=120$. Krócej zapisujemy to $5!$, czytamy „pięć silnia”.',
 ]
 
 [exercises.example]
@@ -118,8 +125,9 @@ content = 'W turnieju gra $6$ drużyn. Każda gra z każdą jeden mecz. Ile będ
 kind = "liczba"
 answer = '$15$'
 steps = [
-  'Pary bez kolejności: $\dfrac{6\cdot5}{2}$.',
-  '$15$',
+  'Każda z $6$ drużyn gra z $5$ pozostałymi: ${6\cdot5}=30$.',
+  'Tak policzyliśmy każdy mecz dwa razy. Mecz drużyny A z B to ten sam mecz co B z A.',
+  'Dlatego dzielimy przez $2$: $\dfrac{30}{2}=15$.',
 ]
 
 [exercises.example]
@@ -137,8 +145,10 @@ content = 'Ile jest liczb czterocyfrowych, które mają same nieparzyste cyfry? 
 kind = "liczba"
 answer = '$625$'
 steps = [
-  'Cyfry nieparzyste: $1, 3, 5, 7, 9$, zera nie ma, więc w każdej kratce $5$.',
-  '$5^4=625$',
+  'Cyfry nieparzyste to $1$, $3$, $5$, $7$, $9$. Jest ich $5$.',
+  'Rysujemy cztery kratki, po jednej na cyfrę.',
+  'Zera wśród tych cyfr nie ma, więc pierwsza cyfra też może być każdą z pięciu. W każdej kratce jest $5$ możliwości.',
+  'Mnożymy kratki: ${5\cdot5\cdot5\cdot5}=625$.',
 ]
 
 [exercises.example]

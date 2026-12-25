@@ -61,7 +61,13 @@ title = "Minus i nawias"
 content = 'Uprość wyrażenie $8-(3-x)$.'
 kind = "wyrazenie"
 answer = '$x+5$'
-steps = ['Minus zmienia oba znaki: $8-3+x$.', '$x+5$']
+steps = [
+  'Przed nawiasem stoi minus, więc zmieniamy znak każdego wyrazu w środku.',
+  'W środku jest $3$ z plusem. Zmienia się w $-3$.',
+  'W środku jest $-x$. Zmienia się w $+x$.',
+  'Zapisujemy bez nawiasu: $8-3+x$.',
+  'Liczymy same liczby: $8-3=5$. Zostaje $x+5$.',
+]
 
 [exercises.example]
 task = 'Uprość wyrażenie $10-(6-x)$.'
@@ -79,7 +85,13 @@ title = "Liczba przed nawiasem"
 content = 'Uprość wyrażenie $2(x+5)-4(x-1)$.'
 kind = "wyrazenie"
 answer = '$-2x+14$'
-steps = ['$2x+10-4x+4$', '$-2x+14$']
+steps = [
+  'Pierwszy nawias mnożymy przez $2$, każdy wyraz osobno: $2\cdot x+2\cdot5=2x+10$.',
+  'Drugi nawias mnożymy przez $-4$, czyli razem z minusem. Pierwszy wyraz: $-4\cdot x=-4x$.',
+  'Drugi wyraz: $-4\cdot(-1)=+4$, bo minus razy minus to plus.',
+  'Zapisujemy wszystko: $2x+10-4x+4$.',
+  'Dodajemy osobno $x$: $2x-4x=-2x$, i osobno liczby: $10+4=14$. Wychodzi $-2x+14$.',
+]
 
 [exercises.example]
 task = 'Uprość wyrażenie $3(x+2)-5(x-3)$.'
@@ -97,7 +109,12 @@ title = "Równanie z minusem przed nawiasem"
 content = 'Rozwiąż równanie $3x-(x-6)=14$.'
 kind = "wartosci"
 answer = '$x=4$'
-steps = ['$3x-x+6=14$', '$2x=8$', '$x=4$']
+steps = [
+  'Przed nawiasem stoi minus, więc zmieniamy oba znaki: $3x-x+6=14$.',
+  'Dodajemy wyrazy z $x$: $3x-x=2x$. Zostaje $2x+6=14$.',
+  'Przenosimy $6$ na prawo i zmieniamy znak: $2x=14-6$, czyli $2x=8$.',
+  'Dzielimy obie strony przez $2$: $x=4$.',
+]
 
 [exercises.example]
 task = 'Rozwiąż równanie $5x-(2x-9)=21$.'
@@ -114,7 +131,14 @@ title = "Minus i liczba przed nawiasem"
 content = 'Rozwiąż równanie $5-2(3-x)=7$.'
 kind = "wartosci"
 answer = '$x=4$'
-steps = ['$5-6+2x=7$', '$2x-1=7$, więc $2x=8$', '$x=4$']
+steps = [
+  'Przed nawiasem stoi $-2$. Mnożymy przez to każdy wyraz w nawiasie.',
+  '$-2\cdot3=-6$, a $-2\cdot(-x)=+2x$, bo minus razy minus to plus.',
+  'Zapisujemy bez nawiasu: $5-6+2x=7$.',
+  'Liczymy liczby po lewej: $5-6=-1$. Zostaje $-1+2x=7$.',
+  'Przenosimy $-1$ na prawo i zmieniamy znak: $2x=7+1$, czyli $2x=8$.',
+  'Dzielimy obie strony przez $2$: $x=4$.',
+]
 
 [exercises.example]
 task = 'Rozwiąż równanie $9-4(2-x)=13$.'
@@ -135,9 +159,13 @@ kind = "wartosci"
 answer = '$x=\dfrac{13}{3}$'
 trap = true
 steps = [
-  'Mnożę wszystko przez $2$, licznik biorę w nawias: $10-(x-3)=2x$.',
-  'Minus zmienia oba znaki: $10-x+3=2x$.',
-  '$13=3x$, więc $x=\dfrac{13}{3}$.',
+  'Chcemy pozbyć się ułamka, więc mnożymy każdy wyraz po obu stronach przez $2$.',
+  '$2\cdot5=10$, z ułamka zostaje sam licznik, a po prawej jest $2x$.',
+  'Licznik bierzemy w nawias, bo minus stoi przed całym ułamkiem: $10-(x-3)=2x$.',
+  'Minus zmienia oba znaki w nawiasie: $10-x+3=2x$.',
+  'Dodajemy liczby: $13-x=2x$.',
+  'Przenosimy $-x$ na prawo i zmieniamy znak: $13=2x+x$, czyli $13=3x$.',
+  'Dzielimy obie strony przez $3$: $x=\dfrac{13}{3}$.',
 ]
 
 [exercises.example]

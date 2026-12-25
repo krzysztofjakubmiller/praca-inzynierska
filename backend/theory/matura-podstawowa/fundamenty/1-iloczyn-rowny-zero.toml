@@ -63,7 +63,11 @@ title = "Dwa nawiasy"
 content = 'Rozwiąż równanie $(x-5)(x+8)=0$.'
 kind = "wartosci"
 answer = '$x=5$, $x=-8$'
-steps = ['$x-5=0$, więc $x=5$.', '$x+8=0$, więc $x=-8$.']
+steps = [
+  'Po prawej jest $0$, więc mnożenie daje zero tylko wtedy, gdy jeden z nawiasów jest zerem. Każdy przyrównujemy do zera osobno.',
+  'Pierwszy nawias: $x-5=0$, więc $x=5$.',
+  'Drugi nawias: $x+8=0$, więc $x=-8$.',
+]
 
 [exercises.example]
 task = 'Rozwiąż równanie ${(x-3)}{(x+6)}=0$.'
@@ -79,7 +83,12 @@ title = "$x$ przed nawiasem"
 content = 'Rozwiąż równanie $3x(2x-7)=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=\dfrac72$'
-steps = ['$3x=0$, więc $x=0$.', '$2x=7$, więc $x=\dfrac72$.']
+steps = [
+  'Mnożymy dwie rzeczy: $3x$ i nawias. Każdą przyrównujemy do zera.',
+  '$3x=0$. Dzielimy przez $3$: $x=0$.',
+  '$2x-7=0$. Przenosimy $7$ na prawo i zmieniamy znak: $2x=7$.',
+  'Dzielimy przez $2$: $x=\dfrac72$. Razem mamy $x=0$ i $x=\dfrac72$.',
+]
 
 [exercises.example]
 task = 'Rozwiąż równanie ${2x(3x-5)}=0$.'
@@ -96,9 +105,11 @@ content = 'Rozwiąż równanie $4x(x+1)(x^2+49)=0$.'
 kind = "wartosci"
 answer = '$x=0$, $x=-1$'
 steps = [
+  'Mnożymy trzy rzeczy: $4x$ i dwa nawiasy. Każdą przyrównujemy do zera.',
   '$4x=0$, więc $x=0$.',
   '$x+1=0$, więc $x=-1$.',
-  '$x^2=-49$ nie ma rozwiązań.',
+  '$x^2+49=0$, więc $x^2=-49$. Kwadrat nie może być ujemny, więc ten nawias nic nie daje.',
+  'Zostają dwa rozwiązania: $x=0$, $x=-1$.',
 ]
 
 [exercises.example]
@@ -116,9 +127,11 @@ content = 'Rozwiąż równanie $(x+4)(x^2-16)=0$.'
 kind = "wartosci"
 answer = '$x=-4$, $x=4$'
 steps = [
-  '$x+4=0$, więc $x=-4$.',
-  '$x^2=16$, więc $x=4$ lub $x=-4$.',
-  '$-4$ powtarza się, zapisuję raz.',
+  'Po prawej jest $0$, więc każdy nawias przyrównujemy do zera.',
+  'Pierwszy nawias: $x+4=0$, więc $x=-4$.',
+  'Drugi nawias: $x^2-16=0$, więc $x^2=16$.',
+  'Do kwadratu $16$ dają dwie liczby: $x=4$ i $x=-4$.',
+  '$-4$ wyszło dwa razy. Zapisujemy je raz: $x=-4$, $x=4$.',
 ]
 
 [exercises.example]
@@ -137,9 +150,12 @@ kind = "wartosci"
 answer = '$x=3$, $x=-2$'
 trap = true
 steps = [
-  'Po prawej jest $4$, a nie $0$, więc nie przyrównuję nawiasów.',
-  'Wymnażam i przenoszę: $x^2-x-2-4=0$, czyli $x^2-x-6=0$.',
-  '$\Delta=1+24=25$, $x=\dfrac{1+5}{2}=3$ lub $x=\dfrac{1-5}{2}=-2$.',
+  'Po prawej jest $4$, a nie $0$. Nie wolno przyrównać nawiasów do zera ani do $4$.',
+  'Wymnażamy nawiasy, każdy wyraz przez każdy: $x^2+x-2x-2=4$.',
+  'Łączymy wyrazy z $x$: $x^2-x-2=4$.',
+  'Przenosimy $4$ na lewo i zmieniamy znak: $x^2-x-6=0$.',
+  'Liczymy deltę dla $a=1$, $b=-1$, $c=-6$: ${\Delta}={(-1)^2-4\cdot1\cdot(-6)}=1+24=25$, $\sqrt{\Delta}=5$.',
+  '$x=\dfrac{1+5}{2}=3$ albo $x=\dfrac{1-5}{2}=-2$.',
 ]
 
 [exercises.example]

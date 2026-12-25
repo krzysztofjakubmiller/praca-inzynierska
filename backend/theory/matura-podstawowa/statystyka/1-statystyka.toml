@@ -62,8 +62,9 @@ content = 'Oblicz średnią arytmetyczną liczb $4, 7, 9, 12, 8$.'
 kind = "liczba"
 answer = '$8$'
 steps = [
-  'Suma: $40$.',
-  '$\dfrac{40}{5}=8$',
+  'Średnia to suma wszystkich liczb podzielona przez to, ile ich jest.',
+  'Dodajemy: $4+7+9+12+8=40$.',
+  'Liczb jest $5$, więc dzielimy: $\dfrac{40}{5}=8$.',
 ]
 
 [exercises.example]
@@ -82,8 +83,9 @@ kind = "liczba"
 answer = '$6$'
 trap = true
 steps = [
-  'Po kolei: $2, 4, 5, 7, 9, 11$.',
-  'Środkowe $5$ i $7$, mediana $6$.',
+  'Mediana to liczba środkowa, ale dopiero po ustawieniu od najmniejszej: $2, 4, 5, 7, 9, 11$.',
+  'Liczb jest $6$, czyli parzyście, więc w środku stoją dwie: $5$ i $7$. Po obu stronach zostają po dwie liczby.',
+  'Mediana to średnia tych dwóch: $\dfrac{5+7}{2}=\dfrac{12}{2}=6$.',
 ]
 
 [exercises.example]
@@ -101,7 +103,9 @@ content = 'Podaj dominantę danych $3, 5, 5, 2, 8, 5, 3$, czyli liczbę, która 
 kind = "liczba"
 answer = '$5$'
 steps = [
-  '$5$ występuje trzy razy, częściej niż inne.',
+  'Liczymy, ile razy jest każda liczba.',
+  '$3$ jest dwa razy, $5$ trzy razy, $2$ raz, a $8$ raz.',
+  'Najczęściej jest $5$. Odpowiedzią jest ta liczba, a nie to, ile razy się powtarza.',
 ]
 
 [exercises.example]
@@ -119,8 +123,10 @@ content = 'Średnia czterech liczb wynosi $6$. Trzy z nich to $3$, $5$ i $8$. Ob
 kind = "liczba"
 answer = '$8$'
 steps = [
-  'Suma czterech liczb: $4\cdot6=24$.',
-  '$24-3-5-8=8$',
+  'Średnia to suma podzielona przez $4$, więc suma to średnia razy $4$: ${6\cdot4}=24$.',
+  'Dodajemy trzy znane liczby: $3+5+8=16$.',
+  'Reszta to czwarta liczba: $24-16=8$.',
+  'Sprawdzamy: $\dfrac{3+5+8+8}{4}=\dfrac{24}{4}=6$, zgadza się. Czwarta liczba to $8$.',
 ]
 
 [exercises.example]
@@ -139,8 +145,11 @@ content = 'W klasie $4$ osoby dostały ocenę $5$, a $6$ osób dostało ocenę $
 kind = "liczba"
 answer = '$3{,}2$'
 steps = [
-  '$\dfrac{4\cdot5+6\cdot2}{10}=\dfrac{32}{10}$',
-  '$3{,}2$',
+  'Każda osoba ma jedną ocenę, więc ocen jest $4+6=10$.',
+  'Cztery piątki to razem ${4\cdot5}=20$.',
+  'Sześć dwójek to razem ${6\cdot2}=12$.',
+  'Suma wszystkich ocen: $20+12=32$.',
+  'Dzielimy przez liczbę ocen: $\dfrac{32}{10}=3{,}2$.',
 ]
 
 [exercises.example]

@@ -80,7 +80,12 @@ title = "Punkt po przesunięciu"
 content = 'Punkt $A=(3; -2)$ przesunięto o wektor $[-5; 4]$. Podaj współrzędne nowego punktu.'
 kind = "punkt"
 answer = '$(-2; 2)$'
-steps = ['W bok: $3+(-5)=-2$.', 'W pionie: $-2+4=2$.', '$(-2; 2)$']
+steps = [
+  'Pierwsza liczba wektora mówi o ruchu w bok. $-5$ to pięć kroków w lewo.',
+  'Dodajemy ją do pierwszej współrzędnej: ${3+(-5)}=3-5=-2$.',
+  'Druga liczba wektora mówi o ruchu w pionie. $4$ to cztery kroki w górę.',
+  'Dodajemy ją do drugiej współrzędnej: $-2+4=2$. Nowy punkt to $(-2; 2)$.',
+]
 
 [exercises.example]
 task = 'Punkt $A=(5; -1)$ przesunięto o wektor $[-2; 6]$. Podaj współrzędne nowego punktu.'
@@ -97,7 +102,12 @@ title = "Punkt przed przesunięciem"
 content = 'Punkt $A$ przesunięto o wektor $[2; -3]$ i trafił na $B=(6; 1)$. Podaj współrzędne punktu $A$.'
 kind = "punkt"
 answer = '$(4; 4)$'
-steps = ['Cofam się: koniec minus wektor.', '$6-2=4$, $1-(-3)=4$', '$(4; 4)$']
+steps = [
+  'Znamy koniec, a szukamy początku. Trzeba więc cofnąć ruch, czyli odjąć wektor.',
+  'Pierwsza współrzędna: $6-2=4$.',
+  'Druga współrzędna: ${1-(-3)}$. Dwa minusy obok siebie dają plus: $1+3=4$.',
+  'Sprawdzamy, przesuwając $A$ do przodu: $4+2=6$ i $4-3=1$. Wyszło $B$, więc $A=(4; 4)$.',
+]
 
 [exercises.example]
 task = 'Punkt $A$ przesunięto o wektor $[3; -4]$ i trafił na $B=(8; 2)$. Podaj współrzędne punktu $A$.'
@@ -114,7 +124,12 @@ title = "Przesunięcie paraboli"
 content = 'Parabolę $y=x^2$ przesunięto o wektor $[3; -7]$. Podaj współrzędne wierzchołka nowej paraboli.'
 kind = "punkt"
 answer = '$(3; -7)$'
-steps = ['Wierzchołek $y=x^2$ to $(0; 0)$.', '$(0+3; 0-7)=(3; -7)$']
+steps = [
+  'Wierzchołek paraboli $y=x^2$ leży w punkcie $(0; 0)$.',
+  'Przesuwa się razem z całą parabolą, więc dodajemy do niego wektor.',
+  'Pierwsza współrzędna: $0+3=3$.',
+  'Druga współrzędna: ${0+(-7)}=-7$. Nowy wierzchołek to $(3; -7)$.',
+]
 
 [exercises.example]
 task = 'Parabolę $y=x^2$ przesunięto o wektor $[-2; 5]$. Podaj współrzędne wierzchołka nowej paraboli.'
@@ -133,8 +148,11 @@ kind = "liczba"
 answer = '$-2$'
 trap = true
 steps = [
-  '$x+6=x-(-6)$, więc wektor to $[-6; 0]$: w lewo.',
-  '$4-6=-2$',
+  'Miejsce zerowe $4$ znaczy, że $f(4)=0$. Funkcja daje zero, gdy w nawiasie stoi $4$.',
+  'W nowej funkcji w nawiasie stoi $x+6$, więc musi być $x+6=4$.',
+  'Przenosimy $6$ na prawo i zmieniamy znak: $x=4-6=-2$.',
+  'Sprawdzamy: ${f(-2+6)}=f(4)=0$, zgadza się.',
+  'Miejsce zerowe przesunęło się z $4$ na $-2$, czyli o $6$ w lewo. Plus w nawiasie przesuwa wykres w lewo.',
 ]
 
 [exercises.example]

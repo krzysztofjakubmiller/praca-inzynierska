@@ -55,8 +55,10 @@ content = 'Ciąg arytmetyczny ma $a_1=4$ i $r=5$. Oblicz $a_{20}$.'
 kind = "liczba"
 answer = '$99$'
 steps = [
-  '$a_{20}=4+19\cdot5$',
-  '$4+95=99$',
+  'Od pierwszego do dwudziestego wyrazu jest $20-1=19$ kroków. W każdym dodajemy $r$.',
+  'Bierzemy wzór $a_n=a_1+{(n-1)\cdot r}$ i wstawiamy $n=20$: $a_{20}=4+{19\cdot5}$.',
+  'Najpierw mnożymy: ${19\cdot5}=95$.',
+  'Dodajemy: $4+95=99$.',
 ]
 
 [exercises.example]
@@ -76,8 +78,12 @@ content = 'W ciągu arytmetycznym $a_2=11$ i $a_6=3$. Oblicz różnicę $r$.'
 kind = "liczba"
 answer = '$-2$'
 steps = [
-  '$a_1+r=11$ i $a_1+5r=3$.',
-  'Odejmuję: $4r=-8$, więc $r=-2$.',
+  'Od drugiego do szóstego wyrazu są $6-2=4$ kroki. W każdym dodajemy $r$.',
+  'Razem dodaliśmy więc $4r$: $a_6=a_2+4r$.',
+  'Wstawiamy liczby z zadania: $3=11+4r$.',
+  'Przenosimy $11$ na lewo i zmieniamy znak: $3-11=4r$, czyli $-8=4r$.',
+  'Dzielimy przez $4$: $r=-2$.',
+  'Minus się zgadza, bo wyrazy maleją: z $11$ zrobiło się $3$. Różnica to $-2$.',
 ]
 
 [exercises.example]
@@ -97,8 +103,12 @@ content = 'Oblicz sumę pierwszych dziesięciu wyrazów ciągu arytmetycznego $3
 kind = "liczba"
 answer = '$210$'
 steps = [
-  '$r=4$, $a_{10}=3+9\cdot4=39$.',
-  '$S_{10}=\dfrac{3+39}{2}\cdot10=21\cdot10=210$',
+  'Pierwszy wyraz to $a_1=3$. Różnica to $r=7-3=4$.',
+  'Do wzoru na sumę potrzebny jest ostatni dodawany wyraz, czyli $a_{10}$.',
+  'Od pierwszego do dziesiątego jest $9$ kroków: $a_{10}=3+{9\cdot4}=3+36=39$.',
+  'Wzór na sumę: $S_n=\dfrac{a_1+a_n}{2}\cdot n$.',
+  'Wstawiamy $n=10$: $S_{10}=\dfrac{3+39}{2}\cdot10=\dfrac{42}{2}\cdot10$.',
+  'Dzielimy: $42:2=21$. Mnożymy: ${21\cdot10}=210$.',
 ]
 
 [exercises.example]
@@ -119,8 +129,12 @@ content = 'Liczby $x-1$, $6$, $2x+1$ to trzy kolejne wyrazy ciągu arytmetyczneg
 kind = "wartosci"
 answer = '$x=4$'
 steps = [
-  'Środkowy to średnia sąsiednich: $6=\dfrac{(x-1)+(2x+1)}{2}$.',
-  '$12=3x$, więc $x=4$.',
+  'W ciągu arytmetycznym środkowy wyraz to średnia sąsiednich, bo do obu ma tak samo daleko.',
+  'Zapisujemy to: $6=\dfrac{(x-1)+(2x+1)}{2}$.',
+  'Mnożymy obie strony przez $2$: $12=x-1+2x+1$.',
+  'Dodajemy $x$ do $2x$, a $-1$ i $+1$ się znoszą: $12=3x$.',
+  'Dzielimy przez $3$: $x=4$.',
+  'Sprawdzamy, wstawiając $x=4$: $4-1=3$, $6$, ${2\cdot4}+1=9$. Co krok o $3$ więcej, zgadza się: $x=4$.',
 ]
 
 [exercises.example]
@@ -143,8 +157,11 @@ kind = "liczba"
 answer = '$17$'
 trap = true
 steps = [
-  '$2+(n-1)\cdot3=50$, więc $(n-1)\cdot3=48$.',
-  '$n-1=16$, więc $n=17$, a nie $16$.',
+  'Numer wyrazu to $n$. Wstawiamy wszystko, co znamy, do wzoru $a_n=a_1+{(n-1)\cdot r}$: $50=2+{(n-1)\cdot3}$.',
+  'Przenosimy $2$ na lewo i zmieniamy znak: $48={(n-1)\cdot3}$.',
+  'Dzielimy przez $3$: $16=n-1$. To liczba kroków, a pytają o numer.',
+  'Przenosimy $1$ na lewo i zmieniamy znak: $n=17$.',
+  'Sprawdzamy: $a_{17}=2+{16\cdot3}=2+48=50$, zgadza się. To wyraz numer $17$.',
 ]
 
 [exercises.example]

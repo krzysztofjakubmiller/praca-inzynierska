@@ -48,7 +48,12 @@ title = "NWW dwóch liczb"
 content = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 8 i 12.'
 kind = "liczba"
 answer = "$24$"
-steps = ["Mam $2^3$ oraz $2^2\\cdot3$.", "Biorę $8\\cdot3=24$."]
+steps = [
+  'Szukamy najmniejszej liczby, która dzieli się i przez $8$, i przez $12$.',
+  'Wypisujemy wielokrotności większej liczby, czyli $12$: $12$, $24$, $36$.',
+  'Sprawdzamy po kolei, która dzieli się też przez $8$. $12$ nie, a $24$ tak, bo $24:8=3$.',
+  'Pierwsza pasująca jest najmniejsza, więc to $24$.',
+]
 trap = false
 
 [exercises.example]
@@ -66,7 +71,12 @@ title = "NWW trzech liczb"
 content = 'Podaj najmniejszą wspólną wielokrotność (NWW) liczb 3, 5 i 15.'
 kind = "liczba"
 answer = "$15$"
-steps = ["15 już dzieli się przez 3 i 5.", "Mniejsza dodatnia liczba nie podzieli się przez 15."]
+steps = [
+  'Szukamy najmniejszej liczby, która dzieli się przez każdą z tych trzech.',
+  'Wypisujemy wielokrotności największej, czyli $15$: $15$, $30$, $45$.',
+  '$15:3=5$ i $15:5=3$, więc już pierwsza pasuje do wszystkich.',
+  'Mniejsza liczba nie podzieli się przez $15$, więc wynik to $15$.',
+]
 trap = false
 
 [exercises.example]
@@ -84,7 +94,14 @@ title = "Suma ułamków z $x$"
 content = 'Rozwiąż równanie $\frac{x}{2}+\frac{x}{3}=10$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$12$"
-steps = ["Mnożę przez 6 i mam $3x+2x=60$.", "$x=12$."]
+steps = [
+  'Pozbywamy się ułamków. Najmniejsza liczba, która dzieli się przez $2$ i przez $3$, to $6$.',
+  'Mnożymy każdy wyraz przez $6$: ${6\cdot\dfrac x2}+{6\cdot\dfrac x3}={6\cdot10}$.',
+  'Skracamy: $6:2=3$ i $6:3=2$. Mamy $3x+2x=60$.',
+  'Dodajemy: $5x=60$.',
+  'Dzielimy przez $5$: $x=12$.',
+  'Sprawdzamy: $12:2+12:3=6+4=10$, zgadza się.',
+]
 trap = false
 
 [exercises.example]
@@ -104,7 +121,11 @@ title = "Najmniejsza liczba w nierówności"
 content = 'Podaj najmniejszą liczbę całkowitą, która spełnia nierówność $\frac{x}{3}>2$.'
 kind = "liczba"
 answer = "$7$"
-steps = ["Mnożę przez dodatnie 3. Mam $x>6$.", "Pierwsza liczba całkowita to 7."]
+steps = [
+  'Mnożymy obie strony przez $3$: $x > 6$. Trójka jest dodatnia, więc znak nierówności się nie zmienia.',
+  'Pasują liczby większe od $6$. Samo $6$ nie pasuje, bo $\dfrac{6}{3}=2$, a $2$ nie jest większe od $2$.',
+  'Pierwsza liczba całkowita po $6$ to $7$.',
+]
 trap = false
 
 [exercises.example]
@@ -121,7 +142,14 @@ title = "Ułamek i liczba obok"
 content = 'Rozwiąż równanie $\frac{x+2}{4}+3=8$. Ile wynosi $x$?'
 kind = "liczba"
 answer = "$18$"
-steps = ["Mnożę także trójkę. $x+2+12=32$.", "Odejmuję 14 i mam 18."]
+steps = [
+  'Pozbywamy się ułamka. Mnożymy przez $4$ każdy wyraz, także $3$ i $8$.',
+  '$\dfrac{x+2}{4}$ razy $4$ to $x+2$. ${3\cdot4}=12$ i ${8\cdot4}=32$.',
+  'Mamy $x+2+12=32$.',
+  'Liczymy po lewej: $x+14=32$.',
+  'Przenosimy $14$ na prawo i zmieniamy znak: $x=32-14=18$.',
+  'Sprawdzamy: $\dfrac{18+2}{4}+3=5+3=8$, zgadza się.',
+]
 trap = true
 
 [exercises.example]

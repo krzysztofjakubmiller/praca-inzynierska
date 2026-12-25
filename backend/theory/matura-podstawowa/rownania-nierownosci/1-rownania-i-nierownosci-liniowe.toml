@@ -70,9 +70,11 @@ content = 'Rozwiąż równanie $3(x-2)=x+4$.'
 kind = "wartosci"
 answer = '$x=5$'
 steps = [
-  '$3x-6=x+4$',
-  '$3x-x=4+6$, czyli $2x=10$.',
-  '$x=5$',
+  'Trójka mnoży wszystko w nawiasie: $3x-6=x+4$.',
+  'Wyrazy z $x$ zbieramy po lewej, a liczby po prawej. Przy przenoszeniu zmieniamy znak: $3x-x=4+6$.',
+  'Liczymy: $2x=10$.',
+  'Dzielimy przez $2$: $x=5$.',
+  'Sprawdzamy: ${3\cdot(5-2)}=9$ i $5+4=9$, zgadza się.',
 ]
 
 [exercises.example]
@@ -92,8 +94,11 @@ content = 'Rozwiąż równanie $\dfrac{x}{2}+\dfrac{x}{3}=5$.'
 kind = "wartosci"
 answer = '$x=6$'
 steps = [
-  'Mnożę przez $6$: $3x+2x=30$.',
-  '$5x=30$, więc $x=6$.',
+  'Pozbywamy się ułamków. Szukamy liczby, która dzieli się przez $2$ i przez $3$. To $6$.',
+  'Mnożymy przez $6$ każdy wyraz, także piątkę: ${6\cdot\dfrac x2}+{6\cdot\dfrac x3}={6\cdot5}$.',
+  'Skracamy: $6:2=3$ i $6:3=2$. Mamy $3x+2x=30$.',
+  'Dodajemy: $5x=30$.',
+  'Dzielimy przez $5$: $x=6$.',
 ]
 
 [exercises.example]
@@ -113,8 +118,11 @@ content = 'Rozwiąż nierówność $2x-7<3$.'
 kind = "przedzial"
 answer = '$x\in(-\infty; 5)$'
 steps = [
-  '$2x<10$',
-  '$x<5$, kropka pusta.',
+  'Nierówność rozwiązujemy jak równanie. Przenosimy $-7$ na prawo i zmieniamy znak: $2x < 3+7$.',
+  'Liczymy: $2x < 10$.',
+  'Dzielimy przez $2$: $x < 5$. Dwójka jest dodatnia, więc znak nierówności zostaje bez zmian.',
+  'Pasują liczby mniejsze od $5$, czyli od $-\infty$ do $5$.',
+  'Samo $5$ nie pasuje, więc kropka jest pusta, a nawias okrągły: $x\in(-\infty; 5)$.',
 ]
 
 [exercises.example]
@@ -135,8 +143,12 @@ kind = "przedzial"
 answer = '$x\in[1; +\infty)$'
 trap = true
 steps = [
-  '$-3x\le -3$',
-  'Dzielę przez $-3$, więc odwracam znak: $x\ge 1$.',
+  'Przenosimy $4$ na prawo i zmieniamy znak: $-3x\le1-4$.',
+  'Liczymy: $-3x\le-3$.',
+  'Dzielimy przez $-3$. To liczba ujemna, więc odwracamy znak nierówności: $x\ge1$.',
+  'Pasuje $1$ i wszystkie liczby większe, czyli od $1$ do $+\infty$.',
+  'Sprawdzamy na liczbie $2$: ${4-3\cdot2}=-2$, a $-2\le1$, zgadza się.',
+  'Samo $1$ pasuje, więc kropka jest zamalowana, a nawias kwadratowy: $x\in[1; +\infty)$.',
 ]
 
 [exercises.example]
@@ -157,9 +169,13 @@ content = 'Rozwiąż nierówność $\dfrac{x+1}{2}-\dfrac{x-1}{4}>1$.'
 kind = "przedzial"
 answer = '$x\in(1; +\infty)$'
 steps = [
-  'Mnożę przez $4$: $2(x+1)-(x-1)>4$.',
-  'Minus przed nawiasem zmienia oba znaki: $2x+2-x+1>4$.',
-  '$x+3>4$, więc $x>1$.',
+  'Pozbywamy się ułamków. $4$ dzieli się przez $2$ i przez $4$, więc mnożymy każdy wyraz przez $4$, także jedynkę.',
+  '$4:2=2$ i $4:4=1$, więc mamy ${2(x+1)}-{(x-1)} > 4$. Górę ułamka bierzemy w nawias.',
+  'Pierwszy nawias mnożymy przez $2$: $2x+2$.',
+  'Minus przed drugim nawiasem zmienia oba znaki: $-x+1$.',
+  'Razem: $2x+2-x+1 > 4$, czyli $x+3 > 4$.',
+  'Przenosimy $3$ na prawo i zmieniamy znak: $x > 1$.',
+  'Samo $1$ nie pasuje, więc nawias jest okrągły: $x\in(1; +\infty)$.',
 ]
 
 [exercises.example]

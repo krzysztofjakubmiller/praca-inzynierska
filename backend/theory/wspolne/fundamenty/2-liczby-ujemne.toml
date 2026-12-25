@@ -72,7 +72,11 @@ title = "Dodawanie do liczby ujemnej"
 content = 'Oblicz $-8+3$.'
 kind = "liczba"
 answer = '$-5$'
-steps = ['Staję na $-8$ i idę o $3$ w prawo.', 'Jestem w $-5$.']
+steps = [
+  'Stajemy na osi w pierwszej liczbie, czyli w $-8$.',
+  'Przed trójką jest plus, więc idziemy o $3$ w prawo.',
+  'Mijamy po kolei: $-7$, $-6$, $-5$. Stoimy w $-5$.',
+]
 
 [exercises.example]
 task = 'Oblicz $-9+4$.'
@@ -88,7 +92,11 @@ title = "Odejmowanie liczby ujemnej"
 content = 'Oblicz $-7-(-12)$.'
 kind = "liczba"
 answer = '$5$'
-steps = ['Dwa minusy obok siebie: $-7+12$.', 'Z $-7$ o $12$ w prawo: $5$.']
+steps = [
+  'Dwa minusy stoją obok siebie, więc zamieniamy je na plus: $-7-(-12)=-7+12$.',
+  'Stajemy w $-7$ i idziemy o $12$ w prawo.',
+  'Po $7$ krokach jesteśmy w $0$. Zostało $12-7=5$ kroków, więc kończymy w $5$.',
+]
 
 [exercises.example]
 task = 'Oblicz $-4-(-10)$.'
@@ -105,9 +113,11 @@ content = 'Oblicz $(-3)\cdot 4-(-2)\cdot(-6)$.'
 kind = "liczba"
 answer = '$-24$'
 steps = [
-  'Pierwsze mnożenie, znaki różne: $(-3)\cdot4=-12$.',
-  'Drugie mnożenie, znaki takie same: $(-2)\cdot(-6)=12$.',
-  '$-12-12=-24$',
+  'Najpierw robimy oba mnożenia, a odejmowanie na końcu.',
+  'Pierwsze: minus razy plus, znaki są różne, więc wynik jest ujemny: $(-3)\cdot4=-12$.',
+  'Drugie: minus razy minus, znaki są takie same, więc wynik jest dodatni: $(-2)\cdot(-6)=12$.',
+  'Wstawiamy wyniki. Minus między mnożeniami zostaje: $-12-12$.',
+  'Stajemy w $-12$ i idziemy o $12$ w lewo: $-24$.',
 ]
 
 [exercises.example]
@@ -127,9 +137,11 @@ content = 'Oblicz $x^2-5x$, jeśli $x=-3$.'
 kind = "liczba"
 answer = '$24$'
 steps = [
-  'Wstawiam w nawiasach: $(-3)^2-5\cdot(-3)$.',
-  '$9-(-15)=9+15$',
-  '$24$',
+  'W miejsce każdego $x$ wstawiamy $-3$. Liczba jest ujemna, więc bierzemy ją w nawias: $(-3)^2-5\cdot(-3)$.',
+  'Potęga: $(-3)^2=(-3)\cdot(-3)=9$.',
+  'Mnożenie: $5\cdot(-3)=-15$.',
+  'Wstawiamy wyniki: $9-(-15)$.',
+  'Dwa minusy obok siebie to plus: $9+15=24$.',
 ]
 
 [exercises.example]
@@ -150,9 +162,10 @@ kind = "liczba"
 answer = '$-6$'
 trap = true
 steps = [
-  '$-4^2=-16$, bo bez nawiasu podnoszę samo $4$.',
-  '$(-4)^2=16$',
-  '$-16+16-6=-6$',
+  'W $-4^2$ nie ma nawiasu, więc do kwadratu podnosimy samo $4$, a minus zostaje z przodu: $-4^2=-16$.',
+  'W $(-4)^2$ jest nawias, więc podnosimy całe $-4$: $(-4)\cdot(-4)=16$.',
+  'Wstawiamy wyniki: $-16+16-6$.',
+  '$-16+16=0$, więc zostaje $0-6=-6$.',
 ]
 
 [exercises.example]

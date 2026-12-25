@@ -48,7 +48,12 @@ title = "Prosta przez punkt"
 content = 'Prosta $y=mx+2$ przechodzi przez punkt $(3,14)$. Oblicz $m$.'
 kind = "liczba"
 answer = "$4$"
-steps = ["Mam $14=3m+2$.", "Odejmuję 2 i dzielę przez 3. Mam 4."]
+steps = [
+  'Punkt leży na prostej, więc jego współrzędne pasują do wzoru. Pierwsza to $x=3$, druga to $y=14$.',
+  'Wstawiamy: $14={m\cdot3}+2$, czyli $14=3m+2$.',
+  'Przenosimy $2$ na lewo i zmieniamy znak: $12=3m$.',
+  'Dzielimy przez $3$: $m=4$.',
+]
 trap = false
 
 [exercises.example]
@@ -66,7 +71,14 @@ title = "Proste prostopadłe"
 content = 'Proste $y=(m+1)x$ i $y=\frac{x}{2}+7$ są prostopadłe. Oblicz $m$.'
 kind = "liczba"
 answer = "$-3$"
-steps = ["$(m+1)/2=-1$.", "$m+1=-2$, więc $m=-3$."]
+steps = [
+  'Dla prostych prostopadłych liczby przy $x$ pomnożone przez siebie dają $-1$.',
+  'W pierwszej prostej liczba przy $x$ to $m+1$.',
+  'W drugiej $\dfrac{x}{2}$ to to samo co ${\dfrac12\cdot x}$, więc liczba przy $x$ to $\dfrac12$.',
+  'Zapisujemy: ${(m+1)\cdot\dfrac12}=-1$.',
+  'Mnożymy obie strony przez $2$: $m+1=-2$.',
+  'Przenosimy $1$ na prawo i zmieniamy znak: $m=-2-1$, czyli $m=-3$.',
+]
 trap = false
 
 [exercises.example]
@@ -86,7 +98,12 @@ title = "To samo rozwiązanie"
 content = 'Równania $3x-12=0$ i $x+m=9$ mają to samo rozwiązanie. Oblicz $m$.'
 kind = "liczba"
 answer = "$5$"
-steps = ["Z pierwszego mam 4.", "Wstawiam $4+m=9$. Mam 5."]
+steps = [
+  'W pierwszym równaniu nie ma $m$, więc możemy je od razu rozwiązać. Przenosimy $12$: $3x=12$.',
+  'Dzielimy przez $3$: $x=4$.',
+  'Drugie równanie ma to samo rozwiązanie, więc też wstawiamy $x=4$: $4+m=9$.',
+  'Przenosimy $4$ na prawo i zmieniamy znak: $m=9-4=5$.',
+]
 trap = false
 
 [exercises.example]
@@ -104,7 +121,12 @@ title = "Proste równoległe"
 content = 'Proste $2y=6x+8$ i $y=mx-5$ są równoległe. Oblicz $m$.'
 kind = "liczba"
 answer = "$3$"
-steps = ["Dzielę pierwsze równanie przez 2.", "$y=3x+4$, więc $m=3$."]
+steps = [
+  'Proste równoległe mają taką samą liczbę przy $x$. Odczytujemy ją dopiero wtedy, gdy po lewej stoi samo $y$.',
+  'W pierwszej stoi $2y$, więc dzielimy wszystko przez $2$: $y=\dfrac{6x}{2}+\dfrac82$.',
+  'Liczymy: $y=3x+4$. Liczba przy $x$ to $3$.',
+  'W drugiej prostej liczba przy $x$ to $m$, więc $m=3$.',
+]
 trap = false
 
 [exercises.example]
@@ -122,7 +144,13 @@ title = "Równanie bez rozwiązania"
 content = "Dla jakiego $m$ równanie $(m-4)x=3$ nie ma rozwiązania?"
 kind = "liczba"
 answer = "$4$"
-steps = ["Jeśli współczynnik jest niezerowy, mogę podzielić obie strony.", "Przy $m=4$ dostałbym $0=3$. Wybieram 4."]
+steps = [
+  'Gdy $m-4$ nie jest zerem, możemy przez nie podzielić i wychodzi jakiś $x$. Rozwiązanie wtedy jest.',
+  'Zostaje przypadek, gdy $m-4=0$, czyli $m=4$.',
+  'Wstawiamy $m=4$: ${(4-4)\cdot x}=3$, czyli ${0\cdot x}=3$.',
+  'Zero razy cokolwiek daje $0$, a po prawej jest $3$. To nigdy nie jest równe.',
+  'Dla $m=4$ żaden $x$ nie pasuje, więc rozwiązania nie ma.',
+]
 trap = true
 
 [exercises.example]

@@ -66,8 +66,10 @@ content = 'Popatrz na wykres na początku notatki. Podaj dziedzinę funkcji $f$.
 kind = "przedzial"
 answer = '$[-3; 7)$'
 steps = [
-  'Najbardziej na lewo jest $x=-3$ z pełną kropką: nawias kwadratowy.',
-  'Najbardziej na prawo jest $x=7$ z pustą kropką: nawias okrągły.',
+  'Dziedzina to wszystkie $x$, nad którymi albo pod którymi jest wykres. Patrzymy więc wzdłuż osi $x$, od lewej do prawej.',
+  'Najbardziej na lewo wykres zaczyna się w $x=-3$. Kropka jest pełna, więc $-3$ należy do dziedziny. Tu nawias kwadratowy.',
+  'Najbardziej na prawo kończy się w $x=7$. Kropka jest pusta, więc $7$ nie należy. Tu nawias okrągły.',
+  'Między nimi wykres nie ma przerw, więc to jeden przedział: $[-3; 7)$.',
 ]
 
 [exercises.example]
@@ -98,8 +100,10 @@ kind = "przedzial"
 answer = '$[-2; 2]$'
 trap = true
 steps = [
-  'Patrzę na igreki, nie na iksy.',
-  'Najniżej wykres jest na wysokości $-2$, najwyżej $2$ (w $x=-3$ i $x=5$).',
+  'Zbiór wartości to wszystkie $y$ wykresu. Patrzymy więc wzdłuż osi $y$, od dołu do góry, a nie na iksy.',
+  'Najniżej wykres jest na wysokości $-2$. Są tam zwykłe punkty wykresu, więc nawias kwadratowy.',
+  'Najwyżej jest na wysokości $2$, dla $x=-3$ i dla $x=5$. Te punkty też należą do wykresu, więc nawias kwadratowy.',
+  'Pusta kropka jest na wysokości $1$, ale tę samą wysokość wykres ma też w innych miejscach. Niczego więc nie wycina: $[-2; 2]$.',
 ]
 
 [exercises.example]
@@ -129,7 +133,9 @@ content = 'Popatrz na wykres na początku notatki. Podaj miejsca zerowe funkcji 
 kind = "wartosci"
 answer = '$x=-1$, $x=4$'
 steps = [
-  'Szukam, gdzie wykres przecina oś $x$: w $-1$ i w $4$.',
+  'Miejsce zerowe to $x$, dla którego $y=0$. Szukamy punktów, w których wykres przecina oś $x$.',
+  'Pierwszy raz wykres przecina oś, gdy schodzi w dół: w $x=-1$.',
+  'Drugi raz, gdy idzie w górę: w $x=4$.',
 ]
 
 [exercises.example]
@@ -158,8 +164,9 @@ content = 'Popatrz na wykres na początku notatki. Dla jakich $x$ funkcja $f$ ma
 kind = "przedzial"
 answer = '$(-1; 4)$'
 steps = [
-  'Wartości ujemne: wykres pod osią $x$.',
-  'Pod osią jest między miejscami zerowymi $-1$ i $4$, bez nich.',
+  'Wartości ujemne to $y$ mniejsze od zera, czyli te miejsca, w których wykres jest pod osią $x$.',
+  'Wykres schodzi pod oś w $x=-1$, a wraca nad nią w $x=4$. Pod osią jest więc między nimi.',
+  'W samych $-1$ i $4$ wartość to zero, a zero nie jest ujemne. Dlatego nawiasy są okrągłe: $(-1; 4)$.',
 ]
 
 [exercises.example]
@@ -189,8 +196,10 @@ content = 'Funkcja ma wzór $f(x)=2x-6$. Oblicz $f(5)$.'
 kind = "liczba"
 answer = '$4$'
 steps = [
-  'Wstawiam $5$ w miejsce $x$: $f(5)=2\cdot 5-6$.',
-  '$10-6=4$.',
+  'Zapis $f(5)$ znaczy: wstaw $5$ w miejsce $x$ i policz.',
+  'Wstawiamy: $f(5)={2\cdot5}-6$.',
+  'Najpierw mnożenie: $10-6$.',
+  'Odejmujemy: $10-6=4$.',
 ]
 
 [exercises.example]

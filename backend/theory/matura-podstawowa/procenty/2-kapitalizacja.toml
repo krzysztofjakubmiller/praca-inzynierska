@@ -47,7 +47,10 @@ title = "Ile razy doliczą odsetki"
 content = 'Odsetki są doliczane co kwartał, czyli co 3 miesiące. Ile razy zostaną doliczone przez 3 lata?'
 kind = "liczba"
 answer = "$12$"
-steps = ["W roku są cztery.", "$4\\cdot3=12$."]
+steps = [
+  'Rok ma $12$ miesięcy. Dzielimy przez $3$: $12:3=4$. Odsetki są doliczane $4$ razy w roku.',
+  'Lata są trzy, więc mnożymy: ${3\cdot4}=12$.',
+]
 trap = false
 
 [exercises.example]
@@ -63,7 +66,11 @@ title = "Procent za jeden miesiąc"
 content = 'Lokata ma 18% w skali roku, a odsetki są doliczane co miesiąc. Ile procent jest doliczane co miesiąc? Wpisz samą liczbę, bez znaku %.'
 kind = "liczba"
 answer = '$1{,}5$'
-steps = ["Dzielę przez 12.", "$18:12=1{,}5$."]
+steps = [
+  '$18\%$ to odsetki za cały rok, a rok ma $12$ miesięcy.',
+  'Na jeden miesiąc przypada $12$ razy mniej: $18:12$.',
+  '$18:12=\dfrac{18}{12}=\dfrac32=1{,}5$.',
+]
 trap = false
 
 [exercises.example]
@@ -80,7 +87,13 @@ title = "Lokata kwartalna"
 content = 'Wpłacam 200 zł na pół roku. Lokata ma 20% w skali roku, a odsetki są doliczane co kwartał. Ile złotych będzie na lokacie po pół roku?'
 kind = "liczba"
 answer = '$220{,}50$'
-steps = ["Mam dwa razy po 5%. Po kwartale mam 210 zł.", "Dodaję $10{,}50$ zł i mam $220{,}50$ zł."]
+steps = [
+  'Rok ma $4$ kwartały, więc za jeden kwartał jest $20\%:4=5\%$.',
+  'Pół roku to $2$ kwartały, więc odsetki zostaną doliczone $2$ razy.',
+  'Po pierwszym kwartale: $5\%$ z $200$ to $10$, więc jest $200+10=210$ zł.',
+  'W drugim kwartale odsetki liczą się już od $210$ zł. $10\%$ z $210$ to $21$, więc $5\%$ to połowa: $21:2=10{,}50$ zł.',
+  'Dodajemy: $210+10{,}50=220{,}50$ zł.',
+]
 trap = false
 
 [exercises.example]
@@ -99,7 +112,13 @@ title = "Wpłata na początku"
 content = 'Lokata ma 12% w skali roku, a odsetki są doliczane co kwartał. Po pierwszym kwartale jest na niej 515 zł. Ile złotych wpłacono na początku?'
 kind = "liczba"
 answer = "$500$"
-steps = ["Mnożnik to $1{,}03$.", "$515:1{,}03=500$."]
+steps = [
+  'Rok ma $4$ kwartały, więc za jeden kwartał jest $12\%:4=3\%$.',
+  'Wpłaconą kwotę nazywamy $x$. Po kwartale jest $100\%+3\%=103\%$ tej kwoty, czyli $1{,}03x$.',
+  'Zapisujemy: $1{,}03x=515$.',
+  'Dzielimy przez $1{,}03$: $x=515:1{,}03=51500:103=500$.',
+  'Sprawdzamy: $3\%$ z $500$ to $15$, a $500+15=515$, zgadza się. Wpłacono $500$ zł.',
+]
 trap = false
 
 [exercises.example]
@@ -118,7 +137,13 @@ title = "Same odsetki"
 content = 'Wpłacam 100 zł na rok. Lokata ma 10% w skali roku, a odsetki są doliczane co pół roku. Ile złotych wyniosą same odsetki po roku?'
 kind = "liczba"
 answer = '$10{,}25$'
-steps = ["Mam $100\\cdot1{,}05^2=110{,}25$ zł.", "Odejmuję 100 zł i dostaję $10{,}25$ zł."]
+steps = [
+  'Rok ma $2$ połowy, więc za pół roku jest $10\%:2=5\%$.',
+  'Po pierwszym półroczu: $5\%$ ze $100$ to $5$, więc jest $105$ zł.',
+  'W drugim półroczu liczymy od $105$ zł. $10\%$ to $10{,}50$, więc $5\%$ to połowa: $10{,}50:2=5{,}25$ zł.',
+  'Po drugim półroczu jest $105+5{,}25=110{,}25$ zł.',
+  'Pytają o same odsetki, więc odejmujemy to, co wpłaciliśmy: $110{,}25-100=10{,}25$ zł.',
+]
 trap = true
 
 [exercises.example]

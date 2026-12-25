@@ -53,7 +53,10 @@ content = 'Podaj współrzędne środka odcinka o końcach $A=(-2; 3)$ i $B=(6; 
 kind = "punkt"
 answer = '$(2; 1)$'
 steps = [
-  '$\dfrac{-2+6}{2}=2$, $\dfrac{3+(-1)}{2}=1$.',
+  'Środek leży w połowie, więc liczymy średnie: osobno z pierwszych współrzędnych i osobno z drugich.',
+  'Pierwsze współrzędne to $-2$ i $6$: $\dfrac{-2+6}{2}=\dfrac42=2$.',
+  'Drugie współrzędne to $3$ i $-1$: $\dfrac{3+(-1)}{2}=\dfrac22=1$.',
+  'Zapisujemy punkt, najpierw pierwsza, potem druga: $(2; 1)$.',
 ]
 
 [exercises.example]
@@ -72,8 +75,11 @@ content = 'Oblicz długość odcinka o końcach $A=(1; -2)$ i $B=(7; 6)$.'
 kind = "liczba"
 answer = '$10$'
 steps = [
-  '$\sqrt{6^2+8^2}=\sqrt{100}$',
-  '$10$',
+  'Wzór: $|AB|=\sqrt{{(x_2-x_1)^2}+{(y_2-y_1)^2}}$. To twierdzenie Pitagorasa: liczymy, ile jest w bok i ile w górę.',
+  'W bok: $7-1=6$.',
+  'W górę: ${6-(-2)}=6+2=8$.',
+  'Wstawiamy: $\sqrt{6^2+8^2}=\sqrt{36+64}$.',
+  'Dodajemy pod pierwiastkiem: $\sqrt{100}=10$.',
 ]
 
 [exercises.example]
@@ -93,8 +99,12 @@ content = 'Prosta przechodzi przez punkty $(-1; 1)$ i $(1; 5)$. Zapisz jej wzór
 kind = "rownanie"
 answer = '$y=2x+3$'
 steps = [
-  '$a=\dfrac{5-1}{1-(-1)}=2$.',
-  '$5=2\cdot1+b$, więc $b=3$.',
+  'Najpierw $a$, czyli różnica igreków przez różnicę iksów: $a=\dfrac{y_2-y_1}{x_2-x_1}$.',
+  'Wstawiamy: $a=\dfrac{5-1}{1-(-1)}$.',
+  'Liczymy górę i dół: $a=\dfrac{4}{1+1}=\dfrac42=2$.',
+  'Mamy już $y=2x+b$. Wstawiamy dowolny z punktów, np. $x=1$ i $y=5$: $5={2\cdot1}+b$.',
+  '$5=2+b$, więc $b=5-2=3$. Wzór to $y=2x+3$.',
+  'Sprawdzamy drugi punkt: ${2\cdot(-1)}+3=-2+3=1$, zgadza się.',
 ]
 
 [exercises.example]
@@ -116,8 +126,10 @@ kind = "liczba"
 answer = '$7$'
 trap = true
 steps = [
-  'Po prawej stoi $r^2=49$.',
-  '$r=7$',
+  'Równanie okręgu to ${(x-a)^2}+{(y-b)^2}=r^2$, gdzie $r$ to promień.',
+  'Po prawej stronie stoi więc promień podniesiony do kwadratu: $r^2=49$.',
+  'Szukamy liczby, która podniesiona do kwadratu daje $49$: $r=\sqrt{49}=7$.',
+  'Promień to długość, więc nie bierzemy $-7$. Zostaje $7$.',
 ]
 
 [exercises.example]
@@ -136,7 +148,10 @@ content = 'Okrąg ma równanie $(x+4)^2+(y-3)^2=10$. Podaj współrzędne jego �
 kind = "punkt"
 answer = '$(-4; 3)$'
 steps = [
-  '$x+4=x-(-4)$, więc $a=-4$; $b=3$.',
+  'Równanie okręgu to ${(x-a)^2}+{(y-b)^2}=r^2$, a środek to $S=(a; b)$.',
+  'W pierwszym nawiasie wzór ma minus, a my mamy plus. Zapisujemy $x+4={x-(-4)}$, więc $a=-4$.',
+  'W drugim nawiasie jest $y-3$, tak jak we wzorze, więc $b=3$.',
+  'Środek to $(-4; 3)$. Krócej: liczby z nawiasów bierzemy ze zmienionym znakiem.',
 ]
 
 [exercises.example]

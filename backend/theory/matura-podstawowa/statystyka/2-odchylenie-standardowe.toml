@@ -54,9 +54,10 @@ content = 'Oblicz wariancję danych $1, 3, 5, 7$.'
 kind = "liczba"
 answer = '$5$'
 steps = [
-  'Średnia: $4$.',
-  'Kwadraty różnic: $9, 1, 1, 9$, suma $20$.',
-  '$\dfrac{20}{4}=5$',
+  'Wariancja pokazuje, jak daleko dane leżą od średniej. Najpierw liczymy więc średnią: $\dfrac{1+3+5+7}{4}=\dfrac{16}{4}=4$.',
+  'Od każdej liczby odejmujemy średnią: $1-4=-3$, $3-4=-1$, $5-4=1$, $7-4=3$.',
+  'Każdy wynik podnosimy do kwadratu: $9$, $1$, $1$, $9$. Minusy znikają.',
+  'Liczymy średnią tych kwadratów: $\dfrac{9+1+1+9}{4}=\dfrac{20}{4}=5$.',
 ]
 
 [exercises.example]
@@ -75,8 +76,10 @@ content = 'Oblicz odchylenie standardowe danych $3, 3, 3, 3$.'
 kind = "liczba"
 answer = '$0$'
 steps = [
-  'Wszystkie dane równe średniej: różnice są zerami.',
-  '$\sigma=0$',
+  'Średnia: $\dfrac{3+3+3+3}{4}=\dfrac{12}{4}=3$.',
+  'Od każdej liczby odejmujemy średnią: $3-3=0$. Za każdym razem wychodzi zero.',
+  'Średnia kwadratów to też zero, więc wariancja to $0$.',
+  'Odchylenie to pierwiastek z wariancji: $\sigma=\sqrt0=0$. Wszystkie liczby są takie same, więc nic nie odchyla się od średniej.',
 ]
 
 [exercises.example]
@@ -97,9 +100,13 @@ kind = "liczba"
 answer = '$\dfrac{2\sqrt6}{3}$'
 trap = true
 steps = [
-  'Średnia: $7$. Kwadraty różnic: $4, 0, 4$.',
-  'Wariancja: $\dfrac83$. To jeszcze nie odchylenie.',
-  '$\sigma=\sqrt{\dfrac83}=\dfrac{2\sqrt2}{\sqrt3}=\dfrac{2\sqrt6}{3}$',
+  'Średnia: $\dfrac{5+7+9}{3}=\dfrac{21}{3}=7$.',
+  'Od każdej liczby odejmujemy średnią: $5-7=-2$, $7-7=0$, $9-7=2$.',
+  'Podnosimy do kwadratu: $4$, $0$, $4$.',
+  'Wariancja to średnia tych kwadratów: $\dfrac{4+0+4}{3}=\dfrac83$.',
+  'Pytają o odchylenie, a to pierwiastek z wariancji: $\sigma=\sqrt{\dfrac83}=\dfrac{\sqrt8}{\sqrt3}$.',
+  'Wyciągamy kwadrat z ósemki: $\sqrt8={\sqrt4\cdot\sqrt2}=2\sqrt2$. Mamy $\dfrac{2\sqrt2}{\sqrt3}$.',
+  'Usuwamy pierwiastek z dołu, mnożąc górę i dół przez $\sqrt3$: $\sigma=\dfrac{2\sqrt2\cdot\sqrt3}{3}=\dfrac{2\sqrt6}{3}$.',
 ]
 
 [exercises.example]
@@ -119,8 +126,10 @@ content = 'Odchylenie standardowe pewnych danych wynosi $2$. Do każdej liczby d
 kind = "liczba"
 answer = '$2$'
 steps = [
-  'Dodanie tej samej liczby przesuwa dane, ale nie zmienia rozrzutu.',
-  'Odchylenie zostaje $2$.',
+  'Odchylenie mówi, jak daleko liczby leżą od swojej średniej.',
+  'Gdy do każdej liczby dodamy $10$, średnia też wzrośnie o $10$. Wszystko przesuwa się razem.',
+  'Odległości od średniej się nie zmieniają. Np. $1$ i $5$ mają średnią $3$ i leżą od niej o $2$. Po dodaniu mamy $11$ i $15$ ze średnią $13$ i dalej leżą od niej o $2$.',
+  'Dlatego odchylenie zostaje takie samo: $2$.',
 ]
 
 [exercises.example]

@@ -146,8 +146,11 @@ content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $8$ i wysok
 kind = "liczba"
 answer = '$5$'
 steps = [
-  'Trójkąt z $H=3$, $\dfrac{a}{2}=4$ i $h$.',
-  '$h=\sqrt{9+16}=5$',
+  'Szukamy trójkąta prostokątnego w środku bryły. Tworzą go wysokość ostrosłupa $H$, wysokość ściany bocznej $h$ i odcinek na podstawie.',
+  'Ten odcinek idzie od środka kwadratu do środka jego boku, więc ma połowę krawędzi: $8:2=4$.',
+  '$H$ stoi prosto na podstawie, więc tam jest kąt prosty, a $h$ to przeciwprostokątna.',
+  'Twierdzenie Pitagorasa: $h^2=3^2+4^2=9+16=25$.',
+  '$h=\sqrt{25}=5$',
 ]
 
 [exercises.example]
@@ -167,8 +170,11 @@ content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $10$, a wys
 kind = "liczba"
 answer = '$12$'
 steps = [
-  '$\dfrac{a}{2}=5$, przeciwprostokątna to $h=13$.',
-  '$H=\sqrt{169-25}=\sqrt{144}=12$',
+  'Bierzemy trójkąt prostokątny: wysokość ostrosłupa $H$, połowa krawędzi podstawy i wysokość ściany bocznej $h$.',
+  'Połowa krawędzi podstawy: $10:2=5$.',
+  'Przeciwprostokątna to $h=13$, więc $H^2+5^2=13^2$.',
+  'Liczymy: $H^2+25=169$, więc $H^2=169-25=144$.',
+  '$H=\sqrt{144}=12$',
 ]
 
 [exercises.example]
@@ -189,9 +195,11 @@ kind = "liczba"
 answer = '$\sqrt{34}$'
 trap = true
 steps = [
-  'Krawędź boczna, więc dolny bok to połowa przekątnej, nie połowa boku.',
-  '$\dfrac{a\sqrt2}{2}=3\sqrt2$, a jego kwadrat to $18$.',
-  '$k=\sqrt{18+16}=\sqrt{34}$',
+  'Krawędź boczna idzie od czubka do wierzchołka kwadratu. Dlatego odcinek na podstawie idzie od środka kwadratu do jego wierzchołka.',
+  'To połowa przekątnej kwadratu, a nie połowa boku. Przekątna ma $a\sqrt2=6\sqrt2$, więc połowa to $3\sqrt2$.',
+  'Krawędź boczna $k$ to przeciwprostokątna: $k^2=H^2+{(3\sqrt2)^2}$.',
+  '${(3\sqrt2)^2}={9\cdot2}=18$, a $H^2=4^2=16$. Mamy $k^2=16+18=34$.',
+  '$k=\sqrt{34}$. Z $34$ nic nie da się wyciągnąć, bo nie dzieli się przez $4$, $9$, $16$ ani $25$.',
 ]
 
 [exercises.example]
@@ -211,9 +219,11 @@ content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $6$. Krawę
 kind = "liczba"
 answer = '$3\sqrt2$'
 steps = [
-  'Dolny bok: $\dfrac{a\sqrt2}{2}=3\sqrt2$.',
-  'Przy kącie $45^\circ$ trójkąt prostokątny jest równoramienny, więc $H$ jest równe dolnemu bokowi.',
-  '$H=3\sqrt2$',
+  'Krawędź boczna, wysokość ostrosłupa i połowa przekątnej podstawy tworzą trójkąt prostokątny.',
+  'Przekątna kwadratu to $a\sqrt2=6\sqrt2$, a jej połowa to $3\sqrt2$.',
+  'Kąt między krawędzią boczną a podstawą ma $45^\circ$. Drugi kąt ostry to $180^\circ-90^\circ-45^\circ=45^\circ$.',
+  'Dwa kąty są równe, więc obie przyprostokątne też są równe.',
+  'Wysokość jest więc taka sama jak połowa przekątnej: $H=3\sqrt2$.',
 ]
 
 [exercises.example]
@@ -233,9 +243,10 @@ content = 'Ostrosłup prawidłowy czworokątny ma krawędź podstawy $4$ i wysok
 kind = "liczba"
 answer = '$45^\circ$'
 steps = [
-  '$\dfrac{a}{2}=2$ i $H=2$.',
-  '$\operatorname{tg}\alpha=\dfrac{2}{2}=1$',
-  '$\alpha=45^\circ$',
+  'Ten kąt widać w trójkącie prostokątnym, który tworzą wysokość ostrosłupa, połowa krawędzi podstawy i wysokość ściany bocznej. Leży przy podstawie, w połowie jej krawędzi.',
+  'Połowa krawędzi podstawy: $4:2=2$.',
+  'Naprzeciw kąta leży $H=2$, a przy nim leży $2$. Te dwa boki łączy tangens: $\operatorname{tg}\alpha=\dfrac{2}{2}=1$.',
+  'W tabeli szukamy kąta, który ma tangens $1$. To $45^\circ$.',
 ]
 
 [exercises.example]
