@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import ActivityList from '@/components/panel/ActivityList.vue'
 import { EXAM_PAGES } from '@/config/exams'
 import { accountExamId } from '@/lastExam'
 import { profile, refreshProfile } from '@/profile'
@@ -108,6 +109,11 @@ function validUntil(at: string): string {
             </button>
           </li>
         </ul>
+      </section>
+
+      <section v-if="students.length" class="tutor__card" aria-labelledby="tutor-activity">
+        <h2 id="tutor-activity">Kto kiedy był w aplikacji</h2>
+        <ActivityList :load="tutorApi.activity" />
       </section>
     </template>
   </main>

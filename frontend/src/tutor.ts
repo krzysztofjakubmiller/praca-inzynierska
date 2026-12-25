@@ -1,4 +1,5 @@
 import { API_URL } from '@/access'
+import type { AccountActivity } from '@/activity'
 import type { Homework, NewHomework } from '@/homework'
 import type { AccountDetails, StudentBriefs } from '@/panel/api'
 import type { StatsIn } from '@/profile'
@@ -58,6 +59,8 @@ export const tutorApi = {
   unlink: () => call<void>('/link', 'DELETE'),
   newCode: () => call<TutorCode>('/code', 'POST'),
   students: () => call<TutorStudent[]>('/students'),
+  activity: (first: string, last: string) =>
+    call<AccountActivity[]>(`/activity?first=${first}&last=${last}`),
   rename: (id: number, nickname: string) =>
     call<void>(`/students/${id}/nickname`, 'PUT', { nickname }),
   remove: (id: number) => call<void>(`/students/${id}`, 'DELETE'),

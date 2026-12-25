@@ -1,4 +1,5 @@
 import { API_URL, authorization, forgetPassword } from '@/access'
+import type { AccountActivity } from '@/activity'
 import type { Figures } from '@/figures'
 import type { Feedback, Rating, ResultKind } from '@/practice'
 import type { Sheet, SheetResult } from '@/sheets'
@@ -319,6 +320,8 @@ export const panelApi = {
     ),
   accounts: () => request<AccountSummary[]>('/accounts'),
   aiUsage: () => request<AiUsage>('/accounts/usage'),
+  activity: (first: string, last: string) =>
+    request<AccountActivity[]>(`/activity?first=${first}&last=${last}`),
   accountData: (id: number) => request<AccountDetails>(`/accounts/${id}`),
   sendWeeklyTrial: (id: number) =>
     request<{ email: string }>(`/weekly/${id}/trial`, { method: 'POST' }),

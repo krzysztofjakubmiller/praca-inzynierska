@@ -359,6 +359,12 @@ const router = createRouter({
       meta: { title: 'Konta', panel: true },
     },
     {
+      path: '/panel/aktywnosc',
+      name: 'panel-activity',
+      component: () => import('@/views/PanelActivityView.vue'),
+      meta: { title: 'Aktywność', panel: true },
+    },
+    {
       path: '/panel/uczniowie',
       name: 'panel-students',
       component: () => import('@/views/PanelStudentsView.vue'),
