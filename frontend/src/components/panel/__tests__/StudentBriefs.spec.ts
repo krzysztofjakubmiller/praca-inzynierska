@@ -51,6 +51,24 @@ describe('StudentBriefs', () => {
     expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
   })
 
+  it('pokazuje korepetytorowi błąd serwera i odblokowuje przycisk', async () => {
+    const api = {
+      briefs: async () => ({ new_talks: 1, briefs: [] }),
+      writeBrief: async () => {
+        throw new Error('Konduktor nie odpowiada.')
+      },
+      removeBrief: async () => ({ new_talks: 0, briefs: [] }),
+    }
+    const wrapper = mount(StudentBriefs, { props: { studentId: 7, api } })
+    await flushPromises()
+
+    await wrapper.find('button').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Konduktor nie odpowiada.')
+    expect(wrapper.find('button').attributes('disabled')).toBeUndefined()
+  })
+
   it('removes a brief only after confirmation', async () => {
     vi.spyOn(panelApi, 'briefs').mockResolvedValue({ new_talks: 0, briefs: [BRIEF] })
     const remove = vi

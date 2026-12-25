@@ -2,7 +2,6 @@
 import { onMounted, ref } from 'vue'
 import MathText from '@/components/task/MathText.vue'
 import { panelApi, type StudentBriefs } from '@/panel/api'
-import { useProblems } from '@/panel/format'
 
 // Panel i widok korepetytora pytają o te same briefy pod innymi adresami.
 type BriefsApi = Pick<typeof panelApi, 'briefs' | 'writeBrief' | 'removeBrief'>
@@ -10,16 +9,19 @@ const props = withDefaults(defineProps<{ studentId: number; api?: BriefsApi }>()
   api: () => panelApi,
 })
 
-const { problems, run } = useProblems()
+const problem = ref('')
 const data = ref<StudentBriefs | null>(null)
 const busy = ref(false)
 // Brief, przy którym czeka potwierdzenie usunięcia.
 const removing = ref<number | null>(null)
 
-function load(request: Promise<StudentBriefs>) {
-  return run(async () => {
+async function load(request: Promise<StudentBriefs>) {
+  problem.value = ''
+  try {
     data.value = await request
-  })
+  } catch (error) {
+    problem.value = (error as Error).message
+  }
 }
 
 onMounted(() => load(props.api.briefs(props.studentId)))
@@ -47,9 +49,7 @@ function day(moment: string) {
       Krótka notatka o tym, co uczeń umie, a z czym ma kłopot, napisana przez AI z jego rozmów.
       Uczeń jej nie widzi.
     </p>
-    <ul v-if="problems.length" class="panel__problems">
-      <li v-for="problem in problems" :key="problem">{{ problem }}</li>
-    </ul>
+    <p v-if="problem" class="panel__problems" role="alert">{{ problem }}</p>
 
     <template v-if="data">
       <p v-if="data.new_talks === 0">Nie ma nowych rozmów.</p>
