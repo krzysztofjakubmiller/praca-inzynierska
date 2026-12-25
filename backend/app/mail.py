@@ -3,10 +3,15 @@ import smtplib
 from email.message import EmailMessage
 
 SENDER = "Matma po kolei <powiadomienia@matmapokolei.pl>"
+# Osobny nadawca, bo „Anuluj subskrypcję” w Gmailu blokuje w Brevo wszystkie maile od nadawcy,
+# a wypisanie z podsumowań nie może zatrzymać maili z hasłem.
+WEEKLY_SENDER = "Matma po kolei <podsumowania@matmapokolei.pl>"
 REPLY_TO = "pomoc@matmapokolei.pl"
 
 
-def send_email(to: str, subject: str, text: str, html: str | None = None):
+def send_email(
+    to: str, subject: str, text: str, html: str | None = None, sender: str = SENDER
+):
     host = os.environ.get("SMTP_HOST")
     # Lokalnie nie ma usługi wysyłki, więc mail trafia do terminala backendu, a link da się
     # skopiować i kliknąć.
@@ -15,7 +20,7 @@ def send_email(to: str, subject: str, text: str, html: str | None = None):
         return
 
     message = EmailMessage()
-    message["From"] = SENDER
+    message["From"] = sender
     message["To"] = to
     message["Reply-To"] = REPLY_TO
     message["Subject"] = subject

@@ -4,6 +4,7 @@ import { weeklyApi, type WeeklySettings } from '@/weekly'
 import WeeklyMailSettings from '../WeeklyMailSettings.vue'
 
 const SETTINGS: WeeklySettings = {
+  running: true,
   enabled: true,
   weekday: 6,
   email: 'uczen@example.com',
@@ -31,6 +32,13 @@ describe('ustawienia cotygodniowego maila', () => {
 
     expect(save).toHaveBeenCalledWith(false, 6)
     expect(page.find('select').exists()).toBe(false)
+  })
+
+  it('mówi, że wysyłka jeszcze nie ruszyła', async () => {
+    const note = 'Wysyłka jeszcze nie ruszyła'
+
+    expect((await open()).text()).not.toContain(note)
+    expect((await open({ ...SETTINGS, running: false })).text()).toContain(note)
   })
 
   it('zmienia dzień', async () => {

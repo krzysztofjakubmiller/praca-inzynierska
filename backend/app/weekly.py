@@ -326,6 +326,7 @@ def send_report(session: Session, account: Account, last_day: date):
             f"Tydzień z matematyką: {week}",
             text,
             email_html(week, numbers, report.description, link),
+            mail.WEEKLY_SENDER,
         )
     except OSError:
         # Następna próba za kilka minut. Błędy SMTP to też OSError.
@@ -390,7 +391,10 @@ def own_settings(session: Session, account: Account) -> WeeklyMail:
 
 
 def settings_view(account: Account, settings: WeeklyMail | None) -> dict:
+    audience = os.environ.get("WEEKLY_MAIL")
     return {
+        # Uczeń widzi, że wysyłka jeszcze nie ruszyła, zamiast czekać na maila.
+        "running": audience == "wszyscy" or (audience is not None and account.is_admin),
         "enabled": settings.enabled if settings else True,
         "weekday": settings.weekday if settings else 6,
         "email": (settings and settings.email) or account.email,

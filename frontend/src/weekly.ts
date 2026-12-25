@@ -28,6 +28,8 @@ export interface WeekReport {
 }
 
 export interface WeeklySettings {
+  /** false, dopóki wysyłka nie ruszyła na serwerze. */
+  running: boolean
   enabled: boolean
   /** 0 to poniedziałek. */
   weekday: number

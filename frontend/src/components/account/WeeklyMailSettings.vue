@@ -43,6 +43,9 @@ async function changeEmail(email: string) {
       tematy do powtórzenia. Bez rozmów z Konduktorem i bez zdjęć. Możesz go wysyłać rodzicowi.
     </p>
     <template v-if="settings">
+      <p v-if="!settings.running" class="weekly-mail__soon">
+        Wysyłka jeszcze nie ruszyła. Ustawienia możesz wybrać już teraz.
+      </p>
       <label class="weekly-mail__switch">
         <input
           type="checkbox"
@@ -115,6 +118,10 @@ async function changeEmail(email: string) {
   color: var(--ink-soft);
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.weekly-mail__soon {
+  font-weight: 650;
 }
 
 .weekly-mail__switch {

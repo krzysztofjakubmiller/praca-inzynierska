@@ -20,7 +20,7 @@ LAST_DAY = date(2026, 12, 26)
 def mails(monkeypatch):
     sent = []
     monkeypatch.setattr(
-        mail, "send_email", lambda to, subject, text, html=None: sent.append((to, text))
+        mail, "send_email", lambda to, subject, text, html=None, sender=None: sent.append((to, text))
     )
     return sent
 
@@ -166,6 +166,37 @@ def test_account_address_comes_back_without_confirmation(client, session, studen
 
     assert changed["own_address"] is True
     assert mails == []
+
+
+@pytest.mark.parametrize(
+    ("audience", "is_admin", "running"),
+    [
+        (None, True, False),
+        ("administratorzy", False, False),
+        ("administratorzy", True, True),
+        ("wszyscy", False, True),
+    ],
+)
+def test_settings_say_whether_mails_are_running(
+    client, session, student, monkeypatch, audience, is_admin, running
+):
+    monkeypatch.delenv("WEEKLY_MAIL", raising=False)
+    if audience:
+        monkeypatch.setenv("WEEKLY_MAIL", audience)
+    student[0].is_admin = is_admin
+    session.flush()
+
+    assert client.get("/api/weekly", headers=student[1]).json()["running"] is running
+
+
+def test_weekly_mail_has_its_own_sender(session, student, monkeypatch):
+    senders = []
+    monkeypatch.setattr(mail, "send_email", lambda *args: senders.append(args[-1]))
+
+    weekly.send_due(session, SUNDAY, "wszyscy")
+
+    assert senders == [mail.WEEKLY_SENDER]
+    assert mail.WEEKLY_SENDER != mail.SENDER
 
 
 def test_wrong_address_is_refused(client, student, mails):
