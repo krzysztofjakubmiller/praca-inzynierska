@@ -41,7 +41,6 @@ const eighthGrade = computed(() => stats.value?.examId === 'e8')
 async function logOutAndGoToLogin() {
   try {
     await logOut()
-    profile.value = null
     await router.replace({ name: 'login' })
   } catch {
     problem.value = 'Serwer nie odpowiada. Spróbuj za chwilę.'
