@@ -73,6 +73,7 @@ items = [
   'Patrzymy tylko na jedną następną cyfrę. Liczba $3449$ zaokrąglona do setek to $3400$, bo po setkach stoi $4$. Dziewiątka na końcu nic nie zmienia.',
   'Gdy zwiększamy cyfrę $9$, wychodzi $10$, więc wpisujemy $0$ i dodajemy $1$ do cyfry po lewej: $2960\approx3000$ do setek.',
   'Zaokrąglamy zawsze liczbę z zadania, a nie poprzednie zaokrąglenie.',
+  'Liczbę ujemną zaokrąglamy tak samo, a minus tylko przepisujemy. Liczba $-1{,}2735$ zaokrąglona do części setnych to $-1{,}27$, bo następna cyfra to $3$.',
 ]
 
 [[exercises]]
