@@ -246,6 +246,40 @@ def test_stats_count_days_score_and_reviews(client, account, session):
     assert stats["overdue"] == 1
 
 
+def test_stats_and_badges_use_points_corrected_on_a_sheet(client, account, session):
+    task = make_task(session, number=1, review_status="sprawdzone")
+    attempt = SheetAttempt(
+        account_id=account.id,
+        exam_id=task.exam_id,
+        source_kind_id=task.source_kind_id,
+        year=task.year,
+        month=task.month,
+        formula=task.formula,
+        minutes=180,
+        started_at=datetime.now(UTC),
+        finished_at=datetime.now(UTC),
+        paused_seconds=0,
+        manual_points={str(task.id): {"uczen": task.max_points}},
+    )
+    session.add(attempt)
+    session.flush()
+    session.add(
+        Solution(
+            account_id=account.id,
+            task_id=task.id,
+            mode="arkusz",
+            points=0,
+            sheet_attempt_id=attempt.id,
+        )
+    )
+    session.flush()
+
+    stats = get_stats(client).json()
+
+    assert stats["recent_score"] == 1
+    assert stats["badges"]["solved"] is True
+
+
 def test_stats_spread_new_tasks_of_a_studied_topic_one_a_day(client, account, session):
     for number in (1, 2, 3):
         make_task(session, number=number, review_status="sprawdzone")

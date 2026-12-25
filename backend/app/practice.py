@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import Select, String, cast, func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.accounts import current_account
@@ -53,6 +53,7 @@ from app.models import (
     TopicFilter,
 )
 from app.profile import (
+    CORRECTED_POINTS,
     READY_FOR_STUDENT,
     first_done_today,
     first_reviews,
@@ -153,13 +154,6 @@ def load_task(session: Session, task_id: int) -> Task:
 def answer_key(task: Task) -> str:
     return task.answer
 
-
-# Punkty z poprawką wpisaną na wyniku arkusza, w tym samym pierwszeństwie co task_points
-# w sheets.py: admin, potem uczeń, potem program albo Konduktor.
-MANUAL_POINTS = SheetAttempt.manual_points[cast(Solution.task_id, String)]
-CORRECTED_POINTS = func.coalesce(
-    MANUAL_POINTS["admin"].as_integer(), MANUAL_POINTS["uczen"].as_integer(), Solution.points
-)
 
 # Kolejność zadań w temacie: najnowszy arkusz pierwszy, w jednym arkuszu jak w arkuszu.
 # Pozycja w tej kolejności to numer zadania w temacie. Liczy się go przy odczycie, a nie

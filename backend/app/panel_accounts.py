@@ -22,7 +22,7 @@ from app.models import (
     TheoryAnswer,
     WeeklyReport,
 )
-from app.profile import polish_day
+from app.profile import CORRECTED_POINTS, polish_day
 from app.progress import HISTORY_LIMIT, solved_tasks
 
 router = APIRouter(prefix="/api/panel/accounts", dependencies=[Depends(require_admin)])
@@ -68,11 +68,12 @@ def accounts(session: Session = Depends(get_session)):
                 func.count().label("solutions"),
                 func.count().filter(Solution.created_at >= recent).label("recent_solutions"),
                 func.count(Solution.task_id.distinct()).label("tasks"),
-                func.sum(Solution.points).label("points"),
+                func.sum(CORRECTED_POINTS).label("points"),
                 func.sum(Task.max_points).label("max_points"),
                 func.max(Solution.created_at).label("last"),
             )
             .join(Task, Task.id == Solution.task_id)
+            .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
             .group_by(Solution.account_id)
         ).mappings()
     }
@@ -187,9 +188,11 @@ def usage(session: Session, account_id: int | None = None) -> dict:
             select(
                 solved_on,
                 func.count().label("solutions"),
-                func.sum(Solution.points).label("points"),
+                func.sum(CORRECTED_POINTS).label("points"),
                 func.sum(Task.max_points).label("max_points"),
-            ).join(Task, Task.id == Solution.task_id),
+            )
+            .join(Task, Task.id == Solution.task_id)
+            .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id),
             Solution,
         ).group_by(solved_on)
     ).mappings()

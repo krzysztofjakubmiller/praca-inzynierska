@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import Date, Select, and_, cast, exists, func, or_, select
+from sqlalchemy import Date, Select, String, and_, cast, exists, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.access import require_admin
@@ -39,6 +39,13 @@ EXAM_DATES = {
 READY_FOR_STUDENT = and_(
     Task.review_status == "sprawdzone",
     or_(Task.answer_format != "otwarte", Task.scoring.is_not(None)),
+)
+
+# Punkty z poprawką wpisaną na wyniku arkusza, w tym samym pierwszeństwie co task_points
+# w sheets.py: admin, potem uczeń, potem program albo Konduktor.
+MANUAL_POINTS = SheetAttempt.manual_points[cast(Solution.task_id, String)]
+CORRECTED_POINTS = func.coalesce(
+    MANUAL_POINTS["admin"].as_integer(), MANUAL_POINTS["uczen"].as_integer(), Solution.points
 )
 
 EXAMS = ("matura-podstawowa", "matura-rozszerzona", "e8")
@@ -263,10 +270,11 @@ def badge_facts(session: Session, account_id: int, exam: str) -> dict[str, bool]
     solved = (
         select(Solution.id)
         .join(Task, Task.id == Solution.task_id)
+        .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
         .where(
             Solution.account_id == account_id,
             Task.exam_id == exam_id,
-            Solution.points == Task.max_points,
+            CORRECTED_POINTS == Task.max_points,
         )
     )
     earlier = aliased(Solution)
@@ -316,9 +324,10 @@ def read_stats(
     days = [per_day.get(first + timedelta(days=offset), 0) for offset in range(HISTORY_DAYS)]
 
     recent = session.execute(
-        select(Solution.points, Task.max_points)
+        select(CORRECTED_POINTS, Task.max_points)
         .join(Task, Task.id == Solution.task_id)
         .join(Exam, Exam.id == Task.exam_id)
+        .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
         .where(Solution.account_id == account.id, Exam.code == exam)
         .order_by(Solution.created_at.desc())
         .limit(RECENT_SOLUTIONS)
