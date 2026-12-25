@@ -623,7 +623,8 @@ def decimal_latex(value) -> str:
 
 
 def same_number(first: Expr, second: Expr) -> bool:
-    return simplify(first - second) == 0
+    # Granica równa nieskończoności: różnica dwóch nieskończoności to nie zero.
+    return first == second or simplify(first - second) == 0
 
 
 def number_with_unit(text: str) -> tuple[Expr, tuple | None]:
