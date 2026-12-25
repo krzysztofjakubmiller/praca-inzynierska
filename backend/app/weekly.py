@@ -37,7 +37,7 @@ from app.models import (
     WeeklyMail,
     WeeklyReport,
 )
-from app.profile import polish_day
+from app.profile import CORRECTED_POINTS, polish_day
 
 router = APIRouter(prefix="/api/weekly")
 panel_router = APIRouter(prefix="/api/panel/weekly", dependencies=[Depends(require_admin)])
@@ -110,9 +110,10 @@ def collect(session: Session, account: Account, last_day: date) -> dict:
     first_day = last_day - timedelta(days=6)
     day = polish_day(Solution.created_at)
     rows = session.execute(
-        select(day, Solution.points, Task.max_points, Topic.name)
+        select(day, CORRECTED_POINTS, Task.max_points, Topic.name)
         .join(Task, Task.id == Solution.task_id)
         .join(Topic, Topic.id == Task.topic_id)
+        .outerjoin(SheetAttempt, SheetAttempt.id == Solution.sheet_attempt_id)
         .where(
             Solution.account_id == account.id,
             day.between(last_day - timedelta(days=PRACTISE_DAYS - 1), last_day),

@@ -2,11 +2,19 @@ import smtplib
 from datetime import date, datetime, timedelta
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app import mail, weekly
 from app.grading import Reply
-from app.models import Account, Homework, Profile, Solution, WeeklyMail, WeeklyReport
+from app.models import (
+    Account,
+    Homework,
+    Profile,
+    SheetAttempt,
+    Solution,
+    WeeklyMail,
+    WeeklyReport,
+)
 from app.profile import default_profile
 from test_task import make_task
 from test_tutors import client, logged_in  # noqa: F401
@@ -245,6 +253,39 @@ def test_numbers_of_the_week(session, student):
     assert (numbers["tasks"], numbers["previous_tasks"]) == (4, 1)
     assert numbers["practised"] == [{"name": "Logarytmy", "tasks": 4, "percent": 25}]
     assert numbers["to_practise"] == [{"name": "Logarytmy", "tasks": 5, "percent": 40}]
+
+
+def test_corrected_points_count_in_the_report(session, student):
+    account = student[0]
+    tasks = [
+        make_task(session, number=number, review_status="sprawdzone") for number in (11, 12, 13)
+    ]
+    attempt = SheetAttempt(
+        account_id=account.id,
+        exam_id=tasks[0].exam_id,
+        source_kind_id=tasks[0].source_kind_id,
+        year=2025,
+        month=5,
+        formula=2023,
+        minutes=180,
+        started_at=datetime(2026, 12, 24, 10).astimezone(),
+        paused_seconds=0,
+        manual_points={str(task.id): {"uczen": 1} for task in tasks},
+    )
+    session.add(attempt)
+    session.flush()
+    for task in tasks:
+        solve(session, account, task, LAST_DAY, points=0)
+    session.execute(
+        update(Solution)
+        .where(Solution.task_id.in_([task.id for task in tasks]))
+        .values(sheet_attempt_id=attempt.id)
+    )
+
+    numbers = weekly.collect(session, account, LAST_DAY)
+
+    assert numbers["practised"] == [{"name": "Logarytmy", "tasks": 4, "percent": 100}]
+    assert numbers["to_practise"] == []
 
 
 def test_homework_in_the_report(session, student):
