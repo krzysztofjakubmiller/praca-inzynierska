@@ -273,10 +273,18 @@ function saveTarget() {
         <p id="settings-opinion" class="settings__label">
           Opinia poradni o trudnościach w uczeniu się
         </p>
+        <p id="settings-opinion-hint" class="settings__hint">
+          Ta informacja służy tylko do oceniania twoich zadań według zasad CKE. Wybierając
+          „Specyficzne trudności” albo „Dyskalkulia”, wyrażasz zgodę na jej zapisanie i użycie przez
+          AI do oceniania. Nie prosimy o dokumenty z poradni, a do AI nie wysyłamy twojej nazwy ani
+          adresu e-mail. Korepetytor nie widzi tego wyboru. Zgodę cofniesz, wybierając „Brak”. Jeśli
+          nie masz 16 lat, wybierz to razem z rodzicem.
+        </p>
         <div
           class="settings__tiles settings__tiles--three"
           role="radiogroup"
           aria-labelledby="settings-opinion"
+          aria-describedby="settings-opinion-hint"
         >
           <label v-for="item in DIFFICULTIES" :key="item.value" class="settings__tile">
             <input
