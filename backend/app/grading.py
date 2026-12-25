@@ -11,8 +11,9 @@ import httpx2
 # Gemini i DeepSeeka.
 URL = "https://openrouter.ai/api/v1/chat/completions"
 # Kolejność modeli: odpowiada pierwszy, a następne są zapasowe, gdy poprzedni zawiedzie.
-# Zmienna AI_MODELS zmienia listę bez zmiany kodu.
-DEFAULT_MODELS = "anthropic/claude-haiku-5.5,openai/gpt-6-luna"
+# Zmienna AI_MODELS zmienia listę bez zmiany kodu. Drugi zapasowy, openai/gpt-6-luna, jest na
+# razie wyłączony: OpenAI wymaga zgody rodzica u każdego niepełnoletniego.
+DEFAULT_MODELS = "anthropic/claude-haiku-5.5,anthropic/claude-sonnet-5.6"
 # Mocniejszy model na żądanie ucznia, gdy tańszy źle odczytał obraz; około 15 razy droższy.
 # Zmienna AI_STRONG_MODELS zmienia listę.
 STRONG_MODELS = "anthropic/claude-sonnet-5.6,anthropic/claude-haiku-5.5"
