@@ -422,7 +422,7 @@ const keyText = computed(() => {
         </button>
         <template v-else-if="afterExam">
           <p class="practice-task__after-exam" role="status">
-            Opanowane. To zadanie nie wróci już przed maturą.
+            Opanowane. To zadanie nie wróci już przed egzaminem.
           </p>
           <button type="button" class="button practice-task__next" @click="emit('next')">
             Dalej

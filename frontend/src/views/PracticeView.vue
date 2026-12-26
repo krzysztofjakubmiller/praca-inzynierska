@@ -99,7 +99,11 @@ function toggleLine(ids: string[]) {
   topics.value = lineChosen(ids) ? others : [...others, ...ids]
 }
 
-async function fetchNext(): Promise<Task | null> {
+// Po szybkiej zmianie filtrów albo działów odpowiedź na wcześniejszy wybór może przyjść jako
+// ostatnia, więc przepada.
+let request = 0
+
+async function fetchNext(mine: number): Promise<Task | null> {
   if (props.mode === 'cwiczenie') {
     const [shown, next] = await Promise.all([
       chosen.value ? loadTask(chosen.value) : null,
@@ -112,6 +116,7 @@ async function fetchNext(): Promise<Task | null> {
         finished,
       ),
     ])
+    if (mine !== request) return null
     topicFilters.value = next.filters
     count.value = next.left
     topicTotal.value = next.total
@@ -131,18 +136,23 @@ async function fetchNext(): Promise<Task | null> {
     return next.task
   }
   const next = await randomTask(props.exam, topics.value, recent.value)
+  if (mine !== request) return null
   count.value = next.cards
   return next.task
 }
 
 async function loadNext() {
+  const mine = ++request
   problem.value = ''
   offline.value = false
   try {
-    task.value = await fetchNext()
+    const next = await fetchNext(mine)
+    if (mine !== request) return
+    task.value = next
     loaded.value = true
     window.scrollTo(0, 0)
   } catch (error) {
+    if (mine !== request) return
     if (error instanceof Rejected && error.status === 401) {
       await router.replace({ name: 'login', query: { dalej: router.currentRoute.value.fullPath } })
       return

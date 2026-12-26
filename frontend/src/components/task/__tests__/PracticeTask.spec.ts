@@ -186,7 +186,7 @@ describe('PracticeTask', () => {
     await button(wrapper, 'Łatwe').trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('nie wróci już przed maturą')
+    expect(wrapper.text()).toContain('nie wróci już przed egzaminem')
     expect(wrapper.emitted('next')).toBeUndefined()
     await button(wrapper, 'Dalej').trigger('click')
     expect(wrapper.emitted('next')).toHaveLength(1)
