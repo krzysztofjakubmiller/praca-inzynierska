@@ -39,7 +39,6 @@ const content = (count: number) =>
     <p v-if="plan.hurry" class="month-bar__hurry">
       Mało czasu: najpierw tematy za najwięcej punktów
     </p>
-    <p v-else-if="plan.easy" class="month-bar__hurry">Byle zdać: najpierw najłatwiejsze tematy</p>
   </div>
 </template>
 

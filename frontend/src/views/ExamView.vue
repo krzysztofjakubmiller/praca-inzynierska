@@ -37,8 +37,9 @@ const percent = computed(() => examPercent(shownProgress.value))
 // Data egzaminu jest w profilu, więc plan widzi tylko zalogowany uczeń.
 const plan = computed(() => {
   const examDate = profile.value?.exam_dates[props.map.examId]
+  const easy = profile.value?.just_pass ? props.map.graph.easyOrder : undefined
   return examDate && ownProgress.value
-    ? studyPlan(props.map, ownProgress.value, new Date(), examDate, profile.value?.just_pass)
+    ? studyPlan(props.map, ownProgress.value, new Date(), examDate, easy)
     : undefined
 })
 // Przy „Byle zdać” bez wybranego miesiąca wyróżnione są od razu wszystkie stacje planu.
@@ -196,7 +197,7 @@ function closeOutside(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="exam-page" :class="{ 'exam-page--plan': plan, 'exam-page--hurry': plan?.hurry || plan?.easy }">
+  <div class="exam-page" :class="{ 'exam-page--plan': plan, 'exam-page--hurry': plan?.hurry }">
     <svg class="exam-page__sprite" aria-hidden="true">
       <defs>
         <PassengerSymbol />

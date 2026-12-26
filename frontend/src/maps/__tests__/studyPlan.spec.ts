@@ -157,7 +157,7 @@ describe('studyPlan with only the easiest stations', () => {
         { total: 40, points: 10, done: done[id] ?? 0, due: 0, recent },
       ]),
     )
-    return studyPlan(map, { topics }, day, '2027-05-05', true)!
+    return studyPlan(map, { topics }, day, '2027-05-05', map.graph.easyOrder)!
   }
   const stations = (plan: ReturnType<typeof planOf>) => plan.months.flatMap((m) => m.stations)
 
@@ -170,8 +170,8 @@ describe('studyPlan with only the easiest stations', () => {
   })
 
   it('goes to the next station after 15 tasks', () => {
-    expect(stations(planOf({ wykresy: 14 }))[0]).toBe('wykresy')
-    expect(stations(planOf({ wykresy: 15 }))).toEqual(easyOrder.slice(1))
+    expect(stations(planOf({ statystyka: 14 }))[0]).toBe('statystyka')
+    expect(stations(planOf({ statystyka: 15 }))).toEqual(easyOrder.slice(1))
   })
 
   it('goes back to the whole plan when they are finished', () => {

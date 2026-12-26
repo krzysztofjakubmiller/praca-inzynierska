@@ -312,8 +312,7 @@ describe('ExamView study plan', () => {
     justPass = true
     const page = await renderPlan()
     expect(planned(page)).toEqual(BASIC_MAP.graph.easyOrder)
-    expect(page.find('.month-bar').text()).toContain('Byle zdać: najpierw najłatwiejsze tematy')
-    expect(page.find('.next-step').text()).toBe('Zacznij · Wykresy')
+    expect(page.find('.next-step').text()).toBe('Zacznij · Statystyka')
 
     await months(page)[0]!.trigger('click')
     expect(planned(page).length).toBeLessThan(BASIC_MAP.graph.easyOrder!.length)

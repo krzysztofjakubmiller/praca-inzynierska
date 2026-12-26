@@ -212,17 +212,16 @@ const studyOrder: readonly BasicStationId[] = [
   'stereometria',
 ]
 
-// W każdym pełnym arkuszu od grudnia 2024 do grudnia 2026 te tematy dały co najmniej 28 z 50 punktów.
+// Najmniej nauki na 40%, gdy punkty z matury majowej liczą się podwójnie. W każdym pełnym arkuszu
+// od grudnia 2024 do grudnia 2026 te tematy dały co najmniej 26 z 50 punktów.
 const easyOrder: readonly BasicStationId[] = [
-  'wykresy',
   'statystyka',
-  'ciagi',
   'algebra',
   'rownania-nierownosci',
+  'wykresy',
   'funkcja-liniowa',
+  'ciagi',
   'geometria-analityczna',
-  'wartosc-bezwzgledna',
-  'inne-funkcje',
   'trygonometria',
   'planimetria',
 ]

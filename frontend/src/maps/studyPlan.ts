@@ -89,14 +89,14 @@ function easyShare(topic: TopicProgress | undefined): number {
  * Rozkłada niezrobione stacje na miesiące do egzaminu, po równo punktami. Miesiąc egzaminu
  * i miesiąc przed nim zostają na powtórki, chyba że bez nich nauki byłoby za dużo naraz.
  * Zawsze liczy od dziś, więc zrobiona stacja wypada, a zaległa przechodzi dalej.
- * Z justPass plan ma tylko najłatwiejsze stacje, a gdy uczeń je skończy, wraca do wszystkich.
+ * Z easyStations plan ma tylko te stacje, a gdy uczeń je skończy, wraca do wszystkich.
  */
 export function studyPlan(
   map: TopicMap,
   progress: MapProgress<string>,
   today: Date,
   examDate: string,
-  justPass = false,
+  easyStations: readonly string[] = [],
 ): StudyPlan | undefined {
   const [year, month, day] = examDate.split('-').map(Number) as [number, number, number]
   const months = monthsUntil(today, new Date(year, month - 1, day))
@@ -105,7 +105,6 @@ export function studyPlan(
   if (months.length > 2 && lastDays < MIN_DAYS) months.shift()
   if (!months.length || !sum(months.map((item) => item.size))) return undefined
 
-  const easyStations = (justPass && map.graph.easyOrder) || []
   const easy = easyStations.some((id) => easyShare(progress.topics[id]) < 1)
   const stations = (easy ? easyStations : map.graph.studyOrder).map((id) => {
     const topic = progress.topics[id]
@@ -123,7 +122,7 @@ export function studyPlan(
   const normal = Math.max(0, months.length - 2)
   let count = normal
   while (count < months.length && tooMuch(count)) count += 1
-  // Najłatwiejsze stacje są już ułożone od najbardziej opłacalnych, więc zostają w tej kolejności.
+  // Najłatwiejsze stacje są już ułożone w kolejności nauki, więc zostają w niej.
   const hurry = count > normal && !easy
   if (hurry) waiting.sort((a, b) => b.points - a.points)
   else if (count <= normal) count = Math.min(count, Math.ceil(left / (MIN_MONTH_SHARE * all)))
