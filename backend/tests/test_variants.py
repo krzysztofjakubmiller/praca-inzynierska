@@ -4,6 +4,7 @@ from app.equivalence import Unreadable
 from app.export_for_templates import tasks_for_templates
 from app.import_templates import import_templates, summary
 from app.models import Task, TaskTemplate
+from app.practice import scored_points
 from app.variants import (
     CHECK_DRAWS,
     Template,
@@ -85,6 +86,55 @@ def test_two_choices_compare_answers_within_each_question():
     template["answer"] = task.answer = "AC"
     del template["choices"]["D"], task.choices["D"]
     assert not check_template(task, template)["passed"]
+
+
+def matching_template():
+    return {
+        "params": {"n": {"from": 2, "to": 9}},
+        "content": "Liczba $[[2*n]]$ jest",
+        "choices": {
+            "1": "dzieli się przez $[[n]]$.",
+            "2": "$[[n]]$",
+            "3": "$[[n+1]]$",
+            "A": "$[[n]]$",
+            "B": "parzysta",
+        },
+        "answer": "B1",
+        "original": {"n": 2},
+    }
+
+
+def matching_task():
+    original = render(Template.model_validate(matching_template()), {"n": 2})
+    return dict(
+        answer_format="dobieranie",
+        content=original["content"],
+        choices=original["choices"],
+        answer="B1",
+        connector="bo",
+    )
+
+
+def test_matching_compares_answers_within_each_question():
+    task = Task(**matching_task())
+    template = matching_template()
+
+    check = check_template(task, template)
+    assert check["passed"], check["problems"]
+
+    rendered = render(Template.model_validate(template), {"n": 5})
+    assert rendered["choices"]["A"] == rendered["choices"]["2"]
+    assert not has_equal_choices(rendered, "dobieranie")
+    rendered["choices"]["3"] = rendered["choices"]["2"]
+    assert has_equal_choices(rendered, "dobieranie")
+
+
+@pytest.mark.parametrize("key", ["B", "1B", "B4", "AB", "12", "B12"])
+def test_matching_key_is_a_letter_and_a_digit(key):
+    task = Task(**matching_task() | {"answer": key})
+    problems = check_template(task, matching_template() | {"answer": key})["problems"]
+
+    assert any("klucz to litera i cyfra" in problem for problem in problems)
 
 
 def test_true_false_template_keeps_the_key_of_the_original():
@@ -636,6 +686,29 @@ def test_choices_are_shuffled_with_the_key(session):
         orders.add(tuple(shown["choices"].values()).index(plain["choices"]["A"]))
 
     assert len(orders) > 1
+
+
+def test_matching_variant_keeps_the_order_and_is_scored_with_its_key(session):
+    template = matching_template()
+    task = make_task(session, number=1, **matching_task())
+    session.add(
+        TaskTemplate(
+            task_id=task.id,
+            body=template,
+            read_method="recznie",
+            review_status="sprawdzone",
+            check_result={},
+        )
+    )
+    session.flush()
+    for seed in range(20):
+        variant = pick_variant(session, task, seed)
+        shown = task_with_variant(session, task, variant)
+
+        assert shown.choices == render(Template.model_validate(template), variant)["choices"]
+        assert shown.connector == "bo"
+        assert scored_points(shown, "B1", None) == 1
+        assert scored_points(shown, "B2", None) == 0
 
 
 def test_figure_of_a_choice_moves_with_it(session):

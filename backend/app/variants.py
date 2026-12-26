@@ -72,7 +72,7 @@ TEMPLATE_TEXT = re.compile(r"[0-9A-Za-z+\-*/^().,<>=!\s]+")
 PLACEHOLDER = re.compile(r"\[\[(?!\[)(.+?)\]\]")
 
 # W prawda/fałsz klucz może zależeć od wylosowanych danych.
-SUPPORTED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dwa-wybory", "otwarte")
+SUPPORTED_FORMATS = ("wielokrotny-wybor", "prawda-falsz", "dwa-wybory", "dobieranie", "otwarte")
 MAX_OPTIONS = 1000
 # Tyle prób losowania dla ucznia, zanim zostanie oryginał.
 MAX_DRAWS = 1000
@@ -357,8 +357,12 @@ def has_equal_choices(rendered: dict, answer_format: str = "") -> bool:
     answer = rendered.get("answer") or ""
 
     def same_question(first_label: str, second_label: str) -> bool:
-        # W zadaniu z dwoma wyborami A/B i C/D odpowiadają na osobne pytania.
-        return answer_format != "dwa-wybory" or (first_label in "AB") == (second_label in "AB")
+        # Przy dwóch wyborach A/B i C/D, a przy dobieraniu litery i cyfry to osobne pytania.
+        if answer_format == "dwa-wybory":
+            return (first_label in "AB") == (second_label in "AB")
+        if answer_format == "dobieranie":
+            return first_label.isdigit() == second_label.isdigit()
+        return True
 
     written = {
         label: normalized(text) + json.dumps(figures.get(label), sort_keys=True)
@@ -368,7 +372,7 @@ def has_equal_choices(rendered: dict, answer_format: str = "") -> bool:
         return True
 
     def clash(first_label: str, second_label: str) -> bool:
-        if answer_format == "dwa-wybory":
+        if answer_format in ("dwa-wybory", "dobieranie"):
             return same_question(first_label, second_label)
         # Przy dwóch dobrych odpowiedziach CKE daje celowo dwa zapisy tego samego wzoru
         # (dobre albo złe, np. -(x-3)^2 i -x^2+6x-9); zła jest tylko dobra równa złej.
@@ -396,6 +400,11 @@ def variant_problems(rendered: dict, answer_format: str = "") -> list[str]:
         answer = rendered["answer"]
         if len(answer) != 2 or answer[0] not in "AB" or answer[1] not in "CD":
             problems.append("przy dwóch wyborach klucz to A albo B, potem C albo D")
+    if answer_format == "dobieranie":
+        answer = rendered["answer"]
+        known = set(answer) <= set(rendered["choices"] or {})
+        if not (known and len(answer) == 2 and answer[0].isalpha() and answer[1].isdigit()):
+            problems.append("przy dobieraniu klucz to litera i cyfra z odpowiedzi do wyboru")
     for text in rendered_texts(rendered):
         problems += text_problems(text)
     for place, figure in FIGURES.validate_python(rendered["figures"] or {}).items():
