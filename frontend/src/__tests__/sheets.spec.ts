@@ -173,6 +173,14 @@ it('mieści na stronie nagłówek z pierwszym zadaniem i zadanie z dużymi rysun
   }
 })
 
+it('zegar cofnięty w trakcie arkusza nie daje ujemnych czasów', () => {
+  const progress = startProgress(sheet.tasks, 60 * SECOND)
+  progress.pausedSeconds = -5
+  const body = handInBody(sheet, progress, 20 * SECOND)
+  expect(body.answers[0]!.seconds).toBe(0)
+  expect(body.paused_seconds).toBe(0)
+})
+
 describe('formatTime', () => {
   it('pisze minuty i sekundy, a od godziny także godziny', () => {
     expect(formatTime(75)).toBe('1:15')
@@ -377,6 +385,7 @@ describe('scoreGroups', () => {
       plan_seconds: 0,
       average_seconds: null,
       rating: null,
+    in_reviews: false,
     }
   }
 

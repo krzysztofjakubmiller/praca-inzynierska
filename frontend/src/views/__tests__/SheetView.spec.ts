@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SheetView from '../SheetView.vue'
 import AiTutor from '@/components/task/AiTutor.vue'
+import AnswerInput from '@/components/task/AnswerInput.vue'
 import PhotoAnswer from '@/components/task/PhotoAnswer.vue'
 import {
   loadProgress,
@@ -11,6 +12,8 @@ import {
   type CheckedTask,
   type Sheet,
 } from '@/sheets'
+
+vi.mock('@/mathKeyboard', () => ({ loadMathLive: () => Promise.resolve() }))
 
 const EXAM = 'matura-podstawowa'
 const KEY = 'zestaw-2-dom'
@@ -56,6 +59,7 @@ const sheet: Sheet = {
 let sent: { url: string; body: unknown }[]
 let saved: unknown[]
 let unfinished: unknown
+let served: Sheet
 
 function answer(body: unknown) {
   return new Response(JSON.stringify(body))
@@ -86,6 +90,7 @@ beforeEach(() => {
   sent = []
   saved = []
   unfinished = null
+  served = sheet
   vi.stubGlobal('scrollTo', vi.fn<typeof window.scrollTo>())
   vi.stubGlobal(
     'fetch',
@@ -93,8 +98,9 @@ beforeEach(() => {
       if (String(url).endsWith('/ai-solution')) {
         return new Response('event: delta\ndata: {"text":"Obliczenia"}\n\nevent: done\ndata: {"request_id":7}\n\n')
       }
-      if (!options?.body) return answer(String(url).endsWith('/rozpoczete') ? unfinished : sheet)
+      if (!options?.body) return answer(String(url).endsWith('/rozpoczete') ? unfinished : served)
       const body = JSON.parse(options.body as string)
+      if (String(url).endsWith('/read')) return answer({ latex: body.text })
       if (String(url).endsWith('/odpowiedzi')) {
         saved.push(body)
         return answer({ attempt_id: 9 })
@@ -382,6 +388,48 @@ describe('zostawiony arkusz', () => {
     await button('Następne')!.trigger('click')
     expect(loadProgress(EXAM, KEY)!.given[1]!.seconds).toBe(45 * 60)
     view.unmount()
+  })
+})
+
+function withResults(count: number): Sheet {
+  const results = Array.from({ length: count }, () => ({ kind: 'liczba' as const }))
+  return { ...sheet, tasks: [{ ...sheet.tasks[1]!, results }, sheet.tasks[0]!] }
+}
+
+it('oddaje wynik wpisany tuż przed przejściem do następnego zadania', async () => {
+  served = withResults(1)
+  const { view, button } = await open()
+  await button('Zacznij arkusz')!.trigger('click')
+  view.getComponent(AnswerInput).vm.$emit('update:modelValue', '5')
+  await flushPromises()
+  await button('Następne')!.trigger('click')
+  await button('Oddaj arkusz')!.trigger('click')
+  await button('Oddaj')!.trigger('click')
+  await flushPromises()
+
+  const { body } = sent.find(({ url }) => url.endsWith(KEY))!
+  expect(body).toMatchObject({ answers: [{ task_id: 2, answers: ['5'] }, { task_id: 1 }] })
+})
+
+it('zadanie poprawione w trakcie arkusza traci stare wpisy, a reszta arkusza zostaje', async () => {
+  const before = withResults(2)
+  const progress = startProgress(before.tasks, Date.now())
+  progress.given[2] = { answer: '', answers: ['1', '2'], readable: [true, true], seconds: 40 }
+  progress.given[1]!.answer = 'B'
+  saveProgress(EXAM, KEY, progress)
+  served = withResults(1)
+  const { button } = await open()
+  await button('Wznów')!.trigger('click')
+  await button('Oddaj arkusz')!.trigger('click')
+  await button('Oddaj')!.trigger('click')
+  await flushPromises()
+
+  const { body } = sent.find(({ url }) => url.endsWith(KEY))!
+  expect(body).toMatchObject({
+    answers: [
+      { task_id: 2, answers: [''], seconds: 40 },
+      { task_id: 1, answer: 'B' },
+    ],
   })
 })
 

@@ -23,6 +23,7 @@ import {
   checkTask,
   countPause,
   doneCount,
+  dropOutdated,
   dropProgress,
   elapsedSeconds,
   formatTime,
@@ -39,6 +40,7 @@ import {
   pause,
   pauseAt,
   planLead,
+  readTyped,
   restoreProgress,
   resume,
   saveAnswers,
@@ -165,6 +167,7 @@ async function load() {
     const saved = loadProgress(props.exam, props.sheetKey)
     // Zapis z innego składu arkusza (np. po poprawce zadań) nie pasuje do zadań, więc przepada.
     const fits = saved && sheet.value.tasks.every((item) => saved.given[item.id])
+    if (fits) dropOutdated(sheet.value.tasks, saved)
     // Zapis z idącym zegarem zostaje po nagłym zamknięciu przeglądarki.
     if (fits && saved.pausedAt === null) {
       pauseAt(saved, sheet.value.tasks, saved.savedAt ?? saved.enteredAt)
@@ -184,6 +187,7 @@ async function load() {
 
 function restore() {
   progress.value = restoreProgress(sheet.value!.tasks, unfinished.value!)
+  dropOutdated(sheet.value!.tasks, progress.value)
   goOn()
   finishIfChecked()
 }
@@ -238,7 +242,11 @@ async function keepAnswers() {
 function go(index: number) {
   if (progress.value!.pausedAt !== null) goOn()
   openTask(progress.value!, sheet.value!.tasks, index, Date.now())
-  keepAnswers()
+  readTyped(sheet.value!.tasks, progress.value!)
+    .catch(() => {
+      // Bez serwera wpis zostaje w przeglądarce i odczyta się przy następnym przejściu albo oddaniu.
+    })
+    .then(keepAnswers)
   confirming.value = false
   window.scrollTo(0, 0)
 }
@@ -306,6 +314,7 @@ async function finish() {
   busy.value = true
   problem.value = ''
   try {
+    await readTyped(sheet.value!.tasks, progress.value!)
     const body = handInBody(sheet.value!, progress.value!, Date.now())
     const { id } = await handIn(props.exam, props.sheetKey, body)
     dropProgress(props.exam, props.sheetKey)

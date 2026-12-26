@@ -2,6 +2,7 @@ import { API_URL } from '@/access'
 import type { Figures } from '@/figures'
 import {
   failure,
+  readAnswer,
   type AnswerFormat,
   type ChatMessage,
   type Checked,
@@ -107,6 +108,8 @@ export interface SheetResultTask {
   /** Średni czas innych uczniów; pusty, dopóki zadania nie zrobiło dość osób. */
   average_seconds: number | null
   rating: string | null
+  // Samo trafiło do powtórek jako trudne, bo zabrakło punktów, a uczeń go nie ocenił.
+  in_reviews: boolean
 }
 
 export interface SheetResult {
@@ -317,7 +320,8 @@ export function elapsedSeconds(progress: SheetProgress, now: number): number {
 // przy pauzie i przy oddaniu arkusza.
 function closeTask(progress: SheetProgress, tasks: PracticeTask[], now: number) {
   if (progress.pausedAt !== null) return
-  progress.given[tasks[progress.current]!.id]!.seconds += (now - progress.enteredAt) / 1000
+  // Zegar urządzenia cofnięty w trakcie arkusza dałby ujemny czas, a serwer takiego nie przyjmuje.
+  progress.given[tasks[progress.current]!.id]!.seconds += Math.max(now - progress.enteredAt, 0) / 1000
   progress.enteredAt = now
 }
 
@@ -384,6 +388,37 @@ export function restoreProgress(
   return progress
 }
 
+/**
+ * Zadanie poprawione po rozpoczęciu arkusza może mieć inną liczbę wyników. Stare wpisy do niego nie
+ * pasują i serwer odrzuciłby przez nie cały arkusz, więc przepadają tylko one.
+ */
+export function dropOutdated(tasks: PracticeTask[], progress: SheetProgress) {
+  for (const task of tasks) {
+    const { answers, checked, seconds } = progress.given[task.id]!
+    if (checked || answers.length === (task.results?.length ?? 0)) continue
+    progress.given[task.id] = { ...emptyGiven(task), seconds }
+  }
+}
+
+/**
+ * Odczytuje wpisy, których pole nie zdążyło odczytać, bo uczeń od razu przeszedł dalej. Bez odczytu
+ * wpis nie idzie na serwer.
+ */
+export async function readTyped(tasks: PracticeTask[], progress: SheetProgress) {
+  for (const task of tasks) {
+    if (progress.given[task.id]!.checked) continue
+    for (const [index, { kind }] of (task.results ?? []).entries()) {
+      const { answers, readable } = progress.given[task.id]!
+      const text = answers[index]!
+      if (!text.trim() || readable[index] !== null) continue
+      const { latex } = await readAnswer(kind, text)
+      // Uczeń mógł w tym czasie zmienić wpis.
+      const given = progress.given[task.id]!
+      if (given.answers[index] === text) given.readable[index] = latex !== null
+    }
+  }
+}
+
 /** Dowodu nie wpisuje się w arkuszu, więc liczy się jako zrobiony, gdy uczeń przy nim był. */
 export function isAnswered(task: PracticeTask, given: SheetGiven): boolean {
   if (given.checked) return true
@@ -444,7 +479,8 @@ export function handInBody(sheet: Sheet, progress: SheetProgress, now: number) {
   return {
     attempt_id: progress.attemptId,
     started_at: new Date(progress.startedAt).toISOString(),
-    paused_seconds: Math.round(progress.pausedSeconds),
+    // Przerwa wychodzi ujemna, gdy uczeń kończy na urządzeniu, którego zegar się spóźnia.
+    paused_seconds: Math.max(Math.round(progress.pausedSeconds), 0),
     answers: sheet.tasks.map((task) => answerBody(task, progress.given[task.id]!)),
   }
 }

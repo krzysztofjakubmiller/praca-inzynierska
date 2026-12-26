@@ -78,9 +78,10 @@ onMounted(async () => {
 
 watch(
   value,
-  (text) => {
+  (text, before) => {
     clearTimeout(timer)
-    readable.value = null
+    // Wpis odczytany wcześniej zostaje odczytany po powrocie do zadania.
+    if (before !== undefined) readable.value = null
     latex.value = null
     hint.value = null
     failed.value = false
