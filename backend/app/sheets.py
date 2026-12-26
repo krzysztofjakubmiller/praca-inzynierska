@@ -45,6 +45,7 @@ from app.practice import (
     task_for_student,
 )
 from app.profile import studied_topics
+from app.reviews import sync_sheet_card, task_points
 from app.sheet_catalog import FULL_POINTS, ExamCode, sheet_key, sheet_minutes
 from app.sheet_compositions import (
     can_open, edition_info, edition_keys, edition_view, load_edition, open_edition, stored_task,
@@ -98,11 +99,6 @@ class VariantName(BaseModel):
     name: str = Field(max_length=60)
 
 
-# Pierwszeństwo ocen zadania: admin, potem uczeń, potem program albo konduktor.
-def task_points(points: int, manual: dict[str, int]) -> int:
-    return manual.get("admin", manual.get("uczen", points))
-
-
 def final_points(session: Session, attempts: list[SheetAttempt]) -> dict[int, int]:
     solved = session.execute(
         select(Solution.sheet_attempt_id, Solution.task_id, Solution.points).where(
@@ -125,7 +121,7 @@ def save_manual_points(
     session: Session, attempt: SheetAttempt, task_id: int, who: str, points: int | None
 ):
     solved = session.scalar(
-        select(Solution.id).where(
+        select(Solution).where(
             Solution.sheet_attempt_id == attempt.id, Solution.task_id == task_id
         )
     )
@@ -159,6 +155,7 @@ def save_manual_points(
     if grades:
         manual[str(task_id)] = grades
     attempt.manual_points = manual
+    sync_sheet_card(session, attempt, task, solved)
     session.commit()
 
 
@@ -935,15 +932,19 @@ def hand_in_sheet(
         return {"id": attempt.id}
     checked = {solution.task_id: solution for solution in checked_solutions(session, attempt)}
     skipped = {}
+    attempt.review_cards = {}
     for task in tasks:
         answer = given.get(task.id)
+        solution = checked.get(task.id)
         if task.id in checked:
             if answer:
                 checked[task.id].seconds = answer.seconds
         elif answered(task, answer):
-            session.add(new_solution(attempt, task, answer, variants.get(task.id)))
+            solution = new_solution(attempt, task, answer, variants.get(task.id))
+            session.add(solution)
         else:
             skipped[str(task.id)] = answer.seconds if answer else 0
+        sync_sheet_card(session, attempt, task, solution)
     attempt.skipped_seconds = skipped
     attempt.paused_seconds = body.paused_seconds
     attempt.draft = None
@@ -1091,6 +1092,7 @@ def attempt_result(session: Session, attempt: SheetAttempt) -> dict:
                     round(averages[task.id]) if task.id in averages else None
                 ),
                 "rating": solution.rating if solution else None,
+                "in_reviews": str(task.id) in (attempt.review_cards or {}),
             }
             for solution, task, topic in rows
         ],

@@ -37,6 +37,7 @@ async function setPoints(task: SheetResultTask, value: string) {
     const fresh = saved.tasks.find((item) => item.task_id === task.task_id)!
     task.student_points = fresh.student_points
     task.admin_points = fresh.admin_points
+    task.in_reviews = fresh.in_reviews
   } catch {
     pointsProblem.value = task.task_id
   } finally {
@@ -89,6 +90,8 @@ function percent(part: number, whole: number): string {
 <template>
   <div class="report" :style="{ '--exam': `var(--exam-${result.exam})` }">
     <h1 class="report__title">{{ sheetTitle(result) }}</h1>
+
+    <slot name="summary" />
 
     <SheetAnalysis :result="result" />
 

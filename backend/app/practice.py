@@ -60,7 +60,15 @@ from app.profile import (
     studied_topics,
     studied_without_card,
 )
-from app.reviews import daily_limit, day_start, exam_start, tomorrow, update_card
+from app.reviews import (
+    daily_limit,
+    day_start,
+    exam_start,
+    sync_sheet_card,
+    tomorrow,
+    undo_sheet_card,
+    update_card,
+)
 from app.variants import pick_version, task_with_variant
 
 router = APIRouter(prefix="/api/practice")
@@ -650,6 +658,9 @@ def grade_solution(
     if result.points >= solution.points:
         solution.points = result.points
         solution.open_answer = solution.open_answer | ai_answer(result)
+    if solution.sheet_attempt_id:
+        attempt = session.get(SheetAttempt, solution.sheet_attempt_id)
+        sync_sheet_card(session, attempt, task, solution)
     session.flush()
     request = save_ai_request(
         session, account, task, "ocena", result.reply, image, image_type,
@@ -1128,7 +1139,12 @@ def rate_solution(
         # Bez odpowiedzi modelu zostaje ocena ucznia, z minimum po pokazanym rozwiązaniu.
         except GradingUnavailable:
             pass
-    card = update_card(session, account.id, task.id, solution.rating, datetime.now(UTC))
+    # Zadanie z arkusza mogło już samo trafić do powtórek; ocena ucznia zastępuje tamtą.
+    attempt = session.get(SheetAttempt, solution.sheet_attempt_id or 0)
+    if attempt is None or undo_sheet_card(session, attempt, task.id):
+        card = update_card(session, account.id, task.id, solution.rating, datetime.now(UTC))
+    else:
+        card = session.get(ReviewCard, (account.id, task.id))
     session.commit()
     exam = session.get(Exam, task.exam_id).code
     return {

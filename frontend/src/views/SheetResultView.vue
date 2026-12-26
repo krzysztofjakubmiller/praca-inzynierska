@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import StationIcon from '@/components/map/StationIcon.vue'
@@ -27,6 +27,7 @@ import {
   type SheetResult,
   type SheetResultTask,
 } from '@/sheets'
+import { TASK_FORMS, plural } from '@/utils/plural'
 
 const props = defineProps<{ exam: string; id: string }>()
 
@@ -45,6 +46,25 @@ function ratingName(value: string): string {
   return RATINGS.find((option) => option.rating === value)?.name ?? value
 }
 
+const comingBack = computed(
+  () =>
+    result.value?.tasks.filter(
+      (task) => task.in_reviews || (task.rating && finalPoints(task) < task.max_points),
+    ).length ?? 0,
+)
+
+// Ocena Konduktora mogła dołożyć zadanie do powtórek albo je z nich zdjąć.
+async function refreshReviews() {
+  try {
+    const fresh = await loadResult(Number(props.id))
+    for (const task of result.value!.tasks) {
+      task.in_reviews = fresh.tasks.find((item) => item.task_id === task.task_id)!.in_reviews
+    }
+  } catch {
+    // Zdanie o powtórkach poprawi się przy następnym wejściu.
+  }
+}
+
 async function rate(task: SheetResultTask, value: Rating) {
   rating.value = task.task_id
   ratingProblem.value = null
@@ -52,8 +72,9 @@ async function rate(task: SheetResultTask, value: Rating) {
     // Ocenę trudności dostaje tylko zadanie z odpowiedzią, więc ma rozwiązanie.
     const card = await rateSolution(task.solution_id!, value)
     task.rating = value
+    task.in_reviews = false
     scheduled.value[task.task_id] = card.after_exam
-      ? 'Opanowane, nie wróci przed maturą.'
+      ? 'Opanowane, nie wróci przed egzaminem.'
       : `Wróci w powtórkach ${new Date(card.due).toLocaleDateString('pl-PL')}.`
   } catch {
     ratingProblem.value = task.task_id
@@ -72,6 +93,7 @@ async function askTutor(task: SheetResultTask) {
 function onGraded(graded: Graded) {
   tutorTask.value!.points = graded.points
   tutorTask.value!.tutor_graded = true
+  refreshReviews()
 }
 
 async function tell(messages: ChatMessage[]) {
@@ -91,6 +113,7 @@ function onReread(task: SheetResultTask, graded: Graded) {
   task.points = graded.points
   task.can_reread = false
   reread.value[task.task_id] = graded.explanation
+  refreshReviews()
 }
 
 // Uczeń sam ocenia zadania otwarte po sprawdzeniu z kluczem. Gdy powstanie widok korepetytora,
@@ -131,9 +154,17 @@ onMounted(load)
       <p v-else-if="problem" class="result__problem" role="alert">{{ problem }}</p>
 
       <SheetReport v-else-if="result" :result="result" :mine="true" :save-points="saveOwnPoints">
+        <template #summary>
+          <p v-if="comingBack" class="result__hint result__reviews" role="status">
+            {{ comingBack }} {{ plural(comingBack, TASK_FORMS) }} bez pełnych punktów
+            {{ plural(comingBack, ['wróci', 'wrócą', 'wróci']) }} w powtórkach.
+          </p>
+        </template>
         <template #task="{ task }">
           <p v-if="task.solution_id === null" class="result__hint">
-            Bez odpowiedzi. Zadanie zostaje w ćwiczeniach jako nierobione.
+            Bez odpowiedzi. Zadanie zostaje w ćwiczeniach jako nierobione{{
+              task.in_reviews ? ' i wróci w powtórkach' : ''
+            }}.
           </p>
           <button
             v-else-if="
@@ -159,7 +190,13 @@ onMounted(load)
           </p>
 
           <fieldset v-if="task.solution_id !== null && !task.rating" class="result__rating">
-            <legend class="result__hint">Do powtórek: jak trudne było to zadanie?</legend>
+            <legend class="result__hint">
+              {{
+                task.in_reviews
+                  ? 'Wróci w powtórkach jako trudne. Możesz ocenić inaczej:'
+                  : 'Do powtórek: jak trudne było to zadanie?'
+              }}
+            </legend>
             <div class="result__ratings">
               <button
                 v-for="option in RATINGS"

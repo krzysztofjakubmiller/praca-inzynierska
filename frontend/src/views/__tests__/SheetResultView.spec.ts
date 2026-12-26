@@ -36,6 +36,7 @@ const TASK = {
   plan_seconds: 600,
   average_seconds: null,
   rating: null,
+  in_reviews: false,
 }
 const RESULT = {
   id: 34,
@@ -69,6 +70,7 @@ it('źle odczytane zdjęcie można przeczytać dokładniej także po oddaniu ark
     .fn<typeof globalThis.fetch>()
     .mockResolvedValueOnce(new Response(JSON.stringify(RESULT)))
     .mockResolvedValueOnce(new Response(JSON.stringify(graded)))
+    .mockResolvedValueOnce(new Response(JSON.stringify(RESULT)))
   vi.stubGlobal('fetch', fetch)
   const view = mount(SheetResultView, {
     props: { exam: 'e8', id: '34' },
@@ -112,4 +114,35 @@ it('po ocenie Konduktora raport nie mówi już, że oceniał program', async () 
   await flushPromises()
 
   expect(view.text()).toContain('Konduktor: 3 pkt')
+})
+
+it('mówi, ile zadań samo wróci w powtórkach, a uczeń może ocenić trudność inaczej', async () => {
+  const tasks = [
+    { ...TASK, task_id: 7, points: 0, in_reviews: true },
+    { ...TASK, task_id: 8, points: 3 },
+    { ...TASK, task_id: 9, points: 0, solution_id: null, photo: false, can_reread: false, in_reviews: true },
+  ]
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ ...RESULT, tasks })))
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify({ due: '2026-12-26T09:00:00Z', after_exam: false })),
+    )
+  vi.stubGlobal('fetch', fetch)
+  const view = mount(SheetResultView, {
+    props: { exam: 'e8', id: '34' },
+    global: { stubs: { RouterLink: true, AiTutor: AiTutorStub } },
+  })
+  await flushPromises()
+  const sentence = () => view.get('.result__reviews').text().replace(/\s+/g, ' ')
+  expect(sentence()).toBe('2 zadania bez pełnych punktów wrócą w powtórkach.')
+  expect(view.text()).toContain('Wróci w powtórkach jako trudne.')
+  expect(view.text()).toContain('jako nierobione i wróci w powtórkach.')
+
+  const hardest = view.findAll('.result__rate').find((item) => item.text() === 'Bardzo trudne')!
+  await hardest.trigger('click')
+  await flushPromises()
+  expect(fetch.mock.calls[1]![0]).toContain('/solutions/21/rating')
+  expect(view.text()).not.toContain('Wróci w powtórkach jako trudne.')
+  expect(sentence()).toContain('2 zadania')
 })

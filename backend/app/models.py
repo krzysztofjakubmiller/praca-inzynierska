@@ -501,6 +501,10 @@ class SheetAttempt(Base):
     # programu albo konduktora zostaje w rozwiązaniu. W wyniku liczy się admin, potem uczeń,
     # potem rozwiązanie; żadna ocena nie nadpisuje innej, żeby dało się je porównać.
     manual_points: Mapped[dict[str, dict[str, int]]] = mapped_column(JSONB, server_default="{}")
+    # Zadania, które po oddaniu same trafiły do powtórek jako trudne, z kartą sprzed tej zmiany, np.
+    # {"12": {"at": "2026-12-25T20:00:00+00:00", "before": null}}. Z niej cofa się kartę, gdy uczeń
+    # sam oceni trudność albo punkty wzrosną do pełnych. Puste w arkuszach sprzed tej funkcji.
+    review_cards: Mapped[dict[str, dict] | None] = mapped_column(JSONB(none_as_null=True))
     composition_key: Mapped[str | None] = mapped_column(index=True)
     # Wariant arkusza, który uczeń rozwiązał; pusty przy oryginale.
     sheet_variant_id: Mapped[int | None] = mapped_column(
